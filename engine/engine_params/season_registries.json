@@ -6651,10 +6651,15 @@
         },
         "harm_grades": {
           "source": "ED-IN-0606 (the same design, changes B and C)",
-          "note": "HOW GRAVE A HARM EACH KIND OF DEED DOES TO THE ONE IT TOUCHES, and every kind that harms at all: a death 3, a seizure of a person, a post or land 2, a wound or a siege's hunger 1, anything else a third. `person_q._harms` weighs each by how much the one touched is the onlooker's own. Each must say whom it was done to: a paired deed, or a `deed_touches` row. LEFT OUT, because their claims name nobody harmed: a forged, seized or destroyed paper, a plot's target, prisoners taken on a field. [ASSUMPTION; Jordan to correct: which grade each kind takes; revert: delete the member.]",
+          "note": "HOW GRAVE A HARM EACH KIND OF DEED DOES TO THE ONE IT TOUCHES, and every kind that harms at all: a death 3, a seizure of a person, a post or land 2, a wound or a siege's hunger 1, anything else a third. `person_q._harms` weighs each by how much the one touched is the onlooker's own. Each must say whom it was done to: a paired deed, or a `deed_touches` row. LEFT OUT, because their claims name nobody harmed: a seized or destroyed paper, prisoners taken on a field. [ASSUMPTION; Jordan to correct: which grade each kind takes; revert: delete the member.]",
           "ends": [
             "person.died",
             "rung.razed"
+          ],
+          "unsent": [
+            "plot.laid",
+            "record.forged",
+            "lie.called"
           ],
           "values": {
             "person.died": 3,
@@ -6670,7 +6675,10 @@
             "site.damaged": 0.33,
             "requisition.taken": 0.33,
             "commitment.ended": 0.33,
-            "bond.refused": 0.33
+            "bond.refused": 0.33,
+            "plot.laid": 1,
+            "record.forged": 1,
+            "lie.called": 0.33
           }
         },
         "taken_kinds": {
@@ -10684,6 +10692,7 @@
           "cite": "B42.11",
           "note": "`duel.yielded` is emitted by `fight` and `accept`, but EARNED BY THE YIELDER ALONE (`loop/effects_combat.py`: `own = ... (k != DUEL_YIELDED or pid == yielder)`, the PC-10b comment above it), who is the act's actor when the accepter yields and the challenger when he does not. Read as paired, the claim's doer was the act's actor (`epistemic._term_who`) and its bond was read on the yielder as patient, so a yield moved nobody's regard of anyone (`align_kind` was 0.0 on every axis) and, were it celled, would have moved the VICTOR's. Members leave `PAIRED_KINDS` (`queries/person_q.py`) and `epistemic.claim_subjects` stops adding the act's actor to their `both` deposit unless a change names him, so the one subject is the doer and the claim reads as any unpaired deed's. Each member must be a deed kind the verb table emits (`data/verbs.py::DEED_KINDS`; refused at import, `data/verbs.py::_check_doer_subject_kinds`). [ASSUMPTION; medium; Jordan to correct; revert: delete this roster and its three readers (`PAIRED_KINDS`, `claim_subjects`, the import check); a yield is paired again and its cells are read for the act's actor]",
           "values": [
+            "lie.called",
             "duel.yielded"
           ]
         },
@@ -10748,7 +10757,8 @@
             "lie.called",
             "matter.determined",
             "arrest.made",
-            "date.scheduled"
+            "date.scheduled",
+            "record.forged"
           ],
           "rows": {
             "army.arrived": {
@@ -10830,8 +10840,14 @@
               "patient": false
             },
             "lie.called": {
+              "doer": "accuser",
+              "touched": "actor",
+              "weigh": "harm"
+            },
+            "record.forged": {
+              "by": "forge",
               "doer": "actor",
-              "touched": "to",
+              "touched": "shown",
               "weigh": "harm",
               "patient": false
             },
@@ -17554,7 +17570,7 @@
           "beneficiary_note": "the forgery is minted into the FORGER's hand (`_mint_document`'s maker's `hold`), `survey`'s carrier: he holds it to plant it (`give`).",
           "referent_class": "Paper",
           "referent_class_note": "v12 B26.09 (`14_VERBS_MATERIAL_D` \u00a73) [ASSUMPTION; medium; Jordan to correct; revert: the `own_ledger` cell and `referent_class: Record`]: FORMED ONLY ON A PAPER OF A FORGEABLE KIND HE HOLDS (`rosters.yaml: forgeable_kinds`; `queries/world_q.py::papers_held` stamps it as `Paper`, `data/verbs.py::PAPER_CLASS`, and NOT also as `Record`, so a writ he merely holds is no `comply`'s -- the card said `Record`, whose class is shared with `comply`, `carry`, `research`). The fold's `existence` and `held_by` stay the checks.",
-          "requires": "the forger holds the paper he copies, knows the person it will name (or is that person), and is one person",
+          "requires": "the forger holds a paper in the hand he copies, knows the person the false letter speaks of (or is that person), and is one person",
           "requires_typed": {
             "all": [
               {
@@ -17584,12 +17600,12 @@
             "Record.exists",
             "Record.forgery_quality"
           ],
-          "writes_note": "v12 B26.09: one mint, `survey`'s: `loop/effects_information.py::_eff_forge` copies the exemplar (the act's `subject`, a paper he holds of a `rosters.yaml: forgeable_kinds` kind) whole, sets its one `forged_key` key to the act's `to`, and mints the copy through `_mint_document` as a Record of the exemplar's own kind, in the forger's hand (his `hold` riding on its receipt, `T-m`), winding no stage. `Record.forgery_quality` (check-only, the same mint), declared with its reader (`H-210`, v9 SC-02 `22b` step 25): the Record carries `rosters.yaml: forge_quality`'s value for its band (B07.02; `Fixtures.default_forgery_quality` is retired), and an inquiry examining it carries that quality into its roll's obstacle (`seam/wrappers/sigma.py::contest_input` -> `modules/social_contest/roll.py::obstacle`). A pair written and read by nothing is `ID-13`'s defect, so the pair, its writer and its reader stand or go together. [ASSUMPTION; medium; Jordan to correct; revert: drop the pair, the writer and the reader together.]",
+          "writes_note": "FORGERIES (ED-FA-0160): the realm's forger writes a letter (`account`) saying what serves him of `to`, in the hand of the paper he copies (`_eff_forge`; `person_q.words_worth_forging`); what follows is the older body, for an act with no `said`. v12 B26.09: one mint, `survey`'s: `loop/effects_information.py::_eff_forge` copies the exemplar (the act's `subject`, a paper he holds of a `rosters.yaml: forgeable_kinds` kind) whole, sets its one `forged_key` key to the act's `to`, and mints the copy through `_mint_document` as a Record of the exemplar's own kind, in the forger's hand (his `hold` riding on its receipt, `T-m`), winding no stage. `Record.forgery_quality` (check-only, the same mint), declared with its reader (`H-210`, v9 SC-02 `22b` step 25): the Record carries `rosters.yaml: forge_quality`'s value for its band (B07.02; `Fixtures.default_forgery_quality` is retired), and an inquiry examining it carries that quality into its roll's obstacle (`seam/wrappers/sigma.py::contest_input` -> `modules/social_contest/roll.py::obstacle`). A pair written and read by nothing is `ID-13`'s defect, so the pair, its writer and its reader stand or go together. [ASSUMPTION; medium; Jordan to correct; revert: drop the pair, the writer and the reader together.]",
           "emits": [
             "record.forged",
             "scruple.overridden"
           ],
-          "emits_note": "v9 IN-45: `record.forged`, the kind the matrix names for a forgery (`write_matrix.yaml`'s `(Record, forgery_quality)` row), so the row and the matrix agree; it joins `(Record, exists)`'s `emits:` as `faction.surveyed` did for `survey`. Its own kind for `survey`'s reason (`faction.surveyed`'s `emits_note:`): a forgery is a private act, and neither broadcast channel reads it. Witnesses learn THAT a document was made; that it is false, nobody learns from the Event.",
+          "emits_note": "v9 IN-45: `record.forged`, the kind the matrix names for a forgery (`write_matrix.yaml`'s `(Record, forgery_quality)` row), so the row and the matrix agree; it joins `(Record, exists)`'s `emits:` as `faction.surveyed` did for `survey`. Its own kind for `survey`'s reason (`faction.surveyed`'s `emits_note:`): a forgery is a private act, and neither broadcast channel reads it. Witnesses learn THAT a document was made; that it is false, nobody learns from the Event. FORGERIES: whoever reads it may see it is false (`sigma.sees_the_forgery`), and then holds `record.forged` of the paper and of whoever gave it them.",
           "counterparty": "to",
           "counterparty_note": "v12 B26.09: `to` is whom the false paper names; the fan reads it off the persons the forger knows and himself (`counterparty_may_be_self`), and the fold's counterparty clause refuses a hand-built act with none. The person named is a party, not a bystander: `epistemic.py`'s notice draw skips the person an act is aimed at (`counterparty_of(...) == pid`), as it skips the doer, so he holds the deed as the forger does and the act stays private to everyone else.",
           "counterparty_may_be_self": true,
@@ -20823,18 +20839,22 @@
           "emits": {
             "Overwhelming": [
               "news.told",
-              "confidence.broken"
+              "confidence.broken",
+              "lie.called"
             ],
             "Success": [
               "news.told",
-              "confidence.broken"
+              "confidence.broken",
+              "lie.called"
             ],
             "Partial": [
               "news.told",
-              "confidence.broken"
+              "confidence.broken",
+              "lie.called"
             ],
             "Failure": [
-              "news.untold"
+              "news.untold",
+              "lie.called"
             ]
           },
           "emits_note": "v9 IN-18 `G6` (`H-197`, confidences): `confidence.broken` is DECLARED on every band that tells and EMITTED only when the act breaks a circle -- the teller holds the said claim under a `Claim.visibility` circle (a confided telling's deposit, `loop/witness.py::_circle_of`) and the addressee `to` is outside it (`loop/resolve.py::_confidence_broken`, the fold's one act-earned kind; `tell` writes nothing, so no effect earns it). Not on `Failure`: a telling the hearer did not take in told nothing. It adds no refusal route. At the shipped `telling_privacy` 0 no circle exists and the kind is never emitted.",
