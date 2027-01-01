@@ -169,7 +169,7 @@ def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
     past = {(c.when, c.lap, c.chain) for c in p.ledger if c.predicate == WAR_DECLARED_KIND and c.subject in over}
     posts = {}                            # nobody forgets who serves under them: of each post, the newest word of each sort, filled or emptied; and of each person, the newest oath seen sworn
     for c in p.ledger:
-        if c.subject in SEAT_ROW_BY_ID and (c.predicate in ("hold", HELD_BY_PREDICATE) or c.predicate in seating) or c.predicate in DUTY_OATHS and not c.chain:
+        if c.subject in SEAT_ROW_BY_ID and (c.predicate in ("hold", HELD_BY_PREDICATE) or c.predicate in seating or c.predicate in SEAT_FOUNDING_KINDS) or c.predicate in DUTY_OATHS and not c.chain:
             was = posts.get((c.subject, c.predicate))
             if was is None or (c.when, c.lap) >= (was.when, was.lap):
                 posts[c.subject, c.predicate] = c

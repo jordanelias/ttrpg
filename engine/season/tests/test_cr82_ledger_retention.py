@@ -132,11 +132,11 @@ def test_a_lord_does_not_forget_who_serves_under_him():
     lord, man, post, empty = w.persons["p_npc_020"], "p_npc_070", "off_grand_master", "off_lord_terr_T2"
     said = lambda cid, subject, predicate, value, when: Claim(cid, lord.id, subject, predicate, value, when, "firsthand", 100, "own")
     lord.ledger[:] = [said("old", post, "hold", "p_npc_035", 0), said("new", post, "hold", man, 1), said("gone", empty, sorted(person_q.HOLD_CLOSE_KINDS)[0], True, 1),
-                      said("oath", "p_npc_006", person_q.DUTY_TAKEN, True, 1), said("talk", "set_s_036", "grain.scarce", True, 1)]
+                      said("founded", "off_priest_terr_T4", sorted(person_q.SEAT_FOUNDING_KINDS)[0], True, 1), said("oath", "p_npc_006", person_q.DUTY_TAKEN, True, 1), said("talk", "set_s_036", "grain.scarce", True, 1)]
     lord.ledger += [said(f"g{i}", f"rumour_{i}", "grain.scarce", True, 5) for i in range(50)]
     w.tick = 6
     w.step = Step.WITNESS
     witness.forget(w, mint_token(w, WriteClass.INTERIOR), lord, 20, frozenset())
     left = {c.id for c in lord.ledger}
-    assert len(left) == 20 and {"new", "gone", "oath"} <= left and not {"old", "talk"} & left, left
+    assert len(left) == 20 and {"new", "gone", "founded", "oath"} <= left and not {"old", "talk"} & left, left
     assert man in person_q.commanded_read(lord)

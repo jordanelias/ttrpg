@@ -105,11 +105,12 @@ def test_a_towns_lord_orders_who_lives_there_and_the_crown_does_not():
 
 
 def test_the_empire_is_feared_where_its_passes_open(monkeypatch):
-    """A power beyond the border is beside the lands its passes open on and no others. CONTROL: the same lord with nothing against it."""
+    """A power beyond the border is beside the lands its passes open on, so what it does gives cause to fear it there; it has no ruler in play to dislike. CONTROL: the same lord when it has done nothing."""
     w = build_realm(0)
     duchess = w.persons["p_npc_050"]
-    for bar, feared in ((-1.0, True), (1.0, False)):
-        monkeypatch.setattr(world_q, "opinion_of", lambda _w, _p, f: bar if f == "fac_altonia" else 1.0)
+    monkeypatch.setattr(world_q, "regard", lambda *_a: 0.0)
+    for harms, feared in (((), False), (((0, 1, "c"),), True)):
+        monkeypatch.setattr(world_q, "harms_between", lambda _w, _p, _own, target: harms if target == "fac_altonia" else ())
         assert world_q.unfriendly_near(w, duchess, "fac_hafenmark") is feared
 
 

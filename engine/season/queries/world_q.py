@@ -41,6 +41,7 @@ from ..data.verbs import LIE_VERBS, aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
 from ..data.content import sentence_kind      # v19 SENTENCE: the one reading of the offence list's sentences
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
+from ..data.cast import MEMBER_BAND
 from ..data.rosters import HARM_GRADES, SEASONS_OF_YEAR, GOAL_DEEDS                    # ED-IN-0606: which aims at a place are ever finished with (`aim_state`)
 from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's authority, the key a holder's faction reaches a constitution by
 from ..data.requires import (ARMY_STATE_STEMS, SPELL_STEM, 
@@ -4743,12 +4744,25 @@ def _beside(w: World) -> dict:
 
 
 def unfriendly_near(w: World, p: Person, faction: str) -> bool:
-    """WHETHER `p` HAS REASON TO FEAR FOR `faction` (`ED-IN-0627`, the cause of drill): a war of its own he knows of (`_wars_known`), or a power he has heard of and reads below indifference (`opinion_of`,
-    `war_targets`' own bar) that holds ground in or beside a territory where `faction` holds some. [ASSUMPTION; Jordan to correct: a quarrel turning to war is read as that opinion]"""
+    """WHETHER `p` HAS REASON TO FEAR FOR `faction` (`ED-IN-0627`, the cause of drill): a war of its own he knows of (`_wars_known`), or a power that holds ground in or beside a
+    territory where `faction` holds some (`_beside`) and that gives him cause (`_menaces`)."""
     if _wars_known(w, p):
         return True
-    heard = propositions_heard(w, p)
-    return any(other in heard and opinion_of(w, p, other) < INDIFFERENCE for other in _beside(w).get(faction, ()))
+    return any(_menaces(w, p, faction, other) for other in _beside(w).get(faction, ()))
+
+
+#: The deeds of a neighbour's people that say its men are gathering or on the move.
+STIR_KINDS = ("army.recruited", "march.declared", "army.arrived")
+
+
+def _menaces(w: World, p: Person, faction: str, other: str) -> bool:
+    """DOES THE NEIGHBOUR `other` GIVE `p` CAUSE TO FEAR IT: he dislikes whoever rules it by a full step or more (`regard`, in the stance row's step), or it has done something -- a wrong to `faction` or a demand of
+    it since their last peace (`harms_between`, `demand_standing`), or men raised or moved by one of its people that he has heard of within a year. A shade off neutral is no cause. [ASSUMPTION; the coordinator's bar,
+    Jordan to correct]"""
+    ruler = head(w, other)
+    return (ruler in w.persons and ruler != p.id and regard(p, ruler, w.fixtures) <= MEMBER_BAND
+            or any(c.predicate in STIR_KINDS and c.subject in w.persons and w.tick - c.when < len(SEASONS_OF_YEAR) and house_then(w, c.subject, c.when) == other for c in p.ledger)
+            or demand_standing(w, other, faction) is not None or bool(harms_between(w, p, faction, other)))
 
 
 def at_drill(w: World, faction: Optional[str], host) -> bool:
