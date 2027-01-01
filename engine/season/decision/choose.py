@@ -80,7 +80,7 @@ from .budget import Allowance, days_taken, first_reply
 from .questions import assemble
 from ..data.verbs import CHOICE_SOURCED
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND
-from .options import VIOLENT_OPPONENT_VERBS, _opening_set, opening_set, project, seat_of, treasury_of
+from .options import _ATTEND_ORDER, _DRILL_ORDER, _HOLD_ORDER, _MUSTER_ORDER, VIOLENT_OPPONENT_VERBS, _opening_set, opening_set, project, seat_of, treasury_of
 # `options.py`'s one reader of a `judgement` row, under public names here: a call, not a copy (B10.28; CR-93 premise correction 2).
 from .options import _judgement_factor as judgement_factor, _judgement_rows as judgement_rows
 # B21d.05: the war context's one reader (`duty_term`'s waiver of the price of `accept`), under a public name here, as the two above.
@@ -343,15 +343,16 @@ _POSTED = ("posted",)           # `_holds_a_post`'s reading, kept for the delibe
 _DUTY = ("duty",)       # B21d.05: `person_q.office_factions(p)`, filled by `duty_term` the first time it reads it in a deliberation
 
 
-def deliberation_memo(p: Person, fx: "Fixtures") -> dict:
+def deliberation_memo(p: Person, fx: "Fixtures", cands: list = ()) -> dict:
     """The `memo` `score_terms` reads, built the way `make_chooser` builds it for one deliberation:
     the projected axis weights (with the swept `scar_weight_shift`), hoisted once because they do not depend on the candidate.
     Exists so a reading that scores a person outside `choose` (`harness/decision_spread.py`) takes
     the SAME weights from the same arms rather than copying them. A second key, `_AIM`, holds the goal's projected lean for the
     question being answered (B10.30): empty here, filled by `aim_term` the first time a candidate is scored on a question, so a
-    deliberation projects each goal's pursuits once however many candidates it scores."""
+    deliberation projects each goal's pursuits once however many candidates it scores. A third, `_CHARGED`, weighs the officers among `cands`, all
+    that are ranked together, beside each other (`whom_to_charge`)."""
     return {_AXIS_W: project(p, fx.get("scar_weight_shift"), hold=fx.get("scar_hold"), mass=fx.get("scar_primary_mass")),
-            _AIM: {}}
+            _AIM: {}, _CHARGED: whom_to_charge(p, cands, fx)}
 
 
 def _odds_arm(fx: "Fixtures") -> str:
@@ -856,18 +857,24 @@ def choice_lean(key: str, value, axis: str) -> float:
 _CHARGED = ("charged",)     # `memo`'s: what each officer is worth beside the best who could be charged with the same (`whom_to_charge`)
 
 
+_THEIRS_ALONE = frozenset({_MUSTER_ORDER, _DRILL_ORDER, _HOLD_ORDER, _ATTEND_ORDER})      # orders only the one sent could carry out: their own army, their own post, their own summons
+
+
 def _charge_of(c: Candidate) -> tuple:
-    """`(whom `c` charges, with what)`: a warrant its officer, with the taking of somebody; an order the one sent, with the deed, the place and whom it is about. `(None, None)` for any other act."""
+    """`(whom `c` charges, with what)`: a warrant its officer, with the taking of somebody; an order the one sent, with the deed, the place and whom it is about, and themselves where nobody else could
+    (`_THEIRS_ALONE`). `(None, None)` for any other act."""
     ops = c.operands or {}
     if c.verb == "warrant":
         return ops.get("to"), ("warrant", c.subject)
-    return (c.subject, (ops.get("deed"), ops.get("dest"), ops.get("about"), ops.get("plea"))) if c.verb == "dispatch" else (None, None)
+    if c.verb != "dispatch":
+        return None, None
+    return c.subject, (ops.get("deed"), ops.get("dest"), ops.get("about"), ops.get("plea"), c.subject if ops.get("deed") in _THEIRS_ALONE else None)
 
 
 def whom_to_charge(p: Person, cands: list, fx: "Fixtures") -> dict:
     """WHOM A LORD CHARGES: `{(officer, task): worth, 0 or less}`: how far `p` trusts them to do it, less how far `p` trusts the best of those who could be charged with the same.
     So another is preferred to one who has refused, and where there is no other nothing is taken off: nobody is barred. Trust is what `p` remembers of their answers, a step for each time they obeyed or
-    refused (`person_q.answers_had`), and, of a warrant's officer, whom no other term reads, what `p` feels about them; an order is already weighed by that. His own ledger only. [ASSUMPTION; Jordan to correct: a step an answer]"""
+    refused (`person_q.answers_had`), and, for a warrant alone, what `p` feels about them. Of those who might go and see, only the nearest is ever offered (`world_q.sees_due`), so there this has nobody to prefer. His own ledger only. [ASSUMPTION; Jordan to correct: a step an answer; liking counts for a warrant and not for an order]"""
     charges = {(man, task) for man, task in map(_charge_of, cands) if man is not None}
     if len({man for man, _task in charges}) < 2:
         return {}
@@ -1791,11 +1798,10 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
         # v9 IN-18 `G2`: term 2 by the role the subject plays (`stance_term`; `legacy` is the
         # pre-G2 `stance_toward(p, c.subject)`). `memo` holds one regard per subject per call, and
         # the hoisted axis weights and the `_AIM` cache under tuple keys (`score_terms`).
-        memo: dict = deliberation_memo(p, fx)
+        memo: dict = deliberation_memo(p, fx, cands)
         # CR-17: the person's believed-odds query rides his View (`View.odds`); a View built without one
         # (a test's, a callback's) answers None and the pursuit term stays as it was.
         odds = getattr(v, "odds", None)
-        memo[_CHARGED] = whom_to_charge(p, cands, fx)
         _terms: dict = {}                # id(c) -> the `score_terms` tuple `score(c)` summed: what `watch` is handed
         def score(c: Candidate) -> float:
             # IN-62: the terms have ONE owner, `score_terms`; the score is `score_total` of them.

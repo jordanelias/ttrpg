@@ -1,11 +1,13 @@
 """WHOM A LORD CHARGES (after `ED-IN-0622`): what they remember of an officer's answers, and how they feel about them, counts against the others who could be charged with the same. game-state. Lane: season_loop."""
 from __future__ import annotations
 
+import random
 from dataclasses import replace
 
 from ..boot.realm import build_realm
+from ..decision import assemble
 from ..decision.choose import answers_had, charge_term, deliberation_memo, score_terms, whom_to_charge, _CHARGED
-from ..queries import person_q
+from ..queries import person_q, world_q
 from ..state.carriers import Candidate, Claim
 
 KING, VOSS, DUKE = "p_npc_020", "p_npc_052", "p_npc_070"
@@ -44,8 +46,15 @@ def test_another_is_preferred_to_one_who_has_refused_and_nobody_is_barred(monkey
     assert worth(_warrant(VOSS), _warrant(DUKE), strive)[1:] == [bad, bad]
     memo = {**deliberation_memo(king, fx)}
     plain = score_terms(king, _warrant(DUKE), fx, memo)[1]
-    memo[_CHARGED] = whom_to_charge(king, [_warrant(VOSS), _warrant(DUKE)], fx)
+    memo = deliberation_memo(king, fx, [_warrant(VOSS), _warrant(DUKE)])
     assert round(score_terms(king, _warrant(DUKE), fx, memo)[1] - plain, 3) == bad, "and it weighs in the choice"
+    order = lambda man, deed: Candidate("dispatch", man, {"subject": man, "deed": deed, "dest": "set_s_001"})
+    assert worth(order(VOSS, "mend"), order(DUKE, "mend")) == [0, bad] and worth(order(VOSS, "muster"), order(DUKE, "muster")) == [0, 0], "anyone may mend; an army is its own commander's to raise"
+    monkeypatch.setattr(choose, "opening_set", lambda *_a: [_warrant(DUKE), _warrant(VOSS)])
+    seen: dict = {}
+    q = world_q.questions_for(w, king)[0]
+    choose.make_ranker(fx, draw=lambda *_a: random.Random(0), watch=lambda _p, _q, ranked, terms, _s: seen.update({c.operands["to"]: t[1] for c, t in zip(ranked, terms)}))(king, assemble(king, q, fx.get("view_k")))
+    assert round(seen[DUKE] - seen[VOSS], 3) <= bad, ("and the chooser itself reads it", seen)
     assert whom_to_charge(king, [Candidate("tell", VOSS, {"to": VOSS}), Candidate("tell", DUKE, {"to": DUKE})], fx) == {}
 
 
