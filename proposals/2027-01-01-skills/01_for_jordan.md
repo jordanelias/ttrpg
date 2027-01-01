@@ -1,6 +1,6 @@
 # What people are good at
 
-## Status: PROPOSED, 1 January 2027. Nothing here is built. It follows `ED-FA-0143` and `ED-SC-0108`.
+## Status: APPROVED, 1 January 2027 (`ED-FA-0158`, Jordan: "yes, approve the skills page for now, and yes to the granary loss"). Nothing here is built yet. It follows `ED-FA-0143` and `ED-SC-0108`.
 **(A)** marks a guess of mine for you to correct. Every proposed number is one.
 
 ## In short

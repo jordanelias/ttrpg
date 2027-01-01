@@ -1,6 +1,6 @@
 # Skills: for the builder
 
-## Status: PROPOSED, 2027-01-01; one critic's round applied. Lane IN (reaches FA, SC, SE, FI, MB). Companion to `01_for_jordan.md`. Reference under `CLAUDE.md` §0.05.
+## Status: APPROVED, 2027-01-01 (`ED-FA-0158`, Jordan: "yes, approve the skills page for now, and yes to the granary loss"); one critic's round applied. Lane IN (reaches FA, SC, SE, FI, MB). Companion to `01_for_jordan.md`. Reference under `CLAUDE.md` §0.05.
 
 Every number here is `[ASSUMPTION; Jordan to correct]` unless it is marked *measured*.
 
@@ -135,7 +135,7 @@ At `plain` difficulty the expected rot is 54 for an ordinary lord (3, rank 0) an
 
 - **The harvest is not touched**: ED-SE-0106.
 - **No wear.** ED-SE-0111 withdrew the harbour's wear and with it the steward's part, so buildings show a lord only through `build` and through orders.
-- **Granaries.** Part 14's approved granary stops all rot. Jordan is asked whether a careless lord may lose a little even there: if yes, Partial 10 and Failure 25 per mille in a granary; if no, the row goes quiet wherever one stands and only the dues are left.
+- **Granaries.** Part 14's approved granary stops all rot. Jordan ruled that a careless lord loses a little even there (`ED-FA-0158`): Partial 10 and Failure 25 per mille in a granary.
 
 **Watching.** Not at MATTER, which runs before the season's deeds and may write nothing social. After RESOLVE, at the witnessing step, the lord is given the ordinary `notice` draw (`inquiry`, Perception) for each deed done in secret in their own town though they were not in the room, at one level harder; the doer's `deceit` opposes it, which the site does not read today. What they notice they hold as an inference, with its usual doubt.
 
@@ -197,7 +197,7 @@ On `claude/big-four-cast` (its owner's to apply): `management` for Brask 4, Birg
 
 PR 2 waits on session_01Ub36iN8qigz8WqysDbNr2t for `accuracy`, the hint and pressing.
 
-### Settled by the coordinating session, 2027-01-01 (Jordan's to correct; no build before Jordan's word)
+### Settled by the coordinating session, 2027-01-01 (Jordan's to correct)
 
 - `deceit` returns; it never makes a lie more persuasive.
 - Dues that do not arrive are lost, as waste and spoilage. The coordinator holds the DUES card and takes the row in.
