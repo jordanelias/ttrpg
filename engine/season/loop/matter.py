@@ -36,7 +36,6 @@ from ..queries.person_q import LedgerReader
 from ..state.containment import ancestry, descendants, edges_all, edges_to
 from ..seam.wrappers.combat import party_end
 from .effects_combat import body_observed
-from ..seam.wrappers.mass_battle import provision_input
 from ..state.carriers import Event, Record, Tenure, is_clock_stage, subject_of
 from ..state.gate import PERSON_DIED, TENURE_CLOSED, Change, Token, death_subjects, seat_faction
 from ..state.ids import H, ROOT, draw_factory
@@ -151,7 +150,7 @@ def _need(w: "World", rid: str, kind: str, after: Optional[dict] = None, draw: O
     need = left[rid]
     units = sum(u for u, treasury in world_q.away(w).values() if treasury == rid)
     if units:
-        need += units * dict(provision_input(w, units, rid).ration).get(kind, 0)
+        need += units * world_q.field_ration(w).get(kind, 0)
     return need
 
 
@@ -532,18 +531,16 @@ def dock_petitions(w: "World", token: Token) -> None:
 
 
 def _standing_ration(w: "World", token: Token, larder_after: dict, short_seen: dict) -> bool:
-    """B22.16 (`07_SE_campaign_supply_and_muster` (e); `standing_ration`): AN ARMY ABROAD EATS FROM ITS HOLDER'S TREASURY. Group `world_q.away` (the only reading of the army
-    Records and the march MATTER makes) by the treasury of the march; for each, `settlements.provision` -- the field's own entry, on the same stock -- feeds the group's
-    weight units and what it consumes is taken off the treasury's stores AFTER the larder's own draw this barrier (`larder_after`, the entry sees the stock net of it), by merging
-    into `larder_after[treasury]`, which the debit loop below writes through the one `stores.changed` write. Where it fed fewer than the group's units, the write carries a
-    `shortfall:<kind>` Observation exactly as a drained larder's does (`short_seen`). Nothing else is written: the occupied settlement is read nowhere. Returns whether any treasury
-    was debited, so the yield is credited on the stores as this left them.
+    """B22.16 (`07_SE_campaign_supply_and_muster` (e); `standing_ration`): AN ARMY ABROAD EATS. Group `world_q.away` by the store of the seat each marched through; for each, `settlements.provision` feeds the
+    group's weight units from what it may eat (`world_q.army_larder`: that store, then as the town it set out from is fed), net of what the towns have eaten this barrier (`larder_after`), and what it consumes is taken
+    off those stores in that order, through the one `stores.changed` write of the debit loop below. Where it fed fewer than the group's units, the treasury's write carries a `shortfall:<kind>` Observation as a
+    drained larder's does (`short_seen`). Returns whether any store was debited, so the yield is credited on the stores as this left them.
 
     PEACE ENDS A SIEGE (ruled by the coordinator, v19): a besieger who has heard that a peace ended the war between him and the town's holder lifts it and is home; the town keeps its holder and its stores. So does a commander still on the road to it. Until word comes he sits, or marches, on,
     and that is nobody's breach. [ASSUMPTION; Jordan to correct: he lifts it as soon as he has heard, so no besieger stays on past the news]
 
-    A BESIEGER ITS MARCH'S TREASURY CANNOT FEED GOES HOME: where a treasury fed fewer than its units, each siege whose march it fed is lifted, its commander no longer in the middle of it (he stands where he set out from
-    already). [ASSUMPTION; Jordan to correct: any shortfall lifts it; the store is the marching seat's own rung, as the field's; the Event is `travel.turned_back`]"""
+    A BESIEGER WHO CANNOT BE FED GOES HOME: where that fed fewer than its units, each siege whose march it fed is lifted, its commander no longer in the middle of it (he stands where he set out from
+    already). [ASSUMPTION; Jordan to correct: any shortfall lifts it; the Event is `travel.turned_back`]"""
     if not w.fixtures.get("standing_ration"):
         return False
     units_at: dict = {}
@@ -551,23 +548,20 @@ def _standing_ration(w: "World", token: Token, larder_after: dict, short_seen: d
         units_at[treasury] = units_at.get(treasury, 0) + units
     prov, debited, starved = composition.require(world_q.PROVISION), False, set()
     for treasury, units in sorted(units_at.items()):
-        now = dict(w.rungs[treasury].stores or {})
-        post = {**now, **larder_after.get(treasury, {})}
-        eaten = tuple((k, now.get(k, 0) - post.get(k, 0)) for k in sorted(now) if now.get(k, 0) != post.get(k, 0))
-        inp = provision_input(w, units, treasury, eaten)
+        larder = world_q.army_larder(w, treasury, larder_after)
+        inp = world_q.provision_input(w, units, larder)
         fed = prov(inp)
         if fed.troops < units:
             starved.add(treasury)
             gaps = tuple(Observation(treasury, f"{SHORTFALL_PREDICATE}:{k}", r * (units - fed.troops)) for k, r in inp.ration if r > 0)
             short_seen[treasury] = short_seen.get(treasury, ()) + gaps
             for k, _r in inp.ration:            # v19 SUPPLY: an unfed army is news even where the store is already empty, so the store is written (and reports) with nothing taken
-                post.setdefault(k, now.get(k, 0))
-            larder_after[treasury] = post
-        if fed.consumed:
-            for k, n in fed.consumed:
-                post[k] = post.get(k, 0) - n
-            larder_after[treasury] = post
-            debited = True
+                larder_after.setdefault(treasury, {}).setdefault(k, (w.rungs[treasury].stores or {}).get(k, 0))
+        for k, n in fed.consumed:
+            for rid, there in larder:
+                if (take := min(n, there.get(k, 0))) > 0:
+                    after = larder_after.setdefault(rid, {})
+                    after[k], n, debited = after.get(k, (w.rungs[rid].stores or {}).get(k, 0)) - take, n - take, True
     sitting = world_q.besiegers(w)
     for p in (*sitting, *(q for _i, q in sorted(w.persons.items()) if world_q.marching(q) is not None)):
         act = p.under_way.act
