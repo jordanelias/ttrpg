@@ -45,7 +45,7 @@ from typing import Callable, Mapping, Optional
 
 from ...substrate import composition
 from ..data import goals as goals_data
-from ..data.days import season_days
+from ..data.days import LATER, NO, YES, season_days
 from ..data.fixtures import DEFAULT_FIXTURES, Fixtures
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import COVERT_KINDS, SEEN_PREDICATE, faction_prop_id
@@ -134,7 +134,7 @@ def run(name: str, seed: int, seasons: int, pick: Optional[Callable[[Development
     names one. `pick(sheet) -> indices` decides for the seated person (`person`, else the row's `seat`); `None` takes the
     shipped ranking whole. `ask(situation) -> int` is his pick of one of the questions asked of him (`development_space`'s, B34.16); `None` is the first.
     `tie(offer) -> Continuation` is whom the player takes up, between seasons, when their character has died
-    (`play_surface.carry_on`, ED-WR-0137); `None` takes the first offered. `hands` are the seat's own `follow` and `reply` (`asking_hands`). No one is asked after the last season. `host` is `SeasonDriver.season`'s own (`queries/inputs.py::PlayHost`). `on_build(w)` is called once with
+    (`play_surface.carry_on`, ED-WR-0137); `None` takes the first offered. `hands` are what the seat says for itself, by name (`own_hands`; `boot/chooser.py::dispatching_chooser` reads them): `answer` to whoever comes to them, `reply` to a question, `follow` with the next; one that is missing, or gives `None`, leaves it to their own judgement. No one is asked after the last season. `host` is `SeasonDriver.season`'s own (`queries/inputs.py::PlayHost`). `on_build(w)` is called once with
     the built world before any season: a client that prints beside `pick` (the command line's board) keeps it; it is handed the
     world itself and is a reader by agreement, as `pick` is.
 
@@ -157,12 +157,12 @@ def run(name: str, seed: int, seasons: int, pick: Optional[Callable[[Development
 
 def resume(snapshot: bytes, seasons: int, pick: Optional[Callable[[DevelopmentSheet], list]] = None, host=None,
            person: Optional[str] = None, tie: Optional[Callable[[tuple], object]] = None,
-           ask: Optional[Callable[[object], int]] = None, fixtures: Optional[Fixtures] = None) -> "dict | SnapshotRefused":
+           ask: Optional[Callable[[object], int]] = None, fixtures: Optional[Fixtures] = None, hands: Mapping[str, Callable] = {}) -> "dict | SnapshotRefused":
     """Continue a saved run for at most `seasons` more (`IS-B3-GO-03`): `state.world.decode` the `snapshot`, look the name it holds up in `SCENARIOS`, and play `run`'s loop
     (`_play`) from the decoded world, with no `build`. A snapshot `decode` refuses comes back as `decode`'s own `SnapshotRefused`; a snapshot whose name is not a key of
     `SCENARIOS` (a world no scenario built holds `None`) comes back as `SnapshotRefused("scenario", ...)`: by value, as `decode`'s refusals are, since the port loads saves.
     The seat is not saved: it is the row's `seat` of the decoded world, or `person`, the client's own choice (`run`'s; a row with no `seat` refuses a call with no `person`).
-    `tie` and `ask` are `run`'s, forwarded to `_play` as `run` forwards them (`None` for each, the default, is the first continuation and the first question).
+    `tie`, `ask` and `hands` are `run`'s, forwarded to `_play` as `run` forwards them (by default the first continuation, the first question and their own judgement).
     The returned dict is `run`'s; its `premise` is the acts the snapshot held, so the run's own are the others, and `seasons` counts those played since the resume.
     `fixtures` is forwarded to `decode`: the fixtures the saved world was built under, which the snapshot holds only as a digest. Left `None`, `DEFAULT_FIXTURES` (every
     hand-built row) is tried, then the fixtures of the realm the snapshot's `world_seed` builds (`life`: `build_realm(seed)`, uncapped), so a client need not know which
@@ -184,7 +184,7 @@ def resume(snapshot: bytes, seasons: int, pick: Optional[Callable[[DevelopmentSh
     if person is None and row.seat is None:
         raise Forbidden(f"scenario {name!r} has no default seat and no person was given", "harness/scenarios.py::resume",
                         needs="`person`: a `CreationRow.id` of the saved world", law="IS-B3-GO-03 -- the seat is not saved")
-    return _play(name, row, w, seasons, pick, host, person, tie, ask)
+    return _play(name, row, w, seasons, pick, host, person, tie, ask, hands)
 
 
 def _play(name: str, row: Scenario, w: World, seasons: int, pick, host, person: Optional[str], tie, ask, hands: Mapping[str, Callable] = {}) -> dict:
@@ -694,9 +694,9 @@ def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[
                     ended=None if pages is None else lambda act, events: [out(line) for line in pages().ended(act, events)])
 
 
-def asking_hands(pages: Callable[[], Pages], read: Callable[[str], str] = input, out: Callable[[str], None] = print) -> dict:
-    """THE PLAYER'S TWO HANDS IN A QUESTION AND ITS ANSWER (FIELDWORK; `boot/chooser.py::dispatching_chooser`): `follow`, what they ask next on what they have just heard, and `reply`, what they say to whoever asks
-    them. Each is put in words with its numbers, `more` shows the rest and a slip is asked again. A blank asks nothing more, or leaves the answer to their own judgement: what an unplayed person does."""
+def own_hands(pages: Callable[[], Pages], read: Optional[Callable[[str], str]] = None, out: Callable[[str], None] = print) -> dict:
+    """WHAT THE PLAYER SAYS FOR THEMSELVES OUTSIDE A TALK (`boot/chooser.py::dispatching_chooser`): `answer`, whether they see whoever has come to them (v17 M.D3), or go with an officer who has a warrant; `follow`, what
+    they ask next on what they have just heard, and `reply`, what they say to whoever asks them (FIELDWORK). Each is put in words with its numbers, `more` shows the rest and a slip is asked again. A blank asks nothing more, or leaves the answer to their own judgement: what an unplayed person does."""
     def one(show: Callable[[bool], list], prompt: str, options: tuple) -> Any:
         out("\n".join(show(False)))
         while True:
@@ -710,7 +710,16 @@ def asking_hands(pages: Callable[[], Pages], read: Callable[[str], str] = input,
             if not isinstance(chosen, str) and len(chosen) == 1:
                 return options[chosen[0]]
             out(chosen if isinstance(chosen, str) else "One at a time.")
-    return {"follow": lambda p, asked, heard, options: one(lambda every: pages().answered(p, asked, heard, options, every), "They ask next (a number; blank, no more; or more): ", options),
+
+    def answer(p, _v, act) -> Optional[str]:
+        for line in pages().caller(p.id, act):
+            out(line)
+        taken = act.verb == "arrest"
+        while (text := _typed(f"They say ({'yes, and go with them; no, and resist' if taken else 'yes; no; later, another day'}; blank, their own judgement): ", read).strip().casefold()) not in (YES, NO, "", *(() if taken else (LATER,))):
+            out(f"{text!r} is not an answer.")
+        return text or None
+    return {"answer": answer,
+            "follow": lambda p, asked, heard, options: one(lambda every: pages().answered(p, asked, heard, options, every), "They ask next (a number; blank, no more; or more): ", options),
             "reply": lambda p, act, options: one(lambda every: pages().asked_about(p, act, options, every), "They answer (a number; blank, their own judgement; or more): ", options)}
 
 
@@ -866,7 +875,7 @@ def main(argv=None) -> int:
         built.append(w)
         pick.pages = Pages(w, person_called(w, a.person) if a.person is not None else row.seat(w)) if playing else None
     try:
-        r = run(a.name, a.seed, a.seasons, pick=pick, person=a.person, on_build=on_build, tie=pick.tie, hands=asking_hands(lambda: pick.pages) if playing else {},
+        r = run(a.name, a.seed, a.seasons, pick=pick, person=a.person, on_build=on_build, tie=pick.tie, hands=own_hands(lambda: pick.pages) if playing else {},
                 host=(lambda pid: played_host(pid, pages=lambda: pick.pages)) if playing else None)      # and speaks for themselves in a sitting
     except NobodyCalled as e:
         raise SystemExit(str(e)) from None

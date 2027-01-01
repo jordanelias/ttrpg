@@ -1086,6 +1086,7 @@ class FollowUp(NamedTuple):
     who: str
     on: str
     press: bool = False
+    above: bool = False     # they stand above whoever asks, who may ask to see them and be refused
 
 
 def presses(p: Person, other: str, on: str, q: Any, fx: "Fixtures") -> bool:

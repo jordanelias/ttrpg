@@ -27,7 +27,7 @@ from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
 from ..queries.person_q import stands_for, BOND_STEM, DUTY_TAKEN, CAPABILITY_CLAIM, HELD_BY_PREDICATE, JOINED_KIND, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
-from ..queries.world_q import (HUNGER_KIND, settlement_at as town_of_rung, townspeople, SITE_WORN_PREDICATE, worn_news, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
+from ..queries.world_q import (neighbours, HUNGER_KIND, settlement_at as town_of_rung, townspeople, SITE_WORN_PREDICATE, worn_news, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, SITE_YIELD, endowment_for, training_for, works_plans
@@ -37,7 +37,7 @@ from ..data.rosters import (GOAL_DEEDS, NEWCOMER_PREFIX, SHRINE_KIND, HEAD_SEAT,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, province_rung_id, territory_rung_id, title_domain)
 from ..data.geography import area_of, geography, place_rungs, provinces, ruins, territories, town_of
 from ..data.pursuits import temperament_pursuits
-from ..loop.census import _individuate, _seat_home
+from ..loop.census import _individuate, _seat_home, seed_acquaintances
 from ..loop.effects import EFFECTS
 from ..loop.effects_information import _addressed
 from ..loop.money import opening_purses
@@ -848,14 +848,16 @@ HIGH_STATUS_FLOOR = "duchy"
 
 def acquaintance_pairs(w: World, seat_rows, authored: dict) -> list:
     """WHO KNOWS WHOM WHEN THE REALM STARTS (CR-81, `ED-IN-0318`): the sorted `(holder, known)` person-id pairs,
-    each directed, never a person with himself, from two sources and no other:
+    each directed, never a person with himself, from three sources and no other:
 
       (1) FACTION BELONGING -- every two members of one faction, membership read by `world_q.members` (the
           live `commit` to the faction's Proposition, §14.2's one route; `faction_holding` reads the same
           edge from the person's end);
       (2) HIGH STATUS -- every two holders of a high-status seat (`HIGH_STATUS_FLOOR`): an `offices.yaml`
           seat row (`seat_rows`, the rows this realm seated, through `authored`: row id -> Office id) whose
-          post is a title governing the floor's rung kind or a higher one, held at build (`_first_holder`).
+          post is a title governing the floor's rung kind or a higher one, held at build (`_first_holder`);
+      (3) NEIGHBOURS -- whoever lives in one town knows everybody of name who lives there (`world_q.neighbours`): before it, 112 of the cast's 236 town-mates
+          were strangers, and 22 of its 46 had nobody in their own town to call on. [ASSUMPTION; Jordan to correct]
 
     Chosen by data (the membership edge; a row's post and its title's rung kind), never by a name list.
     [ASSUMPTION; medium; Jordan to correct; revert: delete the build step] "know one another" is MUTUAL and
@@ -866,34 +868,8 @@ def acquaintance_pairs(w: World, seat_rows, authored: dict) -> list:
     high = sorted({h for row in seat_rows
                    if (dom := title_domain(row.get("post"))) is not None and RUNG_KINDS.index(dom) >= floor
                    and (h := _first_holder(w, authored.get(row["id"]))) is not None})
-    pairs = {(a, b) for g in groups + [high] for a in g for b in g if a != b}
+    pairs = {(a, b) for g in groups + [high] for a in g for b in g if a != b} | {(a, b) for a in w.persons for b in neighbours(w, a)}
     return sorted(pairs)
-
-
-def seed_acquaintances(w: World, pairs) -> list:
-    """WRITE EACH ACQUAINTANCE AS THE HOLDER'S OWN CLAIM (CR-81). For each `(holder, known)` pair the holder's
-    ledger takes a truthy `exists:Person` reading of the known person -- the first of `person_q.known_persons`'
-    three sources, the carrier CR-03's arm used (observed by `test_cr81_realm_acquaintances.py`):
-    no new carrier, no new Claim field, no roster of acquaintances (AX-2). Season 0, source `firsthand`, at
-    `confidence_default`. Returns the claim ids written, in pair order.
-    ⚠ A CLAIM AT `when` 0 RANKS LOWEST UNDER `state/ledgers.py::eviction_key` (`confidence * (when + 1)`), so
-    when a ledger reaches `ledger_cap` these are the first claims evicted, and `claim_decay_per_season` wears
-    them like any other. Written at build into empty ledgers, they evict nothing then.
-    [ASSUMPTION; medium; Jordan to correct; revert: delete the build step] the added claims evict no claim
-    the base keeps. ⚠ FALSE ONCE A LEDGER REACHES `ledger_cap`: a base claim ranking below an acquaintance
-    claim (a lower `confidence * (when + 1)`) is evicted while the acquaintance claim stays. At the shipped
-    `ledger_cap` (CR-82, `ED-IN-0319`) no realm ledger reaches the cap early (`tests/test_cr82_ledger_retention.py`).
-    The acquaintance claims fade like any build-time claim: this is the ledger's forgetting rule
-    (`state/ledgers.py`, S20/S34) and is not special-cased; a DURABLE acquaintance would need a carrier
-    eviction does not reach, which is not ruled and is not built here."""
-    kind = KNOWN_PERSON_CLAIM["predicate"]
-    conf = w.fixtures.get("confidence_default")
-    written = []
-    for who, other in pairs:
-        cid = f"c_acq_{who}_{other}"
-        w.persons[who].ledger.append(Claim(cid, who, other, kind, 1, 0, "firsthand", conf, "own"))
-        written.append(cid)
-    return written
 
 
 def goal_named_seats(w: World) -> dict:
