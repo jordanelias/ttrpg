@@ -6567,6 +6567,12 @@ def calls_on(w: World, verb: Optional[str], who: str, other: Optional[str]) -> O
     return there if not held_in_place(w, who) and admits_audience(w, who, there) else None
 
 
+def neighbours(w: World, pid: str) -> tuple:
+    """WHO LIVES IN THE TOWN `pid` LIVES IN, of name and not themselves, in id order: `()` for a crowd, or for somebody who lives in no town."""
+    town = None if w.persons[pid].is_cohort else settlement_at(w, home_of_one(w, pid))
+    return () if town is None else tuple(x for x in sorted(w.persons) if x != pid and not w.persons[x].is_cohort and settlement_at(w, home_of_one(w, x)) == town)
+
+
 def about_town(w: World, pid: str, heard: Iterable[str] = ()) -> tuple:
     """FIELDWORK: WHOM `pid` MAY CALL ON, GOING ROUND THE TOWN THEY ARE IN: each living person they know of (`heard`: or have just been told of) who is in it, nobody they believe stands above them (who is asked beforehand, or not at
     all), no crowd; in id order. In a town one sees who is about it."""

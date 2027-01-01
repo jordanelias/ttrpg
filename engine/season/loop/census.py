@@ -22,11 +22,12 @@ from ..data.matrix import Step
 from ..state.gate import waits_on_claim
 from ..data.rosters import NEWCOMER_PREFIX, HEAD_SEAT, REGENT_FOR, STAND_IN_PREFIX, is_stand_in
 from ..data.geography import place_names
+from ..data.requires import KNOWN_PERSON_CLAIM
 from ..state.gate import CLAIM, CONFERRAL, filled_by
 from ..state.ids import H, ROOT
 from ..queries import world_q
 from ..state.attribution import causing_act
-from ..state.carriers import Person, Rung, Tenure, generated_attributes
+from ..state.carriers import Claim, Person, Rung, Tenure, generated_attributes
 from ..state.containment import ancestry, descendants
 from ..state.gate import Token
 from ..state.ids import draw_factory
@@ -184,6 +185,33 @@ def _seat_home(w, seat: str, asked_at: Optional[str]) -> Optional[str]:
     return towns[0] if towns else ground
 
 
+def seed_acquaintances(w, pairs) -> list:
+    """WRITE EACH ACQUAINTANCE AS THE HOLDER'S OWN CLAIM (CR-81). For each `(holder, known)` pair the holder's
+    ledger takes a truthy `exists:Person` reading of the known person -- the first of `person_q.known_persons`'
+    three sources, the carrier CR-03's arm used (observed by `test_cr81_realm_acquaintances.py`):
+    no new carrier, no new Claim field, no roster of acquaintances (AX-2). The season it is written in (0 at build), source `firsthand`, at
+    `confidence_default`. Returns the claim ids written, in pair order.
+    Also of whoever comes to a town in play and of those who live there (`_individuate`).
+    ⚠ A CLAIM AT `when` 0 RANKS LOWEST UNDER `state/ledgers.py::eviction_key` (`confidence * (when + 1)`), so
+    when a ledger reaches `ledger_cap` these are the first claims evicted, and `claim_decay_per_season` wears
+    them like any other. Written at build into empty ledgers, they evict nothing then.
+    [ASSUMPTION; medium; Jordan to correct; revert: delete the build step] the added claims evict no claim
+    the base keeps. ⚠ FALSE ONCE A LEDGER REACHES `ledger_cap`: a base claim ranking below an acquaintance
+    claim (a lower `confidence * (when + 1)`) is evicted while the acquaintance claim stays. At the shipped
+    `ledger_cap` (CR-82, `ED-IN-0319`) no realm ledger reaches the cap early (`tests/test_cr82_ledger_retention.py`).
+    The acquaintance claims fade like any build-time claim: this is the ledger's forgetting rule
+    (`state/ledgers.py`, S20/S34) and is not special-cased; a DURABLE acquaintance would need a carrier
+    eviction does not reach, which is not ruled and is not built here."""
+    kind = KNOWN_PERSON_CLAIM["predicate"]
+    conf = w.fixtures.get("confidence_default")
+    written = []
+    for who, other in pairs:
+        cid = f"c_acq_{who}_{other}"
+        w.persons[who].ledger.append(Claim(cid, who, other, kind, 1, w.tick, "firsthand", conf, "own"))
+        written.append(cid)
+    return written
+
+
 def _individuate(w, pid: str, at: str, raiser: Optional[str] = None) -> None:
     # `born`: a person minted now is `age_at_build` old NOW (v9 IN-34); the bare default would be
     # `-age_at_build`, i.e. that old at tick 0, and so older by every season the realm has run.
@@ -204,3 +232,6 @@ def _individuate(w, pid: str, at: str, raiser: Optional[str] = None) -> None:
                                                             w.fixtures.get("generated_attribute_range")))
     w.rungs[pid] = Rung(pid, "person")
     w.add_tenure(Tenure(f"t_{pid}_in", pid, at, "contain", w.tick))
+    # They are somebody of the place: its people of name know them, and they know those (`world_q.neighbours`). [ASSUMPTION; Jordan to correct]
+    near = world_q.neighbours(w, pid)
+    seed_acquaintances(w, [*((pid, x) for x in near), *((x, pid) for x in near)])
