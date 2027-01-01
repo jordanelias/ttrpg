@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import io
 import re
 from types import SimpleNamespace
 
@@ -37,7 +38,7 @@ from ..decision import options as O
 from ..decision.choose import _writing_bands
 from ..harness import populated as POP
 from ..harness import probes as P
-from ..harness.play_surface import creation_lines, serve
+from ..harness.play_surface import creation_lines, person_called, serve
 from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..queries.person_q import CAPABILITY_CLAIM
 from ..queries.world_q import questions_for
@@ -105,7 +106,7 @@ def test_transcript_hash_equals_plain_run(seed, capsys):
     POP.run(1, seed, w=w)
     plain = w.content_hash()
     capsys.readouterr()
-    assert PS.main(["--seed", str(seed), "--person", SEATED, "--seasons", "1"]) == 0
+    assert PS.main(["--seed", str(seed), "--person", SEATED, "--seasons", "1", "--developer"]) == 0
     out = capsys.readouterr().out
     hashes = re.findall(r"content_hash\W+([0-9a-f]{32})", out)
     assert hashes, f"the transcript printed no content_hash:\n{out[-1500:]}"
@@ -361,7 +362,7 @@ def test_a_reached_victory_stops_the_transcript_for_every_seat(monkeypatch):
     checked = 0
     for pid in (alone, heir):
         lines: list = []
-        r = PS.transcript("life", 0, 2, pid, out=lines.append)
+        r = PS.transcript("life", 0, 2, pid, out=lines.append, developer=True)
         assert (r["seasons"], r["ending"], r["kind"]) == (1, "realm_ended", "drawn"), pid
         assert any("planted_end" in line for line in lines), lines[-6:]
         assert lines[-1] == "ENDING realm_ended drawn", lines[-1]
@@ -378,7 +379,7 @@ def test_an_ending_that_is_no_victory_is_recorded_and_plays_on(monkeypatch):
     monkeypatch.setattr(world_q, "endings_reached",
                         lambda w, season=None: [world_q.EndingReached("planted_end", False, (), (), ())] if w.tick > 0 else [])
     lines: list = []
-    r = PS.transcript("life", 0, 2, heir, out=lines.append)
+    r = PS.transcript("life", 0, 2, heir, out=lines.append, developer=True)
     assert (r["seasons"], r["ending"]) == (2, "unfinished"), (r["seasons"], r["ending"])
     assert r["recorded"] == ["planted_end"] and any("planted_end" in line for line in lines)
 
@@ -404,7 +405,7 @@ def test_a_killed_seat_continues_under_the_heir(monkeypatch):
         return row.ending(w, who, left)
     monkeypatch.setitem(SC.SCENARIOS, "life_dying", SC.Scenario(build=build_realm, seat=None, ending=ending, kinds=row.kinds))
     lines: list = []
-    r = PS.transcript("life_dying", 0, 2, pid, out=lines.append)
+    r = PS.transcript("life_dying", 0, 2, pid, out=lines.append, developer=True)
     assert done == [pid] and pid not in r["world"].persons
     assert r["passed"] == (pid, heir) and r["seat"] == heir and r["seasons"] == 2, (r["passed"], r["seasons"])
     assert any(line.startswith("-- re-seated") and pid in line and heir in line for line in lines), lines[-8:]
@@ -427,7 +428,7 @@ def test_the_transcript_stops_on_an_ending_and_prints_its_kind(monkeypatch):
     held_sizes: list = []                                  # his ledger's size at each deliberation, read where the printer is called
     real = PS.deliberation_lines
     monkeypatch.setattr(PS, "deliberation_lines", lambda w, sheet, verbs=None: (held_sizes.append(len(w.persons[sheet.person_id].ledger)), real(w, sheet, verbs))[1])
-    r = PS.transcript("planted", 0, 3, SEATED, out=lines.append)
+    r = PS.transcript("planted", 0, 3, SEATED, out=lines.append, developer=True)
     assert (r["seasons"], r["ending"], r["kind"]) == (1, "planted_won", "won"), (r["seasons"], r["ending"], r["kind"])
     assert [x for x in lines if x.startswith("ENDING")] == ["ENDING planted_won won"] and lines[-1] == "ENDING planted_won won", lines[-4:]
     assert lines.index(f"content_hash {r['hash']}") < len(lines) - 1
@@ -857,8 +858,9 @@ def test_the_first_page_is_answers_then_folds_and_holds_every_row_once(seat_run)
 
 def test_only_people_who_can_act_are_listed_to_play():
     w = build_realm(0)
-    listed = {line.split()[0] for line in creation_lines(w)}
-    assert listed == {p.id for p in w.persons.values() if not p.is_cohort}
+    lines = creation_lines(w)
+    listed = {person_called(w, line.partition(":")[0]) for line in lines}                 # the list names people, and a name printed there is one a player can be seated by
+    assert listed == {p.id for p in w.persons.values() if not p.is_cohort} and len(lines) == len(listed)
     assert listed and len(listed) < len(w.persons)
 
 
@@ -1000,3 +1002,196 @@ def test_the_pipe_offers_a_dead_players_friend_first_and_plays_whoever_is_taken(
     after = said[said.index(died) + 1:]
     assert any(m.get("sheet", {}) and m.get("stretch", {}).get("season") == 1 for m in after) and said[-1].get("end"), said[-1].keys()
     assert "refused" in play(lambda offer: "p_nobody")[-1]
+
+
+# -- the page in words ------------------------------------------------------------------------------------------------------------------------------------
+# GAME-STATE, lane season_loop: one season of the valley and two stretches of the realm are played from the seat, and the page is read as a player has it.
+
+#: What no line for a player may hold: an id, a dotted or colon-joined code, `predicate = value`, a Python value, or a score.
+CODE = re.compile(r"[A-Za-z0-9]_[A-Za-z0-9]|[0-9a-f]{12,}|\b[a-z]+:[a-z0-9]|\b[a-z]+\.[a-z]+\b|=|[{}]|\b(?:True|False|None)\b|\d\.\d")
+
+
+@pytest.mark.stretches(2)
+@pytest.mark.parametrize("name, person", [("valley", None), ("life", "Edeyja")])
+def test_what_a_player_reads_holds_no_code_and_leaves_the_run_as_it_was(name, person):
+    """Each stop's page is short, every word for more is answered, no line holds an id, a code or a score, and the world played under the pages is the plain run's. CONTROL: the instrument's own
+    lines of the same stop do hold them, so the pattern can see one."""
+    from ..harness import play_surface as PS, scenarios as SC
+    made, pages, raw = [], [], []
+
+    def pick(sheet):
+        page = made[0].open(sheet)
+        pages.append(page)
+        raw.extend(PS.deliberation_lines(made[0].w, sheet))
+        taken = list(PS.take_ranked(sheet))
+        pages.append([line for word in PS.PAGE_MORE for line in made[0].ask(word)] + made[0].chose(taken))
+        assert len(page) <= 13 and "They may:" in page, page
+        assert made[0].ask("nonsense") is None
+        return taken
+    r = SC.run(name, 0, 1, pick=pick, person=person, on_build=lambda w: made.append(PS.Pages(w)))
+    pages.append(made[0].close(r["seat"], r["ending"], r["kind"]))
+    lines = [line for page in pages for line in page]
+    assert r["seat_deliberations"] >= 1 and len(lines) > 40
+    assert not [x for x in lines if CODE.search(x)]
+    assert any(CODE.search(x) for x in raw)
+    assert r["hash"] == SC.run(name, 0, 1, person=person)["hash"]
+
+
+def test_a_mistyped_choice_asks_again_and_ends_nothing(monkeypatch, capsys):
+    """`--play`: a word, a number the page does not hold and a number twice are each said to be no choice and asked again; the season plays to its end."""
+    from ..harness import scenarios as SC
+    monkeypatch.setattr("sys.stdin", io.StringIO("abc\n99999\n-1\n0 0\nself\n0\nnone\n" + "\n" * 40))
+    assert SC.main(["valley", "--play"]) == 0
+    said = capsys.readouterr().out
+    assert said.count("is not a choice.") == 2 and "There is no choice 99999." in said and "Each choice can be named once." in said
+    assert "They let the days go by." in said and said.rstrip().endswith("The seasons asked for have been played.")
+
+
+@pytest.mark.stretches(2)
+def test_a_death_is_read_in_words_and_another_taken_up_by_name(monkeypatch, capsys):
+    """The seat dies after a season of the valley: the player is told so, offered the living by name, asked again after a slip, and reads the other's page, where what they knew is remembered
+    and not heard. No line holds a code."""
+    from ..data.matrix import Step, WriteClass
+    from ..harness import scenarios as SC
+    from ..loop.driver import mint_token
+    from ..loop.matter import _die
+    row = SC.SCENARIOS["valley"]
+
+    def ending(w, who, left):
+        if w.tick == 1 and "p_steward" in w.persons:
+            w.step, w._emitted_by_write = Step.MATTER, []
+            _die(w, mint_token(w, WriteClass.MATTER), "p_steward")
+        return "time" if left <= 0 else None
+    real = SC.carry_on
+
+    def carry_on(w, overrides, pid, last, take, **more):
+        ending(w, pid, 1)                                  # dead before the seat is looked at between the seasons
+        return real(w, overrides, pid, last, take, **more)
+    monkeypatch.setattr(SC, "carry_on", carry_on)
+    monkeypatch.setitem(SC.SCENARIOS, "valley", SC.Scenario(build=row.build, seat=row.seat, ending=ending, kinds=row.kinds))
+    replies = iter(["none"] * 4 + ["nobody", "0 1", "0"])
+    monkeypatch.setattr("builtins.input", lambda prompt="": print(prompt) or next(replies, ""))
+    assert SC.main(["valley", "--play", "--seasons", "2"]) == 0
+    said = capsys.readouterr().out
+    after = said.partition("Their character is dead.")[2]
+    assert "   [0] the " in after and "'nobody' is not a choice." in after and "One must be chosen." in after
+    assert "The steward is dead. The world goes on, and is played now as the " in after and "They remember: " in after
+    assert not [x for x in said.splitlines() if CODE.search(x)]
+
+
+def test_a_page_names_nothing_the_reader_could_not():
+    """A paper is named by what it says only to one who has read it, and a tie by its two ends only to one whose tie it is. CONTROL: the telling that knows everything names both."""
+    from types import SimpleNamespace as NS
+    from ..harness import scenarios as SC
+    from ..harness.act_render import Words
+    from ..harness.chronicle import telling
+    w = SC.inquiry_world(0)
+    sheet, reader = f"rec:{SC.FORGE_ID}", w.persons[SC.INVESTIGATOR_SEAT]
+    tie = next(t for t in w.tenures if t.kind == "hold" and t.subject == "p_bench_a").id
+    told, shown = Words(w, telling(), {}), Words(w, telling(), {}, reader)
+    assert shown.name(sheet) == "a paper" != told.name(sheet)
+    assert shown.name(tie) == "something" != told.name(tie)
+    has_read = NS(id=reader.id, tenures=reader.tenures, ledger=[*reader.ledger, NS(subject=sheet, predicate="content:faction_sheet", value=tuple(w.records[sheet].subject_matter.items()))])
+    as_read = told.name(sheet)
+    assert Words(w, telling(), {}, has_read).name(sheet) == as_read
+    del w.records[sheet]                                   # burned unseen: to them it is the paper they read
+    assert Words(w, telling(), {}, has_read).name(sheet) == as_read
+
+
+def test_a_deed_names_nobody_for_what_they_may_not_have_done_or_suffered():
+    """WITNESS claims a deed of its doer as well as of whom it was done to. A page says which only where the reader's own claims do: `touched`, a sighting, a death they know of."""
+    from types import SimpleNamespace as NS
+    from ..harness import scenarios as SC
+    from ..harness.act_render import Words
+    from ..harness.chronicle import telling
+    w = SC.inquiry_world(0)
+    a, b = "p_bench_a", "p_bench_b"
+    claim = lambda who, kind, value=True, lap=3: Claim(f"c_{who}_{kind}_{lap}", "p_holder", who, kind, value, 1, "firsthand", 100, "own", lap)
+    words = lambda *ledger: Words(w, telling(), {}, NS(id="p_holder", tenures=[], ledger=list(ledger)))
+    A, B = words().name(a), words().name(b)
+    both = words(claim(a, "person.died"), claim(b, "person.died"))           # one killed the other, and the two claims do not say which
+    assert "died" not in both.claim(a, "person.died", True) and A in both.claim(a, "person.died", True)
+    assert words(claim(a, "person.died")).claim(a, "person.died", True) == f"{A} died"
+    assert words(claim(a, "person.died"), claim(b, "person.died"), claim(b, "exists:Person", 0)).claim(b, "person.died", True) == f"{B} died"
+    said = words()
+    assert said.claim(a, "challenge.issued", True, touched=b) == f"{A} challenged {B}"
+    assert said.claim(a, "bond.refused", True, touched=b) == f"{A} turned away {B}'s friendship"       # its doer is the one asked
+    assert said.claim(b, "requisition.taken", True, touched=b) == f"goods were taken from {B}"
+    assert said.claim(a, "arrest.made", True) != f"{A} was arrested"
+    assert "not held" in said.claim(f"rec:{SC.FORGE_ID}", f"held_by:{a}", False)
+
+
+def test_ones_own_blow_is_told_as_ones_own():
+    """The claim of their own deed that is about themselves tells it the right way round. CONTROL: a blow they took in their own fight is told as one they took."""
+    from ..harness import play_surface as PS, scenarios as SC
+    from ..state.carriers import Event
+    for struck, line in (("p_bench_b", "They wounded the bench b."), ("p_bench_a", "The bench b wounded them.")):
+        w = SC.inquiry_world(0)
+        page, me = PS.Pages(w), w.persons["p_bench_a"]
+        w.acts.append(Act(id="blow", actor=me.id, verb="fight", payload={"subject": "p_bench_b"}))
+        w.log.append(Event("ev_blow", "body.changed", [P.apparatus_receipt(w, struck, "set", "Person")], ["blow"], w.tick))
+        me.ledger.append(Claim("c_blow", me.id, me.id, "body.changed", True, w.tick, "firsthand", 100, "own", 1, doer=me.id))
+        w.log.append(Event("ev_dep", PS.DEPOSITED, [P.apparatus_receipt(w, "c_blow", "append", "Claim")], ["ev_blow"], w.tick))
+        page.words = page.words_for(me)
+        assert line in page.news(me), page.news(me)
+
+
+def test_news_of_the_reader_says_they_and_what_says_little_waits_for_more():
+    """Their name reads as `they`, `them`, `their` in news told to them and nobody else's does; a line that leaves out who or what is no line of the page's few."""
+    from ..harness import play_surface as PS
+    say = lambda text: PS.as_they(text, "the steward")
+    assert say("the steward was dismissed from a post") == "they were dismissed from a post"
+    assert say("the miller would not answer the steward's questions") == "the miller would not answer their questions"
+    assert say("Bo says that the steward has a new standing") == "Bo says that they have a new standing"
+    assert say("the miller challenged the steward") == "the miller challenged them"
+    assert say("the fight between Bo and the steward was stopped") == "the fight between Bo and them was stopped"
+    assert say("Bo and the steward became friends") == "they and Bo became friends"
+    w = build_realm(0)
+    page, me, other = PS.Pages(w), w.persons[SEATED], next(p for p in w.persons.values() if p.id != SEATED and not p.is_cohort)
+    page.words, page.pid = page.words_for(me), SEATED
+    name, town = page.words.name(other.id), next(r.id for r in w.rungs.values() if r.kind == "settlement")
+    heard = lambda n, subject, kind, value=True, source="firsthand", **more: me.ledger.append(Claim(f"c_new{n}", SEATED, subject, kind, value, 3, source, 100, "own", 1, **more))
+    heard(0, other.id, "proposition.uttered")                                        # says too little for the page
+    heard(1, SEATED, "arrest.made")                                                  # says little, and it happened to them
+    heard(2, town, "stores:grain", 5, doer=SEATED)                                   # what they went and found
+    heard(3, SEATED, "warrant.issued", source="told_by", chain=(other.id,))          # what they are told of themselves, and did not know
+    heard(4, town, f"held_by:{SEATED}")                                              # how things stand with them
+    page.fresh = page.news(me)
+    shown = {"There was an arrest, and they were in it.", f"{name} says that a warrant went out that had to do with them.",
+             f"{page.words.name(town)[:1].upper() + page.words.name(town)[1:]} has 5 measures of grain in store."}
+    assert set(page.shown_news(9)) == shown, page.fresh
+    assert set(page.fresh) - shown == {f"{name} proclaimed something."}
+
+
+def test_a_sitting_is_argued_in_words_and_every_move_of_it_has_its_own(monkeypatch):
+    """The played speaker reads what is in issue, how the room leans and what they may say, with no code; `more` shows the rest; a slip is asked again; a number says what it reads as, and a blank what
+    they think best. Every move, ground and issue the rosters hold has its words."""
+    from ..data.rosters import GROUNDS, ISSUE_RUNGS, PROCEEDING_MOVES
+    from ..harness import governance_spine as G, scenarios as SC
+    from ..harness.chronicle import telling
+    from .test_sc_hearing_sitting import _sit
+    rows = set(telling().sitting)
+    assert {*PROCEEDING_MOVES, *(f"ground.{g}" for g in GROUNDS), *(f"issue.{i}" for i in ISSUE_RUNGS)} <= rows
+    made, lines, seen, real = [], [], [], G.build_hearing
+    monkeypatch.setattr(G, "build_hearing", lambda *a: (made.append(SC.Pages(w := real(*a))), w)[1])
+    replies = iter(["more", "zz", "1 2", "14"])
+    host = SC.played_host(G.ACCUSER, read=lambda prompt: next(replies, ""), out=lines.append, pages=lambda: made[0])
+    _sit(2, decide=lambda v: (seen.append((v, c := host.deciders["social_contest.proceeding"](v))), c)[1])
+    assert len(seen) == 2 and "In issue: what happened. Turns left to them: 2." in lines and lines.count("They may:") == 2
+    assert "'zz' is not a choice." in lines and "One thing is said at a time." in lines
+    first, second = seen
+    assert first[1].move == first[0].options[14].move == "present" and any(x.startswith("   [14] bring out ") for x in lines)
+    assert second[0].board and any(x.startswith("Brought out so far: ") for x in lines)
+    best = max(second[0].options, key=lambda o: o.ev)
+    assert (second[1].move, second[1].ground, second[1].item) == (best.move, best.ground, best.item)
+    # a talk that is no court has no rung in issue but the matter itself, and a point beaten down is no longer said to stand
+    page = made[0].sitting(dataclasses.replace(second[0], issue=G.CHARGE, live_theirs=(0, "authority", None, 0.0)))
+    assert any(x.startswith("In issue: the aim ") for x in page) and not any(x.startswith("Unanswered") for x in page)
+    assert not [x for x in (*lines, *page) if CODE.search(x) or "court" in x]
+
+
+def test_every_ending_a_scenario_can_reach_has_its_words():
+    from ..harness import scenarios as SC
+    from ..harness.chronicle import telling
+    ends = {name for row in SC.SCENARIOS.values() for name in row.kinds} | set(SC.ENDING_KINDS)
+    assert ends == set(telling().endings)

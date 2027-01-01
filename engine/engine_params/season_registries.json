@@ -13723,6 +13723,16 @@
           "feeds": "the ending",
           "then": "the ending may be reached, if as long has passed since any town or oath changed hands"
         },
+        "war_standing": {
+          "level": "war",
+          "measures": "seasons since a war now being fought was declared",
+          "lines": {
+            "weary": 2
+          },
+          "side": "up",
+          "feeds": "war",
+          "then": "either head has cause to seek terms"
+        },
         "towns_held": {
           "level": "house",
           "measures": "towns held",
@@ -13766,6 +13776,16 @@
           "side": "down",
           "feeds": "hunger",
           "then": "after bad weather, the harvest counts as failed"
+        },
+        "food_within_reach": {
+          "level": "town",
+          "measures": "seasons of grown food in the stores it may draw on, its own among them, for all who draw on them",
+          "lines": {
+            "a_year": 4
+          },
+          "side": "down",
+          "feeds": "hunger",
+          "then": "below the line, no births at the harvest"
         },
         "people": {
           "level": "town",
@@ -13827,6 +13847,16 @@
           "feeds": "governance",
           "then": "the superior is asked whether to dismiss them"
         },
+        "oath_age": {
+          "level": "person",
+          "measures": "seasons an oath of service has run since it was given or renewed; one given on probation starts halfway, one renewed early stands below 0",
+          "lines": {
+            "lapses": 4
+          },
+          "side": "up",
+          "feeds": "governance",
+          "then": "the oath lapses"
+        },
         "health": {
           "level": "person",
           "measures": "health, 0 to 1000",
@@ -13866,6 +13896,46 @@
           "side": "up",
           "feeds": "governance",
           "then": "above the line, they may act against that officer; against the head of their side, above the second"
+        },
+        "bodily_wrong": {
+          "level": "person",
+          "measures": "the worst single unanswered death or wound anyone did to them or their kin, as it was done",
+          "lines": {
+            "serious": 1.5
+          },
+          "side": "up",
+          "feeds": "governance",
+          "then": "they may call that person out to fight to blood, and the other's rank alone no longer lets it be laughed off"
+        },
+        "hatred": {
+          "level": "person",
+          "measures": "how far they are set against the person they are most set against, 0 to -1",
+          "lines": {
+            "may_kill": -0.16
+          },
+          "side": "down",
+          "feeds": "",
+          "then": "with a reason as well, they may try to kill them, and after a serious wrong may call them out to fight to the death"
+        },
+        "ill_will": {
+          "level": "person",
+          "measures": "the regard of a side's head for the other head they regard least, where it is below nothing",
+          "lines": {
+            "ground_to_march": -5.0
+          },
+          "side": "down",
+          "feeds": "war",
+          "then": "below the line, it is a ground to march; the same line lets anyone who may muster march on a foreign holder of a place, which is not read here"
+        },
+        "age": {
+          "level": "person",
+          "measures": "years of age",
+          "lines": {
+            "of_age": 16
+          },
+          "side": "up",
+          "feeds": "succession",
+          "then": "a regent sitting for them no longer stops them claiming a post"
         },
         "standing": {
           "level": "person",
@@ -16799,7 +16869,7 @@
             "Proposition.exists",
             "Tenure.since"
           ],
-          "writes_note": "v19 WAR AND PEACE: THE FIRST TIME IT IS A DEMAND (`demand.made`: a `DEMAND` Proposition, no `commit`); A SEASON ON, UNMET, A WAR (`world_q.war_stage`). ONE MINT, ONE WRITE: `_eff_declare` mints the WAR Proposition through `_eff_utter`'s one mint (`_mint_utterance`; mood `WAR`, `world_q.WAR_MOOD`, subject the seat's faction's creed, value the target) and opens the DECLARER'S OWN `commit` to it in the same write (`_commit_edge`, `commit`'s edge), so a war is never 'of one' (FA-G03). The maker's `hold` opens beside it and is not a declared pair (`utter`'s convention). `world_q.at_war` is a Query over the live commits of a Proposition a `declare` made.",
+          "writes_note": "v19 WAR AND PEACE: THE FIRST TIME IT IS A DEMAND (`demand.made`: a `DEMAND` Proposition, no `commit`); ONCE IT HAS STOOD UNMET AND A LAST STRAW FALLS, A WAR (`world_q.war_stage`). ONE MINT, ONE WRITE: `_eff_declare` mints the WAR Proposition through `_eff_utter`'s one mint (`_mint_utterance`; mood `WAR`, `world_q.WAR_MOOD`, subject the seat's faction's creed, value the target) and opens the DECLARER'S OWN `commit` to it in the same write (`_commit_edge`, `commit`'s edge), so a war is never 'of one' (FA-G03). The maker's `hold` opens beside it and is not a declared pair (`utter`'s convention). `world_q.at_war` is a Query over the live commits of a Proposition a `declare` made.",
           "emits": [
             "war.declared",
             "demand.made"
