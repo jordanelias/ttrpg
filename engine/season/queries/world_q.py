@@ -11244,7 +11244,7 @@ def fills_an_empty_post(w: World, a: Act) -> bool:
     seat = (a.payload.get("office") or a.payload.get("subject")) if a.verb == "confer" and isinstance(a.payload, dict) else None
     if not isinstance(seat, str) or seat not in w.offices or across_chains(w, a.via, seat):
         return False
-    return not held_by_name(w, seat) or hold_force(w, seat).subject == a.actor
+    return all(t.subject == a.actor or is_stand_in(t.subject) for t in edges_to(w, "hold", seat) if t.live)
 
 
 def motion_carried(w: World, seat: str) -> bool:
