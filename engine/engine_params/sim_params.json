@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 643,
-    "uncited": 521,
+    "total": 644,
+    "uncited": 522,
     "of_which_assumption_grade": 7
   },
-  "count": 643,
+  "count": 644,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 77,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 337,
+    "engine.season.settings": 338,
     "engine.season.realm": 11
   },
   "params": [
@@ -6746,6 +6746,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-2424`, swept 1 (no second question of the same person) / 3 / 6 (SHIPPED) / 12",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.press_weighs",
+      "name": "press_weighs",
+      "value": 1.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2425`, swept 0 (pressing changes nobody's answer, the control) / 1 (SHIPPED) / 3",
       "citation": null,
       "citation_grade": null
     },
