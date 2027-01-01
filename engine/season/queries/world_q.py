@@ -58,7 +58,7 @@ from ..data.rosters import (is_stand_in, FAITH_CREEDS, cohort_sides, MATERIALS, 
     task_share, NEWCOMER_PREFIX,
 )
 from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` folds
-from .clock import ClockEvent, clock_fold  # B21d.02: the one fold, and an Event as it reads one
+from .clock import NOBODYS, ClockEvent, clock_fold  # B21d.02: the one fold, and an Event as it reads one
 from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determination's kind, `determine`'s disposal
 from ..data.rosters import APPROACH_LAPSED, FABRIC_NEWS, is_season_count
 from ..data.rosters import CHALLENGER_KEY           # PREMISE-CHECK: a dead challenger's call-out is closed
@@ -7833,32 +7833,77 @@ def _faction_at(w: World, pid: str, tick: int, factions) -> Optional[str]:
 
 def clock_events(w: World, events) -> list:
     """`events` (Events of `w.log`) AS A CLOCK READS THEM: one `queries/clock.py::ClockEvent` per Event an act caused (`causing_act`), in their order; an Event no act
-    caused is left out -- nobody did it, so it moves no clock (CR-89's falsifier). `actor_faction` is the faction of the causing act's actor at the Event's tick
-    (`_faction_at`); `against` is every faction the Event acted ON, read off `Event.changes` (the channel naming what it touched, `anchor_of`'s tier 2): for a changed
-    Tenure, its object where that is a faction Proposition (a commitment made or ended on a creed), else its subject's faction at the tick where the subject is not the
-    actor (the holder of a hold the Event closed, a man arrested); for a changed Person other than the actor, his faction at the tick
-    [ASSUMPTION; medium; Jordan to correct: the reading of `against` -- `rosters.yaml: tables.clocks`' note]. Read-only."""
+    caused is left out -- nobody did it, so it moves no clock (CR-89's falsifier). `actor_faction` is the side the causing act's actor was on at the Event's tick
+    (`_sides`); `against` is every side the Event acted ON, `NOBODYS` for a person of none, read off `Event.changes` (the channel naming what it touched, `anchor_of`'s tier 2)
+    and, for an answer to a paper, off whoever made the paper:
+      * a changed commitment on a creed, or on the Church's tithe: that faction -- but a pledge renewed by one already pledged acts on nobody;
+      * any other changed Tenure of somebody not the actor (a man arrested or sentenced, a post taken or given): his side -- but a post of his own side given him acts on nobody;
+      * a changed Person other than the actor: his side;
+      * an order obeyed or defied, a tithe refused, a plea granted: the side of whoever gave the order, asked the tithe or brought the plea. An offer turned down acts on nobody.
+    [ASSUMPTION; medium; Jordan to correct: each of these readings]. Read-only."""
     TRACE.query("clock_events", "resolver")
     factions = faction_props(w)
     tenure = {t.id: t for t in w.tenures}
+    side, place = _sides(w, factions, tenure), {e.id: i for i, e in enumerate(w.log)}
     out = []
     for e in events:
         a = causing_act(w, e)
         if a is None:
             continue
-        t, against = e.emitted_at, set()
-        for c in e.changes:
-            edge = tenure.get(c.subject)
-            if edge is not None:
-                if edge.object in factions:
-                    against.add(edge.object)
-                elif edge.subject != a.actor:
-                    against.add(_faction_at(w, edge.subject, t, factions))
-            elif c.subject != a.actor and c.subject in w.persons:
-                against.add(_faction_at(w, c.subject, t, factions))
-        against.discard(None)
-        out.append(ClockEvent(e.id, t, e.kind, _faction_at(w, a.actor, t, factions), frozenset(against)))
+        at, against = place[e.id], set()
+        edges = [tenure[c.subject] for c in e.changes if c.subject in tenure]
+        for edge in edges:
+            creed = church_faction() if edge.object == TITHE_PROP else edge.object
+            if edge.kind == "commit" and creed in factions:
+                if not any(x is not edge and (x.subject, x.object) == (edge.subject, edge.object) for x in edges):      # the old pledge closed and the new one opened: a renewal
+                    against.add(creed)
+            elif edge.subject != a.actor:
+                theirs = side(edge.subject, at)
+                if not (e.kind == "tenure.opened" and seat_faction(w, edge.object) == theirs):
+                    against.add(theirs or NOBODYS)
+        against |= {side(c.subject, at) or NOBODYS for c in e.changes if c.subject != a.actor and c.subject in w.persons}
+        maker = _asked_by(w, a, e.kind)
+        if maker is not None and maker != a.actor:
+            against.add(side(maker, at) or NOBODYS)
+        out.append(ClockEvent(e.id, e.emitted_at, e.kind, side(a.actor, at), frozenset(against)))
     return out
+
+
+def _sides(w: World, factions, tenure: dict) -> Callable:
+    """`side(pid, at)`: WHOSE PERSON `pid` WAS WHEN THE EVENT AT PLACE `at` IN THE LOG WAS DONE: the faction pledged to, or, for one pledged to none or several, that of the one faction whose posts they held
+    (a parish priest is the Church's); `None` otherwise. By the log's order and not the season alone: one who loses a post on the first day and joins another house on the nineteenth lost it as who they were."""
+    opened, closed = {}, {}
+    for i, e in w.log.of_kinds(("commitment.made", "commitment.ended", "tenure.opened", "tenure.closed", "tenure.revoked")):
+        for c in e.changes:
+            t = tenure.get(c.subject)
+            if t is not None and t.since == e.emitted_at and t.id not in opened:
+                opened[t.id] = i
+            elif t is not None and t.until == e.emitted_at:
+                closed.setdefault(t.id, i)
+    seasons = [e.emitted_at for e in w.log]
+
+    def stood(t, at: int) -> bool:
+        tick = seasons[at]
+        return (t.since < tick or t.since == tick and opened.get(t.id, -1) < at) and (t.until is None or tick < t.until or t.until == tick and closed.get(t.id, -1) >= at)
+
+    def side(pid: str, at: int) -> Optional[str]:
+        if pid not in w.persons:
+            return None
+        mine = [t for t in w.persons[pid].tenures if t.kind in ("commit", "hold") and stood(t, at)]
+        for of in ({t.object for t in mine if t.kind == "commit" and t.object in factions}, {seat_faction(w, t.object) for t in mine if t.kind == "hold"} - {None}):
+            if len(of) == 1:
+                return next(iter(of))
+        return None
+    return side
+
+
+def _asked_by(w: World, a: Act, kind: str) -> Optional[str]:
+    """WHO MADE THE PAPER `a` ANSWERED, where the answer says how far they are heeded: an order's giver, the asker of a tithe refused, whoever brought a plea that was granted; else `None`."""
+    said = a.payload if isinstance(a.payload, dict) else {}
+    rid = said.get("plea") if kind == PLEA_GRANTED else said.get("subject") if kind in (COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, TERMS_DECLINED) else None
+    if rid not in w.records or kind == TERMS_DECLINED and w.records[rid].subject_matter.get(FORM_KEY) != TITHE_FORM:
+        return None
+    return issuer_of(w, rid)
 
 
 def clock(w: World, name: str, tick: Optional[int] = None) -> float:
