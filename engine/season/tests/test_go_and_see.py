@@ -1,10 +1,13 @@
 """ORDERS THAT MOVE PEOPLE: a lord who holds a complaint sends one of his own to ask about it, and has word back. game-state. Lane: season_loop."""
 from __future__ import annotations
 
+from dataclasses import replace
+
 from ..boot.realm import build_realm
 from ..data.days import REPLY, WROTE
 from ..data.matrix import WriteClass
 from ..decision import opening_set
+from ..decision.choose import occasion_of
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q
 from ..state.carriers import Act, Claim, View
@@ -87,9 +90,20 @@ def test_one_is_sent_asks_and_sends_word():
     assert (form(LORD), form(KING)) == (REPLY, WROTE), "it answers an order, and is none of the five he may write"
     assert words and {c.operands["said"].predicate for c in words} == {"duty.declined"}, "he tells what he found there, not what he knew before"
     assert not world_q.deed_seen(w, man, rec)
-    write = lambda key, to: _run(w, d, Act(id=key, actor=man, verb="tell", payload={**words[0].operands, "to": to}, form="wrote", sent_to=to))
-    assert write("t0", KING) == ["tell.refused"], "CONTROL: he writes of it to nobody else"
-    assert any("news.told" in write(f"t{n}", LORD) for n in range(1, 12)), "a telling is drawn: he writes until it is taken in"
+    q = world_q.questions_for(w, sent)[0]
+    hit = lambda c: occasion_of(sent, c, q, w.fixtures)
+    assert hit(words[0])[1] == "report" and hit(replace(words[0], operands={**words[0].operands, "to": KING})) is None, "the chooser weighs it as the word he owes, and to nobody else"
+    write = lambda key, to, **with_: _run(w, d, Act(id=key, actor=man, verb="tell", payload={**words[0].operands, "to": to, **with_}, form="wrote", sent_to=to))
+    assert write("t0", KING) == ["tell.refused"] == write("t00", LORD, word=None), "CONTROL: he writes of it to nobody else, and no gossip to her"
+    _run(w, d, Act(id="g1", actor=man, verb="tell", payload={**words[0].operands, "word": None}))
+    assert not world_q.deed_seen(w, man, rec), "CONTROL: a telling that answers no order is no word of it"
+    for n in range(1, 12):
+        got = write(f"t{n}", LORD)
+        assert world_q.deed_seen(w, man, rec), "sent, whether or not it was taken in: that is not silence"
+        if "news.told" in got:
+            break
+        assert world_q.sent_to_see(w, sent), "he has heard that it was not, and owes it still"
+    assert "news.told" in got
     assert world_q.deed_seen(w, man, rec) and world_q.sent_to_see(w, sent) == ()
     assert [c.chain for c in lord.ledger if c.subject == accused and c.predicate == "duty.declined"] == [(accused, man)], "she has it from him, and knows from whom he had it"
     assert world_q.sees_due(w, lord) == (), "word has come: nobody else is sent over the same complaint"

@@ -42,7 +42,7 @@ from ..data.requires import (
     NEED_PREDICATE, SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
-    STAND_IN_MOVES, is_stand_in, COHORT_PREFIX, AUTHORITY_BY_FACTION, CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT, NEWCOMER_PREFIX, PERSON_DEMANDED, FACTION_BY_PROP, require_member, CUSTODY_VERBS,
+    STAND_IN_MOVES, is_stand_in, COHORT_PREFIX, AUTHORITY_BY_FACTION, CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, WORD_KEY, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT, NEWCOMER_PREFIX, PERSON_DEMANDED, FACTION_BY_PROP, require_member, CUSTODY_VERBS,
 )
 from ..data.verbs import (
     PARTY_CLASS, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, PAPER_SOURCED, PAPER_KINDS, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, OFFER_NEEDS_BY_VERB, LIE_VERBS, MATTER_CLASS,
@@ -371,7 +371,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     holds = {(man, seat): town for man, town, seat in (stamp.split(ERRAND_SEP) for stamp, name in q.occasions if name == "hold_at")}
     drills = {(man, seat): town for man, town, seat in (stamp.split(ERRAND_SEP) for stamp, name in q.occasions if name == "drill_at")}
     sees = {(man, seat): (town, about) for man, town, about, seat in (stamp.split(ERRAND_SEP) for stamp, name in q.occasions if name == "see_at")}
-    words = {(x, giver): found for x, giver, found in q.words}      # GO AND SEE: whom he owes word of whom, and what he has found
+    words = {(x, giver): found for x, giver, found, _order in q.words}      # GO AND SEE: whom he owes word of whom, and what he has found
     stand_in = is_stand_in(p.id)      # ED-FA-0126: the post's ordinary work and nothing else
     for verb, row in sorted(VERB_TABLE.items()):
         if verb in withheld or (cohort_only and verb not in COHORT_MOVES) or (stand_in and verb not in STAND_IN_MOVES):
@@ -751,7 +751,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     hearers = present_persons(p.ledger, p.id)
                 if people is None:
                     people = known_persons(p.ledger, p.id)
-                if subject in people and subject not in hearers and (subject, "sent") not in q.occasions and not (q is not None and any(spoken and subject in whom for _q, whom, spoken in q.flock)):
+                if subject in people and subject not in hearers and not (verb in _ASKED_FOR and (subject, "sent") in q.occasions) and not (q is not None and any(spoken and subject in whom for _q, whom, spoken in q.flock)):
                     # OFFER/1: SAVE ONE HE LOOKED FOR BEFORE HE TRAVELLED AND HAS NEVER SEEN. The refusal taught him that they exist, so they would count as known and unseen and never be sought
                     # again; he may try once where he now is (a finding still fresh is `gone`, above).
                     if sought is None:
@@ -881,7 +881,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 fanned = tuple(dict.fromkeys(tuple(fanned or ()) + to_of)) if subject in plain else to_of
             if fanned is not None:      # v19 HOLY PLACES, PARISH: at his pulpit the crowds, and for a tithe the lords, are whom he may address
                 if verb in _REPORTS:      # GO AND SEE: whoever sent him, by letter where they are not here (`world_q.reports_to`)
-                    fanned = tuple(dict.fromkeys((*fanned, *(giver for x, giver, _found in q.words if x == subject))))
+                    fanned = tuple(dict.fromkeys((*fanned, *(giver for x, giver, *_ in q.words if x == subject))))
                 for asked, whom, spoken in q.flock:
                     if subject == asked and spoken == _hears_by_presence(row):
                         fanned = tuple(dict.fromkeys((*fanned, *whom))) if spoken else whom      # a tithe is asked of who holds land and nobody else
@@ -904,6 +904,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 if arresters is None:
                     arresters = _named_on(p, _ARREST_SEATS) - _named_on(p, HEAD_SEATS[:1]) - {p.id}
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") in arresters and ops.get("to") != subject]
+            if words and verb in _REPORTS:      # GO AND SEE: the telling says which order it answers, and no other telling is word of it
+                bagged = [(st, {**ops, WORD_KEY: order} if (order := next((o for x, g, _f, o in q.words if (x, g) == (subject, ops.get("to"))), None)) else ops) for st, ops in bagged]
             if vocations:                   # IN-12 step 9: one bag per vocation carried (above)
                 bagged = [(st, {**ops, voc_operand: k}) for st, ops in bagged for k in vocations]
             tested = None                   # the binding his own state and his ledger were last asked of: the forms and choices a bag fans into bind the same operands, and the answer is one

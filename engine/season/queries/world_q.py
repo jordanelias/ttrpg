@@ -49,7 +49,7 @@ from ..data.requires import (ARMY_STATE_STEMS, SPELL_STEM,
     RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
 from ..data.rosters import (is_stand_in, FAITH_CREEDS, cohort_sides, MATERIALS, FALSIFYING_KINDS,
-    ABSENT_PREDICATE, SEEN_PREDICATE, WHERE_REFUSED, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
+    ABSENT_PREDICATE, SEEN_PREDICATE, WHERE_REFUSED, WORD_KEY, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
     FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
@@ -12313,7 +12313,7 @@ def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
 #: ORDERS: the deeds an order is judged by, and its kind.
 ORDER_DEEDS = {"site.restored": "mend", "army.recruited": "muster", "army.drilled": "drill"}
 #: GO AND SEE: done when word of the one asked after is sent to the giver, who is told it and needs no news of the deed beside it.
-SEE_ORDER, WORD_SENT = "see", "news.told"
+SEE_ORDER, WORD_SENT = "see", ("news.told", "news.untold")      # a word not taken in was sent all the same (`WORD_KEY` names the order it answers)
 
 
 def deed_seen(w: World, man: str, rec) -> bool:
@@ -12324,12 +12324,12 @@ def deed_seen(w: World, man: str, rec) -> bool:
         return _made_amends(w, man, rec)
     since = made_at(w, rec.id)
     by = max((st[0] for st in rec.stages if is_clock_stage(st)), default=w.tick + 1)
-    for _, e in w.log.of_kinds((WORD_SENT,) if order == SEE_ORDER else tuple(k for k, o in ORDER_DEEDS.items() if o == order)):
+    for _, e in w.log.of_kinds(WORD_SENT if order == SEE_ORDER else tuple(k for k, o in ORDER_DEEDS.items() if o == order)):
         act = next((a for c in e.causes if (a := w.acts.get(c)) is not None), None)
         if act is None or act.actor != man or not since <= e.emitted_at < by:
             continue
         if order == SEE_ORDER:
-            if subject_of(act) == rec.subject_matter.get("about") and act.payload.get("to") == issuer_of(w, rec.id):
+            if act.payload.get(WORD_KEY) == rec.id:
                 return True
             continue
         if order != "mend" or (site := w.sites.get(subject_of(act))) is not None and site.rung == at:
@@ -14262,10 +14262,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     if occasions and out:      # v19 HOLY PLACES: and whom he may address on each
         out[:1] = [replace(out[0], flock=occasions)]
     # ORDERS, GO AND SEE: and the word he owes whoever sent him, on the question he answers: he may tell it, lie, or say nothing.
-    if words := tuple((x, giver, found) for _rid, x, giver, _asked, found in sent if found):
+    if words := tuple((x, giver, found, rid) for rid, x, giver, _asked, found in sent if found):
         if not out:
             out.append(Question(f"q:need:{words[0][0]}", "need", (), words[0][0]))
-        out[:1] = [_stamped(replace(out[0], words=words, told_to=(*out[0].told_to, *(giver for _x, giver, _f in words))), (), w, named=tuple((x, "report") for x, _g, _f in words))]
+        out[:1] = [_stamped(replace(out[0], words=words, told_to=(*out[0].told_to, *((("report", x), tuple(g for y, g, *_ in words if y == x)) for x in dict.fromkeys(x for x, *_ in words)))), (), w, named=tuple((x, "report") for x, *_ in words))]
     # B12c.18: AND THE UPKEEP HE IS ASKED TO PAY rides the question he answers (`Question.owed`); `()` for every man while `upkeep_lead` is `None`.
     if out and owed:
         out[:1] = [replace(out[0], owed=owed)]
@@ -16896,8 +16896,8 @@ def last_known(w: "World", issuer: str, wanted: str) -> Optional[str]:
 
 def _who_may_see(w: World, p: Person) -> dict:
     """GO AND SEE: `{whom to ask after: (the town they were last heard of in, [(days of road, man, seat), ...])}` for each person a petition `p` holds complains of, whom he last heard of in a town that is not where `p` stands and that a seat of `p`'s reaches: one of his own may
-    be sent there to ask, whom the seat commands and who is not held and not on the march (one at long work goes when it is done). Never the one complained of, one who complained, or one already told to ask after them; and nobody is sent to ask after one who could order `p`. Nobody is sent while an
-    order about them stands, nor once word has come, until a newer complaint. Resolver-side and read-only. [ASSUMPTION; Jordan to correct: they go to where the lord last heard the person was]"""
+    be sent there to ask, whom the seat commands and who is not held and not on the march (one at long work goes when it is done). Never the one complained of, one who complained, or one already told to ask after them; and nobody is sent to ask after one who could order `p`. One is sent for a complaint, and
+    another only if that one refused; where the one sent finds nobody there, or sends no word, it ends with that until a newer complaint. Resolver-side and read-only. [ASSUMPTION; Jordan to correct: they go to where the lord last heard the person was]"""
     seats = _dispatch_seats(w, p)
     pleas = pleas_held(w, p) if seats else ()
     mine, asked_after = settlement_at(w, place_of(w, p.id)), {}
@@ -16909,13 +16909,14 @@ def _who_may_see(w: World, p: Person) -> dict:
     if not asked_after:
         return {}
     complied = {c.subject for c in p.ledger if c.predicate == COMPLIANCE_GIVEN}
+    refused = {c.subject for c in p.ledger if c.predicate == COMPLIANCE_WITHHELD}
     sent = [(rid, rec) for rid, rec in _my_orders(w, p, SEE_ORDER, lambda *_a: True)]
     told = {man for _rid, rec in _my_orders(w, p, None, lambda rid, rec: rid in complied and not _lapsed(w, rec) and not any(deed_seen(w, m, rec) for m in addressees_of(rec.subject_matter)))
             if rec.subject_matter.get("order") for man in addressees_of(rec.subject_matter)}      # one errand of his at a time; a grant is none
     out = {}
     for x, (town, askers, since) in sorted(asked_after.items()):
         about = [(rid, rec, addressees_of(rec.subject_matter)) for rid, rec in sent if rec.subject_matter.get("about") == x]
-        if any(any(deed_seen(w, m, rec) for m in men) and (made_at(w, rid) or 0) >= since or any(m in told for m in men) for rid, rec, men in about):
+        if any(rid not in refused and ((made_at(w, rid) or 0) >= since or not _lapsed(w, rec)) for rid, rec, _men in about):
             continue
         never = {x, *askers, *told, *(m for _rid, _rec, men in about for m in men)}
         near = []
@@ -16948,7 +16949,7 @@ def sent_to_see(w: World, p: Person) -> tuple:
     here, out = settlement_at(w, place_of(w, p.id)) if said else None, []
     for rid, read in sorted(said.items()):
         rec = w.records.get(rid)
-        if rec is None or not addressed_to(rec.subject_matter, p.id) or _lapsed(w, rec) or deed_seen(w, p.id, rec) or (giver := issuer_of(w, rid)) not in w.persons:
+        if rec is None or not addressed_to(rec.subject_matter, p.id) or _lapsed(w, rec) or _word_gone(w, p, rec) or (giver := issuer_of(w, rid)) not in w.persons:
             continue
         if any(c.subject == rid and c.doer == p.id and c.predicate == COMPLIANCE_WITHHELD for c in p.ledger):
             continue
@@ -16956,7 +16957,7 @@ def sent_to_see(w: World, p: Person) -> tuple:
         of_x = [c for c in p.ledger if c.subject == x and (c.when, c.lap) >= read and c.when >= w.tick - 1]
         own = [c for c in of_x if c.doer == p.id and c.predicate in _ASKING]
         came = max(read, _last_moved(p.ledger, p.id) or read) if rec.subject_matter.get("at") == here else None
-        since = min(((c.when, c.lap) for c in own), default=came)
+        since = min((t for t in (came, *((c.when, c.lap) for c in own)) if t is not None), default=None)
         fresh = [] if since is None else [c for c in of_x if (c.when, c.lap) >= since and c.doer != p.id and is_news(c) and c.predicate not in _NO_FINDING]
         out.append((rid, x, giver, bool(own), tuple(c.id for c in fresh or own)))
     return tuple(out)
@@ -16967,13 +16968,23 @@ _ASKING = frozenset(VERB_TABLE["interview"].emits)
 _NO_FINDING = _ASKING | {k for v in OCCASION_ANSWERS["report"]["answered_by"] for k in VERB_TABLE[v].emits} | {SEEN_PREDICATE, ABSENT_PREDICATE}
 
 
+def _word_gone(w: World, p: Person, rec) -> bool:
+    """Has `p` sent word on `rec`, as far as he knows: he wrote or told it, and has not heard that it was not taken in."""
+    tried = [e for _, e in w.log.of_kinds(WORD_SENT) if (act := causing_act(w, e)) is not None and act.actor == p.id and act.payload.get(WORD_KEY) == rec.id]
+    if not tried:
+        return False
+    last = tried[-1]
+    return not (last.kind == WORD_SENT[1] and any(c.predicate == last.kind and c.doer == p.id and c.subject == rec.subject_matter["about"] and (c.when, c.lap) >= (last.emitted_at, last.day or 0) for c in p.ledger))
+
+
 def reports_to(w: World, a) -> Optional[str]:
-    """GO AND SEE: WHOM THE WRITTEN ACT `a` BRINGS WORD TO: the giver of an order to see that still runs, where its one sent writes to them (true or false) of whoever he was to ask after; else `None`.
+    """GO AND SEE: WHOM THE WRITTEN ACT `a` BRINGS WORD TO: the giver of the order to see that it answers (`WORD_KEY`), while that runs; else `None`.
     No other telling goes by letter: the fold asks that the hearer be there."""
-    if a.form not in LETTERS or a.verb not in OCCASION_ANSWERS["report"]["answered_by"]:
+    rid = a.payload.get(WORD_KEY) if a.form in LETTERS and isinstance(a.payload, dict) else None
+    rec = w.records.get(rid) if isinstance(rid, str) else None
+    if rec is None or rec.kind != "dispensation" or rec.subject_matter.get("order") != SEE_ORDER or rec.subject_matter.get("about") != subject_of(a):
         return None
-    return a.sent_to if any(rec.kind == "dispensation" and rec.subject_matter.get("order") == SEE_ORDER and rec.subject_matter.get("about") == subject_of(a) and addressed_to(rec.subject_matter, a.actor)
-                            and not _lapsed(w, rec) and issuer_of(w, rid) == a.sent_to for rid, rec in w.records.items()) else None
+    return a.sent_to if addressed_to(rec.subject_matter, a.actor) and not _lapsed(w, rec) and issuer_of(w, rid) == a.sent_to else None
 
 
 def told_to_drill(w: World, p: Person) -> bool:

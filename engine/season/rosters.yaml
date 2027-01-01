@@ -5988,7 +5988,7 @@ rosters:
     muster:      {answered_by: [recruit], steps: 6}
     # `ED-IN-0627`: an army he commands with a unit not yet trained beside him, and an unfriendly power near, or an order to drill it (`world_q.armies_to_drill`); `order_unit` answers it, at `muster`'s worth. [ASSUMPTION; Jordan to correct]
     drill:       {answered_by: [order_unit], steps: 6}
-    # ORDERS, GO AND SEE: whom he was sent to ask after, beside him in the town he was sent to (`world_q.sent_to_see`). At `drill`'s worth. [ASSUMPTION; Jordan to correct]
+    # ORDERS, GO AND SEE: whom he was sent to ask after, in whatever town they meet (`world_q.sent_to_see`). At `drill`'s worth. [ASSUMPTION; Jordan to correct]
     sent:        {answered_by: [interview], steps: 6}
     # And the word he owes whoever sent him, said to them and nobody else (`world_q.sent_to_see`, `Question.words`).
     report:      {answered_by: [tell, lie], steps: 6, to_named: [tell, lie]}

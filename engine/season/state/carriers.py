@@ -643,7 +643,7 @@ class Question:
     card_done: tuple = field(default=(), metadata={"unhashed": True})      # and `(verb, id)` of what they have already done about it this season: a `once` row asks none of them again
     backers: tuple = field(default=(), metadata={"unhashed": True})      # v19 MOTION: who is already in the plot he holds, so none is invited twice
     flock: tuple = field(default=(), metadata={"unhashed": True})      # v19 HOLY PLACES: `((question, persons, spoken), ...)`, whom he may address on each (`world_q.pulpit`)
-    words: tuple = field(default=(), metadata={"unhashed": True})      # ORDERS, GO AND SEE: `((whom he was sent to ask after, who wants word, the claims he found), ...)` (`world_q.sent_to_see`)
+    words: tuple = field(default=(), metadata={"unhashed": True})      # ORDERS, GO AND SEE: `((whom he was sent to ask after, who wants word, the claims he found, the order), ...)` (`world_q.sent_to_see`)
     straws: tuple = ()       # v19 STRAWS: `((id, straw claim id, older wrong claim or plea id), ...)`, what tipped him and what it was piled on, read by the telling; never hashed
     sworn: tuple = field(default=(), metadata={"unhashed": True})      # v19 ROLLS: `((Proposition id, predicate), ...)` of its referents, what each word would be given to
     peaces: tuple = field(default=(), metadata={"unhashed": True})      # v19 WAR AND PEACE: of each peace offered to the head of a side, what it would cost them and what going on does (`world_q.peace_terms`)
@@ -653,7 +653,7 @@ class Question:
         """THE REFERENTS A ROW DECLARING `cls` FORMS ON: the plain `referents` for `None` (a row
         declaring no class) and then `card`'s, else the ids carried in `classes` as exactly `cls`, in their order."""
         if cls is None:
-            return tuple(dict.fromkeys((*self.referents, *self.card, *(x for x, _giver, _found in self.words)))) if self.card or self.words else self.referents
+            return tuple(dict.fromkeys((*self.referents, *self.card, *(x for x, *_ in self.words)))) if self.card or self.words else self.referents
         return tuple(r for r, c in self.classes if c == cls)
 
     def asked_about(self) -> tuple:
