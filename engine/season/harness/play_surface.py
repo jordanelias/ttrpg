@@ -95,11 +95,7 @@ from ..loop.effects_migration import TURNED_BACK
 from ..loop.witness import LETTER_LAPSED
 from ..state.attribution import causing_act, event_by_id
 from ..queries import faction_q, world_q
-<<<<<<< HEAD
-from ..queries.person_q import BESTED, COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, _seen_index, believed_holder, believed_holder_claim, containing_rung_of, content_kind, content_said, deed_doer_claims, deed_doers, dossier, regard_parts, holders_named, is_deed, present_persons
-=======
-from ..queries.person_q import known_persons, COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, _seen_index, believed_holder, believed_holder_claim, containing_rung_of, content_kind, content_said, deed_doer_claims, deed_doers, dossier, regard_parts, holders_named, is_deed, present_persons
->>>>>>> origin/main
+from ..queries.person_q import BESTED, known_persons, COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, _seen_index, believed_holder, believed_holder_claim, containing_rung_of, content_kind, content_said, deed_doer_claims, deed_doers, dossier, regard_parts, holders_named, is_deed, present_persons
 from ..queries.world_q import continuations, offer_at_death, playable
 from ..state.attribution import actor_of
 from ..state.carriers import EFFORT, interior_of, put_off, subject_of
@@ -782,6 +778,7 @@ class Pages:
         self.picked: dict = {}                         # person -> the `plan_key`s they chose by number, and did not leave to themselves
         self.left = False                              # whether the player has left the rest of this talk to them (`played_host`)
         self.now: Optional[tuple] = None               # the talk being had: `(who of theirs speaks, the other, the matter, the rite, why it was put to the player, whose mind is to be moved)`
+        self.call: Any = None                          # whom they will call on first, going round the town, and on what, this stop
         self.sheet: Any = None                         # the stop that is open, `None` before the first
         self.cares: dict = {}                          # person -> the three things they cared for most at their last stop
         self.meant: dict = {}                          # person -> {plan_key: the phrase it was offered as}
@@ -864,7 +861,7 @@ class Pages:
     def shown_news(self, room: int = MATTERS_SHOWN) -> list:
         """The page's few: two lines at most of what came of their own doing, and the rest what they have heard."""
         fresh = [x for x in self.fresh if x not in self.vague]
-        mine = [x for x in fresh if x.startswith("They ")]
+        mine = sorted((x for x in fresh if x.startswith("They ") or " told them that " in x), key=lambda x: x.startswith("They "))      # the last answer of a day's asking comes to no other page
         return (mine[:2] + [x for x in fresh if x not in mine])[:room]
 
     # -- what is asked of them ------------------------------------------------------------------
@@ -946,6 +943,7 @@ class Pages:
         before = [] if self.seat is None or self.seat in self.w.persons else self.passed(self.seat, sheet.person_id)
         self.seat = sheet.person_id
         self._read(sheet)
+        self.call = None
         w, name = self.w, self.words.name
         rung = containing_rung_of(self.p)
         at = self.words.place(rung or "")                # a hand-built world may have a place nobody named
@@ -957,7 +955,7 @@ class Pages:
         lines = [_sentence(f"{self.season(w.tick)}, days {self.day} to {self.last}. {name(self.pid)[:1].upper() + name(self.pid)[1:]}{' is at ' + at if at else '' if rung else ' is on the road'}"),
                  *([_sentence(_describe(self.words, creation_sheet((self.person,))[0]))] if self.first else []),
                  *([_sentence("They " + " and ".join(state))] if state else []),
-                 _sentence(self.t.page["left"].format(met=some(left[MET], "long meeting"), talk=some(left[TALK], "short talk"), wrote=some(left[WROTE], "letter")))]
+                 _sentence(self.t.page["left"].format(met=some(left[MET], "long meeting"), talk=some(left[TALK], "short talk"), wrote=some(left[WROTE], "letter")) + ("; there are people here they could call on (visit)" if first_calls(w, sheet, self.person.ledger) else ""))]
         asks = self.asks()
         asked = [f"Asked: {x}" for x in asks[:ASKS_SHOWN]] or [f"On their mind: {x}." for x in self.aims()[:1]]
         asked += [f"Ahead: {x}" for x in self.calendar(FIRM)[:1]]      # what is under way, or the next day that is set
@@ -976,6 +974,61 @@ class Pages:
         if left > 0 and first:
             lines[-1] += f"  ({left} more under more)"
         return before + lines
+
+    def visit(self, text: str) -> Optional[list]:
+        """`visit` and what follows it, `None` for any other word: whom they could call on round the town (`first_calls`), then, of the one named by number, what they could ask first, then both named, which sets it
+        for this stop (`self.call`); `visit none` unsets it."""
+        words = text.casefold().split()
+        if words[:1] != ["visit"]:
+            return None
+        calls, t, name = first_calls(self.w, self.sheet, self.person.ledger), self.t.page, self.words.name
+        who = list(dict.fromkeys(c.who for c in calls))
+        if words[1:] == ["none"] or not who:
+            self.call = None
+            return [_sentence(t["visit.none"])] if not who else ["They will call on nobody."]
+        at = [int(x) for x in words[1:] if x.isdecimal()]
+        if len(at) != len(words) - 1 or len(at) > 2 or (at and at[0] >= len(who)):
+            return ["There is no such call."]
+        if not at:
+            return [_sentence(t["visit"].format(what="any of these")), *(f"   [visit {i}] {name(x)}" for i, x in enumerate(who))]
+        on = [c for c in calls if c.who == who[at[0]]]
+        if len(at) == 1:
+            return ["They may first:", *(f"   [visit {at[0]} {i}] {self.question(c)}" for i, c in enumerate(on))]
+        if at[1] >= len(on):
+            return ["There is no such call."]
+        self.call = on[at[1]]
+        return [_sentence(t["visit.set"].format(who=name(self.call.who), whom=self._about(self.call)))]
+
+    def question(self, c: Any) -> str:
+        """A question they may put (`choose.FollowUp`), as a phrase."""
+        return self.t.page["ask"].format(who=self.words.name(c.who), whom=self._about(c))
+
+    def _about(self, c: Any) -> str:
+        """What a question is about: another's own doings, or whoever or whatever it names."""
+        return self.words.name(c.on) + ("'s own doings" if c.on == c.who else "")
+
+    def answered(self, p: Any, asked: Any, heard: Any, options: Sequence, everything: bool = False) -> list:
+        """What came of the question they put, as they heard it, and what they may ask next. That an answer was false, or left something out, is nothing they could know, and nothing here says so."""
+        self.words, lines = self.words_for(p), []
+        if asked is not None and not everything:
+            who = self.words.name(subject_of(asked))
+            said = self.words.fact(heard, self.words.name(p.id), who, "") if isinstance(heard, str) else f"{who} says that {self.words.said(heard)}"
+            lines = ["", _sentence(as_they(said, self.words.name(p.id)))]
+        return lines + self._some([self.question(c) for c in options], everything)
+
+    def asked_about(self, p: Any, act: Any, options: Sequence, everything: bool = False) -> list:
+        """Who asks them what, and what they may answer."""
+        self.words = self.words_for(p)
+        about = act.payload.get(TOPIC_OPERAND) or subject_of(act)
+        rows = [self.t.page["silent"] if isinstance(o, str) else self.words.choice(o.verb, o.subject, o.operands, p.id) for o in options]
+        head = [] if everything else ["", _sentence(self.t.page["asked"].format(who=self.words.name(act.actor), whom="their own doings" if about == p.id else self.words.name(about)))]
+        return head + self._some(rows, everything)
+
+    def _some(self, rows: Sequence, everything: bool) -> list:
+        """Numbered phrases, each once, the page's few unless `everything`."""
+        first = list({text: f"   [{i}] {text}" for i, text in reversed(list(enumerate(rows)))}.values())[::-1]
+        few = first if everything else first[:CHOICES_SHOWN]
+        return ["They may:", *few[:-1], few[-1] + (f"  ({len(first) - len(few)} more under more)" if len(first) > len(few) else "")]
 
     def ask(self, word: str) -> Optional[list]:
         reader = PAGE_MORE.get(word.strip().casefold())
@@ -1064,6 +1117,8 @@ class Pages:
         self.books[self.pid] = replace(self.kept, picks=tuple(dict.fromkeys(keys)), gone=(), ended=(), watch=tuple(dict.fromkeys((*keys, *(k for k in self.kept.watch if k not in self.kept.picks)))))
         self.picked[self.pid] = (self.picked.get(self.pid, set()) & set(self.kept.watch)) | (set() if own else set(keys))      # a meeting put off is still one they chose
         few = list(dict.fromkeys(phrases))
+        if self.call is not None:
+            few.insert(0, f"go round the town, and first {self.question(self.call)}")
         if not few:
             return ["They let the days go by."]
         return [("They follow their own judgement, and mean first to " if own else "They mean to ") + "; then to ".join(few[:3]) + (f"; and {len(few) - 3} things after." if len(few) > 3 else ".")]
@@ -1239,6 +1294,13 @@ class PickRefused(Forbidden):
     """A reply on the pipe that is no pick: malformed, repeating a row, or naming one the offer does not hold. The only `Forbidden` `serve` reports to the client as a refusal."""
 
 
+def first_calls(w: Any, sheet: Any, ledger: Any) -> tuple:
+    """FIELDWORK: whom the seated person could call on first, going round the town they are in, and on what of their own, a `FollowUp` each; none where they have no scene or no day left for it."""
+    can = int(sheet.budget) > 0 and not sheet.budget.away and sheet.budget.held < sheet.budget.day <= sheet.budget.last
+    free = [x for x in world_q.about_town(w, sheet.person_id) if not sheet.budget.done(KIND_VERB[ASKED_KIND], {"subject": x}, None)] if can else []
+    return tuple(FollowUp(x, t) for x in free for t in world_q.matters(w, sheet.view.questions, frozenset(known_persons(ledger, sheet.person_id))))
+
+
 def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: Any = None) -> Optional[str]:
     """Run `surface_trace(seed, seasons, seats, pick)` with the player on a pipe, one JSON line out and one back each time.
 
@@ -1324,10 +1386,8 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
             said.update(((f["verb"], f["key"], f["about"]), o["short"]) for o in f["why"].get("outcomes", ()) if "short" in o)
         refused_rows = [[i, said[k]] for i in spent if (k := plan_key(off.rows[i].candidate.verb, off.rows[i].candidate.subject, off.rows[i].candidate.operands)) in said]
         # FIELDWORK: whom they could call on first, going round the town, and on what; nobody where they have no scene or no day left for it
-        can = int(sheet.budget) > 0 and not sheet.budget.away and sheet.budget.held < sheet.budget.day <= sheet.budget.last
-        free = [x for x in world_q.about_town(w, pid) if not sheet.budget.done(KIND_VERB[ASKED_KIND], {"subject": x}, None)] if can else []
-        round_calls = [FollowUp(x, t) for x in free for t in world_q.matters(w, sheet.view.questions, frozenset(known_persons(seen[0].ledger, pid)))]
-        reply = ask({**deliberation_message(count[0], w, sheet, verbs, seen), "stretch": stretch, "calls": {"who": free, "on": list(dict.fromkeys(c.on for c in round_calls))}, "talks": Allowance.of(sheet.budget, w.fixtures).talks, "spent": spent, "refused": wire(refused_rows), "why": wire(why), "calendar": wire(calendar_rows(w, p, kept)),
+        round_calls = first_calls(w, sheet, seen[0].ledger)
+        reply = ask({**deliberation_message(count[0], w, sheet, verbs, seen), "stretch": stretch, "calls": {"who": list(dict.fromkeys(c.who for c in round_calls)), "on": list(dict.fromkeys(c.on for c in round_calls))}, "talks": Allowance.of(sheet.budget, w.fixtures).talks, "spent": spent, "refused": wire(refused_rows), "why": wire(why), "calendar": wire(calendar_rows(w, p, kept)),
                      "sent": wire(sent_rows(p, kept)), "kept": mine, "fates": wire(fates(kept)), "page": fold_page(w, p, off, asked), "waiting": wire(kept.asks),
                      "shut": wire(world_q.shut_heard(w, w.persons[pid])),     # v19 RISING: the towns that will not answer him, and what each asked
                      "account": wire(news), "sheet": wire(creation_sheet((w.persons[pid],))[0])}, needs)

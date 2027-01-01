@@ -52,7 +52,7 @@ from ..data.rosters import COVERT_KINDS, SEEN_PREDICATE, faction_prop_id
 from ..data.verbs import CONCLUDED_STEM
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..seam import Resolution
-from ..decision.sheet import DevelopmentSheet, creation_sheet, development_space, seat as bind_seat, take_ranked
+from ..decision.sheet import DevelopmentSheet, Picks, creation_sheet, development_space, seat as bind_seat, take_ranked
 from ..boot.chooser import chooser
 from ..boot.realm import build_realm, place_person, seed_goals
 from ..gaps import Forbidden
@@ -129,12 +129,12 @@ SCENARIOS: dict[str, Scenario] = {
 
 def run(name: str, seed: int, seasons: int, pick: Optional[Callable[[DevelopmentSheet], list]] = None,
         host=None, person: Optional[str] = None, on_build: Optional[Callable[[World], None]] = None,
-        tie: Optional[Callable[[tuple], object]] = None, ask: Optional[Callable[[object], int]] = None) -> dict:
+        tie: Optional[Callable[[tuple], object]] = None, ask: Optional[Callable[[object], int]] = None, hands: Mapping[str, Callable] = {}) -> dict:
     """Play `SCENARIOS[name]` at `seed` for at most `seasons` seasons and stop at the first season whose end `ending`
     names one. `pick(sheet) -> indices` decides for the seated person (`person`, else the row's `seat`); `None` takes the
     shipped ranking whole. `ask(situation) -> int` is his pick of one of the questions asked of him (`development_space`'s, B34.16); `None` is the first.
     `tie(offer) -> Continuation` is whom the player takes up, between seasons, when their character has died
-    (`play_surface.carry_on`, ED-WR-0137); `None` takes the first offered. No one is asked after the last season. `host` is `SeasonDriver.season`'s own (`queries/inputs.py::PlayHost`). `on_build(w)` is called once with
+    (`play_surface.carry_on`, ED-WR-0137); `None` takes the first offered. `hands` are the seat's own `follow` and `reply` (`asking_hands`). No one is asked after the last season. `host` is `SeasonDriver.season`'s own (`queries/inputs.py::PlayHost`). `on_build(w)` is called once with
     the built world before any season: a client that prints beside `pick` (the command line's board) keeps it; it is handed the
     world itself and is a reader by agreement, as `pick` is.
 
@@ -152,7 +152,7 @@ def run(name: str, seed: int, seasons: int, pick: Optional[Callable[[Development
     w = row.build(seed)
     if on_build is not None:
         on_build(w)
-    return _play(name, row, w, seasons, pick, host, person, tie, ask)
+    return _play(name, row, w, seasons, pick, host, person, tie, ask, hands)
 
 
 def resume(snapshot: bytes, seasons: int, pick: Optional[Callable[[DevelopmentSheet], list]] = None, host=None,
@@ -187,7 +187,7 @@ def resume(snapshot: bytes, seasons: int, pick: Optional[Callable[[DevelopmentSh
     return _play(name, row, w, seasons, pick, host, person, tie, ask)
 
 
-def _play(name: str, row: Scenario, w: World, seasons: int, pick, host, person: Optional[str], tie, ask) -> dict:
+def _play(name: str, row: Scenario, w: World, seasons: int, pick, host, person: Optional[str], tie, ask, hands: Mapping[str, Callable] = {}) -> dict:
     """`run`'s loop over a built or decoded world `w` (`run`'s body after `build`; `resume`'s too): the one place a scenario's seasons are played."""
     from . import aperture                                     # lazy: aperture imports harness modules a row may import in turn
     premise = frozenset(a.id for a in w.acts)
@@ -201,6 +201,8 @@ def _play(name: str, row: Scenario, w: World, seasons: int, pick, host, person: 
         asked["n"] += 1
         return (take_ranked if pick is None else pick)(sheet)
     space = development_space(w.fixtures, mint, counted, verbs=verbs, draw=draw, ask=ask)
+    for entry, hand in hands.items():
+        setattr(space, entry, hand)
     overrides = bind_seat(creation_sheet(w.persons.values()), pid, space)
     choose = dispatching_chooser(chooser(w, verbs=verbs), overrides)
     d = SeasonDriver(w)
@@ -691,6 +693,26 @@ def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[
     return PlayHost(frozenset({person}), deciders={PROCEEDING_ROLE: decide}, asks=None if pages is None else lambda pid, inp, act: pages().talk(pid, inp, act))
 
 
+def asking_hands(pages: Callable[[], Pages], read: Callable[[str], str] = input, out: Callable[[str], None] = print) -> dict:
+    """THE PLAYER'S TWO HANDS IN A QUESTION AND ITS ANSWER (FIELDWORK; `boot/chooser.py::dispatching_chooser`): `follow`, what they ask next on what they have just heard, and `reply`, what they say to whoever asks
+    them. Each is put in words with its numbers, `more` shows the rest and a slip is asked again. A blank asks nothing more, or leaves the answer to their own judgement: what an unplayed person does."""
+    def one(show: Callable[[bool], list], prompt: str, options: tuple) -> Any:
+        out("\n".join(show(False)))
+        while True:
+            text = _typed(prompt, read)
+            if text.strip().casefold() == "more":
+                out("\n".join(show(True)))
+                continue
+            chosen = picked(text, len(options))
+            if not chosen:
+                return None
+            if not isinstance(chosen, str) and len(chosen) == 1:
+                return options[chosen[0]]
+            out(chosen if isinstance(chosen, str) else "One at a time.")
+    return {"follow": lambda p, asked, heard, options: one(lambda every: pages().answered(p, asked, heard, options, every), "They ask next (a number; blank, no more; or more): ", options),
+            "reply": lambda p, act, options: one(lambda every: pages().asked_about(p, act, options, every), "They answer (a number; blank, their own judgement; or more): ", options)}
+
+
 def board_lines(w: World, pid: str) -> list:
     """The board's lines for `pid`, printed before each stretch's offered acts: `play_surface.board(w.persons[pid], w.fixtures)` rendered one line a row (a `dossier` row, the suspects
     line, a held document). A person the world no longer holds has no board. It prints what he holds and nothing of the world's truth (A-49): a claim's own fields, its support
@@ -798,8 +820,9 @@ def _picker(a: argparse.Namespace, world: Optional[Callable[[], World]] = None) 
             print()
             for line in pick.pages.open(sheet):
                 print(line)
-            chosen = reply("They will (numbers in order; blank, their own judgement; none; or " + ", ".join(PAGE_MORE) + "): ", len(sheet.candidates), pick.pages.ask)
-            chosen = list(take_ranked(sheet)) if chosen is None else chosen
+            chosen = reply("They will (numbers in order; blank, their own judgement; none; or visit, " + ", ".join(PAGE_MORE) + "): ", len(sheet.candidates), lambda word: pick.pages.visit(word) or pick.pages.ask(word))
+            chosen = Picks(take_ranked(sheet) if chosen is None else chosen)
+            chosen.calls = pick.pages.call
             for line in pick.pages.chose(chosen):
                 print(line)
             return chosen
@@ -842,7 +865,7 @@ def main(argv=None) -> int:
         built.append(w)
         pick.pages = Pages(w, person_called(w, a.person) if a.person is not None else row.seat(w)) if playing else None
     try:
-        r = run(a.name, a.seed, a.seasons, pick=pick, person=a.person, on_build=on_build, tie=pick.tie,
+        r = run(a.name, a.seed, a.seasons, pick=pick, person=a.person, on_build=on_build, tie=pick.tie, hands=asking_hands(lambda: pick.pages) if playing else {},
                 host=(lambda pid: played_host(pid, pages=lambda: pick.pages)) if playing else None)      # and speaks for themselves in a sitting
     except NobodyCalled as e:
         raise SystemExit(str(e)) from None
