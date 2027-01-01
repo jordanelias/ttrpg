@@ -8,7 +8,16 @@ Rulings answered: `ED-FA-0128` to `0135`, `ED-FA-0127`. **The three models lead*
 
 `main`, before `ED-FA-0129` was recorded (no game code has changed since). `storybar.drive`, arm `off`, `PYTHONHASHSEED=0`.
 
-MEASURED_B
+**One year, deed by deed** (worlds 0 to 3). `church_influence` at each close: 33, 38, 43, 48 in all four, the season cap every time. Wars, demands, towns seized, battles won: 0. Duchess: `compliance.given` 0, `withheld` 63; terms accepted 0, declined 71. Pleas put to the King 60, granted 10; to the Confessor 42, granted 21. Acts of the three toward an Altonian of the cast, or the reverse: 0. Between the three, nearly all dealing was the King's (225 offers to the dukes; the two dukes made 10 between them). World 1: the Duke's `motion`, carried; the Confessor strips the King; the Queen's `succeed`; the Duke's own refused.
+
+**Season by season** (the same worlds, `main` at `52116c01`, same game code; 5, 5, 6 and 5 seasons). 63 ruler-seasons. Read at each close: towns, votes, posts held by the house, its people, those sworn to the seat, soldiers, mean regard, coin. Weaker means more of these fell than rose, or the seat was lost.
+
+| | ended weaker |
+|---|---|
+| coin counted | 12 of 63 (King 7, Duchess 3, Duke 2) |
+| coin left out, since it rose in all 63 | 23 of 63 |
+
+Votes fell 15 times and rose 8; posts fell 13 and rose 8; towns never moved. Deaths among the three: 0. Regard, first day to last: Duchess to King fell in all four (-3.0 to between -4.2 and -13.6); King to Duke rose to 12.5 and 14.0 in two worlds; King to Duchess eased in three of four. **Not measured:** rights, debts, the Church's favour, which the game does not hold; eight seasons; what killed anybody, since two named officers died in world 0 and nobody of the three.
 
 **The trial.** Worlds 1 and 2, two seasons, on a copy of the repository with the three's pursuits, wants and lines rewritten (the Duchess still on Catherine, before `ED-FA-0131`). Control: the same seasons untouched. The Duke's lies fell from 41 and 15 to 4 and 2; the King's rose, and he put both dukes under warrant; the two dukes' mix of acts grew more alike (0.22 to 0.77, where 1 is identical). Rows alone do not do it.
 
@@ -94,7 +103,7 @@ Not a clock: nobody turns because a number is reached, but because of what each 
 
 No total is made. Each close, for each house: towns, votes, posts, people sworn or won, coin and stores, soldiers, lasting rights held, the Church's favour, debts owed to it. **A ruler ends a season weaker when more of these fell than rose.** The reading is for testing and for the Chronicle; no one in the world reads it, and nothing is topped up.
 
-**Can the rules deliver it?** MEASURED_C Nothing makes a ruler look for what was lost: change E of `03_design.md` (a seat-holder feels what they stand to lose by sitting still) is the approved remedy, and with A, C and D it should make a good season usual. It cannot make it certain. Certainty would need a thumb on the scale, which is Jordan's choice 1.
+**Can the rules deliver it?** On `main`, no: see section 1. Nothing makes a ruler look for what was lost: change E of `03_design.md` (a seat-holder feels what they stand to lose by sitting still) is the approved remedy, and with A, C and D it should make a good season usual. It cannot make it certain. Certainty would need a thumb on the scale, which is Jordan's choice 1.
 
 **Does the source run dry?** Land, towns and votes are fixed and posts nearly so. Of 46 named people, 20 belong to the three houses; four are of the Guilds, four of the Restoration, four of the Löwenritter, seven of the Church. That is too few for three rulers to win one each season for two years. Rights, debts and knowledge have no such limit, so **without D, H and I the gains stop**, and the rulers must take from each other, which is war. That may be how the soft time ends of itself.
 

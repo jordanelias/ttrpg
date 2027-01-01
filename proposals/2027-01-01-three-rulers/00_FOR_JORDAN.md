@@ -77,13 +77,15 @@ For the first eight seasons an attack, a duel or an illness may wound, shame or 
 
 ## What the game does today
 
-Four worlds, a year each; four more are still playing to eight seasons, and their figures will be added here.
+Four worlds: one year each read deed by deed, and the same four played on to five or six seasons (not yet eight) to see who gains, who loses and who dies.
 
 - **They can be told apart by habit, and hardly by aim.** A reader given the year's deeds without names sorted all twelve sheets correctly, but could name only the King with any confidence, because kings grant more. It saw no Altonia, no caste, and nobody using the Church for an end.
 - **The King** did nearly all the dealing among the three: dozens of the same few agreements sent to both dukes, and some cases and warrants. Little came back, so nothing climbed.
 - **The Duchess** refused or ignored all 63 royal orders she answered and accepted no terms from anyone.
 - **The Duke** spread news, lied and forged. In one world he called the vote that removed the King. The Queen inherited, and the Duchess did nothing.
 - **None of the three died, and no war was declared.** None had any dealing with an Altonian.
+- **They do not gain every season.** Each ruler's towns, votes, posts, sworn people, soldiers and standing were read at every season's close. They ended weaker in more than one season in three. Counting coin, one in five; but coin piles up for everyone whatever they do. No town changed hands.
+- **The strain does not always rise.** The Duchess came to think worse of the King in every world. But the King grew warm toward the Duke in two worlds of four, and softened toward the Duchess in three.
 - **The Church's influence** rose by the same amount every season in every world.
 
 ## What would change, and what it costs
