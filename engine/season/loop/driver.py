@@ -186,6 +186,7 @@ class SeasonDriver:
 
     def __init__(self, w: World):
         self._served_once: set = set()          # v19 ARREST: what an officer has already met in serving a warrant
+        self._reply: Optional[Callable] = None    # FIELDWORK: how a played person answers a question put to them, this season's
         self._answer: Optional[Callable] = None   # the chooser's second entry, this season's
         self.w = w
         # THE `data/` LOADERS BEHIND ONE ENTRY (`04:131`, *"the ONE loader"*). Every run constructs
@@ -532,6 +533,7 @@ class SeasonDriver:
         DELIBERATE's per-person map, which must not depend on the order it visits persons
         (`loop/deliberate.py::deliberation_order`)."""
         self._answer = getattr(choose, "answer", None)
+        self._reply = getattr(choose, "reply", None)
         self._host = host
         w = self.w
         # ⚠⚠ **THE DEPTH CAP IS THE CALLER'S AND THE DRIVER MUST NOT FILL IT IN.** `H-87`'s
@@ -673,6 +675,10 @@ class SeasonDriver:
                         _key = opportunity_key(done.verb, subject_of(done), done.payload)
                         if _key is not None:        # an act that names nothing is never recorded
                             self._realised.setdefault(a.actor, set()).add(_key)
+                        # FIELDWORK: WHAT TWO PEOPLE HAVE ARGUED OUT RESTS, for the one argued with as for the one who argued, until they hear something new of it (`_closed_by_refusal`).
+                        _row, _with = VERB_TABLE[a.verb], _other_of(a)
+                        if _row.presses and a.via is None and _with in w.persons and not w.persons[_with].is_cohort:
+                            self._refused.setdefault(_with, {})[refusal_key(a.verb, subject_of(a), {_row.counterparty: a.actor}, None)] = (subject_of(a), None, w.tick, a.day, first, False, True)
                     elif a.id in _barred_acts and (_rk := refusal_key(a.verb, subject_of(a), a.payload, a.via)) is not None:
                         self._refused.setdefault(a.actor, {})[_rk] = (subject_of(a), _other_of(a), w.tick, a.day, first,
                                                                           a.actor in w.persons and any(t.kind == DETAIN_KIND and t.until in (None, w.tick) for t in w.persons[a.actor].tenures), a.id in _no)
