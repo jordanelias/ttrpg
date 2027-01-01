@@ -1144,11 +1144,23 @@ def test_news_of_the_reader_says_they_and_what_says_little_waits_for_more():
     assert say("the miller would not answer the steward's questions") == "the miller would not answer their questions"
     assert say("Bo says that the steward has a new standing") == "Bo says that they have a new standing"
     assert say("the miller challenged the steward") == "the miller challenged them"
+    assert say("the fight between Bo and the steward was stopped") == "the fight between Bo and them was stopped"
+    assert say("Bo and the steward became friends") == "they and Bo became friends"
     w = build_realm(0)
-    page = PS.Pages(w)
-    page.words, page.pid = page.words_for(None), SEATED
-    page.fresh = ["The miller proclaimed something.", "They lost an argument with Bo.", "Bo died."]
-    assert page.shown_news(3) == ["They lost an argument with Bo.", "Bo died."]
+    page, me, other = PS.Pages(w), w.persons[SEATED], next(p for p in w.persons.values() if p.id != SEATED and not p.is_cohort)
+    page.words, page.pid = page.words_for(me), SEATED
+    name, town = page.words.name(other.id), next(r.id for r in w.rungs.values() if r.kind == "settlement")
+    heard = lambda n, subject, kind, value=True, source="firsthand", **more: me.ledger.append(Claim(f"c_new{n}", SEATED, subject, kind, value, 3, source, 100, "own", 1, **more))
+    heard(0, other.id, "proposition.uttered")                                        # says too little for the page
+    heard(1, SEATED, "arrest.made")                                                  # says little, and it happened to them
+    heard(2, town, "stores:grain", 5, doer=SEATED)                                   # what they went and found
+    heard(3, SEATED, "warrant.issued", source="told_by", chain=(other.id,))          # what they are told of themselves, and did not know
+    heard(4, town, f"held_by:{SEATED}")                                              # how things stand with them
+    page.fresh = page.news(me)
+    shown = {"There was an arrest, and they were in it.", f"{name} says that a warrant went out that had to do with them.",
+             f"{page.words.name(town)[:1].upper() + page.words.name(town)[1:]} has 5 measures of grain in store."}
+    assert set(page.shown_news(9)) == shown, page.fresh
+    assert set(page.fresh) - shown == {f"{name} proclaimed something."}
 
 
 def test_a_sitting_is_argued_in_words_and_every_move_of_it_has_its_own(monkeypatch):
@@ -1168,11 +1180,14 @@ def test_a_sitting_is_argued_in_words_and_every_move_of_it_has_its_own(monkeypat
     assert len(seen) == 2 and "In issue: what happened. Turns left to them: 2." in lines and lines.count("They may:") == 2
     assert "'zz' is not a choice." in lines and "One thing is said at a time." in lines
     first, second = seen
-    assert first[1].move == first[0].options[14].move == "present" and any(x.startswith("   [14] lay a record before the court") for x in lines)
-    assert second[0].board and any(x.startswith("Before the court: ") for x in lines)
+    assert first[1].move == first[0].options[14].move == "present" and any(x.startswith("   [14] bring out ") for x in lines)
+    assert second[0].board and any(x.startswith("Brought out so far: ") for x in lines)
     best = max(second[0].options, key=lambda o: o.ev)
     assert (second[1].move, second[1].ground, second[1].item) == (best.move, best.ground, best.item)
-    assert not [x for x in lines if CODE.search(x)]
+    # a talk that is no court has no rung in issue but the matter itself, and a point beaten down is no longer said to stand
+    page = made[0].sitting(dataclasses.replace(second[0], issue=G.CHARGE, live_theirs=(0, "authority", None, 0.0)))
+    assert any(x.startswith("In issue: the aim ") for x in page) and not any(x.startswith("Unanswered") for x in page)
+    assert not [x for x in (*lines, *page) if CODE.search(x) or "court" in x]
 
 
 def test_every_ending_a_scenario_can_reach_has_its_words():

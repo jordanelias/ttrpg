@@ -879,7 +879,7 @@ page:
   sworn: "sworn to them"
   friend: "a friend of theirs"
 
-# A SITTING, AS WHOEVER SPEAKS IN IT READS IT (`play_surface.Pages.sitting`): what may be said, a phrase after "they may", one a move (`rosters.yaml: proceeding_moves`; `move@relation` first where
+# A SITTING (a court, a council, a bargaining, an argument between two), AS WHOEVER SPEAKS IN IT READS IT (`play_surface.Pages.sitting`): what may be said, a phrase after "they may", one a move (`rosters.yaml: proceeding_moves`; `move@relation` first where
 # there is one); what an argument rests on, one a ground (`grounds`); what is in issue, one a rung (`issue_rungs`). {ground} is the ground's phrase, {item} the thing shown, {frame} what the hearers care for.
 # All wording [ASSUMPTION; low; Jordan to correct; revert: edit the row].
 sitting:
@@ -888,12 +888,13 @@ sitting:
   press: "press the other side on {ground}"
   concede: "give way on the point"
   rest: "say nothing more for now"
-  present: "lay {item} before the court"
+  present: "bring out {item}"
   answer: "answer {item} from {ground}"
   impugn: "cast doubt on where {item} came from, by {ground}"
   rule: "rule on it"
   adjourn: "put it off to another day"
   ground.evidence: "the proof in {item}"
+  ground.evidence@own: "a proof of their own"            # where what is answered is named, and not the proof it is answered with
   ground.consequence: "what will come of it"
   ground.consequence@frame: "what will come of it, for those who care for {frame}"
   ground.authority: "what is held to be right"
@@ -902,8 +903,8 @@ sitting:
   issue.fact: "what happened"
   issue.definition: "what it should be called"
   issue.justification: "whether there was good reason for it"
-  for: "the charge"
-  against: "the one charged"
+  for: "for the side that raised it"
+  against: "for the side it was raised against"
   leans: "The room leans their way"
   doubts: "The room leans against them"
   listens: "The room has not made up its mind"
