@@ -439,7 +439,7 @@ stems:
 
 # The forms an order or an offer of terms takes (`instruments.yaml`), and the words for a challenge's terms (`rosters.yaml: challenge_terms`).
 forms:
-  homage: "took homage from {to} for {about}"
+  homage: "offered to take {about}"
   land_grant: "granted {to} land under {about}"
   march: "made {to} warden of a borderland under {about}"
   peace: "offered {to} peace over {about}"
@@ -460,7 +460,7 @@ stakes:
 
 # A paper of each such form by name (`act_render.Words.record`), `{about}` the matter it rests on.
 papers:
-  homage: "the call for homage for {about}"
+  homage: "the offer to take {about}"
   land_grant: "the grant of land under {about}"
   march: "the keeping of a borderland under {about}"
   peace: "the offer of peace over {about}"
