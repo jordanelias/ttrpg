@@ -9377,7 +9377,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
         checked += 1
     # An exact set, not a floor: rows leave this class one at a time as each is typed and drawn (B28.03, B28.08, B28.09, B22's military verbs). `pardon` rejoined it undrawn (v17 L6 (ED-FA-0080)).
     assert checked == len(BOOKKEEPING_VERBS) and set(BOOKKEEPING_VERBS) == {"comply", "convene", "declare", "dispatch", "knot", "motion", "open_case", "pardon", "petition", "pull_down", "shut", "transfer",
-        "commit", "forgive", "construe", "challenge", "marshal", "disband_unit", "discharge_troops", "order_unit", "seize_place"}, sorted(BOOKKEEPING_VERBS)     # v19 ROLLS; `seize_place`: v19 A TOWN CAN FALL (ED-SE-0120)
+        "commit", "forgive", "construe", "challenge", "marshal", "disband_unit", "discharge_troops", "order_unit", "seize_place"}, sorted(BOOKKEEPING_VERBS)     # v19 ROLLS; `seize_place`: v19 A TOWN CAN FALL (ED-SE-0121)
     # Planted: a writing row in no class is refused at load (the loader's class refusal, 18-A gate 6).
     unclassed = next(v for v in BOOKKEEPING_VERBS if VERB_TABLE[v].writes)
     msg = _load(BOOKKEEPING_VERBS={v: r for v, r in BOOKKEEPING_VERBS.items() if v != unclassed})

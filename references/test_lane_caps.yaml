@@ -9,7 +9,7 @@ lanes:
   season_loop:
     base: 4201
     warrants:
-      - batch: v19 A TOWN CAN FALL (`ED-SE-0120`, 2027-01-01)
+      - batch: v19 A TOWN CAN FALL (`ED-SE-0121`, 2027-01-01)
         added: 3
         behaviour: >-
           an army with an enemy's town on the road behind it is fed by its own towns no longer; who wins a town is offered no march elsewhere until it is settled; a besieger is offered the storm of the walls before him and no second siege
