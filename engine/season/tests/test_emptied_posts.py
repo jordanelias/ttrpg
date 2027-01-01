@@ -93,6 +93,11 @@ def test_whoever_comes_forward_is_a_whole_person():
     assert world_q.residence_of(w)[new.id] == at and new.pursuits and new.stance
     assert {c.subject: c.value for c in new.ledger if c.predicate == "held_by"} == {
         r: t.subject for r in world_q.ancestry(w, at) if (t := world_q.governing_hold(w, r)) is not None and t.subject in w.persons}
+    skills = []
+    for n in range(40):
+        _individuate(w, f"p_of_{_OFFICE}#{n + 2}", at, "p_king")
+        skills.append(w.persons[f"p_of_{_OFFICE}#{n + 2}"].capability)
+    assert any(skills) and len({tuple(sorted(s)) for s in skills}) > 3, "everybody who comes forward has the same skills"
     _individuate(w, "p_acting_x#0", at)
     assert not w.persons["p_acting_x#0"].pursuits, "a stand-in keeps the post's work and no more"
 

@@ -20,7 +20,7 @@ from typing import Optional
 from ..data import cast
 from ..data.matrix import Step
 from ..state.gate import waits_on_claim
-from ..data.rosters import NEWCOMER_PREFIX, HEAD_SEAT, REGENT_FOR, STAND_IN_PREFIX, is_stand_in
+from ..data.rosters import LIFEPATH_TEMPLATES, NEWCOMER_PREFIX, HEAD_SEAT, REGENT_FOR, STAND_IN_PREFIX, is_stand_in
 from ..data.geography import place_names
 from ..state.gate import CLAIM, CONFERRAL, filled_by
 from ..state.ids import H, ROOT
@@ -206,9 +206,12 @@ def _individuate(w, pid: str, at: str, raiser: Optional[str] = None) -> None:
     w.rungs[pid] = Rung(pid, "person")
     w.add_tenure(Tenure(f"t_{pid}_in", pid, at, "contain", w.tick))
     # ED-FA-0141: SOMEBODY WHO COMES FORWARD IS A WHOLE PERSON (a player may one day take them up, ED-WR-0137): they live there, hold the creed of the people they come from, lean as anyone nobody
-    # has written does, and know who rules them. No want is dealt them: a want of a person's own is written, never derived (`data/goals.py::wants_of_rows`).
+    # has written does, have led a life that taught them something, and know who rules them. No want is dealt them: a want of a person's own is written, never derived (`data/goals.py::wants_of_rows`).
     if pid.startswith(NEWCOMER_PREFIX):
         w.add_tenure(Tenure(f"t_{pid}_home", pid, at, RESIDE_KIND, w.tick))
         p.pursuits = seed_pursuits(w.world_seed, pid, pid)
+        # the life they have led, one of those the written people have, and with it its skills
+        life = draw_factory(w.world_seed, lambda: 0)(pid, "lifepath").pick(sorted(LIFEPATH_TEMPLATES))
+        p.capability = cast.capability_of({"id": pid, "lifepath": life}, w.fixtures.get("pool_default"))
         p.conviction = {} if crowd is None else dict(crowd.conviction)
         p.ledger.extend(world_q.rulers_known(w, pid, at))
