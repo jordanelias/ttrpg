@@ -5877,7 +5877,7 @@ rosters:
     tithe_refused: {answered_by: [petition], steps: 6}
     # v19 COURT (D2): a matter he brought, or that is about him, at a court of this stretch (`world_q.suits_before`); `speak` answers it, at the judge's worth. [ASSUMPTION; Jordan to correct; revert: delete the row and the `suit` term]
     suit:        {answered_by: [speak], steps: 6}
-    # `siege`: a besieged town a seat of his may give up, hungry, after a season with no help or once neither it nor its common stores hold grain (`world_q.towns_to_yield`); `surrender` FORMS only on these.
+    # `siege`: a besieged town a seat of his may give up, hungry, after a season with no help or once neither it nor its common stores hold grain (`world_q.towns_to_yield`); `surrender` FORMS only on these, and it is worth its `steps` once for each reason there is (`world_q.reasons_to_yield`, ED-SE-0123).
     # [ASSUMPTION; medium; Jordan to correct; revert: delete the row and the `siege` term] Worth: `field`'s.
     siege:       {answered_by: [surrender], narrows: true, steps: 6}
     # v19 PLANS: a town of theirs with a building missing (`world_q.plans_open`), by the town. [ASSUMPTION; medium; Jordan to correct: at the common worth]

@@ -15,7 +15,7 @@ from engine.season.decision import options as O
 from engine.season.loop.driver import SeasonDriver
 from engine.season.queries import world_q
 from engine.season.queries.world_q import WAR_MOOD
-from engine.season.state.carriers import Act, Claim, Event, Said, interior_of
+from engine.season.state.carriers import Act, Claim, Event, Said, View, interior_of
 from engine.season.data.matrix import WriteClass
 from engine.season.loop.driver import mint_token
 from engine.season.state.ids import H
@@ -275,3 +275,53 @@ def test_the_townsfolk_beside_an_army_at_home_are_cut_by_their_whole_loss(monkey
     scale = w.fixtures.get("condition_scale")
     assert town and all(shares[p] < scale for p in town), "vacuous unless the townsfolk lost men"
     assert {p: w.persons[p].body for p in town} == {p: max(1, before[p] * shares[p] // scale) for p in town}
+
+
+def test_who_commands_inside_a_starving_town_may_yield_it_and_answers_for_it(monkeypatch):
+    """ED-SE-0123, game-state. The captain of the guard, whose seat reaches no town, may yield the one they stand in, knowing of the siege by being in it; elsewhere they may not. Every season without bread, the dead, a beaten relief or no
+    army to send each weigh once more; their lord's order to hold weighs against and bars nothing, and having said yes to it they have still broken it by yielding."""
+    from .test_dispatch_sends import _resolve, _witnessed
+    from .test_order_faults import _reached, _stand
+    captain = "p_npc_035"
+    w, d = _world()
+    w.rungs[w.offices[DUCHESS_SEAT].rung].stores["grain"] = 100000
+    assert "siege.pressed" in _besiege(w, d, DUCHESS, DUCHESS_SEAT, CROWN_TOWN)
+    p, rungs = w.persons[captain], [w.rungs[r] for r in (CROWN_TOWN, *world_q.common_stores(w, world_q.home_of(w)).get(CROWN_TOWN, ()))]
+    for r in rungs:
+        r.stores = {"grain": 0, "salt": 0}
+    _stand(w, captain, CROWN_TOWN)
+    p.ledger[:] = [c for c in p.ledger if c.predicate not in world_q.BESIEGED_KINDS]
+    assert world_q.towns_to_yield(w, p) == (CROWN_TOWN,)
+    _stand(w, captain, "set_s_003")
+    p.ledger.append(dataclasses.replace(w.persons[DUCHESS].ledger[0], id="c_word", holder=captain, subject=CROWN_TOWN, predicate="siege.pressed", when=w.tick))
+    assert list(world_q.sieges_known(w, p)) and world_q.towns_to_yield(w, p) == (), "who is not inside has no say by it"
+    _stand(w, captain, CROWN_TOWN)
+
+    weigh = lambda: world_q.reasons_to_yield(w, p, CROWN_TOWN)
+    monkeypatch.setattr(world_q, "hunger_since", lambda w_, t: w_.tick - 1)
+    assert weigh() == 1
+    with monkeypatch.context() as m:
+        m.setattr(world_q, "hunger_since", lambda w_, t: w_.tick - 3)
+        assert weigh() == 3, "each season weighs"
+    with monkeypatch.context() as m:
+        m.setattr(world_q, "_armies_held", lambda w_: [])
+        assert weigh() == 2, "no army to send"
+    asked = lambda: next(q for q in world_q.questions_for(w, p) if (CROWN_TOWN, "siege") in q.occasions)
+    from ..decision.choose import occasion_of
+    give = next(c for c in O.opening_set(p, View(captain, [], w.fixtures.get("view_k"), asked()), asked(), w.fixtures) if c.verb == "surrender" and c.subject == CROWN_TOWN)
+    one = occasion_of(p, give, asked(), w.fixtures)[2]
+    monkeypatch.setattr(world_q, "_armies_held", lambda w_: [])
+    assert occasion_of(p, give, asked(), w.fixtures)[2] == 2 * one > 0
+
+    rec = "rec:ho1"
+    _witnessed(w, d, _resolve(w, d, Act(id="ho1", actor=KING, verb="dispatch", via=DUKE_SEAT, payload={"subject": captain, "dest": CROWN_TOWN, "deed": "hold"})))
+    assert w.records[rec].subject_matter["order"] == "hold"
+    _reached(w, captain, rec)
+    assert weigh() == 1 and world_q.towns_to_yield(w, p) == (CROWN_TOWN,), "an order weighs and does not bar"
+    p.ledger.append(Claim("c_yes", captain, rec, "compliance.given", "yes", w.tick, "firsthand", 100, "own", doer=captain))
+    with monkeypatch.context() as m:
+        m.setattr(world_q, "a_stage_unmatured", lambda _w, _rec: False)
+        assert world_q.order_ignored_by(w, rec) is None
+        assert "place.surrendered" in [e.kind for e in _resolve(w, d, Act(id="give1", actor=captain, verb="surrender", via="off_guard_captain", payload={"subject": CROWN_TOWN}))]
+        assert world_q.holder_faction_of(w, CROWN_TOWN) == HAFENMARK
+        assert world_q.order_ignored_by(w, rec) == (KING, captain)
