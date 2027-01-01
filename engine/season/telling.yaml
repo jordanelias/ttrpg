@@ -438,7 +438,7 @@ stems:
   capability: "{whom} has {value}"                                # how much skill, and at what, in words
   bond: "{whom} has a bond with someone"
   uneasy: "{value} was not easy when asked about {whom}"       # ED-FI-0061: a hint, as whoever asked thought it
-  misfit: "what {value} said about {whom} does not fit what they remember"
+  misfit: "{value}'s answer about {whom} does not fit what they remember"
   self: "{whom} knows something of themselves"
   ought: "it ought to be that {value}"
   bested: "{whom} got the better of them"

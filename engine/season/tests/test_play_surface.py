@@ -1308,10 +1308,12 @@ def test_a_day_round_the_town_is_asked_and_answered_in_words():
     def heard(about, *hints):
         said = page.answered(me, NS(payload={"subject": other, "on": about, "hints": hints}), "interview.unknown", (PS.FollowUp(other, about, True, hints=hints),))
         return said[2:said.index("They may:")], said[-1]
-    assert heard(third, "uneasy", "misfit") == ([f"{page.names[other]} was not easy when asked about {page.names[third]}.", f"What {page.names[other]} said about {page.names[third]} does not fit what they remember."],
+    assert heard(third, "uneasy", "misfit") == ([f"{page.names[other]} was not easy when asked about {page.names[third]}.", f"{page.names[other]}'s answer about {page.names[third]} does not fit what they remember."],
                                                 f"   [0] press {page.names[other]} further about {page.names[third]}")
     assert heard(other, "uneasy")[0] == [f"{page.names[other]} was not easy when asked about themself."] and heard(me.id, "uneasy")[0] == [f"{page.names[other]} was not easy when asked about them."]
     assert heard(third)[0] == []
+    both = (PS.FollowUp(third, other), PS.FollowUp(third, other, True), PS.FollowUp(other, third, True))
+    assert [x[:6] for x in page.answered(me, NS(payload={"subject": other, "on": third}), "interview.unknown", both)[-3:]] == ["   [2]", "   [0]", "   [1]"]      # to press on what was just heard is first, under its own number
     put = page.asked_about(me, NS(actor=other, payload={"subject": me.id, "on": other}), (Candidate("tell", other, {"to": other, "said": None}), "refused"))
     assert put[1].startswith(f"{page.names[other]} asks them about ") and put[-1] == "   [1] say nothing of it"
     assert played(False, lambda n: "")[0]["hash"] == SC.run("life", 0, 1, person="Peder Almstedt")["hash"]
