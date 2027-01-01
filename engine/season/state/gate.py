@@ -388,6 +388,8 @@ def _seat_grants(w: "World", actor: Optional[str], via: Optional[str], act: str)
     t = seat_hold(w, actor, via)
     if t is None or act not in t.granted_acts:
         return False
+    if (ruler := keeps_for(w, t)) is not None and ruler in w.persons and not in_custody(w.persons[ruler].tenures):      # whoever they ruled for is free, and rules again
+        return False
     holder = w.persons.get(actor)
     return holder is None or not in_custody(holder.tenures)
 
@@ -864,21 +866,49 @@ def claim_titles(w: "World", seat: str) -> tuple:
     return tuple(o for o, x in w.offices.items() if x.faction == off.faction and o != seat)
 
 
-def quarrel_heir_of(w: "World", dead: str, against: str, seats: tuple) -> Optional[str]:
-    """AFTERMATH (v19): THE ONE PERSON WHO TAKES UP `dead`'s QUARREL, read while the edges still stand: kin in `estate_heir_order` (`heir_of`'s ranking), else whoever holds a title that may claim one of
-    `seats`, ties by id; never `against`. [ASSUMPTION; medium; Jordan to correct: one heir, not every claimant.]"""
+def _next_in_line(w: "World", who: str, barred, seats: tuple) -> Optional[str]:
+    """WHO STANDS NEXT AFTER `who`, never one of `barred`: kin in `estate_heir_order` (`heir_of`'s ranking), else whoever holds a title that may claim one of `seats`, ties by id."""
     rank = {role: i for i, role in enumerate(ESTATE_HEIR_ORDER)}
     titles = {title for seat in seats for title in claim_titles(w, seat)}
     fit = []
     for p in w.persons.values():
-        if p.id in (dead, against) or p.is_cohort or is_stand_in(p.id):      # ED-FA-0126: a stand-in takes up nobody's quarrel
+        if p.id == who or p.id in barred or p.is_cohort or is_stand_in(p.id):      # ED-FA-0126: a stand-in takes up nobody's quarrel
             continue
-        kin = [rank[t.payload] for t in p.tenures if t.kind == "kin" and t.object == dead and t.live and t.payload in rank]
+        kin = [rank[t.payload] for t in p.tenures if t.kind == "kin" and t.object == who and t.live and t.payload in rank]
         if kin:
             fit.append((0, min(kin), p.id))
         elif any(t.kind == "hold" and t.live and t.object in titles for t in p.tenures):
             fit.append((1, 0, p.id))
     return min(fit)[2] if fit else None
+
+
+def quarrel_heir_of(w: "World", dead: str, against: str, seats: tuple) -> Optional[str]:
+    """AFTERMATH (v19): THE ONE PERSON WHO TAKES UP `dead`'s QUARREL, read while the edges still stand (`_next_in_line`); never `against`. [ASSUMPTION; medium; Jordan to correct: one heir, not every claimant.]"""
+    return _next_in_line(w, dead, (against,), seats)
+
+
+def held_ruler(w: "World", seat: str) -> Optional[str]:
+    """THE HEAD OF A HOUSE WHO SITS IN `seat` AND IS IN CUSTODY, or `None`. Custody suspends and does not vacate (B21.11): the post stays theirs."""
+    if seat not in HEAD_SEATS:
+        return None
+    return next((t.subject for t in edges_to(w, "hold", seat) if t.live and t.term is None and t.subject in w.persons and in_custody(w.persons[t.subject].tenures)), None)
+
+
+def keeps_for(w: "World", t: Tenure) -> Optional[str]:
+    """WHOSE RULE THE `hold` `t` KEEPS WHILE THEY ARE HELD, or `None` for a hold that keeps nobody's: a termed hold of a head seat beside the hold of its own head."""
+    if t.kind != "hold" or t.term is None or t.object not in HEAD_SEATS:
+        return None
+    return next((o.subject for o in edges_to(w, "hold", t.object) if o is not t and o.live and o.subject != t.subject), None)
+
+
+def may_keep(w: "World", actor: Optional[str], seat: str, besides: Optional[Tenure] = None) -> bool:
+    """MAY `actor` RULE IN THE PLACE OF THE HEAD OF A HOUSE WHO IS HELD (`held_ruler`)? Whoever stands next in the house and is at liberty (`_next_in_line`), and only while nobody does yet.
+    [ASSUMPTION; Jordan to correct: who stands next is who would take up their quarrel if they died]"""
+    who = held_ruler(w, seat)
+    if who is None or any(t is not besides and t.live and t.subject != who for t in edges_to(w, "hold", seat)):
+        return False
+    held = {p.id for p in w.persons.values() if in_custody(p.tenures)}
+    return actor is not None and actor == _next_in_line(w, who, held, (seat,))
 
 
 def heir_of(w: "World", dead: str, obj: str) -> Optional[str]:
@@ -992,6 +1022,8 @@ def may_claim(w: "World", actor: Optional[str], off: Office, titles,
     the vacancy conjunct: the first claim opens the seat, and every later one meets a live `hold`."""
     if actor is None or not (off.id in HEAD_SEATS or CLAIM in filled_by(off)):
         return False
+    if held_ruler(w, off.id) is not None:
+        return may_keep(w, actor, off.id, besides)
     dead = last_dead_holder(w, off.id, besides) if w.estates and off.id not in SUCCESSIONS else None     # the King's list is a race (A-19)
     kin = heir_of(w, dead, off.id) if dead is not None else None
     if kin is not None and not (under_regency(w, kin) or _gave_up(w, kin, off.id) or ban_reaches(w, kin, off.rung)):     # a kin heir who cannot claim shuts nobody out

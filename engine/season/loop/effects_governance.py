@@ -27,7 +27,7 @@ from ..queries.inputs import VOIDED_STAGE
 from ..queries.world_q import RESOLUTION_KIND, RESOLUTION_SEAT_KEY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, confirming_resolutions, restrained, unvoided_refusals, seat_faction, shut_to
 from ..queries.world_q import hold_force, inherited_from      # B37p.03: the estate claim's one predicate (`_req_succeed` asks it first)
 from ..state.carriers import Tenure, Term, in_custody, subject_of
-from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, COUNTED_BASIS, NO_CHANGE, TENURE_CLOSED, Change, Subject, carried_seats, claim_titles, claimable_seats, last_dead_holder, may_claim, post_army, regency_ends,
+from ..state.gate import (held_ruler, CONCURRED_BASES, CONFIRMED_BASES, COUNTED_BASIS, NO_CHANGE, TENURE_CLOSED, Change, Subject, carried_seats, claim_titles, claimable_seats, last_dead_holder, may_claim, post_army, regency_ends,
                           has_revocation_disposal, may_appeal, passes_a_seat, revocation_disposal)
 from ..state.ids import H
 
@@ -232,6 +232,8 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     ends = regency_ends(w, a.actor)         # v19: a regent's claim runs to the child's majority and no further
     if ends is not None and (term is None or ends < term.matures_at):
         term = Term(ends, a.id)
+    if held_ruler(w, seat) is not None:     # the rule of somebody who is held is kept for them, and by nobody's title: it ends when they are free (`loop/matter.py`)
+        seats, term = (seat,), Term(w.tick, a.id)
     titles = {t for s in seats for t in claim_titles(w, s)}
     held = [t for t in mine if t.object in titles and passes_a_seat(w.offices[t.object])] if term is None else []
     opened = [Tenure(H(w.world_seed, w.tick, a.actor, f"hold:{s}"), a.actor, s, "hold", w.tick, term=term)

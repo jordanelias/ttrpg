@@ -34,7 +34,7 @@ from ..queries.world_q import (
 )
 from .predicates import office_named_by
 from ..state.carriers import Act
-from ..state.gate import seat_faction
+from ..state.gate import may_keep, seat_faction
 from ..state.world import World
 from ..trace_log import TRACE
 
@@ -169,6 +169,6 @@ def sides_of(w: World, a: Act, target: Optional[str],
     seat = seat_named_by(w, a, prize)
     if seat is not None:
         held = hold_force(w, seat)
-        target = held.subject if held is not None else None
+        target = held.subject if held is not None and not may_keep(w, a.actor, seat) else None      # nor does a captive ruler stand against whoever would keep their rule for them
     return ([a.actor] + ([target] if target and target != a.actor else []), target,
             place_of(w, a.actor))

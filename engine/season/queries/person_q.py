@@ -49,7 +49,7 @@ from ..data.content import gravity, offences              # v17 CRT-1: the offen
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
 from ..data.instruments import ACCORD_FORM, ALSO_KEY, PEACE_LETTER, PROMISED_DEED, forborne, owed
-from ..data.rosters import GROWN_KINDS, PROMISE_SIGNS, SEASONS_OF_YEAR
+from ..data.rosters import GROWN_KINDS, PROMISE_SIGNS, SEASONS_OF_YEAR, THEIRS_WORTH
 from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, SUCCESSIONS, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
@@ -485,7 +485,7 @@ def harms_known(p: Person) -> tuple:
 def _harms(p: Person, referent: str) -> tuple:
     """`(seen, told)`: WHAT `referent`'S HARMS TO `p` AND THEIRS COST THEM IN `p`'S EYES (ED-IN-0606), in stance steps at or below 0: for each kind of deed and each one it was done to, once, at its gravest,
     the kind's grade (`rosters.yaml: harm_grades`) by how dear that one was to `p` when it was done: 5 for `p` themself, else how much `p`'s own they were and how far liked (the written liking, never `regard`,
-    which reads this). Whom a deed was done to is what the claim itself says (`Claim.touched`), or a paired deed's patient; never the others of its day."""
+    which reads this). The head of `p`'s own house taken from it counts as their lord does (`theirs_worth: sworn_lord`) at the least [ASSUMPTION; Jordan to correct]. Whom a deed was done to is what the claim itself says (`Claim.touched`), or a paired deed's patient; never the others of its day."""
     if referent == p.id:          # nobody holds a wrong against themself
         return 0.0, 0.0
     worst: dict = {}
@@ -499,6 +499,8 @@ def _harms(p: Person, referent: str) -> tuple:
                 fellows = officers_named(p, _houses(p)) if fellows is None else fellows
                 if referent in fellows:
                     continue
+            if kind in TAKING_NEWS and any(f in HEAD_SEAT and x in _sat(p, HEAD_SEAT[f], (c.when, c.lap)) for f in _houses(p)):      # whoever takes the head of a house wrongs everybody of it
+                worth = max(worth, THEIRS_WORTH["sworn_lord"])
             liking = stance_toward(p, x)
             dear = max(0.0, liking + _over(liking, worth))
         cost = HARM_GRADES[kind] * dear * factor
