@@ -8,44 +8,45 @@ Rulings answered: `ED-FA-0153`, `ED-FA-0156`; beside them `ED-IN-0607` and `0611
 
 | | |
 |---|---|
-| **A no has no reason** | `decision/choose.py::answer_request` weighs regard, in which birth is one addend (`person_q.regard_parts`), and returns only yes or no. `loop/resolve.py::_put_off` logs `approach.refused` with nothing observed. Four seasons of worlds 1 and 2: 1,040 and 947 such refusals, no reason on any |
-| **Birth is read from faith** | `person_q.heritage_regard` colours regard for a *southern* Einhir by the observer's stand on `einhir_restoration`, which is about the old faith. Nobody's view of caste is read. By it 36 of the 46 named would think less of any southerner (2 are written as such today: see the count in section 5) |
+| **A no has no reason** | `decision/choose.py::answer_request` weighs regard, in which birth is one addend (`person_q.regard_parts`), and returns only yes or no. `loop/resolve.py::_put_off` logs `approach.refused` with nothing observed. Worlds 0, 1, 2 for four seasons: 927, 1,040 and 947 such refusals, no reason on any |
+| **Birth is read from faith** | `person_q.heritage_regard` colours regard for a *southern* Einhir by the observer's stand on `einhir_restoration`, which is about the old faith. Nobody's view of caste is read. By it 36 of the 46 named would think less of any southerner (of the named, only the Duke is written as one today) |
 | **The Church's aim at heretics does nothing** | its two goals carry no `deeds:`, "until there is a deed of heresy" (`rosters.yaml: goal_deeds`). `offences.yaml` has no heresy |
 | **Old rites** | a shrine can be open, shut, pulled down or mended. Nobody does anything *at* one |
 | **Altonia** | the road was shut by two faults, mended in this session's first pull request. The Emperor's letters (`deck/outside.yaml`) have no sender, no addressee, and nothing follows from them |
 | **Burial** | nothing. After a death there is an estate and an heir |
 | **Dress, tongue** | nothing, and nothing proposed: no act would read them |
 
+**A correction to a count this began from.** The strife session's 37 Church bans were said to fall on its own officers alone. The seven people named are six churchmen and Aldric Hann (`p_npc_041`), a leader of the Restoration; and in this trial's *before* the Church gave 13 sentences on people outside it in three worlds (8, 3, 2), beside 29 on its own (19, 7, 3).
+
 ## 2. What is added, in the order of preference given
 
-**Acts that exist, done for this reason or to this person: 5**
+**Acts that exist, done for this reason or to this person: 3** (1 to 3). Shutting, pulling down and mending a shrine serve as they stand.
 
 | | the least to add | size |
 |---|---|---|
-| **1. The no that says why** | in `answer_request`: where the answer is no, ask again with the birth addend at 0; if that is a yes, birth decided it. The same test serves the old faith and Altonia, each with its own addend. No threshold and no number. The reason is one Observation on the refusal (`plea_why` is the shape), told to the one refused and to whoever was there. It covers a friendship, a guild or house (`commit`), a service (`oblige`), a present, a hearing asked face to face. A lord's written no to a plea takes a second `plea_why` value by the same test | small: 1 function, 1 Observation, 1 line in `loop/witness.py`, 1 sentence |
-| **2. Naming and dismissing** | a post given to a southerner, and a southern town's plea granted, serve *caste: end* and hurt *caste: keep* (`goal_deeds`). `goal_varfell_caste_overturned` and `goal_restoration_caste_ended` take that row in place of `take`, which counts deeds of war only | rows |
-| **3. The Empire's resident** | Stephanos Doukas (`p_npc_090`) lives at Löwenskyst. The letters of `deck/outside.yaml` come to him and are addressed to the person they are for. Everybody's existing acts then reach him: offer, tell, argue, petition, accuse | rows, and `to:` on one card effect |
-| **4. Shutting and mending a shrine** | nothing | 0 |
-| **5. Passing for another birth** | `cover` exists and hides a name. Let it also carry a birth, so that `seen.marks` shows the one claimed until it is found out | small; to be read before it is sized |
+| **1. The no that says why** | in `answer_request`: where the answer is no, ask again with the birth addend at 0; if that is a yes, birth decided it. Birth alone: `regard_parts` has an addend for descent and none for faith. No threshold and no number. The reason is one Observation on the refusal (`plea_why` is the shape), told to the one refused and to whoever was there. It covers a friendship, a guild or house (`commit`), a service (`oblige`), a present, a hearing asked face to face. **A lord's no to a written plea does not pass through here**: it is one choice weighed against granting (`choose.py::_stance_arm`). There the test is whether granting would have ranked first with birth at 0; to be sized apart | small: 1 function, 1 Observation, 1 line in `loop/witness.py`, 1 sentence. The written plea: unsized |
+| **2. Naming and dismissing** | a post given to a southerner, and a southern town's plea granted, serve *caste: end* and hurt *caste: keep* (`goal_deeds`). `goal_varfell_caste_overturned` and `goal_restoration_caste_ended` take that row in place of `take`, which counts deeds of war only | **not rows alone.** Both goals are about one place, `terr_T6`, and count only deeds done there (`person_q.ambition_side`); and no row can ask whether the one touched is southern. One new field on a `goal_deeds` row, and the goals' object changed |
+| **3. The Empire's resident** | Stephanos Doukas (`p_npc_090`) lives at Löwenskyst. The trial does not show that it helps (section 5): build it with 11, or not at all. The letters of `deck/outside.yaml` come to him and are addressed to the person they are for. Everybody's existing acts then reach him: offer, tell, argue, petition, accuse | rows, and `to:` on one card effect |
 
-**New subjects for acts that exist: 6**
+**New subjects for acts that exist: 7** (5 to 11)
 
 | | act | the least to add | size |
 |---|---|---|---|
-| **6. "Bury our dead among the faithful"** | `petition`, a row of `asks.yaml` | kin of the dead ask the parish priest, or whoever heads the town's church. Granted, refused (with a reason) or ignored, as any plea. A priest weighs what he *knows* the dead did | row, one occasion, one grant |
-| **7. "Give me the empty post"** | `petition` | asked of the one who fills it, by somebody fit for it. Without this a southerner passed over never learns it | row, one occasion |
+| **5. Passing for another birth** | `conceal` (it emits `cover.assumed`) | it hides a name today. Let it also carry a birth, so that `seen.marks` shows the one claimed until it is found out | small; to be read before it is sized |
+| **6. "Bury our dead among the faithful"**. Rare: one named death in the three worlds in a year, and one loss of people in a town in each. Build it last | `petition`, a row of `asks.yaml` | kin of the dead ask the parish priest, or whoever heads the town's church. Granted, refused (with a reason) or ignored, as any plea. A priest weighs what he *knows* the dead did | row, one occasion, one grant |
+| **7. "Give me the empty post"** | `petition` | asked of the one who fills it, by somebody fit for it **whose own pursuits want it**, once for each vacancy, and not for the sixteen priests' posts, which the Church fills. Without this a southerner passed over never learns it | row, one occasion |
 | **8. A school or a copyist's shop** | `shut` | the verb's referent takes a site that keeps the old texts (Askeland's school, Vedel's shop, both at Grauwald) | small |
 | **9. Heresy** | `open_case`, `warrant`, `arrest` | one offence row: a rite seen kept. Church courts only. The two goals take `deeds: heresy` | rows |
 | **10. Leave to keep the rites** | `issue` and `covenant`, one form of `instruments.yaml` | the holder of the ground undertakes not to shut the place nor to hand over those who keep the rites, for a payment or for none | one form |
 | **11. The Emperor's title and yearly payment** | `covenant`, one form | Doukas offers; the one who accepts undertakes one thing, such as a vote or a judge for the Empire's traders. A payment missed breaks it. Nothing of it is public until told or found | one form; **whether the Empire has coin to pay with must be settled first** |
 
-**New acts: 1**
+**New acts: 1** (12)
 
 | | why nothing else serves | size |
 |---|---|---|
 | **12. Keeping the old rite** (`keep_rite`) | heresy is ruled and needs a deed; the old faith has no deed at all; and burial by the old rite is the same act with the dead as its subject | a throwaway build took 133 lines over 11 files, and five faults in it are named in section 5 |
 
-Occasions of `keep_rite`, each once for its cause and none by a clock: a death in one's family or town; a failed harvest or hunger there. In the open at the town's shrine while one stands open; behind doors once it is shut. So shutting a shrine does not stop the rites: it hides them, and makes the Church look for them. Hidden, it is seen by family and by whoever was let in.
+Occasions of `keep_rite`, each once for its cause and none by a clock: a death in one's family or town; a harvest that fails or a hunger that **begins in play** (not one the town starts with). The town's crowd keeps it together and named people join it, so that one cause gives one rite and not one for each believer. In the open at the town's shrine while one stands open; behind doors once it is shut. So shutting a shrine does not stop the rites: it hides them, and makes the Church look for them. Hidden, it is seen by family and by whoever was let in.
 
 **Not added:** marriage (the PACTS work); any order against dress or speech; an Altonian clergy (Altonia's people are Solmundan "and other randoms", `ED-IN-0611`); Altonian law as an act (the card *The judge at the pass* carries it); a ruler's leave for the Church to summon laymen (the rulers' session's, as it has sized it). No meter, no clock, no card.
 
@@ -87,7 +88,31 @@ Thale's southern birth is a rumour in the archive ("unconfirmed"); let it stay o
 
 ## 5. The trial
 
-<!-- TRIAL -->
+Three worlds (seeds 0, 1, 2), four seasons, `storybar.drive`, arm `off`, `PYTHONHASHSEED=0`. *Before* is this branch with the road mended. *After* adds births, the caste reading of section 6, the test of 1, Doukas living at Löwenskyst, 9 and 12. Nothing else of section 2 was built. The reason was counted and not fed back: nobody in the trial remembers being refused *for birth*. The build was thrown away.
+
+| world | 0 | 1 | 2 |
+|---|---|---|---|
+| refusals face to face met by southerners, after | 270 | 269 | 321 |
+| of them decided by birth (before: no reason on any) | 75 | 69 | 78 |
+| by how many people, of how many | 12, of 7 | 10, of 6 | 8, of 8 |
+| the two who refused most, share | 53% | 55% | 59% |
+| old rites kept: open, hidden (before: none) | 14, 5 | 15, 5 | 15, 4 |
+| heresy charged | 0 | 0 | 0 |
+| shrines shut | 0 | 0 | 0 |
+| Church sentences on people outside it: before, after | 8, 0 | 3, 3 | 2, 6 |
+| dealings between the three Altonians and the realm: before, after | 297, 189 | 114, 52 | 623, 126 |
+
+**Births alone** (two seasons, `heritage_regard` as it ships): birth decided 57 of 108, 42 of 93 and 50 of 124 refusals of southerners. The King refused most in all three (15, 13, 18); southerners refused one another for it. So the reading comes first.
+
+**What the trial showed wrong, to be put right in the build**
+1. Most were of an argument, a plot or news (world 0, of 75: 31, 22, 2), and some of care, a gift, an offer of terms or a friendship (8, 6, 4, 2). None was of a guild, an oath or a hearing, and one in all of a post: hence 7, and the same test on a lord's answer to a plea.
+2. Two people make more than half of them. Frieda Kessler is one in two worlds, because the trial wrote her as for the caste. Guild masters should lean so only where the newcomer would be their rival.
+3. 15 of some 20 rites fell in the first season, one for each believer, over hunger the towns began with.
+4. No churchman saw a rite, so nobody was charged. Most parishes begin with no priest (filling them is decided, `ED-FA-0141` and `0142`, and not built). That a case forms from a rite seen was checked only on the charge itself, by hand.
+5. Three churchmen, Cardinals among them, kept the old rite themselves in each world: most likely the known fault by which a shaken faith turns a person to what they stood against (not traced here). Mend that before 9 or 12.
+6. A hidden rite in a large household was seen by all nine of it, the King among them.
+7. The witness's claim does not say what the rite was for.
+8. Dealings with Altonia were fewer after than before in every world from the third season on. The trial changed several things at once and does not say which did it. Doukas at the pass was never tried alone: his own dealings went from 40 to 72, 13 to 6 and 94 to 23.
 
 ## 6. For the neighbours
 
