@@ -251,4 +251,4 @@ def test_c3_scenario_vacancy_and_succession_bands_and_the_provisional_term():
     assert checked["vacancy"] >= 40 and checked["succession"] >= 40, checked
     four = {"Overwhelming", "Success", "Partial", "Failure"}
     assert set(bands["vacancy"]) == {"Success"} and set(bands["succession"]) == four, bands      # ED-FA-0141: a post nobody holds is given without a die
-    assert lapsed >= 8, lapsed
+    assert lapsed >= 2, lapsed      # ED-FA-0141: of the claims alone; an empty post is given for good

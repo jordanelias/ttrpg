@@ -2114,7 +2114,7 @@ def resolve(self, token: Token, acts: list[Act],
         _carried = bool(_contests) and _row is not None and ("remit:revoke" in _row.eligibility and world_q.motion_carried(w, office_named_by(a))
                                                              or a.verb == "confer" and world_q.fills_an_empty_post(w, a.via, office_named_by(a))
                                                              or a.verb in world_q.WRIT_MINTING_VERBS and world_q.names_town(w, a.actor, a.payload))
-        if _carried:
+        if _carried and self._admits(w, a, _row)[0]:      # one the rules turn away is refused below, with no band, as any other is
             _contests = []
         if _contests or _route:
             # ⚠⚠ §E2's ORDER: ELIGIBILITY AND `requires` BEFORE THE SEAM, NOT AFTER IT. `_fold`, which
