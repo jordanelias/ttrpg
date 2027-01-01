@@ -22,6 +22,10 @@ lanes:
         added: 1
         behaviour: >-
           somebody asked which house another is of, who then hears that the other left it, no longer names that house
+      - batch: one's own word gives one a side (ED-FA-0156, 2027-01-01)
+        added: 1
+        behaviour: >-
+          somebody whose house takes no side in a quarrel, once pledged to one or having put out a paper for it, signs less readily for the other until they let it go; and nobody of the realm helps a foreign conquest for nothing
       - batch: what somebody looks into (the page session's finding, 2027-01-01)
         added: 1
         behaviour: >-
@@ -186,13 +190,17 @@ lanes:
         behaviour: >-
           a lord who has forgotten who sits where still orders the commander he knows of, who drills because he was told and is then asked nothing more; five reasons nobody is told; a refusal gives no reason to drill; a town's lord orders who lives there and the crown does not; the Empire is feared where its passes open
       - batch: the seat in words (`ED-IN-0634`, 2027-01-01)
-        added: 15
+        added: 16
         behaviour: >-
-          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, a talk of theirs that matters to them is put to the player and is the unplayed run where it is left to them, and news of the reader says they; a choice to argue says which side it takes, and an answer given to their face is told back
+          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, a talk of theirs that matters to them is put to the player and is the unplayed run where it is left to them, and news of the reader says they; a choice to argue says which side it takes, an answer given to their face is told back, and a day of calls round a town is asked and answered in words
       - batch: the Chronicle's drawing together, its planted world (`ED-IN-0631`, 2027-01-01)
         added: 1
         behaviour: >-
           of those who have heard of one of two strifes, only those with a town, kin, a friend, an oath, a wrong or a waiting plea in common share anything with it; one of the same house does not, and one who has not heard is not counted
+      - batch: a day somebody has called is a day they keep (2027-01-01)
+        added: 33
+        behaviour: >-
+          long work and journeys planned before the day was named wait where they would keep its caller from it, and those chosen after are weighed against it; agreed meetings move off the day; a caller sets out for their own court in time; a court whose caller is kept away, unseated, dead or may not judge is held by another judge, put off once or dropped, and those called hear of it; a plot's motion is not counted without its mover; the two new kinds of news are in the closed set and have their row
       - batch: the news of a sentence says on whom it was passed (`ED-SC-0109`, 2027-01-01)
         added: 6
         behaviour: >-
@@ -217,6 +225,10 @@ lanes:
         added: 5
         behaviour: >-
           a trouble past its line is told once to the realm and told again when it is over; whoever hears the card knows of the trouble, and takes it to stand until told it does not; the holder of the place and the sides keep it in mind meanwhile; and every card reads as a sentence
+      - batch: no lease is offered (ED-FA-0144)
+        added: 2
+        behaviour: >-
+          while no offer of terms can name a town no lease is offered, so a yes to one takes nobody out of their own house and owes no rent for nothing; and homage ties one person to another and moves nobody from their house
       - batch: no man sent home from an army at its floor (2027-01-01)
         added: 1
         behaviour: >-

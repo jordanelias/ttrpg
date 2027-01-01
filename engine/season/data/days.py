@@ -92,6 +92,7 @@ class Reach(NamedTuple):
     marches: bool = False       # it is an army's to somewhere else (M.D7): one of his five fights, and a road as well
     shut: bool = False          # v19 COURT: it cannot be done now at all (a matter spoken to or ruled on away from its court), so it is not packed
     walks: bool = False         # ED-IN-0630: he goes somewhere inside the town he is in, which takes no day; it waits out long work, and one such walk a day is folded
+    misses: bool = False        # it would keep them from a day they called others to (`world_q.days_named`): weighed against that day (`choose.road_to_court`); a road that strands a plot's mover is `shut` instead
     visits: bool = False        # ED-FI-0059: a day or less with somebody of the town he is in who does not stand above him, and not done through a post: a day's visit can hold it
 
     @property
