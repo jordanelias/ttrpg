@@ -294,7 +294,7 @@ rosters:
     # that is already the kind's, a kind that is no member, and `form` on any kind but `dispensation`. SYN_A's `amounts` and `recites` (and `resolution`'s `recites`) are NOT
     # here: no act writes either yet, and a key lands with its writer (B32.09 writes `recites`). [ASSUMPTION; medium; Jordan to correct; revert: delete this block.]
     optional:
-      dispensation: [form, warrant, order, amends, names_vote]      # `order`: ORDERS, the kind a `dispatch` gives (`order_kinds.yaml`); `amends`: the order an upheld complaint gives, obeyed by being where it says
+      dispensation: [form, warrant, order, amends, names_vote, also]      # `order`: ORDERS, the kind a `dispatch` gives (`order_kinds.yaml`); `amends`: the order an upheld complaint gives, obeyed by being where it says
       # `names_vote` (v19 PARLIAMENT): the paper names who casts a town's vote and orders nothing; without it a paper about a town is an order
       case:         [offence, unheard] # v19 COURT NAMED: `unheard`, the sentence saying why no court can hear it, written only then. v17 CRT-1: the `offences.yaml` row the charge's deed is (`queries/person_q.py::charge_offence`), `None` for a charge that names none; `open_case` always writes it
       petition:     [cause, asks, said]     # v19 PLEA: why a town is hungry and what the paper asks (`asks.yaml` ids); `said`, the wrong the asker holds against a man complained of, as something told
@@ -5924,6 +5924,8 @@ rosters:
     dearth_leave:     {answered_by: [migrate], cohorts_only: true}    # `questions_for` names it to no cohort: the common people do not move before they are hungry (Jordan, 2026-12-24)
     # v19 AGREEMENTS (D5, `ED-SC-0102`), DELIVERED: A PAPER OF TERMS PUT IN HIS HAND OR BROUGHT BY THE POST (`world_q.terms_in_hand`, the term `terms_held`): `commit` answers its terms (his word), `destroy_record` the paper
     # itself (he tears it up: a refusal), and keeping it is neither -- a choice, never a forced yes. `give` is not named: a paper addressed to its holder is offered back to nobody. At the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
+    # ED-FA-0144: an offer of theirs would be taken with one more promise (`world_q.asked_back`): sending it again with that promise answers it. [ASSUMPTION; Jordan to correct: at the common worth; revert: delete the row]
+    asked_back:  {answered_by: [covenant], slot: answers, asking: true}
     terms_held:  {answered_by: [commit, destroy_record, "evade / defy"], asking: true}      # v19 DECLINE: `evade / defy` is the no to one read by post (`person_q.REFUSING_ANSWERS`)
     # v19 AGREEMENTS: A PAPER HE DREW, STILL IN HIS HAND, ITS ADDRESSEE NOW IN HIS TOWN (`world_q.terms_to_hand`): `give` answers it, the ordinary `give` at the common worth; silent once handed
     # over. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]

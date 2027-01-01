@@ -406,6 +406,7 @@ stems:
   exists: "{whom} exists"
   order.held: "{whom} was kept: he held where he was sent"
   plea: "the petition about {whom} was answered: {value}"
+  unless: "{whom} would be agreed to if its maker also promised {value}"
   absent: "{whom} is not where they were expected"
   present_at: "{whom} is at {value}"
   body: "{whom} is hurt"
@@ -450,6 +451,15 @@ demands:
   near: "demanded {what} of {whom}, the nearest town to their own"
 
 # What spoke for the act chosen (`decision/choose.py::spoke`), each a clause after "because".
+# ED-FA-0144: what somebody offered terms may ask of their maker besides, each after "promise" (`data/instruments.py::PROMISES`).
+promises:
+  case.opened: "to open no case against them"
+  march.declared: "not to march on them"
+  requisition.taken: "to take no stores from them"
+  rung.seized: "to seize no land of theirs"
+  tenure.closed: "not to put them out of what they hold"
+  tenure.opened: "to set nobody else over what is theirs"
+
 reasons:
   pursuit: "it served what they care about"
   stance: "of how they feel about those concerned"
@@ -497,6 +507,7 @@ occasions:
   tithe: "the land owed the church"
   tithe_refused: "a lord would not pay the church"
   suit: "a case of theirs was to be heard"
+  asked_back: "an offer of theirs would be taken with one more promise"
   terms_held: "terms had been put into their hand"
   terms_to_hand: "the one they drew terms for was at hand"
   own_hunger: "their people were hungry"
@@ -786,6 +797,7 @@ choices:
   conspire: "plot with {to} against {whom}"
   construe: "put their own reading on {whom}"
   convene: "call a sitting at {whom}"
+  covenant@also: "offer {to} again the terms resting on {whom}, and also promise {how}"
   covenant: "offer {to} terms resting on {whom}"
   covenant@form: "offer {to} terms resting on {whom}: {how}"
   create_record: "write a paper about {whom}"
@@ -800,6 +812,7 @@ choices:
   dispatch@deed: "order {whom} to {how}"
   establish: "set up an office to govern {whom}"
   evade / defy: "refuse {whom}"
+  evade / defy@unless: "refuse {whom}, unless whoever offers it will also promise {how}"
   evade / defy@nothing_to_give: "answer {whom}: there is nothing to give"
   examine: "look closely at {whom}"
   fight: "set upon {whom}"

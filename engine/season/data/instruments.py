@@ -173,6 +173,17 @@ PEACE_FORMS = ("peace", PEACE_LETTER)          # the `instruments.yaml` rows who
 assert set(PEACE_FORMS) <= set(INSTRUMENTS), "instruments.yaml lost a peace row"
 ACCORD_FORM = "accord"                          # the one covenant that binds land (ACCORD, v17): `queries/world_q.py::bound_to`
 assert ACCORD_FORM in INSTRUMENTS, "instruments.yaml lost its `accord` row"
+
+#: ED-FA-0144, A YES ON A CONDITION: `UNLESS_KEY` is what a no says would have made it a yes, one more promise of the maker's, as the deed kind they would swear not to do to the one answering; `ALSO_KEY` is that
+#: promise written into the paper they send again (`rosters.yaml: record_kinds.optional`). Any promise a form here already has a maker make to the one it is made with may be asked.
+UNLESS_KEY, ALSO_KEY, ANSWERS_KEY = "unless", "also", "answers"
+PROMISES = frozenset(c.kind for f in INSTRUMENTS.values() for c in f.forbears if c.by == "grantor" and c.over == "grantee")
+
+
+def forborne(form: Form, content) -> tuple:
+    """EVERY FORBEARANCE A PAPER OF `form` SAYING `content` BINDS ITS SIDES TO: the form's own, and the one promise added at the asking of the one it was made with (`ALSO_KEY`)."""
+    also = content.get(ALSO_KEY) if isinstance(content, dict) else None
+    return form.forbears if also is None else (*form.forbears, Clause("grantor", also, over="grantee"))
 assert TITHE_FORM in INSTRUMENTS, "instruments.yaml lost its `tithe` row"
 
 

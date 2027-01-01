@@ -45,7 +45,7 @@ from ..data import affiliations as _aff
 from ..data.content import gravity, offences              # v17 CRT-1: the offence rows a charge is read against; v19 SENTENCE: which is graver
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
-from ..data.instruments import ACCORD_FORM, PEACE_LETTER
+from ..data.instruments import ACCORD_FORM, ALSO_KEY, PEACE_LETTER, forborne
 from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, SUCCESSIONS, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
@@ -2159,9 +2159,28 @@ def terms_worth(p: Person, content, predicate, maker, fx) -> float:
         return max(0.0, 1.0 - _lean(axes, kind))
     asks = [c.kind for c in form.due if c.by == "grantee"] + [LAND_BOUND] * (form.id == ACCORD_FORM)
     asked = ltr_sum(map(weighs, asks)) - ambition_pull(p, frozenset(asks), (maker,), fx)
-    given = ltr_sum(weighs(c.kind) for c in form.forbears if c.by == "grantor")
+    given = ltr_sum(weighs(c.kind) for c in forborne(form, content) if c.by == "grantor")
     against = max(0.0, -_lean(axes, predicate)) if isinstance(predicate, str) else 0.0
     return given - asked - against
+
+
+def offered_worth(p: Person, terms: str, offer: tuple, fx) -> float:
+    """WHAT THE THING OFFERED IS WORTH TO `p` BESIDE WHAT THEY THINK OF ITS MAKER: what they feel for the `terms` it rests on and what it gives and asks (`terms_worth`). `offer` is the candidate's `ISSUER_SEAT_KEY`."""
+    said = next((content_said(x) for x in reversed(p.ledger) if x.subject == offer[1] and content_said(x) is not None), None)
+    return regard(p, terms, fx) + terms_worth(p, said, offer[2], offer[0], fx)
+
+
+def asks_back(p: Person, offer: tuple, could, fx) -> Optional[str]:
+    """ED-FA-0144, A YES ON A CONDITION: THE ONE PROMISE THAT WOULD TURN `p`'S NO TO AN OFFER INTO A YES, or `None`: of those its maker could break (`could`, `world_q.might_promise`), the one `p` most wants, where the paper as
+    it stands is worth less than nothing to them and would be worth something with it. A paper that already carries a promise so asked for is answered yes or no, so nobody haggles for ever.
+    [ASSUMPTION; Jordan to correct: only whoever is near to saying yes asks]"""
+    said = next((content_said(x) for x in reversed(p.ledger) if x.subject == offer[1] and content_said(x) is not None), None)
+    form = INSTRUMENTS.get((said or {}).get(FORM_KEY))
+    if form is None or said.get(ALSO_KEY) is not None:
+        return None
+    wanted = sorted(set(could) - {c.kind for c in form.forbears if c.by == "grantor"}, key=lambda kind: (_lean(projected_axes(p), kind), kind))
+    now = regard(p, offer[0], fx) + offered_worth(p, said.get("terms") or "", offer, fx)
+    return wanted[0] if wanted and now < 0 <= now + max(0.0, 1.0 - _lean(projected_axes(p), wanted[0])) else None
 
 
 def word_against(p: Person, predicate, offer) -> float:
@@ -3984,9 +4003,9 @@ def kept(p: Person, content, maker, made, now: int, lands=None) -> int:
             for k in range(max(0, now - made) // clause.every):
                 lo = made + k * clause.every
                 score += 1 if any(lo <= t < lo + clause.every for t in held) else -1
-    if form.forbears:
+    if promises := forborne(form, content):
         acted_on = _seen_index(p.ledger)[3]
-        for clause in form.forbears:
+        for clause in promises:
             ground = instrument_ground(clause.over, content, maker, lands)
             for party in sides[clause.by]:
                 score -= len({(c.when, c.lap) for c in attributed_deeds(p.ledger, party) if c.predicate == clause.kind and c.when >= made

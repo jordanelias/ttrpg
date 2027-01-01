@@ -5,7 +5,8 @@ import pytest
 
 from ..data.days import WROTE
 from ..data.rosters import FORM_KEY
-from ..queries.person_q import terms_worth
+from ..queries.person_q import asks_back, offered_worth, regard, terms_worth
+from ..data.instruments import ALSO_KEY, INSTRUMENTS, PROMISES, UNLESS_KEY, forborne
 from ..state.ids import draw_factory
 from ..loop import resolve as resolve_step
 from ..data.rosters import PURSUIT_AXES
@@ -13,9 +14,9 @@ from ..data.verbs import align_kind
 from ..epistemic import EVENT_REACH, STRIFE_REACH
 from ..data.matrix import WriteClass
 from ..loop.driver import mint_token
-from ..decision.choose import _sample_order, pack_scenes, stance_term
+from ..decision.choose import _sample_order, occasion_of, pack_scenes, stance_term
 from ..queries.world_q import questions_for
-from ..queries.world_q import covenant_in_force, declines_offer, is_offer, reach_query, terms_in_hand
+from ..queries.world_q import covenant_in_force, declines_offer, is_offer, might_promise, reach_query, terms_in_hand
 from ..seam.contest import Resolution
 from ..state.carriers import Act, Record
 from ..data.matrix import Step
@@ -140,3 +141,66 @@ def test_a_no_to_a_grant_that_asks_nothing_defies_nobody():
         no = Act(id="no", actor=OTHER, verb="evade / defy", payload={"subject": "rec:g"})
         assert declines_offer(w, no) is offer, form
         assert is_offer(w, "rec:g") is offer, form
+
+
+def _answers(w, d, act):
+    w.step, w.frozen = Step.RESOLVE, False
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth"))
+    w.log.extend(out)
+    d.act_of.update((e.id, act) for e in out)
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    return out
+
+
+def _thinks_of_the_duke(w, much):
+    """Set what the one offered the paper feels for its maker, so that the offer as it stands comes to `much`."""
+    p = w.persons[OTHER]
+    p.stance = []
+    offer = dict(questions_for(w, p)[0].issuers)["rec:cv_c"]
+    p.stance = [(DUKE, much - regard(p, DUKE, w.fixtures) - offered_worth(p, offer_terms(w), offer, w.fixtures), 1)]
+
+
+def offer_terms(w):
+    return w.records["rec:cv_c"].subject_matter["terms"]
+
+
+def test_a_no_that_one_more_promise_would_turn_to_a_yes_says_which_and_is_answered_once():
+    """ED-FA-0144, A YES ON A CONDITION. An offer a little short of worth taking is refused "unless you also promise ..."; its maker hears that and may send it again with the promise, which is then worth taking and asks for
+    nothing more; kept or broken, the promise counts as the paper's own do. CONTROL: one already worth taking, and one a single promise would not save, are answered with a bare yes or no."""
+    w, d = _world()      # the one asked lives where the maker rules, so there is something the maker could do to them
+    pid = _utter(w, d)
+    assert _draw(w, d, pid) == ["covenant.offered"]
+    asked = {}
+    for much in (0.5, -0.5, -4.0):
+        _thinks_of_the_duke(w, much)
+        asked[much] = {c.operands.get(UNLESS_KEY) for c in _noes(w)}
+    assert asked[0.5] == asked[-4.0] == {None}, asked
+    _thinks_of_the_duke(w, -0.5)
+    (no,) = {c.operands[UNLESS_KEY]: c for c in _noes(w)}.values()
+    wanted = no.operands[UNLESS_KEY]
+    assert (("rec:cv_c", wanted) in might_promise(w, w.persons[OTHER], ["rec:cv_c"])) and wanted in PROMISES
+
+    def sends_again():
+        return [c for q in questions_for(w, w.persons[DUKE]) for c in _formed(w, DUKE, q) if c.verb == "covenant" and c.operands.get(ALSO_KEY)]
+    assert sends_again() == []
+    out = _answers(w, d, Act(id="no", actor=OTHER, verb="evade / defy", payload=dict(no.operands), form=WROTE))
+    assert out[0].kind == "terms.declined"
+    assert [c.value for c in w.persons[DUKE].ledger if c.predicate == UNLESS_KEY] == [wanted], "the maker was not told what would do"
+    (again,) = {c.operands[ALSO_KEY]: c for c in sends_again()}.values()
+    assert (again.subject, again.operands["to"], again.operands["form"], again.operands[ALSO_KEY]) == (pid, OTHER, "farm", wanted)
+    q = next(q for q in questions_for(w, w.persons[DUKE]) if ("rec:cv_c", "asked_back") in q.occasions)
+    assert occasion_of(w.persons[DUKE], again, q, w.fixtures)[1] == "asked_back"
+
+    w.tick += 1
+    out = _answers(w, d, Act(id="cv_d", actor=DUKE, verb="covenant", via=again.operands["via"], payload={k: x for k, x in again.operands.items() if k != "via"}, form=WROTE))
+    assert out[0].kind == "covenant.offered" and w.records["rec:cv_d"].subject_matter[ALSO_KEY] == wanted
+    assert sends_again() == [], "it is sent again once"
+    assert terms_in_hand(w, w.persons[OTHER]) == tuple(sorted((pid, "rec:cv_d")))
+    p = w.persons[OTHER]
+    offer = dict(questions_for(w, p)[0].issuers)["rec:cv_d"]
+    assert regard(p, DUKE, w.fixtures) + offered_worth(p, pid, offer, w.fixtures) >= 0
+    for much in (-0.5, 0.5):      # however it is weighed, nothing more is asked
+        p.stance = [(DUKE, much - 3, 1)]
+        assert asks_back(p, offer, PROMISES, w.fixtures) is None
+    content = {**w.records["rec:cv_d"].subject_matter}
+    assert {c.kind for c in forborne(INSTRUMENTS["farm"], content)} == {c.kind for c in INSTRUMENTS["farm"].forbears} | {wanted}

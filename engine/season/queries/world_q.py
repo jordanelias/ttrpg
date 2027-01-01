@@ -65,7 +65,7 @@ from ..data.rosters import CHALLENGER_KEY           # PREMISE-CHECK: a dead chal
 from ..data.rosters import is_warrant              # v17 NOTICE/2: the one reading of which paper is a warrant
 from ..data.rosters import BESIEGED_KINDS, DEED_CLASS, RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 # v12 B32.04: the readers of an instrument -- the forms, the content key naming one, the deed kind's one verb, and the person-side sides, ground and reading.
-from ..data.instruments import TITHE_FORM, ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, PEACE_LETTER, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
+from ..data.instruments import PROMISES, UNLESS_KEY, TITHE_FORM, ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, PEACE_LETTER, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
 from ..data.rosters import CARD_TIES, FORM_KEY, NAMES_VOTE_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
 from ..data.rosters import FAITH_HEAD_CREEDS, FAITH_HEAD_POSTS, MEMORY_KEEPER_POSTS, VIOLENT_DEED_VERBS
 from ..data import claims_seed
@@ -3107,6 +3107,7 @@ PLEA_PREDICATE, REFUSED_PLEA = "plea", "refused"
 PLEA_WHY = "plea_why"      # why a no was given, told beside it where there is a reason to tell
 PASSED_PLEA = "passed"      # v19 PLEA: sent up to somebody above who can: an answer, and the town hears it
 PETITION_FILED = VERB_TABLE["petition"].emits[0]
+_DOERS_OF = {kind: tuple(v for v, r in VERB_TABLE.items() if kind in r.emits) for kind in PROMISES}      # the acts that do each deed a paper may have its maker promise against
 JUDGE_ASK = next(a.id for a in asks() if "open_case" in a.acts)
 ROAD_ASK = next(a.id for a in asks() if "covenant" in a.acts)
 
@@ -10167,6 +10168,31 @@ def promised_to(w: World, word: Tenure, let_go: Event) -> Optional[str]:
     return None
 
 
+def might_promise(w: World, p: Person, papers) -> tuple:
+    """ED-FA-0144: `((paper, deed kind), ...)`: OF EACH OFFER PUT TO `p`, THE PROMISES ITS MAKER IS IN A POSITION TO KEEP OR BREAK (`instruments.PROMISES`): each deed some seat of theirs could do to `p` (`granting_seat`)."""
+    out = []
+    for rid in papers:
+        maker = issuer_of(w, rid) if rid in w.records and minting_verb(w, rid) in TERMS_DRAFTED else None
+        if maker is not None:
+            out += [(rid, kind) for kind in sorted(PROMISES) if any(_remit_acts_of(VERB_TABLE[v]) and granting_seat(w, maker, v, p.id, p.id) for v in _DOERS_OF[kind])]
+    return tuple(out)
+
+
+def asked_back(w: World, p: Person) -> tuple:
+    """ED-FA-0144: `((paper, terms, whom, form, the promise asked, seat), ...)`: THE OFFERS OF `p`'S OWN THEY HAVE HEARD WOULD BE TAKEN WITH ONE MORE PROMISE, and have not sent again: the paper and the seat it was drawn
+    up through still stand, and it is the newest of theirs to that person on those terms."""
+    out = []
+    for c in p.ledger:
+        rec = w.records.get(c.subject) if c.predicate == UNLESS_KEY else None
+        if rec is None or issuer_of(w, rec.id) != p.id or c.value not in PROMISES or w.class_of(said := rec.subject_matter.get("terms")) is None:
+            continue
+        whom, seat = addressees_of(rec.subject_matter), _creating_act(w, rec.id).via
+        newer = any(r != rec.id and issuer_of(w, r) == p.id and addressees_of(w.records[r].subject_matter) == whom and (made_at(w, r), _made_day(w, r)) >= (made_at(w, rec.id), _made_day(w, rec.id)) for r in _covenants_on(w, said))
+        if not newer and len(whom) == 1 and whom[0] in w.persons and any(t.object == seat for t in w.seat_holds(p.id)):
+            out.append((rec.id, said, whom[0], rec.subject_matter[FORM_KEY], c.value, seat))
+    return tuple(dict.fromkeys(out))
+
+
 def bound_to(w: World, faction: str) -> tuple:
     """THE TERRITORIES BOUND TO `faction` BY AN ACCORD IN FORCE (ACCORD, v17 part 2 S7), sorted; `()` for nearly every faction. `faction` must be that of the person holding
     the realm's highest office (`realm_head_seat`), who drew the accord up; each addressee who heads their own faction keeps their lands, and those lands -- the territories
@@ -12878,7 +12904,7 @@ OCCASION_TERMS = (
     "breach", "due", "errand_at", "case_at", "mend_at", "duty_at", "muster_at", "hold_at",        # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
     *(name for name, _read in (*_PRIVATE_CARDS, *_OFFICE_CARDS)),      # v19 PRIVATE CARDS, OFFICE CARDS (`private_card`)
     "spoken_of", "spoken_answer",                  # v19 STRAWS: the teller of talk against him (`talked_of`)
-    "canvass",                                     # ED-FA-0144: the people a question of Parliament's is between, for one it is theirs to win or lose (`canvassing`)
+    "canvass", "might_promise", "asked_back", "asked_back_with",                                     # ED-FA-0144: the people a question of Parliament's is between, for one it is theirs to win or lose (`canvassing`)
     "last_straw",                                  # v19 STRAWS: a lord or town he already holds something against, after fresh word touching it (`strawed`)
     "siege",                                       # a besieged town he may think of surrendering (`towns_to_yield`)
     "instructed", "dearth", "dearth_leave", "ruin", "ruin_preached",     # v19 TORN GROUND: `instructions_held`, `failed_towns` and the ways out
@@ -13969,6 +13995,13 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
             out.append(Question(f"q:need:{people[0]}", "need", (), people[0]))
         out[0] = _stamped(replace(out[0], card=tuple(dict.fromkeys(out[0].card + people)), told_to=out[0].told_to + tuple((("canvass", x), ms) for x, ms in canvass)),
                           (), w, named=tuple((x, "canvass") for x in people))
+    # ED-FA-0144, A YES ON A CONDITION: what each maker of an offer before them could promise, for a no that says what would make it a yes; and, for a maker told so, the offer they may send again. Named only.
+    if out and (could := might_promise(w, p, terms_asking)):
+        out[0] = _stamped(out[0], (), w, named=tuple((ERRAND_SEP.join(row), "might_promise") for row in could))
+    if back := asked_back(w, p):
+        if not out:
+            out.append(Question(f"q:need:{back[0][1]}", "need", (), back[0][1]))
+        out[0] = _stamped(out[0], (), w, named=tuple((row[0], "asked_back") for row in back) + tuple((ERRAND_SEP.join(row), "asked_back_with") for row in back))
     # v19 PLANS: one who rules a town with a building missing, and nothing being raised there, may have a plan drawn: the plans ride the question (`Question.plans`), the town named as the occasion.
     if plans := plans_open(w, p):
         if not out:

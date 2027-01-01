@@ -6098,7 +6098,8 @@
               "warrant",
               "order",
               "amends",
-              "names_vote"
+              "names_vote",
+              "also"
             ],
             "case": [
               "offence",
@@ -11537,6 +11538,13 @@
               "migrate"
             ],
             "cohorts_only": true
+          },
+          "asked_back": {
+            "answered_by": [
+              "covenant"
+            ],
+            "slot": "answers",
+            "asking": true
           },
           "terms_held": {
             "answered_by": [

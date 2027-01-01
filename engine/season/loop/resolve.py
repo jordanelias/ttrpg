@@ -52,6 +52,7 @@ from ..seam.wrappers.pool import faculty, pool_pair
 from ..seam.wrappers.edge import site_net_sigma
 from ..seam.wrappers.sigma import arranged_by, precedence_net, topic_of
 from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
+from ..data.instruments import PROMISES, UNLESS_KEY
 from ..queries.person_q import (COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, addressed_to, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
@@ -1117,6 +1118,8 @@ def _answers_a_plea(self, w: "World", a: Act, out: list, changed: list, degree, 
     """v19 PLEA: AN ANSWER TO A PETITION IS OBSERVED ON ITS OWN EVENT, `(petition, "plea", ask id or "refused")`, the one reading of what a lord answered (`world_q.pleas_answered`). A written no is the
     refusing answer's own `terms.declined`; a grant is the named act (`payload`'s `plea` and `ask`) by the man addressed, unless it was tried and lost and wrote nothing, and is a `plea.granted` beside it."""
     d = a.payload if isinstance(a.payload, dict) else {}
+    if d.get(UNLESS_KEY) in PROMISES and declines_offer(w, a):      # ED-FA-0144: a no that says what would make it a yes is told to whoever made the offer
+        out = [replace(e, observed=tuple(e.observed) + (Observation(d.get("subject"), UNLESS_KEY, d[UNLESS_KEY]),)) if e.kind == TERMS_DECLINED else e for e in out]
     rid = d.get("plea")
     rec = w.records.get(rid) if isinstance(rid, str) else None
     if rec is None or rec.kind != PETITION_RECORD_KIND or not addressed_to(rec.subject_matter, a.actor):
