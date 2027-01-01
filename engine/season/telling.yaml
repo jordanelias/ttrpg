@@ -115,6 +115,7 @@ sentences:
   card.spell: "a season's weather settled on {whom}"
   card.spread: "the trouble spread to {whom}"
   strife.told: "word of a strife at {whom} went out to the realm"
+  strife.confided: "word of a strife at {whom} was told in private"
   carry.failed: "{who} failed to carry {whom} to its hearing"
   carry.refused: "{who} could not carry {whom} to a hearing"
   case.opened: "{who} opened a case against {whom}"
@@ -647,6 +648,7 @@ weights:
   dearth.began: 50
   card.drawn: 50
   strife.told: 50
+  strife.confided: 30
   tenure.opened: 45
   tenure.closed: 45
   tenure.revoked: 46

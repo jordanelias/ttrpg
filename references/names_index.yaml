@@ -518,6 +518,7 @@ entries:
   event.conclusion.reached: {canonical: "conclusion reached", category: event_kind, enforce: warn}
   event.card.drawn: {canonical: "an event befell a place", category: event_kind, enforce: warn}
   event.card.spell: {canonical: "the year turned poor", category: event_kind, enforce: warn}
+  event.strife.confided: {canonical: "a strife was told in private", category: event_kind, enforce: warn}
   event.strife.told: {canonical: "a strife was made known", category: event_kind, enforce: warn}
   event.card.spread: {canonical: "an event befell a territory", category: event_kind, enforce: warn}
   event.condition.attached: {canonical: "condition attached to a sitting", category: event_kind, enforce: warn}

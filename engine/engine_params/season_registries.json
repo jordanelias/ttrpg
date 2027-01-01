@@ -7600,7 +7600,8 @@
             "finding.none",
             "inquiry.refused",
             "interview.refused",
-            "strife.told"
+            "strife.told",
+            "strife.confided"
           ]
         },
         "finding_none_deposit_arms": {
@@ -14283,7 +14284,9 @@
               1,
               2
             ]
-          }
+          },
+          "says": "{whom} is failing in health",
+          "private": true
         },
         "empty_chair": {
           "deck": "succession",
@@ -22781,7 +22784,7 @@
           "class": "CALENDAR",
           "social": "false",
           "by": "the Chronicle; strife decks S3 (ED-WR-0126). A strife's card is told at a place, or told as over. NOTHING IS STORED on the Rung, as with `card`: the write is the record, and `loop/strife_cards.py::tell_strife`, its one writer, reads what has been told off the log. CALENDAR's, as a date's firing is: it comes due as a stretch ends and nobody does it",
-          "emits": "`strife.told`"
+          "emits": "`strife.told` \u00b7 `strife.confided`"
         },
         {
           "kind": "Rung",

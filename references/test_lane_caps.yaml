@@ -205,6 +205,10 @@ lanes:
         added: 1
         behaviour: >-
           an army at the least it may hold is offered no discharge, and a great one over its target still is
+      - batch: a holder failing in health, told in private (`ED-WR-0128`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          a lord's failing health is told by name to their kin and those sworn to them and to nobody else, and told again when they mend; and a death ends it unsaid
   engine:
     base: 1017
     warrants: []
