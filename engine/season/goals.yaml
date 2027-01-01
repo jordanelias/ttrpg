@@ -597,10 +597,11 @@ goal_stages:
     for: [goal_lowenritter_throne_security]
     opens: mandatory
     stages:
-      # The default lean (the goal's own pursuits); passed when her ledger holds a docketed matter naming the king.
+      # The default lean (the goal's own pursuits); passed when she hears that a motion has been moved against the king. It asked for a case
+      # naming him until no court could hear one against a king who holds the throne (#805); Parliament calls him to account (ED-FA-0119).
       - id: watch
         term: short
-        predicate: {form: existence, of: subject, kind: DocketItem}
+        predicate: {form: existence, of: subject, kind: date.scheduled}
         pursuits: {honour: 0.5, stability: 0.5}
       # The last stage (`opens: mandatory`): the lean shifts toward honour, the pursuit on the hierarchical axis that
       # `issue` and `petition` align with. Passed (the want believed met) when her ledger holds the king in her keeping

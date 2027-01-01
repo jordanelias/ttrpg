@@ -9197,7 +9197,7 @@ rows:
 
   - id:        H-1204
     tier:      1
-    hole:      "ARC-47'S DEMAND CANNOT FORM ON THE REALM: Ehrenwall is never offered `issue` or `petition` toward the king's seat on any arm at seeds 0-2, so the three-arm case (armed by news, starved of it, armed by a lie) cannot read its act; at seed 0 no stage arms because she has not heard who holds the throne."
+    hole:      "PARTLY CLOSED 2027-01-01 (ED-IN-0635): her goal's first step waited on a court case naming the king, which no court may hear while he holds the throne (#805); it now waits on news of a motion against him, which reaches her in play, and she petitions him and the lords. That she acts BECAUSE of it is not measured. AS IT STOOD: ARC-47'S DEMAND CANNOT FORM ON THE REALM: Ehrenwall is never offered `issue` or `petition` toward the king's seat on any arm at seeds 0-2, so the three-arm case (armed by news, starved of it, armed by a lie) cannot read its act; at seed 0 no stage arms because she has not heard who holds the throne."
     kind:      "MECHANISM"
     owner:     "`engine/season/data/verbs.py` and the seat rows' `remit_acts` (`issue` needs `remit:issue`); the `petition` referent class (`Complaint` only); `boot/realm.py::seed_seat_news`; the case runner's `harness/corpus_run.py::fold_prehistory` and `PREHISTORY_KEYS`"
     grade:     "measured"

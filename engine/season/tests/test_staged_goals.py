@@ -21,14 +21,14 @@ import pytest
 from ..data import goals
 from ..decision import make_chooser
 from ..gaps import Forbidden
-from ..harness import corpus_run as C
-from ..harness import run_cases as RC
+from ..boot.realm import build_realm
 from ..harness.probes import tiny_world
 from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..queries import world_q
 from ..state.carriers import Claim, Proposition, Tenure
 from ..state.ids import H, draw_factory
 from .test_fi_referents import hears_of
+from .test_motion import _move, _wronged
 
 SEAT = "off_king"
 THRONE = "g_throne"
@@ -36,6 +36,7 @@ FIRST = {"form": "existence", "of": "subject", "kind": "Person"}
 LAST = {"form": "relation", "of": "subject", "relation": "held_by"}
 EHRENWALL = "p_npc_070"          # Ehrenwall, the Loewenritter committed to the shipped throne-security goal (B10.73)
 GOAL47 = "goal_lowenritter_throne_security"
+KING, MOVER = "p_npc_020", "p_npc_052"
 
 
 def _doc(opens=None) -> dict:
@@ -92,52 +93,36 @@ def test_the_last_stage_opens_a_mandatory_question_and_decides_nothing():
     assert len(acts) > 1, f"the mark fixed his act: the same verbs at every seed, {sorted(next(iter(acts)))}"
 
 
-def test_arc47_on_arm_off_arm_and_lie_arm():
-    """B39.37 -- ARC-47 ON THE REALM, THE THREE ARMS (`cases/exercises/ARC-47.yaml`, B10.73's stage row). Worlds only: nothing is played.
-
-    The case folds two acts (the heir carries a petition naming the king; Ehrenwall speaks on the king), which leaves `(king, exists:DocketItem)`
-    firsthand in HER ledger -- the claim `stages_lowenritter_throne_security`'s `watch` stage asks for. Three arms, per seed 0-2:
-      * ON: the stage is passed, she stands on `resolve`, her `need` question is first and the one marked `mandatory`;
-      * OFF (both acts withheld): nothing passed, she stands on `watch`, and nothing is marked;
-      * LIE: the off-arm world with the claim a lie's told deposit leaves planted in her ledger (source `told_by`, the heir the liar):
-        `fold_prehistory` cannot fold a lie (S19.4), so it is planted, and she stands where the on-arm does -- a stage reads a belief, true or not.
-    At seed 0 she has not heard who holds `off_king` (the `seed_seat_news` draw, H-758), so the stage has no referent and nothing is marked on any arm.
-    The docket names the king, in HER ledger, on the on-arm only (a belief, not the world's cell; the lie arm plants the belief without the cell).
-
-    WHAT THIS DOES NOT ASSERT, AND WHY: the act. H-1204 (measured 2026-12-16, two seasons, seeds 0-2): `issue` and `petition` are offered to her at 0 of
-    20 deliberations on the control pick (the top candidate is `create_record` each time), so the beat is 0/1 on-arm AND off-arm at every seed.
-    FALSIFIER (run once, not kept): `goal_stages` deleted from the goals doc leaves every arm with no stage and nothing marked, reddening the on-arm."""
-    case = next(c for c in RC.load_cases("ARC") if c["id"] == "ARC-47")
-    a = C.AUTHORED["ARC-47"]
-    paths = C._withhold_paths(a.off_arm)
-    seeds = armed = 0
+def test_arc47_her_duty_to_the_throne_wakes_when_she_hears_of_a_motion_against_the_king():
+    """B39.37 -- ARC-47 ON THE REALM (`cases/exercises/ARC-47.yaml`, `goals.yaml: stages_lowenritter_throne_security`). Worlds only: nothing is played but the motion. Per seed 0-2, Ehrenwall:
+      * NO NEWS: stands on `watch`, and nothing is marked;
+      * ANOTHER'S: the same, where the motion is against somebody else, and where a day is set for the king's own court (the same kind of news, naming nobody);
+      * THE NEWS: a member of Parliament the king wronged moves against him, and word of it reaches her: she stands on `resolve`, her `need` question first and the one marked `mandatory`;
+      * A LIE: told of a motion nobody moved, she stands where the news puts her -- a step reads a belief, true or not.
+    Where she has not heard who holds `off_king` (the `seed_seat_news` draw, H-758) the goal has no referent and nothing is marked on any arm.
+    WHAT THIS DOES NOT ASSERT: the act she then takes (H-1204)."""
+    armed = 0
     for seed in range(3):
-        on = C.build_case(case, seed, a)
-        off = C.build_case(case, seed, a, withhold=paths)
-        heir, king = "p_npc_031", "p_npc_020"
-        seeds += 1
-
-        def reading(w):
+        def reading(*claims, moved=False):
+            w = build_realm(seed)
+            if moved:
+                mover = next(p for p in world_q.members_of(w) if p not in (KING, EHRENWALL))
+                _wronged(w, mover, KING)
+                _, out = _move(w, mover, KING)
+                assert [e.kind for e in out] == ["date.scheduled"], out
+                assert [c.touched for c in w.persons[EHRENWALL].ledger if c.subject == mover and c.predicate == "date.scheduled"] == [KING], "word of it reaches her and says against whom"
             p = w.persons[EHRENWALL]
-            cur = world_q.current_stage(w, p, GOAL47)
+            p.ledger.extend(Claim(f"c_{n}", p.id, MOVER, "date.scheduled", True, w.tick, "told_by", 90, "own", 0, chain=("p_npc_031",), touched=whom) for n, whom in enumerate(claims))
             qs = world_q.questions_for(w, p)
-            return {k: s.id for k, s in (cur or {}).items()}, [q for q in qs if q.mandatory], qs
-
-        r_on, r_off = reading(on), reading(off)
-        docketed = lambda w: any(c.subject == king and c.predicate == "exists:DocketItem" for c in w.persons[EHRENWALL].ledger)
-        assert docketed(on) and not docketed(off), "the docket names the king on the on-arm only (her ledger holds the claim only where the acts were folded)"
-        lie = off                                  # the lie arm IS the off-arm world with the claim a lie's told deposit would leave planted after it was read
-        lie.persons[EHRENWALL].ledger.append(Claim("c_arc47_lie", EHRENWALL, king, "exists:DocketItem", True, lie.tick, "told_by", 100, "own", 0,
-                                                    chain=(heir,)))
-        r_lie = reading(lie)
-        if not r_on[0]:
-            assert seed == 0 and all(not marked and not stages for stages, marked, _ in (r_on, r_off, r_lie)), \
-                "only seed 0 may read unarmed (she has not heard who holds the throne), and then nothing is marked on any arm"
+            return {k: s.id for k, s in (world_q.current_stage(w, p, GOAL47) or {}).items()}, [q for q in qs if q.mandatory], qs
+        quiet, others, moved, lied = reading(), reading("p_npc_050", None), reading(moved=True), reading(KING)
+        if not quiet[0]:
+            assert not any(stages or marked for stages, marked, _ in (quiet, others, moved, lied)), seed
             continue
-        armed += 1                                  # counted only where the on-arm stage was observed
-        for arm, (stages, marked, qs) in (("on", r_on), ("lie", r_lie)):
-            assert stages == {king: "resolve"}, f"seed {seed} {arm}-arm: she stands on resolve, got {stages}"
-            assert (qs[0].source, qs[0].mandatory) == ("need", True) and len(marked) == 1, f"seed {seed} {arm}-arm: the need question first, the one mark"
-        stages, marked, qs = r_off
-        assert stages == {king: "watch"} and marked == [] and qs[0].source != "need", f"seed {seed} off-arm: on watch, nothing marked"
-    assert seeds == 3 and armed >= 2
+        armed += 1
+        for stages, marked, qs in (quiet, others):
+            assert stages == {KING: "watch"} and marked == [], seed
+        for stages, marked, qs in (moved, lied):
+            assert stages == {KING: "resolve"}, (seed, stages)
+            assert (qs[0].source, qs[0].mandatory) == ("need", True) and len(marked) == 1, f"seed {seed}: the need question first, the one mark"
+    assert armed >= 2, armed

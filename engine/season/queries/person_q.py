@@ -3345,8 +3345,11 @@ class LedgerReader:
     def read(self, subject, predicate: str):
         # `T4`: where another person is NOW is the world's to answer, never a ledger's
         # (`data/requires.py: WORLD_ONLY_STEMS`) -- UNKNOWN, so clause 4 never declines on it.
-        if str(predicate).partition(":")[0] in WORLD_ONLY_STEMS:
+        stem, _, kind = str(predicate).partition(":")
+        if stem in WORLD_ONLY_STEMS:
             return UNKNOWN
+        if stem == "exists" and kind in DEED_TOUCHES:      # a deed of that kind done to `subject`, whoever did it: the claim is about the doer
+            return 1 if any(c.predicate == kind and _done_to(c) == subject for c in self._filed.claims) else UNKNOWN
         best = self._rank(self._filed.cell(subject, predicate))
         return UNKNOWN if best is None else best.value
 
