@@ -140,15 +140,9 @@ def test_c3_confer_revoke_succeed_band_on_a_hand_built_world():
         band, kinds, out = _resolved(w, d, Act(id=f"c3_confer_{seed}", actor=KING, verb="confer", via=VIA,
                                                payload={"subject": VACANCY, "to": CONFEREE}))
         bands["confer"][band] = bands["confer"].get(band, 0) + 1
-        if band == "Failure":
-            assert kinds == ["appointment.resisted"] and _hold(w, VACANCY) is None, kinds
-            assert _heard(w, d, out, body | {CONFEREE}), "the resisted appointment is no remembered deed"
-            # v19 SUCCESSION (CRT-011): a resisted appointment filled nothing, so it is no news that the seat was taken: he forms `confer` on it again
-            assert VACANCY in _forms(w, KING, "confer"), "the Failed conferral does not re-form"
-        else:
-            assert kinds == ["tenure.opened"], (band, kinds)
-            h = _hold(w, VACANCY)
-            assert h is not None and h.subject == CONFEREE and _termed_iff_partial(w, band, h), (band, h)
+        assert kinds == ["tenure.opened"], (band, kinds)
+        h = _hold(w, VACANCY)
+        assert h is not None and h.subject == CONFEREE and h.term is None, (band, h)
 
         # REVOKE: the duke, opposed by himself (the seat's live holder)
         band, kinds, out = _resolved(w, d, Act(id=f"c3_revoke_{seed}", actor=KING, verb="revoke", via=VIA,
@@ -191,7 +185,7 @@ def test_c3_confer_revoke_succeed_band_on_a_hand_built_world():
 
 def test_c3_scenario_vacancy_and_succession_bands_and_the_provisional_term():
     """B21.73, C3's gate on B21.72's scenario, 40 seeds a situation: `vacancy` (the seat below the Duke's laid down; he confers it back on the man who laid it down)
-    and `succession` (the Throne laid down; the Duke claims it by his title). All four bands occur for `confer` and for `succeed`. A FAILURE leaves the seat vacant
+    and `succession` (the Throne laid down; the Duke claims it by his title). All four bands occur for `succeed`; a post nobody holds is conferred without a die (ED-FA-0141). A FAILURE leaves the seat vacant
     (the claim's title still held) and the act re-forms. A SUCCESS or an OVERWHELMING opens the hold untermed; a PARTIAL opens it with `provisional_term`, the seat is
     held until MATTER reaches that tick, then falls vacant and is offered again (`world_q.vacancies` to the man who confers a conferred seat; the `succeed` form to a
     holder of an inherited seat's title)."""
@@ -220,7 +214,7 @@ def test_c3_scenario_vacancy_and_succession_bands_and_the_provisional_term():
                 bands[name][band] = bands[name].get(band, 0) + 1
                 h = _hold(w, seat)
                 if band == "Failure":
-                    assert h is None and kinds in (["appointment.resisted"], ["succession.contested"]), (name, kinds)
+                    assert h is None and kinds == ["succession.contested"], (name, kinds)
                     assert seat in _forms(w, player, verb), f"the Failed {verb} does not re-form"
                     assert all(t.live for t in w.tenures if t.id in titles), "the Failed claim laid the title down"
                 else:
@@ -241,11 +235,9 @@ def test_c3_scenario_vacancy_and_succession_bands_and_the_provisional_term():
                     d.matter(mint_token(w, WriteClass.MATTER), None)
                     assert _hold(w, seat) is None, "the provisional seat did not fall vacant at its term"
                     d.witness(mint_token(w, WriteClass.INTERIOR), list(w.log[_n:]))      # B11.08: the lapse reaches his ledger by WITNESS, not by the world
-                    if verb == "confer":
-                        assert seat in world_q.vacancies(w, w.persons[conferrer]), "the lapsed seat is not offered again"
-                    else:       # an inherited seat is no one's to confer: it is offered again to whoever still holds one of its titles
-                        heirs = sorted(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in SUCCESSIONS[seat])
-                        assert heirs and any(seat in _forms(w, p, "succeed") for p in heirs), "the lapsed throne is not claimable again"
+                    # an inherited seat is no one's to confer: it is offered again to whoever still holds one of its titles
+                    heirs = sorted(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in SUCCESSIONS[seat])
+                    assert heirs and any(seat in _forms(w, p, "succeed") for p in heirs), "the lapsed throne is not claimable again"
                     lapsed += 1
                 checked[name] += 1
     assert checked["vacancy"] >= 40 and checked["succession"] >= 40, checked

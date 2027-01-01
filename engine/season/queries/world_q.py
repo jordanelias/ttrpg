@@ -113,7 +113,7 @@ from ..data.verbs import RESTIVE_CLASS             # v16 B38.84: the riot-place 
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND   # v12 B25.14: the asked question (`asked_questions`)
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 # The asker-first module's readers (it may not import this one; this edge runs the other way).
-from .person_q import HELD_BY_PREDICATE
+from .person_q import HELD_BY_PREDICATE, PAPER_OPEN_KINDS
 from .person_q import (
     COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, DETERMINED_KIND, PLEA_GRANTED, TERMS_DECLINED, WRIT_ANSWERED_KINDS, LedgerReader, OwnStateReader, addressed_to, content_said, content_value, ledger_names,
     suspicions)
@@ -7987,8 +7987,7 @@ def vacancies(w: World, p: Person) -> tuple:
 
 
 def of_the_parish(w: World, person, off) -> bool:
-    """v19 PARISH: A PRIEST IS A LOCAL. True for every other post; for a priest's, of whoever lives in its old map area, or was raised for that very post (`NEWCOMER_PREFIX`: somebody of its place, who has no
-    residence of record). Asked of an appointment when it is offered and when it is made."""
+    """v19 PARISH: A PRIEST IS A LOCAL. True for every other post; for a priest's, of whoever lives in its old map area, or was raised for that very post (`NEWCOMER_PREFIX`: somebody of its place). Asked of an appointment when it is offered and when it is made."""
     if not is_parish(off):
         return True
     if isinstance(person, str) and person.split("#")[0] == f"{NEWCOMER_PREFIX}{off.id}":
@@ -8892,7 +8891,7 @@ def papers_warranted(w: World, p: Person) -> tuple:
     persons = {n for n in named_ids if w.class_of(n) == "Person" and n != p.id}
     if persons:
         for rid in dict.fromkeys(c.subject for c in p.ledger if c.subject in w.records):
-            if persons & set(holders_named(p.ledger, rid)):
+            if persons & set(holders_named(p.ledger, rid, PAPER_OPEN_KINDS)):
                 out.add(rid)
     return tuple(sorted(out - mine))
 
@@ -11203,9 +11202,13 @@ def motion_record(w: World, seat: str, holder: str) -> Optional[str]:
     return next((MOTION_RECORD + t.id for t in w.seat_holds(holder) if t.object == seat), None)
 
 
-def fills_an_empty_post(w: World, via: Optional[str], seat: str) -> bool:
-    """IS `seat` A POST OF THE SEAT `via`'S OWN CHAIN THAT NOBODY OF NAME HOLDS, so that giving it is opposed by nobody (`loop/resolve.py`)."""
-    return seat in w.offices and not held_by_name(w, seat) and not across_chains(w, via, seat)
+def fills_an_empty_post(w: World, a: Act) -> bool:
+    """DOES `a` GIVE A POST OF THE APPOINTER'S OWN CHAIN OF SEATS THAT NOBODY OF NAME HOLDS, OR THAT THEY HOLD THEMSELVES AND HAND OVER? Nobody stands against it, so it is not drawn. Read by the fold
+    (`loop/resolve.py`) and by the chooser's odds (`seam/wrappers/sigma.py::_rolled_as`)."""
+    seat = (a.payload.get("office") or a.payload.get("subject")) if a.verb == "confer" and isinstance(a.payload, dict) else None
+    if not isinstance(seat, str) or seat not in w.offices or across_chains(w, a.via, seat):
+        return False
+    return not held_by_name(w, seat) or hold_force(w, seat).subject == a.actor
 
 
 def motion_carried(w: World, seat: str) -> bool:

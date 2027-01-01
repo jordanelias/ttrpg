@@ -2619,7 +2619,7 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
         # nobody is raised to a seat whose holder is nominated first (`state/gate.py::CONFIRMED_BASES`): the resolution names somebody there already
         if subject is not None and (SEAT_ROW_BY_ID.get(subject) or {}).get("conferral") != "nominated":
             newcomer, n = f"{NEWCOMER_PREFIX}{subject}", 1
-            noes = declined_post(p.ledger, p.id, subject)
+            noes = declined_post(p, subject)
             while newcomer in noes or heard_dead(p.ledger, newcomer, (0, 0)) or any(c.predicate == HELD_BY_PREDICATE and c.value == newcomer and c.subject != subject for c in p.ledger):   # one raised there and since dead, or moved on, makes way
                 n += 1
                 newcomer = f"{NEWCOMER_PREFIX}{subject}#{n}"

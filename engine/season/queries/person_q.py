@@ -62,7 +62,7 @@ from ..data.rosters import (
     ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, FALSIFYING_KINDS, FORGED_KEY, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
     roster, roster_map, task_share, ladder_ordinals, title_ordinal,
 )
-from ..data.rosters import APPROACH_REFUSED
+from ..data.rosters import APPROACH_REFUSED, SEASONS_OF_YEAR
 from ..data.rosters import clocks            # B21d.02: the clock rows `believed_clock` folds
 from ..data.rosters import DONE_TO_HOLDER                    # v12 B25.23: the kinds whose untold claim is a deed done to its holder (`done_to_holder`)
 from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, faction_prop_id, is_faction_proposition, RUNG_KINDS, SEAT_ROW_BY_ID, SOVEREIGN_FACTION, seat_rank     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
@@ -1462,7 +1462,7 @@ class _Filed:
     @functools.cached_property
     def holding(self) -> list:
         """The claims that say somebody came to hold a thing or ceased to, or died."""
-        return [c for c in self.claims if c.predicate in HOLD_OPEN_KINDS or c.predicate in HOLD_CLOSE_KINDS or c.predicate == PERSON_DIED]
+        return [c for c in self.claims if c.predicate in PAPER_OPEN_KINDS or c.predicate in HOLD_CLOSE_KINDS or c.predicate == PERSON_DIED]
 
     @functools.cached_property
     def _cells(self) -> dict:
@@ -4198,12 +4198,12 @@ def _emitted_by(verbs) -> frozenset:
     return frozenset(k for v in verbs for k in _verbs.VERB_TABLE[v].deeds if k not in _verbs.VERB_TABLE[v].borrows)
 
 
-def _kinds_of_tenure(kind: str) -> tuple:
+def _kinds_of_tenure(kind: str, made: bool = False) -> tuple:
     """`(opened, exclusive)` FOR THE TENURE KIND `kind`: the kinds its DERIVED OPENERS emit (`data/verbs.py::
     _OPENERS_FROM_EFFECTS`, the one owner of *which verb opens which kind*), and those of them no verb outside
     the openers emits -- `confer` and `succeed` also emit the closing kind of the incumbent they displace, which
     `release` and `revoke` emit alone, so the closing kind is in the first set and not the second."""
-    openers = frozenset(v for v in _verbs._OPENERS_FROM_EFFECTS.get(kind, ()) if kind != "hold" or not _hold_of_own_making(_verbs.VERB_TABLE[v]))
+    openers = frozenset(v for v in _verbs._OPENERS_FROM_EFFECTS.get(kind, ()) if kind != "hold" or made or not _hold_of_own_making(_verbs.VERB_TABLE[v]))
     opened = _emitted_by(openers)
     return opened, opened - _emitted_by(frozenset(_verbs.VERB_TABLE) - openers)
 
@@ -4218,6 +4218,8 @@ _hold_of_own_making = lambda row: {"Record.exists", "Proposition.exists"} & set(
 _HOLD_EMITS, _HOLD_EXCLUSIVE = _kinds_of_tenure("hold")
 #: Less the kinds a row emits at a band that opens nothing (`appointment.resisted`, `succession.contested`, `matter.dismissed`): the try was lost, and nobody came to hold anything.
 HOLD_OPEN_KINDS = _HOLD_EXCLUSIVE - frozenset(k for r in _verbs.VERB_TABLE.values() for d, ks in r.emits_by_degree.items() if "Tenure.since" not in (r.writes_by_degree.get(d) or ()) for k in ks)
+#: And of a PAPER, whoever made it holds it too (`world_q.papers_warranted`).
+PAPER_OPEN_KINDS = HOLD_OPEN_KINDS | _kinds_of_tenure("hold", made=True)[1]
 _OPENS_SOME = frozenset(v for vs in _verbs._OPENERS_FROM_EFFECTS.values() for v in vs)
 HOLD_CLOSE_KINDS = _HOLD_EMITS & _emitted_by(v for v, r in _verbs.VERB_TABLE.items() if "Tenure.until" in r.writes and v not in _OPENS_SOME)
 #: THE KINDS OF A PERSON'S OWN MOVEMENT, derived the same way from the `contain` openers (`move`, `march`, `migrate`, ...).
@@ -4245,14 +4247,13 @@ def _seat_news(ledger, obj) -> list:
             if c.subject == obj and (c.predicate in HOLD_OPEN_KINDS or c.predicate in HOLD_CLOSE_KINDS or c.predicate in SEAT_FOUNDING_KINDS)]
 
 
-def declined_post(ledger, asker: str, seat: str, since: int = 0) -> frozenset:
-    """ED-FA-0141: WHOM `asker`'S OWN LEDGER SAYS TURNED `seat` DOWN WHEN THEY OFFERED IT, at `since` or after: face to face or by letter: the claims of one refusal name the post and, on the asker's own, whom it touched."""
-    noes = [c for c in ledger if c.predicate in POST_DECLINED_KINDS and c.doer == asker and c.when >= since]
-    when = {(c.when, c.lap) for c in noes if c.subject == seat}
-    return frozenset(c.touched for c in noes if c.touched is not None and (c.when, c.lap) in when)
+def declined_post(p: Person, seat: str) -> frozenset:
+    """ED-FA-0141: WHOM `p`'S OWN LEDGER SAYS TURNED `seat` DOWN WITHIN THE YEAR WHEN THEY OFFERED IT, face to face or by letter."""
+    since = fade_of(p)[0] - len(SEASONS_OF_YEAR)
+    return frozenset(c.touched for c in p.ledger if c.subject == seat and c.predicate in POST_DECLINED_KINDS and c.doer == p.id and c.touched is not None and c.when >= since)
 
 
-def holders_named(ledger, obj) -> tuple:
+def holders_named(ledger, obj, opened: frozenset = HOLD_OPEN_KINDS) -> tuple:
     """THE PERSONS THE HOLDER'S OWN CLAIMS NAME AS HOLDING `obj` (a seat or a rung), newest first (v12 B11.08, `08_FI_01`
     edit 1; ED-IN-0292's last row: a fact about who holds a seat reaches a person as a claim through the channels, never as a
     world stamp). World-free: it reads `ledger` and the verb table's derived kinds, and nothing else.
@@ -4269,8 +4270,8 @@ def holders_named(ledger, obj) -> tuple:
     that needs persons only (`world_q`'s call sites) drops the ids the world knows to be something else; it asks nothing of any
     person's state. Each holder once."""
     filed = _filed(ledger)
-    if obj in filed.holders:
-        return filed.holders[obj]
+    if (obj, opened) in filed.holders:
+        return filed.holders[obj, opened]
     news = filed.holding
     # A closing claim ends the SEAT's holders at its `(when, lap)` (`seat_end`: the newest closing or death claim about `obj` itself -- the Event's one pass, the pairing key the
     # opener side uses; a witness of K's release of ANOTHER commitment holds `(K, tenure.closed, True)` at a newer key and says nothing of the seat). A holder's own closing claim
@@ -4282,7 +4283,7 @@ def holders_named(ledger, obj) -> tuple:
             ends[c.subject] = (c.when, c.lap)
     named: dict = {}
     for c in news:
-        if c.subject != obj or c.predicate not in HOLD_OPEN_KINDS:
+        if c.subject != obj or c.predicate not in opened:
             continue
         key = (c.when, c.lap)
         if seat_end is not None and seat_end > key:
@@ -4294,8 +4295,8 @@ def holders_named(ledger, obj) -> tuple:
                 continue
             if h.subject not in named or key > named[h.subject]:
                 named[h.subject] = key
-    filed.holders[obj] = tuple(sorted(named, key=lambda x: (-named[x][0], -named[x][1], x)))
-    return filed.holders[obj]
+    filed.holders[obj, opened] = tuple(sorted(named, key=lambda x: (-named[x][0], -named[x][1], x)))
+    return filed.holders[obj, opened]
 
 
 #: THE KINDS A CLAIM CARRIES WHEN SOMEBODY CAME TO COMMIT: what the `commit` openers emit (`_kinds_of_tenure`, derived, never spelt).

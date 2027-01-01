@@ -1829,7 +1829,7 @@ def _rolled_as(w: Any, act: Any, owner: str = _PROVIDER) -> Optional[tuple]:
     payload = act.payload if isinstance(act.payload, dict) else {}
     contests = _contests_of(act, row)
     if contests:
-        if hands_own_terms(w, act):      # the maker's own terms pass undrawn (D5): no dice to weigh
+        if hands_own_terms(w, act) or _world_q.fills_an_empty_post(w, act):      # the maker's own terms pass undrawn (D5), and so does a post nobody else holds (ED-FA-0141): no dice to weigh
             return None
         prize = _prize_row("contest", contests[0])
         if prize is None or prize.get("provider") != owner:

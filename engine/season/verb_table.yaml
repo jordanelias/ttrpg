@@ -453,6 +453,7 @@ verbs:
       term:               ["confer.bad_term"]
       conferee:           ["confer.bad_conferee", "person.demanded"]
       declined:           ["confer.declined"]      # ED-FA-0141: they were asked by letter and said no
+      put_off:            ["confer.put_off"]       # or not yet, which is remembered as no refusal
       banned:             ["confer.banned"]
       purview:            ["confer.unauthorized"]
       nomination:         ["confer.refused"]

@@ -143,6 +143,7 @@ sentences:
   confer.bad_conferee: "{who} chose someone who could not hold {whom}"
   confer.bad_term: "{who} set a term {whom} does not allow"
   confer.banned: "{who} tried to appoint a banned person to {whom}"
+  confer.put_off: "{who} offered {whom} to someone who has yet to answer"
   confer.declined: "{who} offered {whom} to someone who would not have it"
   confer.displacement_unauthorized: "{who} had no right to unseat the holder of {whom}"
   confer.held: "{who} found {whom} already held"

@@ -19,7 +19,7 @@ from ..data.requires import binding_from_act
 from ..data.verbs import DISPOSAL_EVENTS
 from ..data.rosters import (LETTER_ANSWER_KEY, is_stand_in, BINDS_BASES, FOUNDED_CONFERRAL, FOUNDED_REVOCATION, FOUNDER_KEEPS, RELEASABLE_KINDS,
                             RUNG_KINDS, is_season_count)
-from ..data.days import FIRST_DAY, due_day
+from ..data.days import FIRST_DAY, LATER, due_day
 from ..queries import world_q
 from ..gaps import Forbidden, Refusal, Unowned, Unspecified, refusal_of
 from ..queries.person_q import ABOUT_KEYS
@@ -124,7 +124,7 @@ def _refuse_at(clause: str, ids: str, said: Optional[str] = None) -> Answer:
 
 
 @requires_predicate("confer", clauses=("office", "basis", "term", "conferee", "purview", "nomination", "self_across_chains", "held",
-                                       "displacement", "banned", "declined"))
+                                       "displacement", "banned", "declined", "put_off"))
 def _req_confer(w: "World", a: "Act") -> Answer:
     """Part E, IN FULL: *"the office's **conferral basis**, and 1-per-object: no live `hold` on the
     object, **or** the holder-Proposition has zero live `commit` (§54 it. 20)"*.
@@ -176,7 +176,9 @@ def _req_confer(w: "World", a: "Act") -> Answer:
                           "a confer on a conferee who is no living person the world holds")
     if not may_sit(w, conferee):           # B21.60: a seat is held by an individual -- the gate's own `may_sit`, asked early
         return _refuse_at("conferee", f"{a.actor} to {conferee!r}", "a confer on a conferee who may hold no seat: a cohort, or a stand-in")
-    if a.payload.get(LETTER_ANSWER_KEY) is not None:      # ED-FA-0141: whether they take a post is theirs to say (`loop/deliberate.py::_settle_approaches`)
+    if (said := a.payload.get(LETTER_ANSWER_KEY)) == LATER:
+        return _refuse_at("put_off", f"{a.actor} to {conferee!r} on {obj!r}", "a confer on somebody who was asked and has yet to say")
+    if said is not None:      # ED-FA-0141: whether they take a post is theirs to say (`loop/deliberate.py::_settle_approaches`)
         return _refuse_at("declined", f"{a.actor} to {conferee!r} on {obj!r}", "a confer on somebody who was asked and said no")
     if not of_the_parish(w, conferee, off):      # v19 PARISH: a priest is a local
         return _refuse_at("conferee", f"{a.actor} to {conferee!r} on {obj!r}", "a confer of a priest's post on somebody who does not live in that territory")

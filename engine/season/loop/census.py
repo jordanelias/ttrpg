@@ -110,8 +110,8 @@ def census(self, token: Token) -> None:
         # F.30: *"an individuated Person needs a new person-rung and `contain` edge in the same
         # CENSUS write, or the new Person is nowhere"* -- the person, its rung and its first `contain`
         # edge, at weight 1. ⚠ NOT WHAT EVERY BUILDER MINTS: they add a `reside` edge beside the first
-        # `contain` (`boot/realm.py::seat_cohorts`), the `founding` basis admits only `contain`,
-        # so this person is ABSENT FROM THE MAP and counts in no rung's `population` (`world_q`'s
+        # `contain` (`boot/realm.py::seat_cohorts`), and so does somebody
+        # who comes forward for a post (ED-FA-0141). Anyone else demanded is ABSENT FROM THE MAP and counts in no rung's `population` (`world_q`'s
         # residence reader; recorded on `H-51`).
         # ⚠ TWO ROWS OF 04 THAT DO NOT AGREE, NAMED RATHER THAN HIDDEN (B-F close, `layer-conformance`
         # B4): F.30 requires the edge at CENSUS, but the write matrix has no Tenure cell at CEN and

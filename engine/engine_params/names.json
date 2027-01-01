@@ -3,7 +3,7 @@
   "schema_version": 1,
   "source": "references/names_index.yaml",
   "registry_version": 3,
-  "count": 521,
+  "count": 522,
   "canonical": {
     "act.accept": "accept a challenge",
     "act.argue": "argue a point",
@@ -186,6 +186,7 @@
     "event.confer.held": "office already held",
     "event.confer.no_basis": "no grounds for appointment",
     "event.confer.no_office": "no such office to fill",
+    "event.confer.put_off": "post not yet answered for",
     "event.confer.refused": "appointment refused",
     "event.confer.unauthorized": "appointment outside authority",
     "event.confession.full": "full confession",

@@ -67,7 +67,7 @@ from ..queries.person_q import (crisis_weights, wrong_size, word_against, _lean,
     content_said, terms_worth, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, REFUSING_ANSWERS, WRIT_ANSWERED_KINDS,       # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
-from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number, CAUSE_FACTIONS, COHORT_PREFIX, NEWCOMER_PREFIX, STAND_IN_PREFIX, SEASONS_OF_YEAR, SEAT_ROW_BY_ID, THEIRS_WORTH, factions_compatible, is_faction_proposition, AMBITION_KINDS, DONE_TO_HOLDER
+from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number, CAUSE_FACTIONS, COHORT_PREFIX, NEWCOMER_PREFIX, STAND_IN_PREFIX, SEAT_ROW_BY_ID, THEIRS_WORTH, factions_compatible, is_faction_proposition, AMBITION_KINDS, DONE_TO_HOLDER
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
 from ..data.requires import SHORTFALL_PREDICATE                                # B48.03: the shortfall claim `occasion_of`'s `needs: shortfall` row reads
 from ..state.carriers import EFFORT, PUT_OFF, Act, Candidate, Person, Question, Scene, Sensation, View, effort_of, fade_of, put_off
@@ -552,7 +552,7 @@ def _somebody_for(p: Person, seat: str, memo: dict) -> bool:
     Somebody could always be sent for, so that is not counted: it is the not knowing whom that makes one think twice."""
     said = believed_holder_claim(p, seat)
     sitting = {*_holders_of(p, seat, memo), *(() if said is None else (said.value,))}
-    noes = declined_post(p.ledger, p.id, seat)
+    noes = declined_post(p, seat)
     return any(who not in sitting and who not in noes and not who.startswith((COHORT_PREFIX, STAND_IN_PREFIX)) and not _holds_a_post(p, who, seat, memo)
                and (who.startswith(NEWCOMER_PREFIX) or house_standing(p, who, memo) == 0.0) for who in known_persons(p.ledger, p.id))
 
@@ -1839,7 +1839,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             r = allow.reach(*how)
             return not r.shut and allow.left().get(spends_form(r.form, c.verb), 1) > 0 and not allow.done(*how)
         # ED-FA-0141: nobody who has turned a post down this year is offered it again; a player may still ask
-        no_to = functools.cache(lambda seat: declined_post(p.ledger, p.id, seat, fade_of(p)[0] - len(SEASONS_OF_YEAR)))
+        no_to = functools.cache(lambda seat: declined_post(p, seat))
         ranked = [c for c in ranked if c.verb != "confer" or (c.operands or {}).get("to") not in no_to(c.subject)]
         first: dict = {}
         for c in ranked:

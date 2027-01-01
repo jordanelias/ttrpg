@@ -10030,7 +10030,7 @@ rows:
     grade:     "assumption"
     default:   "1 -- SHIPPED [ASSUMPTION; Jordan to correct; revert: 0]: one step, so a mild dislike no longer empties a post and a settled enmity still does"
     site:      "Fixtures gap_cost_steps, read by `decision/choose.py::score_terms` where `_somebody_for` finds nobody; at 0 nothing is weighed"
-    sweep:     [0, 1]
+    sweep:     [0, 0.5, 1]
     unblocks:  "a dismissal that counts what it costs (ED-FA-0141)"
     cite:      "`engine/season/tests/test_emptied_posts.py` holds 0 against the shipped value."
     source:    "ED-FA-0141; the coordinating session, 2027-01-01"

@@ -8,10 +8,12 @@ from __future__ import annotations
 from dataclasses import replace
 from types import SimpleNamespace
 
+from ..boot.realm import build_realm
 from ..data.days import WROTE
 from ..decision import choose as CH
 from ..loop.deliberate import _settle_approaches
 from ..loop.census import _individuate
+from ..loop.driver import SeasonDriver
 from ..loop.predicates import _req_confer
 from ..data.rosters import APPROACH_REFUSED
 from ..queries import world_q
@@ -38,15 +40,14 @@ def test_a_paper_about_a_post_does_not_say_the_post_is_filled():
 
 def _said_no(w, who, when=0):
     king = w.persons["p_king"]
-    _hears(king, _OFFICE, APPROACH_REFUSED, when, doer=king.id)
-    _hears(king, king.id, APPROACH_REFUSED, when, doer=king.id, touched=who)
+    _hears(king, _OFFICE, APPROACH_REFUSED, when, doer=king.id, touched=who)
 
 
 def test_whoever_turned_a_post_down_is_not_asked_again_that_year():
     w = _vacancy_world()
     p = w.persons["p_king"]
     _said_no(w, "p_mid")
-    assert declined_post(p.ledger, p.id, _OFFICE) == {"p_mid"} and not declined_post(p.ledger, p.id, _OFFICE, 1)
+    assert declined_post(p, _OFFICE) == {"p_mid"} and not declined_post(p, "off_duke")
     q = world_q.questions_for(w, p)[0]
 
     def asked():
@@ -94,3 +95,23 @@ def test_whoever_comes_forward_is_a_whole_person():
         r: t.subject for r in world_q.ancestry(w, at) if (t := world_q.governing_hold(w, r)) is not None and t.subject in w.persons}
     _individuate(w, "p_acting_x#0", at)
     assert not w.persons["p_acting_x#0"].pursuits, "a stand-in keeps the post's work and no more"
+
+
+def test_two_refusals_of_one_day_are_told_apart():
+    """Through the fold and WITNESS: two people turn down two posts on the same day, and each is remembered for the one they were offered."""
+    w = build_realm(0)
+    king = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_king")
+    offers = [("off_knight_of_the_peace", "p_npc_050"), ("off_investigator", "p_npc_084")]
+    sent = []
+
+    def choose(p, v, s, ask):
+        if p.id != king or sent:
+            return []
+        sent.extend(Act(id=f"offer{n}", actor=king, verb="confer", via="off_king", payload={"subject": seat, "to": who, "answered": said})
+                    for n, ((seat, who), said) in enumerate(zip((*offers, ("off_riskbreaker_commander", "p_npc_084")), ("no", "no", "later"))))
+        return list(sent)
+    SeasonDriver(w).season(choose, question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+    p = w.persons[king]
+    assert len({c.lap for c in p.ledger if c.predicate == "confer.declined"}) == 1, "fixture: one day"
+    assert [declined_post(p, seat) for seat, _ in offers] == [{who} for _, who in offers]
+    assert any(c.predicate == "confer.put_off" for c in p.ledger) and not declined_post(p, "off_riskbreaker_commander"), "not yet is no refusal"
