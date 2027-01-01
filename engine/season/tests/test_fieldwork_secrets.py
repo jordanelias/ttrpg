@@ -6,6 +6,7 @@ import pytest
 from ..data.rosters import HARM_GRADES, OWN_WORTH
 from ..decision.choose import what_they_answer
 from ..epistemic import _heads_hurt
+from ..gaps import Forbidden
 from ..queries.person_q import gives_away, regard, said_of, telling_costs
 from ..state.carriers import Claim, Tenure
 from ..state.ids import draw_factory
@@ -136,3 +137,9 @@ def test_argument_is_for_what_is_held_back_and_not_for_something_else():
     gave = lambda landed: sum(WRONG == getattr(getattr(x, "operands", {}).get("said"), "predicate", None) for k in range(40)
                               if not isinstance(x := what_they_answer(p, ASKER, FRIEND, w.fixtures, draw_factory(k, lambda: 0), landed=landed), str))
     assert gave(None) == 0 and gave(1.0) >= 36
+
+
+def test_an_answer_that_is_none_of_theirs_is_refused():
+    w, _d, p = _knowing(FRIEND)
+    with pytest.raises(Forbidden, match="none offered"):
+        what_they_answer(p, ASKER, FRIEND, w.fixtures, draw_factory(0, lambda: 0), pick=lambda options: "perhaps")
