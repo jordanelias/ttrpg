@@ -9,6 +9,11 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: whom a joining asks and what the Church's influence counts (`ED-IN-0343` to `0345`, 2027-01-01)
+        added: 8
+        behaviour: >-
+          a believer is held back from an enemy creed and one who has turned is drawn; a letter gets no yes for a house thought less of than one's own, but where family is; the Church's own business moves nothing and
+          deeds across its edge do, both ways; whose somebody was is read at the moment of the deed, from the world's first day, and after a death; towns yielded count
       - batch: the three rulers' aims and dislikes (`ED-FA-0144`, 2027-01-01)
         added: 3
         behaviour: >-
