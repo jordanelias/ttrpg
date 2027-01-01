@@ -4418,18 +4418,22 @@ def telling_costs(p: Person, hearer: str, said: "Said") -> float:
     return max((max(how_dear(p, x), OWN_WORTH["friend"] if why == "confidence" else 0.0) for why, x in gives_away(p, hearer, said).items()), default=0.0)
 
 
-def unease(p: Person, hearer: str, on: str, said: "Optional[Said]", false: bool, fx, tick: int = 0) -> float:
+def unease(p: Person, hearer: str, on: str, said: "Optional[Said]", false: bool, fx, tick: int = 0, there: tuple = ()) -> float:
     """FIELDWORK (ED-FI-0061): HOW UNEASY `p` IS, 0 TO 1, AS THEY ANSWER `hearer` ABOUT `on`: the largest of
       * what they keep back, or have just given up: what telling the worst of it costs them (`telling_costs`);
       * a lie, the less the better they are at deceit;
-      * the matter itself, where what they tell is a harm done to them or to somebody dear: the graver, and the dearer, the more.
-    So the honest may be uneasy, and a practised liar with nothing at stake is not. Their own memory and ties. `said`: what they told, or `None`. [ASSUMPTION; medium; Jordan to correct: fear of somebody in hearing is not read yet]"""
+      * the matter itself, where what they tell is a harm done to them or to somebody dear: the graver, and the dearer, the more;
+      * who is listening: `hearer`, or one of `there`, by how ill they think of them, or, for half as much at most, how far that one's office stands above their own: a great person's question
+        makes anybody a little uneasy, and that is no news of the matter.
+    So the honest may be uneasy, and a practised liar with nothing at stake is not. Their own memory and ties. `said`: what they told, or `None`. [ASSUMPTION; medium; Jordan to correct]"""
     worst = [x for x in (None if false else said, said_of(p.ledger, on, fx, p, tick=tick), wrong_known(p, on, hearer)) if x is not None]
     kept = max((telling_costs(p, hearer, x) for x in worst), default=0.0) / OWN_WORTH["self"]
     lie = 1.0 - (p.capability or {}).get("deceit", 0) / CAPABILITIES["deceit"].ceiling if false else 0.0
     hurt = None if said is None or false or said.predicate not in HARM_GRADES else _done_to(said)
     dread = 0.0 if hurt is None else HARM_GRADES[said.predicate] / max(HARM_GRADES.values()) * how_dear(p, hurt) / OWN_WORTH["self"]
-    return max(0.0, min(1.0, max(kept, lie, dread)))
+    own = own_station(p)
+    fear = max(max((named_station(p.ledger, x) - own) / (2 * (len(RUNG_KINDS) - 1)), -stance_toward(p, x) / OWN_WORTH["self"]) for x in (hearer, *there))
+    return max(0.0, min(1.0, max(kept, lie, dread, fear)))
 
 
 def misfits(p: Person, on: str, teller: str, said: "Optional[Said]") -> bool:

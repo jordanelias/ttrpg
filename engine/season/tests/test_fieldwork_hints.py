@@ -35,6 +35,16 @@ def test_who_is_uneasy_and_who_is_not():
     assert _uneasy(STRANGER, ledger=hurt) > 0, "an honest answer about a harm done to them"
 
 
+def test_an_honest_answer_is_uneasy_before_somebody_feared():
+    """A trifle, told truly: before one they think ill of, whether that one asks or only stands by. CONTROL: before nobody of the kind."""
+    w, _d, p = _knowing(STRANGER)
+    said = said_of(p.ledger, STRANGER, w.fixtures, p)
+    uneasy = lambda hearer, there=(): unease(p, hearer, STRANGER, said, False, w.fixtures, there=there)
+    assert uneasy(ASKER) == uneasy(ASKER, ("p_mid",)) == 0
+    p.stance.append(("p_mid", -1, 3))
+    assert uneasy("p_mid") == uneasy(ASKER, ("p_mid",)) > 0 == uneasy(ASKER)
+
+
 def test_what_does_not_fit():
     """It passes over a wrong the hearer knows of, or says otherwise than they were told. CONTROL: it does not where it says the same, and the hearer is never told of what they do not hold."""
     w, _d, p = _knowing(FRIEND)

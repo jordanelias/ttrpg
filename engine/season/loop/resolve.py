@@ -1778,7 +1778,8 @@ def _replies(self, w: "World", token: Token, a: Act, landed: Optional[float] = N
     said = what_they_answer(me, a.actor, topic, w.fixtures, draw_factory(w.world_seed, lambda: w.tick), pick=None if hand is None else lambda options: hand(me, deepcopy(a), options), landed=landed)
     if said != WILL_NOT_SAY and a.actor in w.persons:        # ED-FI-0061: what whoever asked notices of it; a refusal is plain to see
         word, false = (None, False) if isinstance(said, str) else (said.operands["said"], VERB_TABLE[said.verb].false_word)
-        there = (UNEASY, "attunement", unease(me, a.actor, topic, word, false, w.fixtures, w.tick)), (MISFIT, "reason", float(misfits(w.persons[a.actor], topic, who, word)))
+        listening = tuple(x for x in sorted(world_q.presence(w, place_of(w, who))) if x in w.persons and x not in (who, a.actor) and not w.persons[x].is_cohort)
+        there = (UNEASY, "attunement", unease(me, a.actor, topic, word, false, w.fixtures, w.tick, listening)), (MISFIT, "reason", float(misfits(w.persons[a.actor], topic, who, word)))
         if got := tuple(hint for hint, attribute, much in there if noticed(w, a.actor, f"{hint}:{who}:{topic}", attribute, much)):
             a.payload[HINT_KEY] = got
     if isinstance(said, str):
