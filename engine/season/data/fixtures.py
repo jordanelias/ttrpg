@@ -2113,6 +2113,9 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; Jordan to correct]
     # [JUSTIFIED: engine/season/hole_register.yaml H-2426 -- `site: Fixtures secret_weighs`, graded `assumption`]
     secret_weighs=1.0,                # `H-2426`, swept 0 (a secret is told like anything else, the control) / 1 (SHIPPED) / 2
+    # `hint_doubts`: what is left of how sure a word leaves whoever asked for it, where they noticed something amiss in the answer (ED-FI-0061; `loop/witness.py::_doubted`). [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2427 -- `site: Fixtures hint_doubts`, graded `assumption`]
+    hint_doubts=0.5,                  # `H-2427`, swept 1 (a hint costs the word nothing, the control) / 0.5 (SHIPPED) / 0.25
     # `surveil_watch_rate`: the chance, by the band his `surveil` of a Rung drew this season, that the watcher is admitted to an Event at that Rung or under it (v12 B26.15, `14_VERBS_PHYSICAL_C` C2;
     # `epistemic._ch_surveil`, one keyed draw per (Event, watcher)). A band it names no rate for admits nobody (Failure: no finding). 1.0 at every band is the control at which the band alone admits.
     # [ASSUMPTION: not decidable from the repository -- basis: R4 7b.5; swept {0.25, 0.5, 1.0}; Jordan to correct; revert: drop the channel (`rosters.yaml: witness_channels`).]

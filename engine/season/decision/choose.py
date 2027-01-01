@@ -1145,15 +1145,16 @@ def feeling_toward(p: Person, other: str, fx: "Fixtures", beside: float = 0.0) -
 
 
 class FollowUp(NamedTuple):
-    """FIELDWORK: a question somebody may put next, on what they have just heard: `who` they ask, and what it is `on`. `press`: they were asked it and would not say, and are pressed (once in a visit, ED-FI-0060)."""
+    """FIELDWORK: a question somebody may put next, on what they have just heard: `who` they ask, and what it is `on`. `press`: they were asked it and would not say, or said so that something seemed amiss, and are pressed (once in a visit, ED-FI-0060)."""
     who: str
     on: str
     press: bool = False
     above: bool = False     # they stand above whoever asks, who may ask to see them and be refused
+    hints: tuple = ()       # what whoever asks noticed of the answer they would press on (ED-FI-0061)
 
 
 def presses(p: Person, other: str, on: str, q: Any, fx: "Fixtures") -> bool:
-    """WHETHER `p`, WHOM `other` WOULD NOT ANSWER ABOUT `on`, HAS IT OUT WITH THEM: where what they want to know is worth more to them than their liking for `other` holds them back.
+    """WHETHER `p`, WHOM `other` WOULD NOT ANSWER ABOUT `on`, OR ANSWERED SO THAT SOMETHING SEEMED AMISS, HAS IT OUT WITH THEM: where what they want to know is worth more to them than their liking for `other` holds them back.
     [ASSUMPTION; medium; Jordan to correct]"""
     c = Candidate(KIND_VERB[ASKED_KIND], other, {TOPIC_OPERAND: on})
     return score_total(score_terms(p, c, fx, deliberation_memo(p, fx), None, q)) > max(0.0, feeling_toward(p, other, fx))
