@@ -150,6 +150,13 @@ STRIFE DECK, DENSITY, GATHERINGS, CLOSINGS, the private and office cards and the
 - The whole view stays closed to a player in play, by your ruling of November (A-49).
 - The struggle for the throne and independence from Altonia are shown in the era but do not end one by themselves.
 
+**Answered by the coordinating session on 1 January 2027; you may overturn any of it:**
+- One dated reading a season is kept (`ED-WR-0132`). The sentence goes into the code rules when the list is built, not before.
+- The three amendments to the decks stand (`ED-WR-0134`), with the test that drops drawing together if strangers do as much.
+- A-49 governs who sees the whole. The older line in `01_AXIOMS.md` AX-7, "No state is hidden from the player", is mended in the same change as the code rules.
+- The Confessor's act against the King is meant: Parliament votes and the Church agrees (`ED-FA-0119`).
+- The two repairs in section 8 mend adopted work. They go first, once you say to build.
+
 ## 8. Order of building
 
 1. The list, beginning with a sweep for any line it lacks; the season's reading; and two repairs: a post's beginning and end name its holder, and a trouble always records its end.
