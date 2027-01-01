@@ -128,6 +128,7 @@ from .person_q import _last_moved, is_news      # ORDERS: what one sent to see h
 from .person_q import attributed_deeds, deed_term, grievance_fade, regard, holds_dispute, known_persons, suffered_deeds   # `holds_dispute`: v11 CR-87, the `dispute` stem's one owner
 from .person_q import WAR_ON_PLACES, forgiven_since                                                             # B28.05: the forgiveness mark `reception`'s own term reads
 from .person_q import leads_held                                                                 # v12 B26.18: the deeds whose doer his ledger does not name
+from ..data.content import offences
 # v12 B11.08: who holds a seat, and whether it is empty, as the ASKER's own claims say (`08_FI_01`); and the existence reading `questions_for` asks of a person subject.
 from .person_q import WARNING_GIVEN, giver_named, live_warnings, to_warn, thought_to_hold, stands_for, held_against, holds_kept, holds_mark, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims, stability   # `stability`: B21s.03, the one reader of unrest
 from .person_q import ABOUT_KEYS, aggrieved_toward, believed_holder   # B51.04: the one predicate of a person's own grievance, and the held_by reader
@@ -6598,6 +6599,10 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
         return towns[x]
 
     @functools.cache
+    def waiting() -> frozenset:
+        return answers_waiting(w, p)
+
+    @functools.cache
     def owed_word() -> frozenset:
         return frozenset((giver, x) for _rid, x, giver, _asked, found in sent_to_see(w, p) if found)
 
@@ -6613,6 +6618,8 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
 
     def reach(verb: str, payload: Any, via: Optional[str] = None) -> Reach:
         r = by_row(verb, payload, via)
+        if isinstance(payload, dict) and (plea := payload.get("plea")) and plea in waiting():      # LOOK FIRST, ANSWER AFTER
+            return r._replace(shut=True)
         # LETTERS: an argument is two people answering each other, so none is had by letter; and a prisoner speaks to whoever comes, and sends none
         if r.form in LETTERS and (verb == "argue" or verb in WRITTEN_TELLINGS and in_custody(p.tenures)):
             return r._replace(shut=True)
@@ -12982,14 +12989,28 @@ def heirs_named(w: World, p: Person) -> tuple:
     return tuple(s for s in claimable_seats(w, p.id, titles) if vacant_named(p.ledger, s))
 
 
-def leads_named(p: Person) -> tuple:
+def leads_named(w: World, p: Person) -> tuple:
     """WHAT HIS LEADS ARE ABOUT (v12 B26.18; SOCIAL-026, EPISTEMIC-020): the subject of each deed claim his own ledger names no doer for (`person_q.leads_held`), in ledger
     order, each once -- the one a deed was done to (a `PAIRED_KINDS` claim's subject, its patient), which is what the answering inquiry takes as its `subject`: `interview`
     asks the man it was done to, `reconstruct` reasons about him, and a lead about a Site, a Record or a Rung is `examine`'s, `research`'s or `surveil`'s (each row forms
     on its own class only, so one id answers the row of its class). Stamped by `questions_for` as the occasion `lead` (`rosters.yaml: rosters.occasion_answers`), NAMED
     ONLY: it adds no classed referent, so it forms nothing and is read only by the occasion's worth. Standing, as `vacancies` is, not bounded by `since`: a lead is an
-    occasion while he holds it unanswered (EPISTEMIC-020). His own ledger only (D-6, AX-2); `()` for a man who holds no lead."""
-    return tuple(dict.fromkeys(c.subject for c in leads_held(p.ledger, p.id)))
+    occasion while he holds it unanswered (EPISTEMIC-020). His own ledger only (D-6, AX-2); `()` for a man who holds no lead.
+    ONLY WHAT SOMEBODY WOULD WANT TO KNOW: a deed that did harm, broke a law or a trust, or was done in secret (`WORTH_KNOWING`), or that touches what he is about himself (`_about_him`). Who passed on a piece of
+    news, set out on a road or looked and found nothing is nobody's to look into.  [ASSUMPTION; medium; Jordan to correct]"""
+    held = leads_held(p.ledger, p.id)
+    his = _about_him(w, p) if held else frozenset()
+    return tuple(dict.fromkeys(c.subject for c in held if c.predicate in WORTH_KNOWING or c.subject in his or c.touched in his))
+
+
+#: The deeds worth looking into whoever one is: the harms, the offences a court tries, and what is done under cover.
+WORTH_KNOWING = frozenset(HARM_GRADES) | COVERT_KINDS | {k for o in offences() for k in o.events}
+
+
+def _about_him(w: World, p: Person) -> frozenset:
+    """WHAT `p`'S OWN AIMS ARE ABOUT: who and what each names (`ambitions`)."""
+    props = [w.propositions[a] for a in ambitions(w, p) if a in w.propositions]
+    return frozenset(x for pr in props for x in (pr.subject, pr.value) if isinstance(x, str)) - {p.id}
 
 
 def inherited_from(w: World, actor: Optional[str], obj: str) -> Optional[str]:
@@ -14737,7 +14758,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # v17 PROMPTS/8: AND A PEACE OFFERED HIM, NAMED ONLY on the question he answers: `release` forms on his own commit already, so no class is stamped.
     if out and (offered := peace_offered(w, p)):
         out[0] = replace(_stamped(out[0], (), w, named=tuple((i, "peace_offered") for i in offered)), peaces=peace_terms(w, p, offered))
-    if out and (lead := leads_named(p)):
+    if out and (lead := leads_named(w, p)):
         out[:1] = [_stamped(out[0], (), w, (), tuple((i, "lead") for i in lead))]
     if out and hearings:      # HEAR/2: and, for each man before his bench, the seat that may hear him and the paper (`Question.hearings`)
         out[:1] = [replace(out[0], hearings=hearings)]
@@ -17451,6 +17472,21 @@ def sees_due(w: World, p: Person) -> tuple:
             told.add(man)
             out.append((man, town, x, s))
     return tuple(out)
+
+
+def answers_waiting(w: World, p: Person) -> frozenset:
+    """LOOK FIRST, ANSWER AFTER: the petitions put to `p` that wait on word of somebody they sent one of their own to ask about. One waits while the one sent this season has neither refused, as far
+    as `p` has heard, nor sent word, for one season and no more: in its last stretch the answer may be given, word or none. Resolver-side and read-only. [ASSUMPTION; Jordan to correct]"""
+    sent = {rid: rec for rid, rec in _my_orders(w, p, SEE_ORDER, lambda *_a: True)}
+    if not sent or next_opening(w.fixtures, opening(w))[0] != w.tick:
+        return frozenset()
+    refused = {c.subject for c in p.ledger if c.predicate == COMPLIANCE_WITHHELD}
+    waits = {rec.subject_matter.get("about") for rid, rec in sent.items() if made_at(w, rid) == w.tick and rid not in refused
+             and not any(c.chain and c.subject == rec.subject_matter.get("about") and c.chain[-1] in addressees_of(rec.subject_matter) and (c.when, c.lap) >= (w.tick, _made_day(w, rid)) for c in p.ledger)}
+    # asked while everybody chooses, when no kept answer may be made: so of the papers themselves, and not of `pleas_held`
+    about = {rid: _petition_terms(rec.subject_matter) for rid, rec in w.records.items() if rec.kind == PETITION_RECORD_KIND and addressed_to(rec.subject_matter, p.id)}
+    had = lambda rid, x: any(rec.subject_matter.get("about") == x and (made_at(w, rid) or 0) <= (made_at(w, i) or 0) < w.tick for i, rec in sent.items())      # it has waited its season: a newer complaint of them does not make it wait again
+    return frozenset(rid for rid, x in about.items() if x in waits and not had(rid, x))
 
 
 def sent_to_see(w: World, p: Person) -> tuple:

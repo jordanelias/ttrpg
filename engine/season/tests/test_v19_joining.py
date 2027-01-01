@@ -298,7 +298,7 @@ def test_whoever_is_asked_to_take_somebody_in_weighs_whose_they_are():
     w = build_realm(0)
     church, confessor, king = "fac_church_of_solmund", w.persons["p_npc_021"], w.persons["p_npc_020"]
     word = next(c for c in confessor.ledger if c.subject == "p_npc_041" and c.predicate == "commitment.made")
-    nobody = next(p for p in sorted(w.persons) if not w.persons[p].is_cohort and house_named(confessor.ledger, p) is None and world_q.house_named(king.ledger, p) is None)
+    nobody = next(p for p in sorted(w.persons) if not w.persons[p].is_cohort and house_named(confessor.ledger, p) is None and house_named(king.ledger, p) is None)
 
     def says(who, liked, house=None, head=confessor, prop=church):
         asked = _told(head, [replace(word, id="c_whose", subject=nobody, touched=house)] if house else [])

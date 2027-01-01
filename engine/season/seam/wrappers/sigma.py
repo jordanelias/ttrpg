@@ -1696,7 +1696,8 @@ def _frame(fx: Any, pool: float, opposition: Optional[float], forgery_quality: f
 OBSTACLE_ROLE = "social_contest.obstacle"   # the composition row whose module composes the obstacle
 BENCH_READ_ROLE = "social_contest.bench_read"   # the composition row whose module takes the sign of a lean as a viewer reads it (`proceeding.read_sign`)
 P_CARRIED_ROLE = "social_contest.p_carried"     # the composition row whose module gives P(carried) at a track (`proceeding.p_carried`), the chooser's believed chance
-QUERY_ENTRIES = ((OBSTACLE_ROLE, "query"), (PROOF_LEVELS_ROLE, "query"), (BENCH_READ_ROLE, "query"), (P_CARRIED_ROLE, "query"))  # the host's declared need, held at driver construction (`registrar.require_entries`)
+ACCURACY_ROLE = "social_contest.accuracy"   # and the one that says how truly somebody reads what is before them (`proceeding.accuracy`)
+QUERY_ENTRIES = ((OBSTACLE_ROLE, "query"), (PROOF_LEVELS_ROLE, "query"), (BENCH_READ_ROLE, "query"), (ACCURACY_ROLE, "query"), (P_CARRIED_ROLE, "query"))  # the host's declared need, held at driver construction (`registrar.require_entries`)
 
 
 def _composed_obstacle(inp: SocialContestInput) -> float:
@@ -2471,6 +2472,15 @@ def sees_the_forgery(w: Any, reader: str, record: str, word: Any) -> bool:
     m = composition.require(NOTICE_ROLL)(inp, draw_factory(w.world_seed, lambda: w.tick)(reader, f"reads_paper:{record}"))
     hidden = w.records[record].forgery_quality + (regard(w.persons[reader], word.subject, w.fixtures) < 0)
     return degree_from_net(m.net - hidden, m.ob) in (Degree.SUCCESS, Degree.OVERWHELMING)
+
+
+def noticed(w: Any, viewer: str, key: str, attribute: str, there: float) -> bool:
+    """FIELDWORK (ED-FI-0061): DOES `viewer` NOTICE WHAT IS `there` (0 to 1) TO BE NOTICED: the one ladder of a reading, at their score in `attribute` (the module's name of it), times how much of it there is, on
+    their own stream `key`. Nothing there is never noticed."""
+    if there <= 0.0:
+        return False
+    d, score = draw_factory(w.world_seed, lambda: w.tick)(viewer, key), (w.persons[viewer].attributes or {}).get(descriptors.ATTRIBUTE_NAMES[attribute])
+    return d.random() < there * composition.require(ACCURACY_ROLE)(proceeding_dials(w.fixtures), attribute_midpoint() if score is None else score, d.normal(0.0, 1.0))
 
 
 def _reads_sign(w: Any, viewer: str, key: str, sign: int) -> int:

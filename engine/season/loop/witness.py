@@ -37,7 +37,7 @@ from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, C
                           VERB_TABLE, WISH_STEM)
 from engine.substrate.descriptors import capability
 from ..data.verbs import VERB_CAPABILITY, VERDICT_VERBS, VOCATION_SOURCED, ASKED_KIND, KIND_VERB, CHALLENGE_OVER, EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, SCHEDULED_KIND, TERMS_DRAFTED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
-from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, MOTION_LAPSED, SITTING_PUT_OFF, SITTING_UNKEPT, VOTE_UNCAST, QUESTIONED_ABOUT, QUESTIONING_KEY
+from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, MOTION_LAPSED, SITTING_PUT_OFF, SITTING_UNKEPT, VOTE_UNCAST, HINT_KEY, QUESTIONED_ABOUT, QUESTIONING_KEY
 # ⚠ `04:178` lists WITNESS's reads as the log, the presence cache, the channel predicates and the act
 # store. Refraction (v9 IN-15, H-201) is asker-first -- it grades what THIS holder believes -- so its rule lives
 # in `queries/person_q.py` (B11.21, D-74: `ledger_weigh` and `refracted_confidence` moved there; this step imports nothing from `decision/`);
@@ -758,6 +758,12 @@ def forget(w, token, p, cap: int, cited) -> None:
 
 
 # -- WITNESS -- barrier 4 -- THE JOIN (S28) -----------------------------
+def _doubted(w: "World", act, pid: str) -> bool:
+    """FIELDWORK (ED-FI-0061): did `pid`, whose question `act` answers, notice something amiss in it? They believe that one account the less."""
+    asked = w.acts.get(act.prompt) if act.prompt is not None else None
+    return asked is not None and asked.actor == pid and isinstance(asked.payload, dict) and bool(asked.payload.get(HINT_KEY))
+
+
 def settled_in(w: "World", token: Token, season_over: bool = True) -> None:
     """FIELDWORK: WHO LIVES SOMEWHERE COMES TO BE KNOWN THERE, as a stretch ends: of two people of name who live in one town, whichever does not know the other does now, at once where either keeps a post over the
     place, else as the season ends (`season_over`) and both have been there since an earlier one. By name and face, which is no liking (`census.acquaintance`). [ASSUMPTION; Jordan to correct: a season]"""
@@ -1196,7 +1202,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
         if r.kind == "dispensation" and content.get(FORM_KEY) in INSTRUMENTS:     # v19 DELIVERED: a paper read by post binds only while its reader has its text (`person_q.paper_read`)
             cited.add((r.id, f"{terms_stem}:{r.kind}", str(content_value(content))))
             cited.add((r.id, TERMS_DECLINED, "True"))     # v19 DECLINE: and the no to it stays with whoever holds that, or the paper would reopen
-        if r.kind == world_q.PETITION_RECORD_KIND and content.get("cause") and r.id not in answered and not world_q.plea_closed(w, r.id):     # v19 PLEA: a waiting petition is not forgotten; answered, or its town fed, it may be
+        if (r.kind == world_q.PETITION_RECORD_KIND and r.id not in answered and not world_q.plea_closed(w, r.id) and w.class_of(world_q._petition_terms(content)) is not None
+                and any(a in w.persons for a in addressees_of(content)) and not world_q._ruled(w, r.id)):     # v19 PLEA: a waiting petition is not forgotten, of hunger or of a person; answered, or its town fed, it may be
             cited.add((r.id, f"{terms_stem}:{r.kind}", str(content_value(content))))
     cited.update((did, SCHEDULED_KIND) for did, d in w.dates.items()      # v19 PARLIAMENT: word of a sitting still to come is kept, months as it may wait
                  if world_q.for_parliament(w, d) and "votes" not in d and d["due_at"] >= w.tick)
@@ -1467,6 +1474,11 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if e.kind in asked_kinds and (asking.actor, QUESTIONED_ABOUT, e.day, topic) not in seen_obs:
                 seen_obs.add((asking.actor, QUESTIONED_ABOUT, e.day, topic))
                 _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"questioned:{asking.id}"), pid, asking.actor, QUESTIONED_ABOUT, topic, w.tick, src, conf, "own", e.day), e)
+        # FIELDWORK (ED-FI-0061): AND WHOEVER ASKED KEEPS WHAT THEY NOTICED OF THE ANSWER (`loop/resolve.py::_replies`), which puts the matter on their mind again.
+        if obs_mode != "none" and only is None and asking is not None and asking.actor == pid and asking.verb == KIND_VERB[ASKED_KIND] and e.degree is not None:      # asked, or pressed
+            about = asking.payload.get(TOPIC_OPERAND) or asking.payload["subject"]
+            for hint in asking.payload.get(HINT_KEY, ()):
+                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"{hint}:{asking.id}"), pid, about, hint, asking.payload["subject"], w.tick, src, conf, "own", e.day, doer=pid), e)
         # `W-B`. THE SECOND DEPOSIT: ONE CLAIM PER READ THE FOLD MADE, IN THE `requires`
         # VOCABULARY. `Observation` is `(subject, predicate, value)` and so is `Claim`; its
         # own docstring says an Observation *"is what a Claim would be if the reader wrote
@@ -1729,6 +1741,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 _passed = _passed[len(_argued_point(w, _act, conf)):]             # the argued point is `_told_items`' first; what was cited is still heard
             elif e.kind == LOST_KIND and _takes_the_point(e, pid):
                 _passed += _argued_point(w, _act, conf)     # a rally lost on the whole still carried this man
+            if _doubted(w, _act, pid):
+                _passed = tuple(x._replace(confidence=round(x.confidence * w.fixtures.get("hint_doubts"))) for x in _passed)
         else:
             _passed = ()
         for _i, _held in enumerate(_passed):
@@ -1959,7 +1973,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     for e in events:
         act = causing_act(w, e)
         if act is not None and act.verb in WRITTEN_TELLINGS and act.form in LETTERS and act.actor in w.persons and act.sent_to in present_persons(w.persons[act.actor].ledger, act.actor) and (here := world_q.event_place(w, e)) is not None:
-            _deposit(w.persons[act.actor], Claim(H(w.world_seed, w.tick, act.actor, f"absent:{e.id}:{act.sent_to}"), act.actor, act.sent_to, ABSENT_PREDICATE, here, w.tick, CHANNEL_CLAIM_SOURCE[WITNESS_CHANNELS[0]], conf, "own", e.day), e)
+            _deposit(w.persons[act.actor], Claim(H(w.world_seed, w.tick, act.actor, f"absent:{e.id}:{act.sent_to}"), act.actor, act.sent_to, ABSENT_PREDICATE, here, w.tick, CHANNEL_CLAIM_SOURCE[WITNESS_CHANNELS[0]], conf, "own", e.day, doer=act.actor), e)
     # AN OATH IS KNOWN TO WHOEVER IT IS SWORN TO, wherever they stand, and by who swore it: it is how a lord knows whom he may order (`person_q.commanded_read`). He takes the two claims an oath is, who swore and
     # the oath itself, where the fan left him without: one sworn in writing when the letter reaches him, any other in the stretch it was sworn in. [ASSUMPTION; Jordan to correct: that he is there, or hears of it at once]
     sworn = [(h.subject, e, t) for e in events if e.kind in DUTY_OATHS for c in e.changes if (t := edge_named(w, c.subject)) is not None and t.kind == "oblige" and (h := hold_force(w, t.object)) is not None]

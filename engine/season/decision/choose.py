@@ -53,7 +53,7 @@ from ..data.verbs import (
     LIE_VERBS, counterparty_of, leans_as, PLEADER_KEY, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
-from ..data.rosters import RELIEF_ACTS, SHOWN_KEY
+from ..data.rosters import ERRAND_SEP, RELIEF_ACTS, SHOWN_KEY
 from ..data.rosters import FORM_KEY
 from ..gaps import Forbidden, Unspecified
 from ..data.matrix import Step
@@ -1154,15 +1154,16 @@ def feeling_toward(p: Person, other: str, fx: "Fixtures", beside: float = 0.0) -
 
 
 class FollowUp(NamedTuple):
-    """FIELDWORK: a question somebody may put next, on what they have just heard: `who` they ask, and what it is `on`. `press`: they were asked it and would not say, and are pressed (once in a visit, ED-FI-0060)."""
+    """FIELDWORK: a question somebody may put next, on what they have just heard: `who` they ask, and what it is `on`. `press`: they were asked it and would not say, or said so that something seemed amiss, and are pressed (once in a visit, ED-FI-0060)."""
     who: str
     on: str
     press: bool = False
     above: bool = False     # they stand above whoever asks, who may ask to see them and be refused
+    hints: tuple = ()       # what whoever asks noticed of the answer they would press on (ED-FI-0061)
 
 
 def presses(p: Person, other: str, on: str, q: Any, fx: "Fixtures") -> bool:
-    """WHETHER `p`, WHOM `other` WOULD NOT ANSWER ABOUT `on`, HAS IT OUT WITH THEM: where what they want to know is worth more to them than their liking for `other` holds them back.
+    """WHETHER `p`, WHOM `other` WOULD NOT ANSWER ABOUT `on`, OR ANSWERED SO THAT SOMETHING SEEMED AMISS, HAS IT OUT WITH THEM: where what they want to know is worth more to them than their liking for `other` holds them back.
     [ASSUMPTION; medium; Jordan to correct]"""
     c = Candidate(KIND_VERB[ASKED_KIND], other, {TOPIC_OPERAND: on})
     return score_total(score_terms(p, c, fx, deliberation_memo(p, fx), None, q)) > max(0.0, feeling_toward(p, other, fx))
@@ -2125,12 +2126,24 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         scenes.insert(at, _Packed([act(later, OWN, None)], [later], 0, c, day if gone is None else gone.at, False))
         packed.add(opportunity_key(c.verb, c.subject, _payload_of(c)))
 
+    # LOOK FIRST, ANSWER AFTER: where he would both answer a complaint and send somebody to ask about it, the sending comes before the answer, which then waits for their word (`world_q.answers_waiting`); where
+    # nobody is sent after all it is given in its own place. Not in the season's last stretch, which is the answer's own.
+    asks_after = {c.operands["about"] for c in ranked if c.verb == "dispatch" and (c.operands or {}).get("about") and (leans is None or leans(c))} if allow.last < allow.end else ()
+    matter_of = {row[0]: row[2] for row in (i.split(ERRAND_SEP) for i, name in occasion.occasions if name == "plea_ask") if row[2] in asks_after} if asks_after and occasion is not None else {}
+    answers_to = lambda c: matter_of.get((c.operands or {}).get("plea"))
+    for about in dict.fromkeys(filter(None, map(answers_to, ranked))) if matter_of else ():
+        at = next(n for n, c in enumerate(ranked) if answers_to(c) == about)
+        late = [c for c in ranked[at:] if c.verb == "dispatch" and (c.operands or {}).get("about") == about]      # one he wanted more than the answer keeps its place
+        ranked = ranked[:at] + late + [c for c in ranked[at:] if c not in late]
+
     for n, c in enumerate(chain(ranked, waiting)):
         # Past what he would do first he does only what he leans to: none of his five is used up for its own sake, and no unwanted thing joins a meeting. Word that an order waits is
         # nothing done (v17 M.D5). `leans` is asked LAST: the ride to a court (`road_to_court`) heads the order and has no score.
         if leans is not None and any(not put_off(sc.acts[0].payload) for sc in scenes) and not leans(c):
             continue
         payload, seat = _payload_of(c), seat_of(p, c)
+        if matter_of and (about := answers_to(c)) is not None and any(x.verb == "dispatch" and (x.payload or {}).get("about") == about for sc in scenes for x in sc.acts):
+            continue
         offer = (c.operands or {}).get(ISSUER_SEAT_KEY)
         chance = ("offer", offer[1]) if isinstance(offer, tuple) else opportunity_key(c.verb, c.subject, payload)      # v19 REGARD: a yes and a no to one offer are one answer, the first he packs
         if leans is not None and c.verb in SEAT_CONTESTS:
