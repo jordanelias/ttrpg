@@ -39,8 +39,8 @@ def realm_creed_shares(w: World) -> dict:
     total, out = sum(heads.values()), {}
     for t, n in heads.items():
         for creed, share in world_q.creed_shares(w, t).items():
-            out[creed] = out.get(creed, 0.0) + share * n / total
-    return out
+            out[creed] = out.get(creed, 0.0) + share * n
+    return {creed: n / total for creed, n in out.items()}
 
 
 def _hunger(w: World) -> dict:
@@ -132,7 +132,7 @@ def _ill_will(w: World) -> dict:
 
 #: each figure of `states.yaml` and its reader, `w -> {whose: value}`; what stands at its ordinary value (a whole building, nobody's wrong) is left out of the answer where the row is long
 READERS = {
-    "faith_divide_realm": _of_realm(lambda w: world_q.divide_of(realm_creed_shares(w))),
+    "faith_divide_realm": lambda w: {_realm(w): world_q.divide_of(shares)} if (shares := realm_creed_shares(w)) else {},
     "church_influence": _of_realm(lambda w: world_q.clock(w, "church_influence", w.tick)),
     "towns_hungry": _towns_hungry,
     "quiet_seasons": _of_realm(_quiet_seasons),

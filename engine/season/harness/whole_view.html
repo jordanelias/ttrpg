@@ -51,9 +51,10 @@ const table = (heads, rows) => `<div class="scroll"><table><thead><tr>${heads.ma
 // -- acts
 const keys = Object.keys(D.acts), followed = {};
 for (const k of keys) for (const u of D.acts[k].led) (followed[u] ??= []).push(k);
-const FIELD = {exists: 'made', until: 'ended', since: 'began', condition: 'state of the building', body: 'health', stance: 'feeling', capability: 'skill', under_way: 'journey'};
-const UNTOLD = new Set(['pursuits', 'serial', 'scar', 'card', 'received']);
-const changes = a => [...new Set(a.changed.filter(c => !UNTOLD.has(c[1])).map(([who, field, from, to]) => `${who}: ${FIELD[field] || words(field)}${to == null ? '' : ` ${from} to ${to}`}`))];
+const FIELD = {exists: 'made', until: 'ended', since: 'began', condition: 'state of the building', body: 'health', stance: 'feeling', capability: 'skill', under_way: 'journey',
+  scar: 'a belief wounded or healed', pursuits: 'what they care for', card: 'what befell it', due_at: 'the day it is due', subject_matter: 'what it holds', matured: 'a term ran out', weight: 'heads'};
+const more = (list, n, what = 'more') => list.length > n ? `<div class="dim">and ${list.length - n} ${what}</div>` : '';
+const changes = a => [...new Set(a.changed.map(([who, field, from, to]) => `${who}: ${FIELD[field] || words(field)}${to == null ? '' : ` ${from} to ${to}`}`))];
 const largest = (list, n = 25) => {
   const order = new Map(list.map((k, i) => [k, i])), weight = k => D.acts[k].size + 5 * Math.min(followed[k]?.length || 0, 5);
   const shown = [...list].sort((a, b) => weight(b) - weight(a)).slice(0, n).sort((a, b) => order.get(a) - order.get(b));
@@ -71,10 +72,13 @@ const title = t => {
 };
 const lineOf = l => {
   const parts = [];
-  if (l.of) parts.push(`${words(l.of)}, in more than ${l.share[0]} in ${l.share[1]} of those in the ${l.over.join(' or ')}, and at least ${l.least}`);
+  if (l.within && !l.many) return `more refused than obeyed in ${l.within} seasons, and at least ${l.least}`;
+  if (l.least && !l.of) return `${l.least} kinds of trouble at once`;
+  if (l.of) parts.push(`${words(l.of)}, in ${l.share[0] ? `more than ${l.share[0]} in ${l.share[1]}` : 'any'} of the places it can stand in one ${l.over.join(' or ')}, and at least ${l.least}`);
   else if (l.many) parts.push(`${l.many} times in ${l.within} seasons`);
   else parts.push(l.stood ? `stood ${l.stood} season${l.stood > 1 ? 's' : ''}` : 'as it happens');
-  for (const [k, v] of Object.entries(l)) if (!['of', 'share', 'over', 'least', 'many', 'within', 'stood'].includes(k)) parts.push(`${words(k)} ${v}`);
+  if (l.below) parts.push(`and health below ${l.below[0]} in ${l.below[1]}`);
+  for (const [k, v] of Object.entries(l)) if (!['below', 'of', 'share', 'over', 'least', 'many', 'within', 'stood'].includes(k)) parts.push(`${words(k)} ${v}`);
   return parts.join(', ');
 };
 const ends = list => [Math.min(...list.map(t => t.opened)), list.some(t => t.closed == null) ? null : Math.max(...list.map(t => t.closed))];
@@ -98,6 +102,8 @@ const figuresOf = id => {
 };
 
 const QUESTIONS = ['The old faith or Solmund', 'Einhir or Altonian ways of rule', 'Southern, central and northern Einhir, and Altonians', 'Valoria or the Empire', 'Which house rules the realm', 'Valoria or the Church'];
+const within1 = id => { const all = new Set([id]); for (const k of all) for (const [c, x] of Object.entries(D.places)) if (x.above === k) all.add(c); return all; };
+const LAND = ['duchy', 'territory', 'province'];
 const realm = Object.keys(D.places).find(k => D.places[k].kind === 'realm');
 const course = (fig, id) => (D.courses[fig][id] || []).map(v => v ?? 'none').join(', ');
 
@@ -110,22 +116,25 @@ const PARTS = {
       6: `The Church’s influence, by season: ${course('church_influence', realm)}.`};
     return `<h2>The era</h2><p>The peninsula’s long argument, on six questions. What the courts, laws and rites of each power apply cannot be read until laws exist, so no question can yet be read in full.</p>
       ${QUESTIONS.map((q, i) => `<h3>${i + 1}. ${q}</h3><div>${read[i + 1] || '<span class="dim">Not measured yet.</span>'}</div>`).join('')}
-      <h3>What is open now, largest first</h3>${none(roots.filter(r => within(r).some(t => t.closed == null)).sort(larger).slice(0, 12).map(strifeRow))}`;
+      <h3>What is open now, largest first</h3>${none(roots.filter(r => within(r).some(t => t.closed == null)).sort(larger).slice(0, 12).map(strifeRow))}${more(roots.filter(r => within(r).some(t => t.closed == null)), 12, 'more, under Strife')}`;
   }],
   regimes: ['Regimes', () => {
     const by = {};
     for (const [k, who] of Object.entries(D.judges)) (by[who] ??= []).push(k);
-    return `<h2>Regimes of truth</h2><p>The rules by which things count as true here, for people who never agreed to them: what can be true, by what proof, and who may say so. Laws and public rites are not in the game yet, so all that can be read is which powers’ courts have sat.</p>`
-      + none(Object.entries(by).map(([who, ks]) => `<h3>${esc(who ? cap(nameOf(who)) : 'No power’s court')}</h3>${largest(ks)}`), 'No court has sat.');
+    return `<h2>Regimes of truth</h2><p>The rules by which things count as true here, for people who never agreed to them: what can be true, by what proof, and who may say so. Laws and public rites are not in the game yet, so all that can be read is what each power’s courts have taken up and decided.</p>`
+      + none(Object.entries(by).map(([who, ks]) => {
+        const decided = ks.filter(k => D.acts[k].kinds.some(x => x !== 'case.opened')), opened = ks.filter(k => D.acts[k].kinds.includes('case.opened'));
+        return `<h3>${esc(who ? cap(nameOf(who)) : 'No power’s court')}</h3><p>Decided or sent away: ${decided.length}. Cases opened: ${opened.length}.</p>${decided.length ? largest(decided) : ''}${opened.length ? `<p>Opened:</p>${largest(opened)}` : ''}`;
+      }), 'No court has taken up a case.');
   }],
   strife: ['Strife', () => `<h2>Strife</h2><p>Every trouble, under the one it grew from, by kind of strife: ${troubles.length} troubles in ${roots.length} strifes.</p>`
     + Object.entries(DECK).map(([k, n]) => `<h3>${n}</h3>${none(roots.filter(r => r.deck === k).sort(larger).map(strifeRow), 'None so far.')}`).join('')],
   places: ['Places', () => {
-    const rec = (up, depth) => Object.entries(D.places).filter(([, p]) => p.above === up && ['duchy', 'territory', 'province'].includes(p.kind)).map(([k]) => {
-      const open = troubles.filter(t => t.closed == null && (t.place === k || D.places[t.place]?.above === k)).length;
+    const rec = (up, depth) => Object.entries(D.places).filter(([k, p]) => p.above === up && LAND.includes(p.kind) && k !== realm).map(([k]) => {
+      const all = within1(k), open = troubles.filter(t => t.closed == null && all.has(t.place)).length;
       return `<div style="padding-left:${depth * 20}px">${row(`<b>${thing(k)}</b>`, open ? `<span class="hit">${open} open</span>` : '')}</div>${rec(k, depth + 1)}`;
     }).join('');
-    return `<h2>Places</h2>${row(`<b>${thing(realm)}</b>`)}${rec(realm, 1)}`;
+    return `<h2>Places</h2>${row(`<b>${thing(realm)}</b>`)}${rec(realm, 1)}<h3>Beyond the realm</h3>${rec(null, 0) || '<p class="dim">None.</p>'}`;
   }],
   posts: ['Posts', () => {
     const held = Object.entries(D.courses.post).filter(([, c]) => c.some(Boolean)), turns = c => new Set(c.map(v => v?.[0])).size;
@@ -164,28 +173,29 @@ const ONE = {
     }).join('')];
   },
   place(id) {
-    const p = D.places[id], under = new Set([id]), inside = k => { for (const [c, x] of Object.entries(D.places)) if (x.above === k) { under.add(c); inside(c); } };
+    const p = D.places[id];
     if (!p) return;
-    inside(id);
-    const below = Object.entries(D.places).filter(([, x]) => x.above === id && ['duchy', 'territory', 'province', 'settlement'].includes(x.kind)), here = new Set([...under].map(nameOf));
-    return ['places', `<h2>${esc(cap(nameOf(id)))}</h2><p>${p.above ? `${cap(p.kind === 'settlement' ? 'town' : p.kind)} in ${thing(p.above)}.` : 'The realm.'}</p>${figuresOf(id)}
+    const under = within1(id);
+    const below = Object.entries(D.places).filter(([, x]) => x.above === id && [...LAND, 'settlement'].includes(x.kind)), here = new Set([...under].map(nameOf));
+    return ['places', `<h2>${esc(cap(nameOf(id)))}</h2><p>${p.above ? `${cap(p.kind === 'settlement' ? 'town' : p.kind)} in ${thing(p.above)}.` : p.kind === 'realm' ? 'The realm.' : 'Beyond the realm.'}</p>${figuresOf(id)}
       ${below.length ? `<h3>Within it</h3>${below.map(([k]) => row(thing(k))).join('')}` : ''}<h3>Strife here</h3>${none(troubles.filter(t => under.has(t.place)).map(troubleRow))}
-      <h3>Acts done here</h3>${largest(keys.filter(k => here.has(D.acts[k].place)))}`];
+      <h3>Acts done here</h3>${largest(keys.filter(k => here.has(D.acts[k].place)))}<p class="dim">${keys.filter(k => !D.acts[k].place).length.toLocaleString('en-CA')} acts in the whole record name no place, because whoever did them moved that season or the thing has none. They are under Every act.</p>`];
   },
   person(id) {
     const p = D.people[id], posts = Object.entries(D.courses.post).filter(([, c]) => c.some(v => v?.[0] === id));
-    return p && ['people', `<h2>${esc(nameOf(id))}</h2><p>${p.alive ? p.house ? `Of ${esc(nameOf(p.house))}.` : '' : '<span class="hit">Dead.</span>'} ${posts.map(([k, c]) => esc(cap(nameOf(k))) + (c.at(-1)?.[0] === id ? '' : ', until they lost it')).join('; ')}</p>${figuresOf(id)}
+    return p && ['people', `<h2>${esc(nameOf(id))}</h2><p>${p.alive ? p.house ? `Of ${esc(nameOf(p.house))}.` : '' : '<span class="hit">Dead.</span>'} ${posts.map(([k, c]) => esc(cap(nameOf(k))) + (c.at(-1)?.[0] === id ? '' : p.alive ? ', no longer' : ', formerly')).join('; ')}</p>${figuresOf(id)}
       <h3>Troubles they are in</h3>${none(troubles.filter(t => t.sides.includes(id)).map(troubleRow))}<h3>What they did</h3>${largest(keys.filter(k => D.acts[k].who === id))}`];
   },
   act(id) {
     const a = D.acts[id], up = [], next = followed[id] || [];
     if (!a) return;
-    for (let u = a.led[0]; u && up.length < 6 && !up.includes(u); u = D.acts[u].led[0]) up.unshift(u);
+    for (let u = a.led[0]; u && !up.includes(u); u = D.acts[u].led[0]) up.unshift(u);
+    const first = up.slice(-6), also = a.led.slice(1);
     return ['acts', `<h2>One act</h2><dl><dt>When and where</dt><dd>${esc(cap(season(a.season)))}${a.place ? ', ' + esc(a.place) : ''}</dd><dt>Who</dt><dd>${a.who == null ? 'nobody: it befell them' : D.people[a.who] ? thing(a.who) : 'townspeople'}</dd>
       ${a.why.length ? `<dt>Why, as they saw it</dt><dd>${esc(cap(a.why.join('; ')))}</dd>` : ''}</dl>
-      <h3>What led to it, and what followed</h3><div class="chain">${up.map(k => `<p>${act(k)}</p>`).join('') || '<p class="dim">Nothing recorded before it.</p>'}<div class="here">${esc(a.text)}</div>
+      <h3>What led to it, and what followed</h3><div class="chain">${more(up, 6, 'earlier steps')}${first.map(k => `<p>${act(k)}</p>`).join('') || '<p class="dim">Nothing recorded before it.</p>'}${also.map(k => `<p>and ${act(k)}</p>`).join('')}<div class="here">${esc(a.text)}</div>
       ${next.slice(0, 12).map(k => `<p>${act(k)}</p>`).join('') || '<p class="dim">Nothing recorded after it.</p>'}${next.length > 12 ? `<p class="dim">and ${next.length - 12} more</p>` : ''}</div>
-      <dl><dt>What it changed</dt><dd>${changes(a).slice(0, 12).map(c => `<div>${esc(c)}</div>`).join('') || 'nothing'}</dd><dt>Who knows of it</dt><dd>${a.know} ${a.know === 1 ? 'person or crowd' : 'people or crowds'} still</dd>
+      <dl><dt>What it changed</dt><dd>${changes(a).slice(0, 12).map(c => `<div>${esc(c)}</div>`).join('') || 'nothing'}${more(changes(a), 12)}</dd><dt>Who remembers it</dt><dd>${a.know} ${a.know === 1 ? 'person or crowd who' : 'people or crowds who'} saw it or found it out. Anyone only told of it is counted with the telling.</dd>
       <dt>Part of</dt><dd>${troubles.filter(t => t.opener === id || t.closer === id).map(t => `<div>${link('strife', t.root, title(t))}</div>`).join('') || '<span class="dim">no strife</span>'}</dd></dl>`];
   },
   state(id) {

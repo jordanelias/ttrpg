@@ -19,6 +19,8 @@ from ..data import tensions
 from ..data.rosters import FACTION_BY_PROP, SEASONS_OF_YEAR, TROUBLE_KINDS
 from ..data.states import FIGURES
 from ..queries import states_q, world_q
+from ..state.carriers import subject_of
+from ..state.ledgers import present_confidence
 from . import chronicle as CH
 from . import storybar as SB
 from .act_render import Words
@@ -29,8 +31,11 @@ DATA_MARK = "__DATA__"
 #: The figure a write moves, by the field written: what lets a crossing name the act that made it. A figure worked out from many things at once has none.
 MOVED_BY = {"body": "health", "scar": "scars", "condition": "building"}
 
-#: The kinds by which a court opens a matter and decides one.
-JUDGED = ("case.opened", "matter.determined")
+#: The kinds by which a court opens a matter, and by which it decides one or sends it away.
+JUDGED = ("case.opened", "matter.determined", "matter.dismissed")
+
+#: The figures read only of whoever holds a post, or only of a town where somebody needs food: left out of a reading, they say nothing of how things stood.
+SILENT_WHEN_ABSENT = frozenset(("ill_will", "wrongs_by_own_side", "food_on_hand", "food_within_reach"))
 
 
 def _num(v):
@@ -47,31 +52,34 @@ def _courses(w) -> dict:
     return out
 
 
+def _from_to(c) -> list:
+    """What a write took a figure of `MOVED_BY` from and to, `[]` where it does not say: a number, or of many (a wound to each belief) the greatest."""
+    ends = [p[1] for p in c.delta if isinstance(p, tuple) and len(p) == 2] if isinstance(c.delta, tuple) and c.field in MOVED_BY else []
+    ends = [max(v.values(), default=0) if isinstance(v, dict) else v for v in ends]
+    return ends if len(ends) == 2 and all(isinstance(v, int) for v in ends) else []
+
+
 def crossings(w, moved: Optional[dict] = None) -> list:
     """`[(figure, whose, line, the reading it is first seen in, True where the line was reached and False where it was left, what did it or None)]` between each two readings. A figure left out of a
     reading stood at its ordinary value, on the near side of every line, if whoever it is of was there at all: if some figure of the same level names them in that reading. Else nothing is said of it,
-    for a death is no recovery. `moved` is `{(figure, whose, season): the act}`."""
+    for a death is no recovery; nor of a figure in `SILENT_WHEN_ABSENT`, so a line first reached as somebody takes up a post is not seen. `moved` is `{(figure, whose, season): [(the act, what it
+    took the figure from, and to)]}`: the act named is the last whose own write passed the line."""
     there = [{(FIGURES[f].level, whose) for f, held in r["figures"].items() for whose in held} for r in w.readings]
     out = []
     for i in range(1, len(w.readings)):
         was, now = (w.readings[k]["figures"] for k in (i - 1, i))
         for name, fig in FIGURES.items():
             for whose in sorted({*was[name], *now[name]}) if fig.lines else ():
-                if (fig.level, whose) not in there[i - 1] & there[i]:
+                if (fig.level, whose) not in there[i - 1] & there[i] or name in SILENT_WHEN_ABSENT and not (whose in was[name] and whose in now[name]):
                     continue
                 for line, at in fig.lines.items():
                     at = at[0] / at[1] if isinstance(at, tuple) else at
-                    past = [(v := held.get(whose)) is not None and (v >= at if fig.side == "up" else v <= at) for held in (was[name], now[name])]
-                    if past[0] != past[1]:
-                        out.append((name, whose, line, i, past[1], (moved or {}).get((name, whose, w.readings[i]["season"]))))
+                    over = lambda v: v is not None and (v >= at if fig.side == "up" else v <= at)
+                    past = over(now[name].get(whose))
+                    if over(was[name].get(whose)) != past:
+                        by = [k for k, a, b in (moved or {}).get((name, whose, w.readings[i]["season"]), ()) if over(a) != past and over(b) == past]
+                        out.append((name, whose, line, i, past, by[-1] if by else None))
     return out
-
-
-def _from_to(c) -> list:
-    """What a write took a figure from and to, where it says both as numbers."""
-    pairs = c.delta if isinstance(c.delta, tuple) else ()
-    ends = [p[1] for p in pairs if isinstance(p, tuple) and len(p) == 2]
-    return ends if c.field in MOVED_BY and len(ends) == 2 and all(isinstance(v, int) for v in ends) else []
 
 
 def _acts(w, words: Words) -> tuple:
@@ -83,11 +91,11 @@ def _acts(w, words: Words) -> tuple:
             k = a.id if a is not None else e.id
             items.setdefault(k, (a, []))[1].append(e)
             item_of[e.id] = k
-    holder = {c.id: p.id for p in w.persons.values() for c in p.ledger}
-    know = defaultdict(set)
-    for e in w.log:
-        if e.kind == "claim.deposited" and e.causes and e.changes and e.causes[0] in item_of and e.changes[0].subject in holder:
-            know[item_of[e.causes[0]]].add(holder[e.changes[0].subject])
+    decay = w.fixtures.claim_decay()
+    holder = {c.id: p.id for p in w.persons.values() for c in p.ledger if present_confidence(c.confidence, c.when, w.tick, decay) > 0}
+    know = defaultdict(set)                 # who saw it or found it out; whoever was told of it holds a claim of the telling
+    for claim, k in CH._deposited_from(w.log, item_of, holder):
+        know[k].add(holder[claim])
     cards, size = {c.id: c.text for c in tensions.deck()}, words.t.weights
     rows = {}
     for k, (a, events) in items.items():
@@ -100,14 +108,14 @@ def _acts(w, words: Words) -> tuple:
             text = words.fact(e.kind, "", words.name(CH._about_of(e)) if CH._about_of(e) else "", "")
         why = words.because(a.decided.split("+")) if a is not None and a.decided else []
         asked = getattr(w.acts.scene_of(a.id), "occasion", None) if a is not None else None
-        if asked is not None and asked.source == "need" and asked.about in w.propositions:
+        if asked is not None and asked.source == "need" and asked.about in w.propositions and subject_of(a) in asked.asked_about():     # else the aim is not what this act was about
             why.insert(0, f"in pursuit of {words.proposition(asked.about)}")
         if a is not None and a.prompt:
             led = [a.prompt]
         else:                      # a card's draw cites the last card at its place, which did not cause it
             led = [] if e.kind == "card.drawn" else events[0].causes
         rows[k] = {"text": text[:1].upper() + text[1:], "season": events[0].emitted_at, "who": a.actor if a is not None else None,
-                   "place": words.where(a.actor, events[0].emitted_at) if a is not None else "", "why": list(dict.fromkeys(why)),
+                   "place": words.where(a.actor, events[0].emitted_at) if a is not None else words.place(CH._about_of(e) or ""), "why": list(dict.fromkeys(why)),
                    "led": [u for u in dict.fromkeys(item_of.get(c, c) for c in led) if u in items and u != k],
                    "changed": [[words.name(c.subject), c.field, *_from_to(c)] for x in events for c in x.changes],
                    "know": len(know[k]), "size": max(size.get(x.kind, 0) for x in events), "kinds": sorted({x.kind for x in events} & set(JUDGED))}
@@ -140,7 +148,11 @@ def record(w, names: Optional[dict] = None) -> dict:
     """The whole record as plain data. `names` is `{person id: name}` of those who have died since, whom the world no longer holds."""
     words = Words(w, CH.telling(), names or {})
     acts, item_of = _acts(w, words)
-    moved = {(MOVED_BY[c.field], c.subject, e.emitted_at): item_of[e.id] for e in w.log if e.id in item_of for c in e.changes if c.field in MOVED_BY}
+    moved = defaultdict(list)
+    for e in w.log:
+        for c in e.changes if e.id in item_of else ():
+            if ends := _from_to(c):
+                moved[MOVED_BY[c.field], c.subject, e.emitted_at].append((item_of[e.id], *ends))
     courses, troubles = _courses(w), _troubles(w, words, item_of)
     people = {pid: {"alive": pid in w.persons, "house": world_q.faction_holding(w, pid) if pid in w.persons else None}
               for pid in words.names if pid not in w.persons or not w.persons[pid].is_cohort}
