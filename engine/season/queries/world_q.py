@@ -17173,7 +17173,7 @@ def sees_due(w: World, p: Person) -> tuple:
 
 def answers_waiting(w: World, p: Person) -> tuple:
     """LOOK FIRST, ANSWER AFTER: `(the petitions put to `p` whose matter they sent one of their own to ask about, those of them that wait on word)`. One waits while the one sent this season has neither refused, as far
-    as `p` has heard, nor sent word, and no longer than the season: in its last stretch the answer may be given, word or none. Resolver-side and read-only. [ASSUMPTION; Jordan to correct]"""
+    as `p` has heard, nor sent word, for one season and no more: in its last stretch the answer may be given, word or none. Resolver-side and read-only. [ASSUMPTION; Jordan to correct]"""
     sent = {rid: rec for rid, rec in _my_orders(w, p, SEE_ORDER, lambda *_a: True)}
     if not sent:
         return frozenset(), frozenset()
@@ -17184,7 +17184,8 @@ def answers_waiting(w: World, p: Person) -> tuple:
     # asked while everybody chooses, when no kept answer may be made: so of the papers themselves, and not of `pleas_held`
     about = {rid: _petition_terms(rec.subject_matter) for rid, rec in w.records.items() if rec.kind == PETITION_RECORD_KIND and addressed_to(rec.subject_matter, p.id)}
     looked = {rec.subject_matter.get("about") for rec in sent.values()}
-    return frozenset(rid for rid, x in about.items() if x in looked), frozenset(rid for rid, x in about.items() if x in waits)
+    had = lambda rid, x: any(rec.subject_matter.get("about") == x and (made_at(w, rid) or 0) <= (made_at(w, i) or 0) < w.tick for i, rec in sent.items())      # it has waited its season: a newer complaint of them does not make it wait again
+    return frozenset(rid for rid, x in about.items() if x in looked), frozenset(rid for rid, x in about.items() if x in waits and not had(rid, x))
 
 
 def sent_to_see(w: World, p: Person) -> tuple:
