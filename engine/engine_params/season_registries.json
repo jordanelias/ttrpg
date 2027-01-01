@@ -33,6 +33,33 @@
           }
         },
         {
+          "id": "pressing",
+          "genre": "dyadic",
+          "live": "claim",
+          "bears": "for",
+          "reply": {
+            "for": "may",
+            "against": "may"
+          },
+          "silence": "free",
+          "issues": [],
+          "concede": "accepts",
+          "moves": {
+            "for": [
+              "argue",
+              "press",
+              "rest",
+              "concede"
+            ],
+            "against": [
+              "argue",
+              "press",
+              "rest",
+              "concede"
+            ]
+          }
+        },
+        {
           "id": "negotiation",
           "genre": "dyadic",
           "live": "offer",
@@ -850,6 +877,30 @@
           "turns": [
             1,
             3
+          ],
+          "authority": "parties",
+          "reason_lean": 0,
+          "close": "hearers",
+          "bench_basis": "none",
+          "floor": "closed",
+          "admits": [
+            "record",
+            "testimony",
+            "deed",
+            "oath",
+            "debt",
+            "rumour",
+            "construal"
+          ],
+          "disposes": "none",
+          "standard": "plain"
+        },
+        {
+          "id": "pressing",
+          "rite": "pressing",
+          "turns": [
+            8,
+            8
           ],
           "authority": "parties",
           "reason_lean": 0,
@@ -20574,7 +20625,7 @@
           "opposed_attribute": "attr.spirit.will",
           "governing_note": "B25.14 (S2C \u00a73: whether the questioned man engages is drawn) [ASSUMPTION; medium; Jordan to correct at BA1.13 -- basis: `proposals/2026-11-05-verb-attribute-map.md`'s `interview` row names Attunement (primary, no secondary); the opposing Will is `issue`'s, `retain`'s and `oblige`'s, the man who may keep his own counsel. revert: `brute: counterparty` with its note, and no `contests:`, `difficulty:` or `capability:`]. It left B05.25's `brute: counterparty` here: a brute row never rolls.",
           "contests": "a standing",
-          "contests_note": "THE ROUTE BY WHICH THE ACT REACHES THE ONE ASKED (`loop/resolve.py::_contest`), no roll: FIELDWORK, ED-IN-0615. Pressing somebody who will not answer is a contest of its own, not built (`proposals/2027-01-01-fieldwork-visit/`).",
+          "contests_note": "THE ROUTE BY WHICH THE ACT REACHES THE ONE ASKED (`loop/resolve.py::_contest`), no roll: FIELDWORK, ED-IN-0615. One pressed on what they refused (`questioning: press`, formed by `loop/resolve.py::_press` alone) is the sitting `arrangements.yaml: pressing`, on `interview.pressed`.",
           "requires": "the person questioned exists and the actor is an individual",
           "referent_class": "Person",
           "referent_class_note": "v12 B25.02 (`14_VERBS_SOCIAL2_A` edit 5; [ASSUMPTION; medium; Jordan to correct; revert: delete this column, `counterparty`, the `present` conjunct and its refusal key]): FORMED ONLY ON A `Person`-CLASSED REFERENT -- a rung, a Record or a Proposition is never questioned (the audit's 14 of 19 refused on a non-person).",
@@ -20618,7 +20669,7 @@
               "interview.asked"
             ],
             "Partial": [
-              "interview.asked"
+              "interview.pressed"
             ],
             "Failure": [
               "interview.declined",

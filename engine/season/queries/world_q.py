@@ -6573,11 +6573,21 @@ def neighbours(w: World, pid: str) -> tuple:
     return () if town is None else tuple(x for x in sorted(w.persons) if x != pid and not w.persons[x].is_cohort and settlement_at(w, home_of_one(w, x)) == town)
 
 
-def about_town(w: World, pid: str, heard: Iterable[str] = ()) -> tuple:
-    """FIELDWORK: WHOM `pid` MAY CALL ON, GOING ROUND THE TOWN THEY ARE IN: each living person they know of (`heard`: or have just been told of) who is in it, nobody they believe stands above them (who is asked beforehand, or not at
-    all), no crowd; in id order. In a town one sees who is about it."""
-    above = officers_heard_of(w, w.persons[pid])
-    return tuple(x for x in dict.fromkeys((*heard, *known_persons(w.persons[pid].ledger, pid))) if x != pid and x in w.persons and x not in above and not w.persons[x].is_cohort and in_the_same_town(w, pid, x))
+def about_town(w: World, pid: str, heard: Iterable[str] = (), above: bool = False) -> tuple:
+    """FIELDWORK: WHOM `pid` MAY CALL ON, GOING ROUND THE TOWN THEY ARE IN: each living person they know of (`heard`: or have just been told of) who is in it, nobody they believe stands above them,
+    no crowd; in id order. In a town one sees who is about it. `above`: those who do stand above them instead, whom they may ask to see (`loop/resolve.py::_follow_ups`)."""
+    over = officers_heard_of(w, w.persons[pid])
+    return tuple(x for x in dict.fromkeys((*heard, *known_persons(w.persons[pid].ledger, pid), *sorted(over))) if x != pid and x in w.persons and (x in over) == above and not w.persons[x].is_cohort and in_the_same_town(w, pid, x))
+
+
+def speaks_for(w: World, who: str, asker: str) -> Optional[str]:
+    """FIELDWORK: WHO ANSWERS AT THE DOOR FOR `who`, when they will not see `asker`: somebody of theirs about the same place, one sworn to a seat of theirs before one of their house, the first in id
+    order, and nobody `asker` takes to stand above them too; `None` where nobody is."""
+    seats = {t.object for t in w.persons[who].tenures if t.kind == "hold" and t.live}
+    house = faction_holding(w, who)
+    near = [x for x in sorted(presence(w, place_of(w, who))) if x in w.persons and x not in (who, asker, *officers_heard_of(w, w.persons[asker])) and not w.persons[x].is_cohort]
+    sworn = [x for x in near if any(t.kind == "oblige" and t.live and t.object in seats for t in w.persons[x].tenures)]
+    return next(iter((*sworn, *(x for x in near if house is not None and faction_holding(w, x) == house))), None)
 
 
 def matters(w: World, questions: Iterable[Question], known: frozenset) -> tuple:
