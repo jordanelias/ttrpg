@@ -33,7 +33,7 @@ from ..data.rosters import AMENDS_KEY, WARRANT_MARK, factions_compatible, factio
 from ..data.rosters import is_faction_proposition
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR
 from ..data.rosters import church_creed, church_faction, old_faith      # v19 HOLY PLACES: a sermon
-from ..queries.person_q import conviction_stand
+from ..queries.person_q import conviction_stand, sent_after
 from ..queries.world_q import flock, home_settlement, shrine_open
 from ..data.rosters import AUTHORITY_BY_FACTION, HEAD_SEAT      # v19 COURT NAMED: whose court a seat opens a case in
 from ..data.matrix import matrix_row
@@ -427,7 +427,7 @@ def _mint_dispensation(w: "World", a: "Act", force, marks: dict | None = None) -
 
 def _officer_for(w: "World", judge: str, seat: str, wanted: str, town: Optional[str]) -> Optional[str]:
     """WHO A BENCH'S OWN WARRANT IS ADDRESSED TO: one the judge's seat commands who can make the arrest there, at liberty and holding a seat that may arrest in that town (`warrant_reaches`); never
-    the judge, the wanted person or the sovereign. One already in the town is preferred, then the nearest by road. `None`: nobody, and the warrant names nobody."""
+    the judge, the wanted person or the sovereign. One the judge remembers sending after the same person already comes first (`person_q.sent_after`), then one in the town, then the nearest by road. `None`: nobody, and the warrant names nobody."""
     def can(x):
         return any(t.kind == "hold" and t.live and t.object in w.offices and WARRANT_ACT in t.granted_acts and (town is None or warrant_reaches(w, t.object, town))
                    for t in w.persons[x].tenures)
@@ -435,11 +435,12 @@ def _officer_for(w: "World", judge: str, seat: str, wanted: str, town: Optional[
     sovereign = None if seated is None else hold_force(w, seated)
     barred = {judge, wanted, None if sovereign is None else sovereign.subject}
     able = [x for x in w.persons if x not in barred and can(x) and not held_in_place(w, x) and commands(w, judge, seat, x)]
+    sent = {x for who, men in (sent_after(w.persons[judge], w.tick) if judge in w.persons else ()) if who == wanted for x in men}
 
     def how_far(x):
         here = ground_of(w, x)
         days = road_days(w, here, town) if here is not None and town is not None else None
-        return (settlement_at(w, here) != town, days is None, days or 0, x)
+        return (x not in sent, settlement_at(w, here) != town, days is None, days or 0, x)
     return min(able, key=how_far, default=None)
 
 

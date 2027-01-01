@@ -90,6 +90,13 @@ def test_no_second_officer_is_sent_after_somebody_until_word_comes_of_the_first(
     assert not hunted(2), "he refused"
     king.ledger.append(Claim("c_o", KING, "rec:o", "content:dispensation", {"terms": "y", "to": [DUKE], "warrant": True, "by": VOSS}, 2, "told_by", 100, "own"))
     assert not hunted(2), "CONTROL: another's warrant"
+    from ..loop.effects_information import _officer_for
+    w, wanted = build_realm(0), "p_npc_031"
+    town = world_q.settlement_at(w, world_q.place_of(w, wanted))
+    sends = lambda: _officer_for(w, KING, "off_king", wanted, town)
+    nearest, other = sends(), {"p_npc_036": "p_npc_070", "p_npc_070": "p_npc_036"}[sends()]
+    w.persons[KING].ledger.append(Claim("c_h", KING, "rec:h", "content:dispensation", {"terms": wanted, "to": [other], "warrant": True, "by": KING}, 0, "firsthand", 100, "own"))
+    assert sends() == other != nearest, "a sentence goes to the officer already out after them, and to no second"
 
 
 def test_whoever_is_told_to_take_somebody_weighs_what_that_person_is_to_them(monkeypatch):
