@@ -916,10 +916,34 @@ def charge_term(c: Candidate, memo: dict) -> float:
     return memo[_CHARGED].get(_charge_of(c), 0.0) if memo.get(_CHARGED) else 0.0
 
 
+def _in_steps(steps: float, fx: "Fixtures") -> float:
+    """`steps` of feeling as they weigh in a score, on stance's ladder (`stance_scalers`)."""
+    g, share = stance_scalers(fx)
+    return (1.0 + g) * share * VALENCE_STEP * steps
+
+
+def duty_against(p: Person, x: str, giver: Optional[str], sides, fx: "Fixtures", memo: dict) -> float:
+    """WHAT `p` OWES `x`, who holds a post of each of `p`'s own `sides`, against an order of `giver`'s aimed at them, in steps of feeling: an occasion's worth for each step of wrong `p` would still need to have had of `x`
+    before turning on them, more for their own head (`betrayal_band`, `betrayal_band_head`). `0.0` where `giver` leads a side they share: that is its own business."""
+    heads = [_sender_of(p, HEAD_SEAT[f], fx, memo) for f in sides if f in HEAD_SEAT]      # whom `p` last knew to lead each side the two share
+    if giver in heads:
+        return 0.0
+    short = (fx.get("betrayal_band_head" if x in heads else "betrayal_band") or 0.0) - grievance_against(p, x, fx).total
+    return max(0.0, short) * fx.get("occasion_steps")
+
+
+def rule_at_stake(p: Person, company: tuple) -> float:
+    """WHAT THE HEAD OF A HOUSE STANDS TO LOSE BY GOING WITH WHOEVER COMES TO TAKE THEM, in steps of feeling: what a post of one's own is worth (`theirs_worth: post`), and up to twice that as more of those present
+    (`company`: how many stand with the other, how many with `p`) are theirs, so most on their own ground. `0.0` for whoever heads none. [ASSUMPTION; Jordan to correct]"""
+    if not any(t.kind == "hold" and t.live and t.object in HEAD_SEAT.values() for t in p.tenures):
+        return 0.0
+    return THEIRS_WORTH["post"] * (1.0 + company[1] / max(1, sum(company)))
+
+
 def against_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> float:
     """WHOM AN ORDER IS AGAINST: what `p` feels for each person its paper says the deed is done to (`touches`, as `p`'s own ledger has it), against obeying and for refusing; a stranger is nothing. And where that person
-    holds a post of `p`'s own side, and whoever gave the order does not lead it, `p`'s duty to them too: an occasion's worth for each step of wrong `p` would still need to have had of them before turning on them, more for
-    their own head (`betrayal_band`, `betrayal_band_head`). A weight beside the regard for whoever gave it, and never a bar. [ASSUMPTION; Jordan to correct: the duty's weight]"""
+    holds a post of `p`'s own side, and whoever gave the order does not lead it, `p`'s duty to them too (`duty_against`).
+    A weight beside the regard for whoever gave it, and never a bar. [ASSUMPTION; Jordan to correct: the duty's weight]"""
     if c.verb not in ANSWER_VERBS:
         return 0.0
     if (key := ("against", c.subject)) not in memo:
@@ -932,12 +956,8 @@ def against_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> float:
             if x not in known or x == giver:
                 continue
             weight += feeling_toward(p, x, fx)
-            heads = [_sender_of(p, HEAD_SEAT[f], fx, memo) for f in ours.get(x, ()) if f in HEAD_SEAT]      # whom `p` last knew to lead each side the two share
-            if x in ours and giver not in heads:
-                head = x in heads
-                short = (fx.get("betrayal_band_head" if head else "betrayal_band") or 0.0) - grievance_against(p, x, fx).total
-                gain, share = stance_scalers(fx)
-                weight += max(0.0, short) * (1.0 + gain) * share * VALENCE_STEP * fx.get("occasion_steps")
+            if x in ours:
+                weight += _in_steps(duty_against(p, x, giver, ours[x], fx, memo), fx)
         memo[key] = weight
     return memo[key] if c.verb in REFUSING_ANSWERS else -memo[key]
 
@@ -1159,17 +1179,14 @@ def _answer_arrest(p: Person, act: Act, fx: "Fixtures") -> str:
     """v19 ARREST: WHAT `p` SAYS TO AN OFFICER COME TO TAKE THEM: `YES` goes with them, `NO` resists. It is the ranking of obeying: resisting only where they would rather defy the warrant
     than obey it, with their regard for the officer and for whoever issued it on the side of going; and where more stand with the officer than with them, only against an issuer they
     think ill of [ASSUMPTION; medium; Jordan to correct: whether they believe themselves guilty is not weighed].
-    The head of a house stands to lose their rule: that weighs against going as a post of one's own does (`theirs_worth: post`), and up to twice as much as more of those present are theirs,
-    so most on their own ground [ASSUMPTION; Jordan to correct]. It is a weight and no bar: a ruler who would sooner obey still goes."""
+    The head of a house stands to lose their rule, which weighs against going (`rule_at_stake`): a weight and no bar, so a ruler who would sooner obey still goes."""
     memo = deliberation_memo(p, fx)
     memo[_ANSWERING] = True
     writ, issuer = act.payload["serving"], act.payload.get("issuer")
     go, stay = (score_total(score_terms(p, Candidate(verb, writ, {}), fx, memo)) for verb in ("comply", "evade / defy"))
     go += sum(feeling_toward(p, who, fx) for who in (act.actor, issuer) if who is not None)
-    with_officer, with_them = act.payload.get("company", (0, 0))
-    if any(t.kind == "hold" and t.live and t.object in HEAD_SEAT.values() for t in p.tenures):
-        g, share = stance_scalers(fx)
-        stay += (1.0 + g) * share * VALENCE_STEP * THEIRS_WORTH["post"] * (1.0 + with_them / max(1, with_officer + with_them))
+    with_officer, with_them = company = act.payload.get("company", (0, 0))
+    stay += _in_steps(rule_at_stake(p, company), fx)
     if stay <= go:
         return YES
     return YES if with_officer > with_them and not (issuer is not None and regard(p, issuer, fx) < 0) else NO
