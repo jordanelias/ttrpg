@@ -63,7 +63,7 @@ from ..queries.person_q import (faith_in, cause_against, crisis_weights, wrong_s
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
-    SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, opening_kinds, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, answers_had, giver_named, giver_seen,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
+    SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, opening_kinds, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, answers_had, sent_after, giver_named, giver_seen,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     declined_post, known_persons, present_persons,                                             # ED-FA-0141: whom there is to put in a post
     DEED_TOUCHES, DONE_FOR_SELF, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
     content_said, offer_weighed, promise_cost, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
@@ -896,14 +896,15 @@ def _charge_of(c: Candidate) -> tuple:
 def whom_to_charge(p: Person, cands: list, fx: "Fixtures") -> dict:
     """WHOM A LORD CHARGES: `{(officer, task): worth, 0 or less}`: how far `p` trusts them to do it, less how far `p` trusts the best of those who could be charged with the same.
     So another is preferred to one who has refused, and where there is no other nothing is taken off: nobody is barred. Trust is what `p` remembers of their answers, a step for each time they obeyed or
-    refused (`person_q.answers_had`), and, for a warrant alone, what `p` feels about them. Of those who might go and see, only the nearest is ever offered (`world_q.sees_due`), so there this has nobody to prefer. His own ledger only. [ASSUMPTION; Jordan to correct: a step an answer; liking counts for a warrant and not for an order]"""
+    refused (`person_q.answers_had`), less a step for each person they are already out after for `p` (`person_q.sent_after`), and, for a warrant alone, what `p` feels about them. Of those who might go and see, only the nearest is ever offered (`world_q.sees_due`), so there this has nobody to prefer. His own ledger only. [ASSUMPTION; Jordan to correct: a step an answer; liking counts for a warrant and not for an order]"""
     charges = {(man, task) for man, task in map(_charge_of, cands) if man is not None}
     if len({man for man, _task in charges}) < 2:
         return {}
     gain, share = stance_scalers(fx)
     had = answers_had(p)
+    busy = [man for _x, sent in sent_after(p, max((c.when for c in p.ledger), default=0)) for man in sent]
     felt = {man: feeling_toward(p, man, fx) for man, task in charges if task[0] == "warrant"}
-    worth = {(man, task): (1.0 + gain) * share * VALENCE_STEP * had.get(man, 0) + (felt[man] if task[0] == "warrant" else 0.0) for man, task in charges}
+    worth = {(man, task): (1.0 + gain) * share * VALENCE_STEP * (had.get(man, 0) - busy.count(man)) + (felt[man] if task[0] == "warrant" else 0.0) for man, task in charges}
     best: dict = {}
     for (_man, task), value in worth.items():
         best[task] = max(value, best.get(task, value))
