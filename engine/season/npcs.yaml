@@ -406,11 +406,11 @@ npcs:
   age_years: 31
   institution: "Crown"
   home: b_s_001_chancery
-  concerns: NPC-091
-  stance: against
+  concerns: NPC-032
+  stance: for
   second:
-    concerns: NPC-032
-    stance: for
+    concerns: NPC-091
+    stance: against
 - case: NPC-094
   name: Ulrik Sander
   age_years: 58
@@ -426,21 +426,21 @@ npcs:
   age_years: 44
   institution: "Guild"
   home: b_s_001_wharf
-  concerns: NPC-091
-  stance: for
+  concerns: NPC-092
+  stance: against
   second:
-    concerns: NPC-092
-    stance: against
+    concerns: NPC-091
+    stance: for
 - case: NPC-096
   name: Sverre Lohse
   age_years: 29
   institution: "Löwenritter"
   lines: [lie]
   home: b_s_001_barracks
-  concerns: NPC-092
+  concerns: NPC-070
   stance: for
   second:
-    concerns: NPC-070
+    concerns: NPC-092
     stance: for
 - case: NPC-097
   name: Tilde Marsk
@@ -492,21 +492,21 @@ npcs:
   age_years: 30
   institution: "Guild"
   home: b_s_018_townhouse
-  concerns: NPC-100
-  stance: against
+  concerns: NPC-103
+  stance: for
   second:
-    concerns: NPC-103
-    stance: for
+    concerns: NPC-100
+    stance: against
 - case: NPC-103
   name: Dietrich Koller
   age_years: 41
   institution: "Hafenmark"
   home: b_s_018_hall
-  concerns: NPC-100
-  stance: for
+  concerns: NPC-101
+  stance: against
   second:
-    concerns: NPC-101
-    stance: against
+    concerns: NPC-100
+    stance: for
 - case: NPC-104
   name: Lothar Grimm
   age_years: 50
@@ -587,11 +587,11 @@ npcs:
   age_years: 27
   institution: "Guild"
   home: b_s_031_wharf
-  concerns: NPC-111
-  stance: for
+  concerns: NPC-114
+  stance: against
   second:
-    concerns: NPC-114
-    stance: against
+    concerns: NPC-111
+    stance: for
 - case: NPC-113
   name: Evert Rosing
   age_years: 60
@@ -608,11 +608,11 @@ npcs:
   age_years: 45
   institution: "Guild"
   home: b_s_031_guildhall
-  concerns: NPC-052
-  stance: for
+  concerns: NPC-112
+  stance: against
   second:
-    concerns: NPC-112
-    stance: against
+    concerns: NPC-052
+    stance: for
 - case: NPC-115
   name: Mette Skov
   age_years: 39
@@ -663,11 +663,11 @@ npcs:
   age_years: 46
   institution: "Church"
   home: b_s_036_chapter_house
-  concerns: NPC-040
-  stance: for
+  concerns: NPC-121
+  stance: against
   second:
-    concerns: NPC-121
-    stance: against
+    concerns: NPC-040
+    stance: for
 - case: NPC-121
   name: Gerda Pfister
   age_years: 66

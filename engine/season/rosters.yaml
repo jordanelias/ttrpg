@@ -4442,7 +4442,7 @@ rosters:
     note: >-
       THE CLASSES (`World.class_of`) OF THE OBJECTS OF A DEAD MAN'S LIVE `hold`s THAT `state/world.py::remove_person` RECORDS IN `World.estates`, before his
       own edges leave. An empty list writes no estate and forms no estate claim (the control). `Office` (v19 SUCCESSION) records the seats he died in, so his
-      lands go with them and kin come first (`state/gate.py::may_claim`). [ASSUMPTION; medium; Jordan to correct.]
+      lands go with them and, for a seat that descends by blood, kin come first (`state/gate.py::may_claim`, ED-FA-0161). [ASSUMPTION; medium; Jordan to correct.]
     values: [Record, Rung, Office]
 
   estate_heir_order:
@@ -4461,7 +4461,7 @@ rosters:
       ED-FA-0161: for a seat that descends by blood, the dead holder's child, sibling and parent come before their widow or widower.
     note: >-
       ORDERED, `estate_heir_order`'s sense (what the dead is to the heir). Read by `state/gate.py::may_claim` for a seat whose `conferral:` is `inheritance`; land and
-      goods keep `estate_heir_order`. [ASSUMPTION; medium; Jordan to correct.]
+      goods keep `estate_heir_order`, save those of whoever died in a great seat, which go with the seat (`world_q.inherited_from`). [ASSUMPTION; medium; Jordan to correct.]
     values: [parent, sibling, child, spouse]
 
   relation_grounds:

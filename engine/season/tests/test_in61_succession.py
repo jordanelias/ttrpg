@@ -527,7 +527,7 @@ def test_a_confirmed_writ_is_his_and_an_unconfirmed_one_has_no_holder():
 
 def _grudges(w, winner, before=()):
     """`{pid: rows}` of every living person's stance rows on `winner` at the field's grudge weight, less the rows `before` (this reading, taken earlier) holds:
-    two of the named people begin the game with such a dislike of the Prince in writing (ED-WR-0130: NPC-099 and NPC-103)."""
+    at seed 0 two people of Hafenmark begin with such a dislike of the Prince, which the opening tension over the succession gave their faction (`tensions.yaml: tension_royal_crisis`)."""
     gw = w.fixtures.get("field_grudge_weight")
     return {p.id: rows for p in w.persons.values()
             for rows in ([r for r in p.stance if r[0] == winner and r[1] == -1.0 and r[2] == gw][len(dict(before).get(p.id, ())):],) if rows}

@@ -13,7 +13,7 @@
   scale: person
 - id: NPC-094
   name: Ulrik Sander
-  one_line: "Dean of the capital's cathedral of Valorsplatz. Have the Crown hand the care of the city's poor to the Church."
+  one_line: "Dean of the cathedral of Valorsplatz. Have the Crown hand the care of the city's poor to the Church."
   scale: person
 - id: NPC-095
   name: Katrin Voll
@@ -57,7 +57,7 @@
   scale: person
 - id: NPC-105
   name: Ortlieb Hasse
-  one_line: "Father of the Gransol chapel of Gransol. Bring the Duchess back under the Church."
+  one_line: "Father of the chapel of Gransol. Bring the Duchess back under the Church."
   scale: person
 - id: NPC-106
   name: Wenzel Pohl
@@ -89,7 +89,7 @@
   scale: person
 - id: NPC-113
   name: Evert Rosing
-  one_line: "Provost of the Sigurdshelm cathedral of Sigurdshelm. Keep the infirmary open in a duchy that wants the Church gone."
+  one_line: "Provost of the cathedral of Sigurdshelm. Keep the infirmary open in a duchy that wants the Church gone."
   scale: person
 - id: NPC-114
   name: Grim Aasen

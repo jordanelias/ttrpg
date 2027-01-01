@@ -4479,7 +4479,7 @@
         }
       },
       "meta": {
-        "source": "engine/season/offices.yaml -- the governance ladder's titles, and 62 authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 14 lord seats at v19 OFFICIALS, the 16 priest posts at v19 PARISH).",
+        "source": "engine/season/offices.yaml -- the governance ladder's titles, and the authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 14 lord seats at v19 OFFICIALS, the 16 priest posts at v19 PARISH, two of the four cities' people at ED-WR-0130).",
         "derivation": "proposals/2026-09-16-term-ownership/offices_draft.yaml, per r2 03_SEATS_AND_CONTENT.md \u00a7A.13-\u00a7A.15, with conferral/revocation recomputed against ED-IN-0256 (see the header above)",
         "rule": "one seat = one row. `rung` is an ANCHOR (never an id), resolved at load against the world being built -- `CLAUDE.md` \u00a75's hand-transcription hazard, one layer earlier."
       },
@@ -9339,7 +9339,7 @@
         },
         "estate_object_kinds": {
           "source": "B37p.03 (CP-T10-07, AM-F-02): what a dead man held that his heir may claim -- a Record or a Rung (a landholding). An Office is recorded too (v19 SUCCESSION) but is claimed as a seat, never as an estate object; Propositions are excluded.",
-          "note": "THE CLASSES (`World.class_of`) OF THE OBJECTS OF A DEAD MAN'S LIVE `hold`s THAT `state/world.py::remove_person` RECORDS IN `World.estates`, before his own edges leave. An empty list writes no estate and forms no estate claim (the control). `Office` (v19 SUCCESSION) records the seats he died in, so his lands go with them and kin come first (`state/gate.py::may_claim`). [ASSUMPTION; medium; Jordan to correct.]",
+          "note": "THE CLASSES (`World.class_of`) OF THE OBJECTS OF A DEAD MAN'S LIVE `hold`s THAT `state/world.py::remove_person` RECORDS IN `World.estates`, before his own edges leave. An empty list writes no estate and forms no estate claim (the control). `Office` (v19 SUCCESSION) records the seats he died in, so his lands go with them and, for a seat that descends by blood, kin come first (`state/gate.py::may_claim`, ED-FA-0161). [ASSUMPTION; medium; Jordan to correct.]",
           "values": [
             "Record",
             "Rung",
@@ -9358,7 +9358,7 @@
         },
         "seat_heir_order": {
           "source": "ED-FA-0161: for a seat that descends by blood, the dead holder's child, sibling and parent come before their widow or widower.",
-          "note": "ORDERED, `estate_heir_order`'s sense (what the dead is to the heir). Read by `state/gate.py::may_claim` for a seat whose `conferral:` is `inheritance`; land and goods keep `estate_heir_order`. [ASSUMPTION; medium; Jordan to correct.]",
+          "note": "ORDERED, `estate_heir_order`'s sense (what the dead is to the heir). Read by `state/gate.py::may_claim` for a seat whose `conferral:` is `inheritance`; land and goods keep `estate_heir_order`, save those of whoever died in a great seat, which go with the seat (`world_q.inherited_from`). [ASSUMPTION; medium; Jordan to correct.]",
           "values": [
             "parent",
             "sibling",
