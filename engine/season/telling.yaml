@@ -92,6 +92,7 @@ sentences:
   army.unpaid: "{whom} went unpaid"
   army.formed: "{who} formed a unit in {whom}"
   army.ordered: "{who} gave orders to {whom}"
+  army.drilled: "{who} drilled men of {whom}"
   army.recruited: "{who} raised men for {whom}"
   arrest.made: "{who} arrested {whom}"
   arrest.refused: "{who} was not able to arrest {whom}"

@@ -227,10 +227,10 @@ reasons in 1.1.
   season in all three worlds, and the time model counted hunger in 9 of 17 territories by season 3. That count is
   the "not yet", and it is what sets every line in 1.1. Control: the fingerprint of each world is identical with and
   without the new kinds, and so is every era's printed list of conditions.
-- **Owns.** `queries/world_q.py::troubles` and the list of readers beside it (the kinds of 1.1 that can be read: a
+- **Owns.** `queries/world_q.py::troubles` and the list of readers in `queries/trouble_q.py` (the kinds of 1.1 that can be read: a
   town not given up; an empty seat; a disputed seat below the realm's, as its own minor kind; pleas; cases; an order
   or due refused; a grant broken; a rising, from RISING's `risen`; soldiers kept too long; captives; sickness; torn
-  ground; the Church's reach); three readings over it in the same file (a place's row; the share of a place's parts;
+  ground; the Church's reach); three readings over it in `queries/trouble_q.py` (a place's row; the share of a place's parts;
   the kinds standing in one place), worked out once a round and not once a person; in `::_eras`, the one line that
   lists an era's conditions, kept to major troubles; `rosters.yaml: era_conditions` (the new kinds, none major);
   `harness/soak.py` (the count of crossings: a new reading there; today it grades only that a season's cost stays
@@ -462,8 +462,8 @@ reasons in 1.1.
   shown only what your character has heard; the whole is shown at the end.
 - **Run.** Three worlds, four seasons: RETELLING's retold season, from the chronicle as it stands and as this card
   leaves it, with the sizes shuffled among events as the placebo. Today the chronicle prints the single deepest
-  chain and picks by rarity; there is no name for a trouble beyond the era's condition; a story is named by the
-  kind of event that opened it; and the column for stories in the reader of spans is empty. Control: the unchanged
+  chain and picks by rarity; there is no name for a trouble beyond the era's condition; and a story is named by the
+  kind of event that opened it. Control: the unchanged
   chronicle, same worlds, same readers.
 - **Owns.** `telling.yaml`: names for troubles by kind, place and sides, and for the called cards (no name is a
   person's; the name is put in at the telling); one function, `queries/world_q.py::event_size` (the rank of the
@@ -483,8 +483,8 @@ reasons in 1.1.
 - **Rows.** None. **Moves:** no world's results; the stored pages do.
 
 **What the other cards of the plan already show, unchanged.** WORDS: what was said, as a sentence, and what
-prompted an act. PAGE: what waits on you and what calls for you. ENDING: the four parts. LONG PLAY's reader of
-spans gains the story column and, with this amendment, reports each season how many wars, plots and troubles began.
+prompted an act. PAGE: what waits on you and what calls for you. ENDING: the four parts. LONG PLAY's whole
+record gains each story it does not name and, with this amendment, reports each season how many wars, plots and troubles began.
 
 ---
 
