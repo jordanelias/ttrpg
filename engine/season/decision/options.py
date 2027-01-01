@@ -91,10 +91,11 @@ _MUSTER_ORDER = "muster"            # ORDERS: a commander told to call men toget
 _ATTEND_ORDER = "attend"            # ORDERS: a man called to a sitting (`duty_at` stamps)
 _HOLD_ORDER = "hold"               # ORDERS: a man in a besieged town told to stay there (`hold_at` stamps)
 _DRILL_ORDER = "drill"             # `ED-IN-0627`: a commander told to drill his men, where they are (`drill_at` stamps)
+_SEE_ORDER = "see"                 # ORDERS: one sent to another town to ask after somebody complained of (`see_at` stamps)
 _MEND_ORDER = "mend"               # v19 FIELDS: and for a place whose harbour he knows was damaged
-if not {_MEND_ORDER, _MUSTER_ORDER, _HOLD_ORDER, _ATTEND_ORDER, _DRILL_ORDER} <= {o.id for o in order_kinds()}:
-    raise Unspecified(f"`order_kinds.yaml` lacks one of {(_MEND_ORDER, _MUSTER_ORDER, _HOLD_ORDER, _ATTEND_ORDER, _DRILL_ORDER)}", "order_kinds.yaml", needs="the row, or the errand's order named for another", law="v17 OFFER/4 -- no second list of order kinds (F11)")
-_ORDER_STAMPS = frozenset({"errand_at", "muster_at", "hold_at", "drill_at"})      # each `(man, ..., seat)`
+if not {_MEND_ORDER, _MUSTER_ORDER, _HOLD_ORDER, _ATTEND_ORDER, _DRILL_ORDER, _SEE_ORDER} <= {o.id for o in order_kinds()}:
+    raise Unspecified(f"`order_kinds.yaml` lacks one of {(_MEND_ORDER, _MUSTER_ORDER, _HOLD_ORDER, _ATTEND_ORDER, _DRILL_ORDER, _SEE_ORDER)}", "order_kinds.yaml", needs="the row, or the errand's order named for another", law="v17 OFFER/4 -- no second list of order kinds (F11)")
+_ORDER_STAMPS = frozenset({"errand_at", "muster_at", "hold_at", "drill_at", "see_at"})      # each `(man, ..., seat)`
 CHARGE_CONJUNCT = "charge"       # the `requires_typed` conjunct name (`verb_table.yaml`) whose `said` is the wrong he holds, not the newest thing about the man
 
 
@@ -188,8 +189,8 @@ def _asked_again(p: Person, records: list) -> frozenset:
     return frozenset(out)
 
 
-def _errand_order(ops: dict, seat: "str | None", errand_at: Mapping, duties: set, worn: set, musters: set, holds: Mapping, drills: Mapping) -> dict:
-    """A `dispatch` bag with its order through `seat`: to hold, else to muster (no place), else to drill, else to attend at the errand's place, else to mend there; a bag none of these names keeps what it carried."""
+def _errand_order(ops: dict, seat: "str | None", errand_at: Mapping, duties: set, worn: set, musters: set, holds: Mapping, drills: Mapping, sees: Mapping) -> dict:
+    """A `dispatch` bag with its order through `seat`: to hold, else to muster (no place), else to drill, else to go and see, else to attend at the errand's place, else to mend there; a bag none of these names keeps what it carried."""
     man = ops.get("subject")
     place = errand_at.get((man, seat))
     if place is not None:
@@ -202,6 +203,8 @@ def _errand_order(ops: dict, seat: "str | None", errand_at: Mapping, duties: set
         return {**{k: v for k, v in ops.items() if k != "dest"}, "deed": _MUSTER_ORDER}
     if (man, seat) in drills:
         return {**ops, "deed": _DRILL_ORDER, "dest": drills[man, seat]}
+    if (man, seat) in sees:
+        return {**ops, "deed": _SEE_ORDER, "dest": sees[man, seat][0], "about": sees[man, seat][1]}
     return ops
 
 
@@ -354,6 +357,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     musters = {tuple(stamp.split(ERRAND_SEP)) for stamp, name in q.occasions if name == "muster_at"}      # ORDERS: (commander, seat)
     holds = {(man, seat): town for man, town, seat in (stamp.split(ERRAND_SEP) for stamp, name in q.occasions if name == "hold_at")}
     drills = {(man, seat): town for man, town, seat in (stamp.split(ERRAND_SEP) for stamp, name in q.occasions if name == "drill_at")}
+    sees = {(man, seat): (town, about) for man, town, about, seat in (stamp.split(ERRAND_SEP) for stamp, name in q.occasions if name == "see_at")}
+    found = frozenset(i for i, name in q.occasions if name == "found")      # ORDERS: what one sent to see has learned, which is what he sends word of
     stand_in = is_stand_in(p.id)      # ED-FA-0126: the post's ordinary work and nothing else
     for verb, row in sorted(VERB_TABLE.items()):
         if verb in withheld or (cohort_only and verb not in COHORT_MOVES) or (stand_in and verb not in STAND_IN_MOVES):
@@ -876,7 +881,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             if verb in _ERRAND_VERBS:       # v17 OFFER/4: an errand's order names the place it is for (the first by stamp order where the man has several)
                 # ORDERS: a duty before an errand -- the man told to muster is not also offered an errand's journey, which shares his one opportunity (`opportunity_key`) and would always be taken
                 # first. An order says what it orders; one with no deed is not drawn.
-                bagged = [(st, order) for st, ops in bagged if (order := _errand_order(ops, st, errand_at, duties, worn, musters, holds, drills)).get("deed")]
+                bagged = [(st, order) for st, ops in bagged if (order := _errand_order(ops, st, errand_at, duties, worn, musters, holds, drills, sees)).get("deed")]
             if hearings and row.referent_class == PARTY_CLASS:      # HEAR/2: only through a seat that may hear him, and on the paper before it (`world_q.hearings_before`)
                 bagged = [(st, {**ops, HEARING_KEY: hearings[(subject, st)], **({BROUGHT_KEY: True} if relied else {})}) for st, ops in bagged if (subject, st) in hearings]
             if verb == _WARRANT_ROW:        # ARREST: a warrant goes to someone who can arrest -- never the person wanted, the sovereign or the issuer (who is no `to` of his own bag)
@@ -1011,7 +1016,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         # v12 B11.10 (`08_FI_02` edit 7): AND ONE CANDIDATE PER CLAIM -- the top `said_choices` the slant ranks (`said_set`).
                         # Only a row whose `choice_sourced` line names `said` ranges over several (`issue` shares the form and takes the one pick).
                         # v12 B11.54: a `lie` of an amount says it BOTH ways (`lie_said_of`'s tuple, spread by `said_set`), one Candidate each; the loop below forms them.
-                        heard = p.ledger
+                        heard = [c for c in p.ledger if c.id in found] if found and hearer in q.referents_for(ASKER_CLASS) else p.ledger
                         if charges:      # the deeds `holds_dispute` counts as wrongs (`dispute_grounds`, at the decline's own fixtures), the newest of them; the `seen` claims stay, to pair a hand with a deed
                             grounds = dispute_grounds(p, entity, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"),
                                                       fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, fade_of(p)[0]))

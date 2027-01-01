@@ -5965,7 +5965,8 @@
         "attend",
         "muster",
         "hold",
-        "drill"
+        "drill",
+        "see"
       ],
       "order_kinds": [
         {
@@ -6021,6 +6022,15 @@
             "place"
           ],
           "obeyed": "army.drilled: the commander gave a unit of his army a season's drill"
+        },
+        {
+          "id": "see",
+          "deed": "interview",
+          "args": [
+            "person",
+            "place"
+          ],
+          "obeyed": "news.told: the giver has word of the one complained of from the one sent"
         }
       ]
     },
@@ -6148,7 +6158,8 @@
               "amends",
               "names_vote",
               "by",
-              "touches"
+              "touches",
+              "about"
             ],
             "case": [
               "offence",
@@ -11351,6 +11362,12 @@
           "drill": {
             "answered_by": [
               "order_unit"
+            ],
+            "steps": 6
+          },
+          "sent": {
+            "answered_by": [
+              "interview"
             ],
             "steps": 6
           },
