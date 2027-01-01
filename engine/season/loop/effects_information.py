@@ -81,7 +81,7 @@ from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped a
 from .predicates import _req_utter, charged_file         # B25.06: B21.62's and B21b.13's clauses, now this effect's decline; B25.10: the file a charge is on
 from ..state.carriers import ARRANGEMENT, DETERMINED_BY
 from ..state.gate import (
-    WARRANT_ACT, purview_reaches,
+    WARRANT_ACT, purview_reaches, warrant_reaches,
     DETERMINABLE_DISPOSALS, NO_CHANGE, PETITIONED_DISPOSALS, PLOT_MOOD, PLOT_PREDICATE, RECORD_DISPOSAL, SEAT_DISPOSAL, UNDECLARED_DISPOSAL, Change, Subject, may_cede,
     may_determine, may_seize,
     may_declare, may_warrant, may_wage, seat_faction, TENURE_CLOSED,
@@ -425,10 +425,10 @@ def _mint_dispensation(w: "World", a: "Act", force, marks: dict | None = None) -
 
 
 def _officer_for(w: "World", judge: str, seat: str, wanted: str, town: Optional[str]) -> Optional[str]:
-    """WHO A BENCH'S OWN WARRANT IS ADDRESSED TO: one the judge's seat commands who can make the arrest there, at liberty and holding a seat that may arrest and whose purview reaches that town; never
+    """WHO A BENCH'S OWN WARRANT IS ADDRESSED TO: one the judge's seat commands who can make the arrest there, at liberty and holding a seat that may arrest in that town (`warrant_reaches`); never
     the judge, the wanted person or the sovereign. One already in the town is preferred, then the nearest by road. `None`: nobody, and the warrant names nobody."""
     def can(x):
-        return any(t.kind == "hold" and t.live and t.object in w.offices and WARRANT_ACT in t.granted_acts and (town is None or purview_reaches(w, w.offices[t.object], town))
+        return any(t.kind == "hold" and t.live and t.object in w.offices and WARRANT_ACT in t.granted_acts and (town is None or warrant_reaches(w, t.object, town))
                    for t in w.persons[x].tenures)
     seated = realm_head_seat(w)
     sovereign = None if seated is None else hold_force(w, seated)
@@ -2062,7 +2062,7 @@ def _eff_arrest(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     if prisoner not in w.persons or prisoner == a.actor or restrained(w, prisoner, DETAIN_KIND) or place_of(w, prisoner) is None:
         return NO_CHANGE
     seat = _warrant_custody_seat(w, a.actor, prisoner, a.verb)
-    if seat is None or not may_warrant(w, a.actor, a.via, prisoner):
+    if seat is None or not may_warrant(w, a.actor, a.via, prisoner, seat):
         return NO_CHANGE
     nt = Tenure(H(w.world_seed, w.tick, prisoner, f"detain:{seat}:{a.id}"), prisoner, seat, "detain",
                 since=w.tick)

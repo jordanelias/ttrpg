@@ -198,9 +198,14 @@ def test_an_officer_follows_the_person_to_where_they_hear_they_are_and_not_befor
     d.day = 0
     assert not d.pursue_warrants(1), "the officer set out with nothing but the warrant's own town to go on"
     w.persons[OFFICER].ledger.append(Claim("heard", OFFICER, WANTED, "at", "S2", w.tick, "told_by", 80, "own", chain=(OTHER,)))
+    w.rungs["D2"] = Rung("D2", "duchy")
+    w.add_tenure(Tenure("t_d2", "D2", "R", "contain", since=0))
+    town = next(t for t in w.tenures if t.id == "t_s2")
+    town.object = "D2"
+    w.discard_caches()
     kinds = [e.kind for e in d.pursue_warrants(1)]
-    assert not any(k.startswith("travel.") for k in kinds), ("a seat that covers one town sent its officer out of it", kinds)
-    w.offices[CAPTAIN].rung = "D"
+    assert not any(k.startswith("travel.") for k in kinds), ("a duke's officer followed them out of the duke's land", kinds)
+    town.object = "D"        # `ED-SC-0107`: a duke's officers act in all the duke's land, wherever in it their own post stands
     w.discard_caches()
     kinds = [e.kind for e in d.pursue_warrants(1)]
     assert any(k.startswith("travel.") for k in kinds), kinds
@@ -257,3 +262,23 @@ def test_a_telling_is_said_before_its_hearer_goes():
     s["so"] = NS(id="so", actor=OTHER, day=3, days=1, asked=True, acts=[Act("o", OTHER, "tend", payload={}, form=SMALL, day=3, scene="so")])
     _say_before_they_go(NS(w=w, _busy={OTHER: {3, 9}}), s, {"sg"})
     assert (tell.day, s["so"].day) == (9, 3)
+
+
+def test_the_kings_officer_takes_the_wanted_in_another_duchy_and_a_dukes_does_not(monkeypatch):
+    """`ED-SC-0107`: the King's marshal, whose own post is over one town, holds the Duchess in hers on the King's warrant. CONTROLS: without a warrant; on a warrant from a court that could not free her; and the Duchess's
+    own commander, who acts in all of her land and, even for the King, nowhere else."""
+    from ..boot.realm import build_realm
+    from ..state.carriers import Act
+    from ..state.gate import may_warrant
+    marshal, duchess, post = "p_npc_036", "p_npc_050", "off_royal_marshal"
+    w = build_realm(0)
+    assert may_warrant(w, marshal, post, duchess, "off_king")
+    assert not may_warrant(w, marshal, post, duchess), "CONTROL: no warrant"
+    theirs = next(t for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_military_commander_hm")
+    assert may_warrant(w, theirs.subject, theirs.object, duchess, "off_duchess_hafenmark") and not may_warrant(w, theirs.subject, theirs.object, "p_npc_070", "off_king"), "CONTROL: a duchess's officer"
+    w.records["wr"] = Record("wr", w.offices["off_king"].rung, "dispensation", subject_matter={"terms": duchess, "to": [marshal], "at": None, "force": "Success", "warrant": True})
+    w.add_tenure(Tenure("t_wr", marshal, "wr", "hold", since=0))
+    act = Act(id="a", actor=marshal, verb="arrest", payload={"subject": duchess}, via=post)
+    for court, held in (("off_king", 1), ("off_duke_varfell", 0)):
+        monkeypatch.setattr(world_q, "issuing_seat", lambda _w, _rid, court=court: court)
+        assert len(EI._eff_arrest(w, act).subjects) == held, court

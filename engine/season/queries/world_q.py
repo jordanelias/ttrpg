@@ -9223,9 +9223,10 @@ def custody_seat(w: World, actor: str, via: Optional[str], prisoner: str) -> Opt
     """REFUSE/2: THE SEAT A CAPTURE OF `prisoner` BY `actor` THROUGH `via` WOULD HOLD HIM ON, or `None` where the fight could hold nobody: he is already in custody
     (`restrained`), the exercised seat may not take him (`may_warrant`), or no warrant's court (`_warrant_custody_seat`) and no seat at or above `via`
     (`_nearest_custody_seat`) could close the custody. One owner, asked by `capture`'s cell before the fight (`holdable`) and by `_eff_capture` after it."""
-    if via is None or restrained(w, prisoner, DETAIN_KIND) or not may_warrant(w, actor, via, prisoner):
+    court = _warrant_custody_seat(w, actor, prisoner)
+    if via is None or restrained(w, prisoner, DETAIN_KIND) or not may_warrant(w, actor, via, prisoner, court):
         return None
-    return _warrant_custody_seat(w, actor, prisoner) or _nearest_custody_seat(w, via, prisoner)
+    return court or _nearest_custody_seat(w, via, prisoner)
 
 
 def keeps_store(w: World, actor: str, via: Optional[str], rung: str) -> bool:

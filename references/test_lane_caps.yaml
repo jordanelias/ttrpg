@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: THE COURT'S REACH (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          the King's officers hold the wanted person in any duchy, and a duke's in the duke's land alone
       - batch: NOT ALONE (after `ED-IN-0622`, 2027-01-01)
         added: 2
         behaviour: >-
