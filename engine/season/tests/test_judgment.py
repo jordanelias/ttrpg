@@ -34,11 +34,11 @@ def _declares(w, cand, n=0):
     return _acts(w, CONFESSOR, cand, n)
 
 
-def _acts(w, who, cand, n):
+def _acts(w, who, cand, n, **how):
     d = SeasonDriver(w)
-    if cand.verb == "tell":          # whether they will hear him out is a draw of its own
+    if cand.verb in ("tell", "lie"):          # whether they will hear him out is a draw of its own
         d._contest = lambda w, token, a, *_a, **_k: d._fold(w, token, a, Resolution("Success", {}))
-    out = d.resolve(mint_token(w, WriteClass.ACTS), [act := Act(f"a_judge{n}" if who == CONFESSOR else f"a_{who}{n}", who, cand.verb, payload=dict(cand.operands), day=1, form="met")], contest_max_depth=w.fixtures.get("contest_max_depth"))
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [act := Act(f"a_judge{n}" if who == CONFESSOR else f"a_{who}{n}", who, cand.verb, payload=dict(cand.operands), **{"day": 1, "form": "met", **how})], contest_max_depth=w.fixtures.get("contest_max_depth"))
     w.log.extend(out)
     d.act_of.update((e.id, act) for e in out)
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
@@ -195,10 +195,11 @@ def _answers(w, who, key):
     return [(c, q) for q in Q.questions_for(w, w.persons[who]) for c in _formed(w, who, q) if (c.operands or {}).get(key)]
 
 
-def _denied(w, who, cand, n):
-    """`who` says to the Confessor, in the room, what `cand` says, through the fold and the witnessing: the kinds of what came of it."""
-    _move(w, who, Q.place_of(w, CONFESSOR))
-    return _acts(w, who, cand, n)
+def _denied(w, who, cand, n, letter=False):
+    """`who` says to the Confessor what `cand` says, in the room or by letter, through the fold and the witnessing: the kinds of what came of it."""
+    if not letter:
+        _move(w, who, Q.place_of(w, CONFESSOR))
+    return _acts(w, who, cand, n, **({"form": "wrote", "sent_to": CONFESSOR} if letter else {}))
 
 
 def test_an_innocent_king_tells_the_confessor_so_is_believed_and_the_lie_falls_on_whoever_told_it():
@@ -219,11 +220,12 @@ def test_an_innocent_king_tells_the_confessor_so_is_believed_and_the_lie_falls_o
     blame = lambda p: person_q.regard_parts(p, KING, fx).harmed
     assert blame(heard) < 0.0 and blame(deaf) < 0.0
     w.tick += 1
-    kept = list(deaf.ledger)
+    kept, told = list(deaf.ledger), person_q.regard_parts(heard, KING, fx).told
+    assert told != 0.0
     assert CLEARED_KIND in _declares(w, back, 1)
     deaf.ledger[:] = kept
     w.discard_caches()
-    assert blame(heard) == 0.0 > blame(deaf)
+    assert blame(heard) == 0.0 > blame(deaf) and person_q.regard_parts(heard, KING, fx).told == 0.0
     assert person_q.distrusts(heard, liar, fx) and not person_q.distrusts(deaf, liar, fx)
     assert _answers(w, CONFESSOR, CLEARS_KEY) == [] == _judgments(w, CONFESSOR), "once, and not judged again on the same story"
 
@@ -247,3 +249,31 @@ def test_a_king_who_did_it_can_only_lie_and_one_who_saw_it_done_by_another_can_s
     w.discard_caches()
     assert {c.verb for c, _q in _answers(w, DUKE, DENIES_KEY)} == {"tell"}
     assert {c.verb for c, _q in _answers(w, KING, DENIES_KEY)} == {"lie"}
+    w = build_realm(0)          # his lie, believed, clears him, and the honest man who told of it is called the liar
+    w.persons[CONFESSOR].stance.append((KING, 1.0, 3.0))
+    town = _told_a_lie(w, "p_npc_088")
+    w.persons[KING].ledger.append(Claim("c_did", KING, KING, "requisition.taken", True, w.tick, "firsthand", 100, "own", 0, doer=KING, touched=town))
+    w.persons[DUKE].ledger.append(Claim("c_half", DUKE, town, "requisition.taken", True, w.tick, "firsthand", 100, "own", 0, touched=town))
+    w.discard_caches()
+    assert _answers(w, DUKE, DENIES_KEY) == [], "he saw that the town was levied on, and not by whom"
+    (cand, _q), = _answers(w, KING, DENIES_KEY)
+    assert "news.told" in _denied(w, KING, cand, 0) and CLEARED_KIND in _declares(w, _answers(w, CONFESSOR, CLEARS_KEY)[0][0], 1)
+    assert person_q.distrusts(w.persons["p_npc_034"], "p_npc_088", w.fixtures)
+
+
+def test_a_denial_goes_by_letter_to_whoever_heads_the_church_now():
+    """The King is in another town: his letter reaches the Confessor, who thinks well of him and believes it (a letter weighs less than a word face to face). CONTROL: the same words with no letter are not heard. The Confessor dead and another in his place, the King may write to them."""
+    w = build_realm(0)
+    w.persons[CONFESSOR].stance.append((KING, 3.0, 3.0))
+    _told_a_lie(w, "p_npc_088")
+    assert Q.place_of(w, KING) != Q.place_of(w, CONFESSOR)
+    (cand, _q), = _answers(w, KING, DENIES_KEY)
+    assert "news.told" not in _acts(w, KING, cand, 0)
+    assert "news.told" in _denied(w, KING, cand, 1, letter=True)
+    assert any(c.predicate == NOT_SO and c.chain == (KING,) for c in w.persons[CONFESSOR].ledger) and _answers(w, CONFESSOR, CLEARS_KEY)
+    assert _answers(w, KING, DENIES_KEY) == []
+    seat = next(t for t in w.persons[CONFESSOR].tenures if t.kind == "hold" and t.live and Q.heads_church(w, CONFESSOR) and t.object == "off_confessor")
+    seat.until = w.tick
+    w.add_tenure(Tenure("t_next", "p_npc_034", "off_confessor", "hold", w.tick))
+    w.discard_caches()
+    assert [c.operands["to"] for c, _q in _answers(w, KING, DENIES_KEY)] == ["p_npc_034"]

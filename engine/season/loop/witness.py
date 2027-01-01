@@ -1511,7 +1511,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 # increasing, so no two ids collide.
                 oc = Claim(H(w.world_seed, w.tick, pid, f"obs:{e.id}:{len(seen_obs)}"),
                            pid, o.subject, o.predicate, value, w.tick, src, conf, "own",
-                           e.day, doer=doer)   # `U2`: see the deposit above
+                           e.day, doer=None if o.predicate == LIE_CALLED and e.kind == CLEARED_KIND else doer)      # ED-FA-0144: who takes a judgment back calls another a liar
+                # `U2`: see the deposit above
                 if refracting:
                     oc = _refract(oc, p, channel, gain, fx=cfx)
                 _deposit(p, oc, e)

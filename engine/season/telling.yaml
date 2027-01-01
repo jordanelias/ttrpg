@@ -966,8 +966,6 @@ choices:
   transfer: "send goods to {whom}"
   transfer@kind: "send {how} to {whom}"
   utter@clears: "declare before the people that what was said of {whom} was not so"
-  tell@denies: "tell {to} that {said}"
-  lie@denies: "tell {to}, falsely, that {said}"
   utter@condemns: "declare before the people that it was wrong: {said}"
   utter: "speak out about {whom}"
   utter@said: "proclaim that {said}"

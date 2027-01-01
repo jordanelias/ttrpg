@@ -57,7 +57,7 @@ from ..seam.wrappers.sigma import arranged_by, precedence_net, reads_the_lie, to
 from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..data.instruments import PROMISES, UNLESS_KEY
 from ..data.verbs import CLEARED_KIND, CLEARS_KEY, CONDEMNED_KIND, CONDEMNS_KEY
-from ..queries.person_q import (known_persons, LIE_AGAINST_KEY, LIE_CALLED, LIE_CALLED_BY, shown_false, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, addressed_to, conviction_after_crisis,
+from ..queries.person_q import (denial_sent, known_persons, LIE_AGAINST_KEY, LIE_CALLED, LIE_CALLED_BY, shown_false, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, addressed_to, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries import world_q
@@ -563,7 +563,7 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
             # B27.01 (PRES §4.5): an act that BRINGS SOMETHING NEW to a matter a dismissal or lapse bars is read with the `fresh` conjunct waived (`something_new`: a typed cell cannot ask about the
             # act's own payload, `04` §F.24a, so the waiver is the reader's, and the rest of the cell is asked as it was).
             # v12 B26.07: `admitting_cell` -- the row's cell, less its `own_ledger` conjuncts for an `admits_unsaid` row's act carrying no `said`.
-            verdict = evaluate(row.admitting_cell(a.payload), WorldReader(w, a.actor, something_new(w, a), a.via, a.verb, a.payload.get("plea") if isinstance(a.payload, dict) else None), binding_from_act(a))
+            verdict = evaluate(row.admitting_cell(a.payload), WorldReader(w, a.actor, something_new(w, a), a.via, a.verb, a.payload.get("plea") if isinstance(a.payload, dict) else None, denial_sent(a)), binding_from_act(a))
             ok = verdict.value is True
         else:
             pred = REQUIRES_PREDICATES.get(a.verb)

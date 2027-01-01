@@ -63,7 +63,8 @@ from ..data.requires import (
     CELL_STEMS, KNOWN_PERSON_CLAIM, OWN_STATE_STEMS, Observation, SHORTFALL_PREDICATE,
     UNKNOWN, WORLD_ONLY_STEMS, binding_of, evaluate,
 )
-from ..data.verbs import CLEARS_KEY, CONDEMNED_KIND, CONDEMNS_KEY, NOT_SO, NO_PRECONDITION, VERB_TABLE
+from ..data.days import WROTE
+from ..data.verbs import CLEARS_KEY, CONDEMNED_KIND, CONDEMNS_KEY, DENIES_KEY, NOT_SO, NO_PRECONDITION, VERB_TABLE
 from ..data.rosters import (
     ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, FALSIFYING_KINDS, FORGED_KEY, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
     roster, roster_map, task_share, ladder_ordinals, title_ordinal,
@@ -437,8 +438,7 @@ def harm_deeds(p: Person, referent: str):
     deeds = [(c.predicate, _done_to(c), c, factor)
              for c, factor in attributed_deeds(p.ledger, referent, marks) if not _duel_hurt(c, filed)]
     deeds += [("rung.seized", c.subject, c, _mark_factor(c, marks)) for c in filed.taken.get(referent, ())]       # word to whoever a town is owed to names the taker in its own claim
-    cleared = filed.cleared.get(referent, {})          # ED-FA-0144: a story of theirs the judge has taken back is no harm; what they have seen themself, or hear of later, is
-    return [d for d in deeds if d[1] not in (None, referent) and d[3] and d[0] in HARM_GRADES and not (d[2].chain and (d[2].when, d[2].lap) <= cleared.get(d[:2], (-math.inf, 0)))]
+    return [d for d in deeds if d[1] not in (None, referent) and d[3] and d[0] in HARM_GRADES]
 
 
 def harms_known(p: Person) -> tuple:
@@ -462,8 +462,8 @@ def judged_wrongs(p: Person, x: str) -> tuple:
     mine, marks = _member_of(p), forgiven_since(p, x)
     ours = {(c.when, c.lap) for c in p.ledger if c.predicate == CONDEMNED_KIND and c.touched == x and not mine.isdisjoint(_houses_of(p, c.subject, (c.when, c.lap)))}
     deeds = {c.value: c for c in judged if (c.when, c.lap) in ours}
-    cleared = _filed(p.ledger).cleared.get(x, {})          # ED-FA-0144: taken back in their hearing, since
-    return tuple((kind, to, _mark_factor(c, marks)) for key, c in sorted(deeds.items()) for _x, kind, to, _when in (key.split(ERRAND_SEP),) if (c.when, c.lap) > cleared.get((kind, to), (-math.inf, 0)) and not put_right(p, x, kind, to, (c.when, c.lap)))
+    cleared = _filed(p.ledger).cleared.get(x, {})          # ED-FA-0144: taken back in their hearing
+    return tuple((kind, to, _mark_factor(c, marks)) for key, c in sorted(deeds.items()) for _x, kind, to, _when in (key.split(ERRAND_SEP),) if key not in cleared and not put_right(p, x, kind, to, (c.when, c.lap)))
 
 
 def denied_truly(p: Person, key: str) -> Optional[bool]:
@@ -471,19 +471,25 @@ def denied_truly(p: Person, key: str) -> Optional[bool]:
     who did it, and would be lying; `None` for anybody else. Their own ledger (AX-2)."""
     doer, kind, to, when = key.split(ERRAND_SEP)
     seen = _filed(p.ledger).seen
-    did = {deed_doer(c, seen) if kind in PAIRED_KINDS else c.subject for c in p.ledger if c.predicate == kind and not c.chain and is_deed(c) and _done_to(c) == to and (not when or c.when == int(when))}
+    own = [c for c in p.ledger if c.predicate == kind and not c.chain and is_deed(c) and to in (c.subject, c.touched) and (not when or c.when == int(when))]
     if doer == p.id:
-        return doer not in did
-    return True if did - {None, doer} and doer not in did else None
+        return not any(p.id in (c.doer, c.subject) for c in own)
+    did = {deed_doer(c, seen) if kind in PAIRED_KINDS else c.subject if c.subject != to else None for c in own} - {None}          # who saw that it was done and not by whom has nobody to name
+    return True if did and doer not in did else None
+
+
+def denial_sent(act) -> Optional[str]:
+    """ED-FA-0144: whom a denial of a judgment went to by letter, or `None`. Any other telling is face to face."""
+    return act.sent_to if act is not None and act.form == WROTE and isinstance(act.payload, dict) and act.payload.get(DENIES_KEY) else None
 
 
 def takes_back(p: Person, key: str, fx, tick: int) -> Optional[tuple]:
     """ED-FA-0144: DOES WHOEVER JUDGED THE DEED `key` NOW BELIEVE IT WAS NOT SO: `(the denial's claim, who first told them the story, or None)`, where the best denial they have been told weighs more with them than the best of the
     stories it was judged by, each as any word is weighed (`teller_weight`), with no roll; else `None`. What they saw themself has no teller, and hardly any word outweighs it."""
-    doer, kind, to, _when = key.split(ERRAND_SEP)
+    doer, kind, to, when = key.split(ERRAND_SEP)
     weigh = teller_weight(p, fx, tick)
     denials = [c for c in p.ledger if c.predicate == NOT_SO and c.subject == doer and c.value == key]
-    told = [c for k, x, c, _left in harm_deeds(p, doer) if (k, x) == (kind, to)]
+    told = [c for k, x, c, _left in harm_deeds(p, doer) if (k, x) == (kind, to) and (not when or c.when >= int(when))]
     best = max(denials, key=weigh, default=None)
     story = max(told, key=weigh, default=None)
     if best is None or weigh(best) <= (0.0 if story is None else weigh(story)):
@@ -1215,8 +1221,17 @@ def attributed_deeds(ledger, referent: str, mark=_UNMARKED):
     decline) through `_deed_grievance`, `world_q.reception`'s own term and `explain` -- each multiplying a claim's term by its factor. `legitimacy` (`regard`'s two halves over a window) and
     `world_q.proofs` read the bare claims: forgiving a seat-holder moves `regard`, not his `legitimacy` [ASSUMPTION; plan step 4 names two summing readers; revert: pass the mark there too]. Every other reader passes nothing and gets bare claims. [ASSUMPTION; medium: a signature change to a shared
     owner, its summing callers edited in the same commit; revert: a `Person.forgiven` dict.]"""
-    for c in _filed(ledger).deeds.get(referent, ()):
+    filed = _filed(ledger)
+    cleared = filed.cleared.get(referent)
+    for c in filed.deeds.get(referent, ()):
+        if cleared and _taken_back(c, cleared):
+            continue
         yield c if mark is _UNMARKED else (c, _mark_factor(c, mark))
+
+
+def _taken_back(c, cleared: dict) -> bool:
+    """ED-FA-0144: is `c` a story told its holder of one of the deeds `cleared` (`_Filed.cleared`, of whoever it is laid to), heard before they heard it was not so? What they saw themself, or hear afterwards, is none."""
+    return bool(c.chain) and any((c.when, c.lap) <= at and (c.predicate, _done_to(c)) == (kind, to) and (not when or c.when >= int(when)) for key, at in cleared.items() for _x, kind, to, when in (key.split(ERRAND_SEP),))
 
 
 def _mark_factor(c, marks) -> float:
@@ -1708,12 +1723,10 @@ class _Filed:
 
     @_part(lambda c: c.predicate == CLEARS_KEY)
     def cleared(self, claims) -> dict:
-        """`{person: {(kind, whom it was done to): (when, lap)}}`: each story of a deed of theirs the one who judged it has said was not so, when last heard (ED-FA-0144)."""
+        """`{person: {the judged deed: (when, lap)}}`: each deed laid to them that the one who judged it has said was not so, when last heard (ED-FA-0144)."""
         out: dict = {}
         for c in claims:
-            _x, kind, to, _when = c.value.split(ERRAND_SEP)
-            known = out.setdefault(c.subject, {})
-            known[kind, to] = max(known.get((kind, to), (-math.inf, 0)), (c.when, c.lap))
+            out.setdefault(c.subject, {})[c.value] = (c.when, c.lap)
         return out
 
     @_part(lambda c: c.predicate == CONDEMNS_KEY)
@@ -4090,6 +4103,8 @@ def _sayable(filed: _Filed, subject, fx) -> list:
     """The claims of `filed` a telling about `subject` may pick among, in ledger order (`said_of`, whose notes say why each is in or out)."""
     pool = [c for c in filed.about_subject(subject) if c.predicate not in (ABSENT_PREDICATE, BESTED)
             and not (c.predicate.startswith(_SELF_STEMS) and not c.chain and c.holder == subject)]
+    if cleared := filed.cleared.get(subject):          # ED-FA-0144: nor is a story they have heard taken back passed on
+        pool = [c for c in pool if not _taken_back(c, cleared)]
     if fx is not None and told_pairing_on(fx):
         # B11.22 (`08_FI_06` edit 2): AT `told_pairing` `on` THE POOL ALSO HOLDS THE DEEDS `subject` DID (`attributed_deeds`, the one owner), so a
         # witness asked about K can say the death of V that K's hand did. Ledger order is kept: the comparator's tie goes to the first found.

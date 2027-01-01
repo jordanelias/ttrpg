@@ -2276,10 +2276,16 @@ def condemned(w: World, doer: str) -> list:
 UNJUDGED = frozenset({"tenure.revoked", "bond.refused"})
 
 
+def _names(w: World, act: Act, who: str) -> bool:
+    """Is `who` among what `act` names, or the place of a building it names."""
+    named = [x for x in (act.payload.values() if isinstance(act.payload, dict) else ()) if isinstance(x, str)]
+    return who in named or any(w.sites[x].rung == who for x in named if x in w.sites)
+
+
 def deeds_to_judge(w: World, p: Person) -> tuple:
     """ED-FA-0144, A JUDGMENT ON A DEED: `((deed, claim, "1" where its doer had been told such a deed was wrong and then did it), ...)`, such a one first and then the gravest: for the head of the Church, whoever it is, each harm
     (`harms_known`) this season's or last's news tells them of, done by somebody who holds office and is not of their Church, that they have not judged already and its doer has not put right (`put_right`; nor is a deed "again" where the one judged before was). A deed is `doer|kind|whom it was done to|season`, the season it
-    was DONE in where the log holds it (the doer's newest of that kind by the time it was heard of), so the same deed heard of twice is one; where it holds none (a lie, a rumour, a wrong older than the world), no season, and it is judged once however often it is heard.
+    was DONE in where the log holds it (the doer's newest of that kind to that one by the time it was heard of), so the same deed heard of twice is one; where it holds none (a lie, a rumour, a wrong older than the world), no season, and it is judged once however often it is heard.
     [ASSUMPTION; Jordan to correct: the two seasons, that the Church's own people are left to its courts, and that nobody is judged for dismissing an officer or turning down a bond (`UNJUDGED`), nor for leaving a house: a wrong is done to somebody, or to a place]"""
     if p.is_cohort or not heads_church(w, p.id):
         return ()
@@ -2288,7 +2294,7 @@ def deeds_to_judge(w: World, p: Person) -> tuple:
     for doer, kind, to, c in harms_known(p):
         if c.when < w.tick - 1 or doer not in w.persons or not any(t.object in w.offices for t in w.seat_holds(doer)) or kind in UNJUDGED or to in FACTION_BY_PROP or faction_of(w, doer) == church or to in w.persons and faction_of(w, to) == church:
             continue
-        done = next((e for _i, e in reversed(w.log.of_kinds((kind,))) if e.emitted_at <= c.when and getattr(causing_act(w, e), "actor", None) == doer), None)
+        done = next((e for _i, e in reversed(w.log.of_kinds((kind,))) if e.emitted_at <= c.when and (a := causing_act(w, e)) is not None and a.actor == doer and _names(w, a, to)), None)
         key, before = ERRAND_SEP.join((doer, kind, to, "" if done is None else str(done.emitted_at))), condemned(w, doer)
         if key in out or any(k == key for _e, k in before):
             continue
@@ -2307,7 +2313,7 @@ def judgments_to_deny(w: World, p: Person) -> tuple:
     heard = {} if p.is_cohort or judge in (None, p.id) else {c.value: denied_truly(p, c.value) for c in p.ledger if c.predicate == CONDEMNS_KEY}
     if not any(x is not None for x in heard.values()):
         return ()
-    said = {a.payload.get(DENIES_KEY) for _i, e in w.log.of_kinds(("news.told", "news.untold")) if (e.kind == "news.told" or e.emitted_at == w.tick) and (a := causing_act(w, e)) is not None and a.actor == p.id and isinstance(a.payload, dict)}
+    said = {a.payload.get(DENIES_KEY) for _i, e in w.log.of_kinds(("news.told", "news.untold")) if (e.kind == "news.told" or e.emitted_at == w.tick) and (a := causing_act(w, e)) is not None and a.actor == p.id and isinstance(a.payload, dict) and a.payload.get("to") == judge}
     done = said | {c.value for c in p.ledger if c.predicate == CLEARS_KEY}
     return tuple(("tell" if truly else "lie", judge, key) for key, truly in sorted(heard.items()) if truly is not None and key not in done)
 
@@ -14627,10 +14633,10 @@ class WorldReader:
     predicates -- the strings `Observation` derives from the seven forms -- not verbs, entities or
     outcomes. A predicate it does not know is UNKNOWN, so an unanswerable question refuses."""
 
-    def __init__(self, w, actor: str, waived: bool = False, via: Optional[str] = None, verb: Optional[str] = None, plea: Optional[str] = None):
+    def __init__(self, w, actor: str, waived: bool = False, via: Optional[str] = None, verb: Optional[str] = None, plea: Optional[str] = None, written_to: Optional[str] = None):
         # B27.01: `waived` reads the `fresh` conjunct as met -- the act brings something new (`something_new`); the one reader that builds it so is the fold (`loop/resolve.py::_admits`)
         # B50.02: `via` is the seat the act is exercised through, the `consent` stem's two-seat clause (`consented`); `None` for an act through no seat and for a reader built with no act
-        self._w, self._actor, self._waived, self._via, self._verb, self._plea = w, actor, waived, via, verb, plea
+        self._w, self._actor, self._waived, self._via, self._verb, self._plea, self._written_to = w, actor, waived, via, verb, plea, written_to
 
     def _ancestry(self, start: str) -> list:
         return ancestry(self._w, start)
@@ -14756,6 +14762,8 @@ class WorldReader:
             # guessed place (`ID-5`). The person side never answers this (`WORLD_ONLY_STEMS`).
             if subject not in w.persons or arg not in w.persons:
                 return UNKNOWN
+            if subject == self._written_to:
+                return True            # ED-FA-0144: a letter finds its reader wherever they are
             here, there = place_of(w, subject), place_of(w, arg)
             if here is not None and here != there and is_townspeople(w, subject) and subject in flock(w, arg):
                 return True            # v19 HOLY PLACES: the church's man speaks to and tends his town's crowds from its church, wherever in the town he stands
