@@ -54,6 +54,10 @@ lanes:
         added: 10
         behaviour: >-
           no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, and news of the reader says they
+      - batch: the Chronicle's drawing together, its planted world (`ED-IN-0631`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          of those who have heard of one of two strifes, only those with a town, a tie, a wrong or a waiting plea in common share anything with it; one of the same house, and one who has not heard, do not
   engine:
     base: 1017
     warrants: []

@@ -103,6 +103,8 @@ Accidents (weather, sickness, a letter from abroad) go on being drawn as now, at
 
 **What this amends in the decks.** They already draw in those bound by a tie. This adds the shared wrong and the shared seat as grounds, and the mark on a person's own plea, where today only an office's matters are marked. It also changes the decks' own brake, which narrows the rule if more than one named person in ten is drawn in. Here 25 to 30 in 70 would qualify. I would hold the brake for each strife instead of for the realm: **no strife draws in more than one named person in ten, the closest first.** And their test stands: if people drawn by what they share do no more about a strife than strangers would, drawing together is dropped.
 
+**Counted since, on 1 January 2027,** in two worlds at the close of each of their first four seasons, with nobody yet shown anything. Held to one in ten for each strife, those drawn in by any were 1 to 16 of some 70 in the first two seasons, 16 and 35 in the third, 25 and 28 in the fourth. The limit in section 6 is a third, 22 or 23. Much of this is the wrong. Counting it only where the strife is against the person who did it (a plea they left unanswered, a case against them), and not where that person is merely the one wounded, gives 15 and 27, then 23 and 22. So the wrong is to be read that way, and the limit may still be met or passed when the whole is built; the test in section 6 decides.
+
 **Pace.** The Chronicle sets none (`ED-WR-0136`). A card is played when its state crosses the line, never held back or hurried. Some seasons will be crowded and some empty.
 
 ## 4. Who sees what
