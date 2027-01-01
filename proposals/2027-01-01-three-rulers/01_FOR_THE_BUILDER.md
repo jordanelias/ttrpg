@@ -38,6 +38,18 @@ MEASURED_B
 
 **Order.** A and C, then K with B, then E, F and G, then D, H, I, J. Waits on: the obeying rule (`08_to_obey.md`), grants as offers (1100), the Chronicle's work on the Church's influence, Altonia's envoys (SITES), PACTS.
 
+### The Church's turn (`02_THE_CONFESSOR.md`, `ED-FA-0136`)
+
+| rests on | the least to add |
+|---|---|
+| `goals.yaml: goal_stages`: an aim's stages, each passed by a claim in the holder's own ledger | the grammar asks only whether one claim exists; a stage here needs *how many* judgments by one's own Church were heard by the one judged and followed by the same wrong. LADDERS (v19) already plans counts a person keeps of what they have heard: use that and no second count |
+| `utter` proclaims something of a person; `determine` needs a case | a judgment that names the deed (the claim it condemns) and its doer |
+| `off_confessor`: `determine` realm-wide; the concurrence in unseating a king | nothing |
+| `church_influence` (from 60, land may be taken: `ED-IN-0343`) | the Chronicle's. It opens step 4's last part and does not decide anyone's mind |
+| the Cardinals' rows in `npc_registry.yaml`. Klapp has no belief written; Tormann is the only one whose faith in the Church is 3 and not 4 or 5 | rows |
+
+Not a clock: nobody turns because a number is reached, but because of what each has seen ignored. Axis 6 already says the wish to rule is faint at first.
+
 ## 3. Who they are
 
 | | today | would read |
