@@ -7,8 +7,12 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 4205
+    base: 4202
     warrants:
+      - batch: the Empire's people cross the border (`ED-IN-0609`, `ED-WR-0079`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          an Altonian who has heard of the realm is offered the two pass towns, sets out, and may go home; the road across the border runs by a pass and is priced the way it is gone; a ruined pass town stops no traveller
       - batch: a trouble records its end (`ED-IN-0631`, 2027-01-01, landed by #1165)
         added: 4
         behaviour: >-
@@ -17,6 +21,10 @@ lanes:
         added: 3
         behaviour: >-
           each season's close keeps one reading that changes nothing in play; a reading kept does not move when the world does; food and standing are read as the game tests them
+      - batch: the whole record of a played world (`ED-WR-0132`, `ED-IN-0631`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          every act and every trouble that stood at a season's close is in the record, and reading it changes nothing; a line reached and left is seen, and a death is no recovery
       - batch: v19 player death (ED-WR-0137, 2027-01-01)
         added: 2
         behaviour: >-
@@ -30,9 +38,9 @@ lanes:
         behaviour: >-
           a walk inside one town takes no day, waits until long work is done, and is made once a day; a road taken after it sets out the same day
       - batch: the seat in words (`ED-IN-0634`, 2027-01-01)
-        added: 8
+        added: 10
         behaviour: >-
-          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words
+          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, and news of the reader says they
       - batch: FIELDWORK, the visit and the answer (`ED-FI-0059`, `ED-FI-0060`, `ED-IN-0615`, 2027-01-01)
         added: 12
         behaviour: >-

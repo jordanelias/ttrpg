@@ -117,13 +117,13 @@ def test_a_vacancy_is_opened_by_the_dismissal_that_made_it_and_not_by_an_older_d
     """A dismissal closes the holding of the seat, so its Event names that edge's id; the death of an earlier holder names the seat's own. A prisoner of the seat set free since is no
     part of its vacancy."""
     w0 = P.tiny_world()
-    w0.add_tenure(Tenure("t_dismissed", "p_other", "off_duke", "hold", since=0))
+    w0.add_tenure(Tenure("t_dismissed", "p_other", "off_duke", "hold", since=0, until=0))
     w0.add_tenure(Tenure("t_prisoner", "p_king", "off_duke", "detain", since=0))
     death, dismissal, freed = (_opening(w0, eid, "tenure.closed", thing) for eid, thing in (("ev_death", "off_duke"), ("ev_dismissal", "t_dismissed"), ("ev_freed", "t_prisoner")))
     origin, dep = _unrelated(w0)
     q = Question("q", "claim_landed", (), "claim_other", classes=(("off_duke", "Office"),))
     w, d = _world(w0, q, origin, dep, death, dismissal, freed)
-    a = Act(id="a_fill", actor=ACTOR, verb="confer", payload={"subject": "off_duke", "to": "p_king"}, scene=SCENE)        # in no town of hers, so nothing is conferred: what is read is what prompted it
+    a = Act(id="a_fill", actor=ACTOR, verb="confer", payload={"subject": "off_duke", "to": "p_mid"}, scene=SCENE)
     out = _fold_one(w, d, a)
     assert out and prompt_of(w, a) == dismissal.id, (prompt_of(w, a), [e.causes for e in out])
     oath = Act(id="a_oath", actor=ACTOR, verb="oblige", payload={"subject": "off_duke"}, scene=SCENE)
