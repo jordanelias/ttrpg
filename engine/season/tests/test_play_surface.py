@@ -1237,7 +1237,7 @@ def test_which_talks_are_put_to_the_player():
         return None if not put else "sitting" if page.now is None else page.now[4]
     assert [talk("idle"), talk("mine"), talk(world_q.ambitions(w, me)[0]), talk("seat"), talk("idle", rite="default")] == [None, "self", "aim", "post", "sitting"]
     assert talk("mine") and page.now[5] == "talk." and talk("mine", mine="against", theirs="for") and page.now[5] == "own."      # whose mind is to be moved
-    assert talk("idle", turns=6) == "long"
+    assert talk("idle", turns=6) == "long" and talk("mine", turns=6) == "self"
     argue = Act(id="a_talk", actor=SEATED, verb="argue", payload={"subject": "idle", "to": other})
     assert not talk("idle", act=argue)
     page.picked[SEATED] = {PS.plan_key("argue", "idle", argue.payload)}
@@ -1264,8 +1264,13 @@ def test_the_rest_of_a_talk_can_be_left_to_them(monkeypatch):
     from ..harness import governance_spine as G, scenarios as SC
     from .test_sc_hearing_sitting import _sit
     made, asked, real = [], [], G.build_hearing
-    monkeypatch.setattr(G, "build_hearing", lambda *a: (made.append(SC.Pages(w := real(*a))), w)[1])
-    host = lambda: SC.played_host(G.ACCUSER, read=lambda prompt: (asked.append(prompt), "leave")[1], out=lambda line: None, pages=lambda: made[-1])
+
+    def build(*a):                                         # one `Pages` over both sittings, as over one run
+        w = real(*a)
+        made.append(SC.Pages(w)) if not made else setattr(made[0], "w", w)
+        return w
+    monkeypatch.setattr(G, "build_hearing", build)
+    host = lambda: SC.played_host(G.ACCUSER, read=lambda prompt: (asked.append(prompt), "leave")[1], out=lambda line: None, pages=lambda: made[0])
     assert _sit(2, decide=host())[4] == _sit(2)[4] and len(asked) == 1
     assert made[0].left
     _sit(2, decide=host())

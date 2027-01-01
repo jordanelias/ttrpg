@@ -89,7 +89,7 @@ from ..decision.choose import TERM_NAMES, _payload_of, spoken_for
 from ..decision.options import seat_of
 from ..decision.sheet import account, chronicle, creation_sheet, development_space, offer, situation, take_ranked
 from ..gaps import Forbidden
-from .act_render import Words, as_they, sentence as _sentence
+from .act_render import SOMEONE, Words, as_they, sentence as _sentence
 from ..loop.driver import SeasonDriver, _refusals, resolvable_verbs
 from ..loop.effects_migration import TURNED_BACK
 from ..loop.witness import LETTER_LAPSED
@@ -812,6 +812,7 @@ class Pages:
                 continue
             vague = self.words.vague(text, p)
             if c.teller is not None and c.teller != p.id:
+                vague = vague or self.words.name(c.teller) == SOMEONE
                 text = f"{self.words.name(c.teller)} says that {text}"
             text = as_they(text, self.words.name(p.id))
             if vague:
@@ -1040,9 +1041,9 @@ class Pages:
         mine = lambda kind: {t.object for t in p.tenures if t.kind == kind and t.live}
         kin = mine("kin") | {t.subject for t in w.tenures if t.kind == "kin" and t.live and t.object == pid}
         key = None if act is None or act.actor != pid else plan_key(act.verb, subject_of(act), act.payload)
-        why = ("sitting" if f"talk.{inp.rite.id}.for" not in self.t.sitting else "long" if inp.rite.turns > 1 else "chosen" if key in self.picked.get(pid, ()) else "self" if pid in named
+        why = ("sitting" if f"talk.{inp.rite.id}.for" not in self.t.sitting else "chosen" if key in self.picked.get(pid, ()) else "self" if pid in named
                else "aim" if inp.matter in world_q.ambitions(w, p) else "post" if {x for x in mine("hold") if x in w.offices or x in w.rungs} & named else "kin" if kin & (named | set(others))
-               else "harmed" if any(o in w.persons and regard_parts(p, o, w.fixtures).harmed < 0 for o in others) else "all" if self.every_talk else None)
+               else "harmed" if any(o in w.persons and regard_parts(p, o, w.fixtures).harmed < 0 for o in others) else "long" if inp.rite.turns > 1 else "all" if self.every_talk else None)
         # whose mind `View.mood` is: those who only listen, else those who decide, else the other side's (`modules/social_contest/proceeding.py::mood`)
         mind = "" if any(x.side is None for x in inp.room) else "own." if any(x.decides and x.id == pid for x in inp.room) else "talk."
         self.now = None if why in (None, "sitting") else (pid, others[0] if others else None, inp.matter, inp.rite.id, why, mind)
