@@ -11589,6 +11589,14 @@
             ],
             "slot": "to"
           },
+          "canvass": {
+            "answered_by": [
+              "tell",
+              "argue",
+              "covenant"
+            ],
+            "slot": "to"
+          },
           "last_straw": {
             "answered_by": [
               "petition",

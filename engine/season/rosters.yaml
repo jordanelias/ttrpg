@@ -5956,6 +5956,9 @@ rosters:
     # may open on them, `tell` their answer (slot `to`, so its own row). No `challenge` or `forgive`: both form only on a wrong already held. [ASSUMPTION; Jordan to correct; revert: delete both rows and the term]
     spoken_of:     {answered_by: [interview, open_case]}
     spoken_answer: {answered_by: [tell], slot: to}
+    # ED-FA-0144: a question of Parliament's they have brought, or that is about their post or land, is worked for beforehand among those who will vote (`world_q.voters_to_see`), by word, by argument or by an offer.
+    # [ASSUMPTION; Jordan to correct: which acts, at the common worth; revert: delete the row, its term and its `telling.yaml` line]
+    canvass:       {answered_by: [tell, argue, covenant], slot: to}
     # v19 STRAWS, LAST STRAW (`world_q.strawed`): a wrong or an unanswered plea against a lord, then fresh word of one of `straws` below. `petition` asks again, `conspire` plots, `riot` forms for the hungry alone. A refusal is
     # already `petition_refused`; leaving is not weighted (`migrate`'s subject is where one goes, not whom one leaves). [ASSUMPTION; Jordan to correct; revert: delete this row, `straws`, the `last_straw` term and its `telling.yaml` line]
     last_straw:    {answered_by: [petition, conspire, riot]}

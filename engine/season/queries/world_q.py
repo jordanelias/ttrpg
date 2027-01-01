@@ -11150,6 +11150,20 @@ def at_stake(w: World, d: dict) -> tuple:
     return tuple(dict.fromkeys(t.subject for t in held if t is not None and t.subject != d["caller"]))
 
 
+def voters_to_see(w: World, p: Person) -> tuple:
+    """ED-FA-0144: WHOM `p` WOULD SEE BEFORE THE DAY: everybody else who votes on a question of Parliament's still to be counted that `p` has brought, or whose land or post it is about and who has heard of it, less whoever
+    else has a stake in it. Who sits is public; how each would vote is theirs, and is not read."""
+    if p.is_cohort:
+        return ()
+    out: dict = {}
+    for did, d in w.dates.items():
+        if for_parliament(w, d) and "votes" not in d and (d["due_at"], due_day(d)) >= opening(w):
+            stake = at_stake(w, d)
+            if p.id == d["caller"] or p.id in stake and any(tells_of_sitting(w, c, did) for c in p.ledger):
+                out.update(dict.fromkeys(x for x in members_of(w) if x not in (p.id, d["caller"], *stake)))
+    return tuple(out)
+
+
 def presiding(w: World, did: str) -> Optional[tuple]:
     """`(who, through which seat)` PRESIDES WHEN PARLIAMENT COUNTS `did`: the King, else the highest-ranking member, who is no party to it, no prisoner and on no road. Of one rank, whoever votes for the
     most towns, then by id. [ASSUMPTION; Jordan to correct: that order of equals]"""
@@ -12809,6 +12823,7 @@ OCCASION_TERMS = (
     "breach", "due", "errand_at", "case_at", "mend_at", "duty_at", "muster_at", "hold_at",        # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
     *(name for name, _read in (*_PRIVATE_CARDS, *_OFFICE_CARDS)),      # v19 PRIVATE CARDS, OFFICE CARDS (`private_card`)
     "spoken_of", "spoken_answer",                  # v19 STRAWS: the teller of talk against him (`talked_of`)
+    "canvass",                                     # ED-FA-0144: who votes on a question of Parliament's that is theirs to win or lose (`voters_to_see`)
     "last_straw",                                  # v19 STRAWS: a lord or town he already holds something against, after fresh word touching it (`strawed`)
     "siege",                                       # a besieged town he may think of surrendering (`towns_to_yield`)
     "instructed", "dearth", "dearth_leave", "ruin", "ruin_preached",     # v19 TORN GROUND: `instructions_held`, `failed_towns` and the ways out
@@ -13672,7 +13687,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              ("carried", motions_to_act_on(w, p, told)),
              # v19 STRAWS, SPOKEN OF: THE TELLER OF TALK AGAINST HIM (`talked_of`), as `Person` -- `interview` forms on him. Two names, one row per slot: `spoken_of` is the answer
              # whose SUBJECT is the teller, `spoken_answer` the telling addressed `to` him.
-             ("spoken_of", talkers), ("spoken_answer", talkers),
+             ("spoken_of", talkers), ("spoken_answer", talkers), ("canvass", voters_to_see(w, p)),
              # v19 TORN GROUND, APPENDED LAST: the towns of his whose harvest failed, and the ways out of them.
              ("dearth_leave", tuple(r for r in settlements if r not in failed) if failed and not p.is_cohort else ()),
              *army_needs(w, p))     # what his own army has for an order to do: a name the army verbs form on, no reason of its own

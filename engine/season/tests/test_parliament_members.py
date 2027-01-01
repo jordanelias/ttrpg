@@ -349,3 +349,23 @@ def test_one_side_alone_still_speaks_and_where_neither_can_the_count_is_as_it_wa
     w, date, stood, moved = _debated_count(monkeypatch, held=(HOLDAR, KING))
     assert moved == {} and date["votes"] == {x: s for x, s in stood.items() if s}
     assert all(e.ending == () for e in w.log if e.kind.startswith(("motion.", "vote.")))
+
+
+def test_a_question_sends_whoever_it_touches_to_those_who_will_vote():
+    """ED-FA-0144. The mover from the day it is brought, the holder once they have heard; neither goes to the other for a vote, a bystander goes to nobody, and after the count there is nobody left to see."""
+    w = build_realm(0)
+    assert Q.voters_to_see(w, w.persons[DUKE]) == ()
+    _wronged(w, DUKE, KING)
+    d, did = _moves(w, DUKE, KING)
+    w.discard_caches()
+    voters = set(Q.members_of(w)) - {DUKE, KING}
+    assert set(Q.voters_to_see(w, w.persons[DUKE])) == voters and len(voters) > 3
+    w.persons[KING].ledger[:] = [c for c in w.persons[KING].ledger if c.subject != did]
+    assert Q.voters_to_see(w, w.persons[KING]) == (), "they have not heard of it"
+    _everyone_heard(w, did)
+    assert set(Q.voters_to_see(w, w.persons[KING])) == voters
+    assert Q.voters_to_see(w, w.persons[DUCHESS]) == ()
+    asked = {x for q in Q.questions_for(w, w.persons[DUKE]) for x, name in q.occasions if name == "canvass"}
+    assert asked == voters
+    w.dates[did]["votes"] = {}
+    assert Q.voters_to_see(w, w.persons[DUKE]) == ()
