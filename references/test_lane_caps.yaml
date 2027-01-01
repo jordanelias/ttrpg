@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: FIELDWORK, pressing (`ED-FI-0060`, `ED-IN-0631`, 2027-01-01)
+        added: 13
+        behaviour: >-
+          what somebody would not answer is had out with them once in a visit, in a sitting of up to eight turns a side, and they choose again, with how far it brought them as one reason; a player argues their own side; once a season on one matter; not in an ordinary meeting, nor beside an argument, nor with one who is gone; whoever nobody plays does so where it is worth it to them
       - batch: a burned plea is not forgotten (ED-FA-0156, 2027-01-01)
         added: 1
         behaviour: >-
@@ -117,9 +121,9 @@ lanes:
         behaviour: >-
           a lord who has forgotten who sits where still orders the commander he knows of, who drills because he was told and is then asked nothing more; five reasons nobody is told; a refusal gives no reason to drill; a town's lord orders who lives there and the crown does not; the Empire is feared where its passes open
       - batch: the seat in words (`ED-IN-0634`, 2027-01-01)
-        added: 14
+        added: 15
         behaviour: >-
-          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, a talk of theirs that matters to them is put to the player and is the unplayed run where it is left to them, and news of the reader says they
+          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, a talk of theirs that matters to them is put to the player and is the unplayed run where it is left to them, and news of the reader says they; a choice to argue says which side it takes, and an answer given to their face is told back
       - batch: the Chronicle's drawing together, its planted world (`ED-IN-0631`, 2027-01-01)
         added: 1
         behaviour: >-
