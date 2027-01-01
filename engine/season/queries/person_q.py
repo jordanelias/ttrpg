@@ -46,7 +46,7 @@ from ..data.content import gravity, offences              # v17 CRT-1: the offen
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
 from ..data.instruments import ACCORD_FORM, ALSO_KEY, PEACE_LETTER, PROMISED_DEED, forborne, owed
-from ..data.rosters import PROMISE_SIGNS
+from ..data.rosters import PROMISE_SIGNS, SEASONS_OF_YEAR
 from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, SUCCESSIONS, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
@@ -152,7 +152,7 @@ def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
     claim ids, and `(subject, predicate, str(value))` of a case's charge and filings), with its sighting and hand, and for the newest marked
     sighting of each person, which `heritage_regard` reads. v19 WAR AND PEACE: 2 also for word of a war, until its peace is
     known (`over`: the wars the holder has heard are over), and for the newest word of who leads each power (what `thought_to_hold` reads of a `HEAD_SEATS` seat): a head who forgot either
-    could not offer terms. And 2 for the newest word of each post and of each oath seen sworn: a lord does not forget his own officers, nor that a post stands empty. A leader or a war that is past is forgotten like anything else. [ASSUMPTION; Jordan to correct: these ranks.]"""
+    could not offer terms. And 2 for the newest word of each post and of each oath seen sworn: a lord does not forget his own officers, nor that a post stands empty. And 2, for a year, for an order to go and see that they gave and the word its bearer sent back. A leader or a war that is past is forgotten like anything else. [ASSUMPTION; Jordan to correct: these ranks.]"""
     tied = tied_to(p)
 
     def is_cited(c) -> bool:
@@ -179,6 +179,12 @@ def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
         if held_ is not None and any((c.when, c.lap) > (held_.when, held_.lap) for c in later):
             del posts[seat, "hold"]
     served = {id(c) for c in posts.values()}
+    sent = {}                             # GO AND SEE: `{(whom one of theirs was sent to ask after, who was sent): the paper}`, for a year
+    for c in p.ledger:
+        said = content_said(c) if tick - c.when < len(SEASONS_OF_YEAR) else None
+        if said and said.get("by") == p.id and said.get("about") is not None:
+            sent[said["about"], said.get("to")] = c
+    served |= {id(c) for c in sent.values()} | {id(c) for c in p.ledger if c.chain and (c.subject, c.chain[-1]) in sent and c.when >= sent[c.subject, c.chain[-1]].when}
 
     def rank(c) -> int:
         if id(c) in served:

@@ -1202,7 +1202,7 @@ def _lie_called_by(w: "World", a: Act) -> Optional[str]:
     (`person_q.shown_false`, each of their own ledger) and who reads it as a lie and no mistake (`sigma.reads_the_lie`). Nobody who does not know better can."""
     pay = a.payload if isinstance(a.payload, dict) else {}
     said, hearer = pay.get("said"), counterparty_of(a.verb, pay)
-    if said is None or hearer not in w.persons:
+    if said is None or hearer not in w.persons or a.form in LETTERS:      # a letter is read where its writer is not: nobody calls it out to them
         return None
     hand = getattr(said.pairing, "who", None)
     there = dict.fromkeys((hearer, *sorted(world_q.presence(w, a.at or world_q.place_of(w, hearer)))))      # where it is said: a visit's place, else where the hearer is

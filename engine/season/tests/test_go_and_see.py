@@ -8,6 +8,7 @@ from ..data.days import REPLY, WROTE
 from ..data.matrix import WriteClass
 from ..decision import opening_set
 from ..decision.choose import occasion_of
+from ..loop import resolve
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q
 from ..state.carriers import Act, Claim, View
@@ -106,6 +107,12 @@ def test_one_is_sent_asks_and_sends_word():
     assert "news.told" in got
     assert world_q.deed_seen(w, man, rec) and world_q.sent_to_see(w, sent) == ()
     assert [c.chain for c in lord.ledger if c.subject == accused and c.predicate == "duty.declined"] == [(accused, man)], "she has it from him, and knows from whom he had it"
+    _read(w, LORD)      # her own paper, which she holds from the day she gave it
+    word = next(c for c in lord.ledger if c.chain == (accused, man) and c.predicate == "duty.declined")
+    lord.ledger.append(other := replace(word, id="c_else", chain=(accused, KING)))
+    later = person_q.held_longer(lord, frozenset(), w.tick + 2)
+    assert (later(word), later(other)) == (2, 0), "a full memory keeps the word she sent for, and not the same from anybody else"
+    assert not resolve._lie_called_by(w, Act(id="l1", actor=man, verb="lie", payload=dict(words[0].operands), form="reply", sent_to=LORD)), "nobody calls out a letter where it is read"
     assert world_q.sees_due(w, lord) == (), "word has come: nobody else is sent over the same complaint"
 
 
