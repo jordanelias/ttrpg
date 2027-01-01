@@ -7,7 +7,7 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 4201
+    base: 4197
     warrants:
       - batch: whoever leads a house openly is known for it (2027-01-01)
         added: 2
