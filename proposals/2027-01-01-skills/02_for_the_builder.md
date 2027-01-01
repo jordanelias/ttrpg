@@ -40,13 +40,15 @@ Every number here is `[ASSUMPTION; Jordan to correct]` unless it is marked *meas
 | skill | verbs that roll on it | cells that only make it teachable and practised |
 |---|---|---|
 | `management` | `issue`, `requisition`, `establish`, `build`, `found` | |
-| `argue` | `confer`, `revoke`, `retain`, `oblige`, `conspire`, `give`, `succeed`, `seize`, `seize_place`, `utter` (from `copying`) | `argue`, `tell`, `lie`, `speak` (from `copying`): a sitting rolls them |
+| `argue` | `confer`, `revoke`, `retain`, `oblige`, `conspire`, `succeed`, `seize`, `seize_place`, `utter` (from `copying`) | `argue`, `tell`, `lie`, `speak` (from `copying`): a sitting rolls them |
 | `law` | `warrant` | `determine` (from `argue`): the sitting reads it, section 4 |
 | `inquiry` | as now | `interrogate`: section 4 |
 | `deceit` | `conceal` | |
 | `command` | `recruit`, `form_unit`, `assign_troops`, `raze` as now; `disband_unit`, `discharge_troops` where they roll | |
-| none, and right | `tie` (from `copying`), `carry`, `destroy_record`, `sabotage`, `move`, `migrate`, `work`, `restore` (hands, not the lord's), `riot`, `commit`, `forgive`; `march` (the field reads `command`); `construe`, `marshal`, `order_unit` (nothing is rolled) | |
+| none, and right | `tie` (from `copying`), `give` (a hand-over), `carry`, `destroy_record`, `sabotage`, `move`, `migrate`, `work`, `restore` (hands, not the lord's), `riot`, `commit`, `forgive`; `march` (the field reads `command`); `construe`, `marshal`, `order_unit` (nothing is rolled) | |
 | left open | `train`: a teacher's skill was dropped from v19 (`part7`, GOODS/3); section 7 reads the teacher's rank as a limit only | |
+
+**What resists.** Whoever an act is done to resists with their own rank in the same skill, except in `law`, `management` and `deceit` (`resisted: false`): a good steward is no harder to command.
 
 **Attributes moved with them.** `issue`, `requisition`, `warrant`: Reason and Presence (today Presence alone). **Grace** (ED-FA-0148) joins Presence where the act is done before company that expects form: `confer`, `oblige`, `succeed`. In a sitting Grace already meets the room's `standard`; an `audience` is the loosest there is (`plain`), so raise it to `routine`, and to `demanding` before a ruler or a cardinal. Parliament and the council are `routine`; read them again once the feelings session's work lands.
 
@@ -68,8 +70,8 @@ What a person does, and what it rests on.
 
 **Build.**
 1. `Present.rank` becomes a small map by the speech's kind: `raises` reads `argue`; `answers`, `presses`, `impugn` and `answer` read `rebut`; on a `procedure` or `definition` rung all read `law`; the side that questions in an interrogation reads `inquiry` throughout. Read at the rung being argued, not the first, so `_rank_key` and its refusal go. The chooser's menu reads the same map, so a person plays to their strength.
-2. **Somewhere for `law` to be argued.** Every ladder opens on `fact` and moves on only when a side concedes. One new rite, `interpretation`, with issues `[definition, justification]`, for disputes over what a paper says: `arbitration` of an agreement and `succession` name it.
-3. **The judge.** A judge resists with Will alone. In a judge's own close, what the papers add (`_lever`) is multiplied by `0.7 + 0.1 x law`: 0.7 at rank 0, 1.0 at 3, 1.2 at 5. Today it counts the same for every judge, and the close reads no skill. `validation` (Reason) is not touched.
+2. **Somewhere for `law` to be argued.** Every ladder opens on `fact` and moves on only when a side concedes. One new rite, `interpretation`, with issues `[definition, justification]`, for disputes over what a paper says. Built on `succession` alone: every case that nobody arranged is heard under `arbitration`, a charge of fact among them, so a dispute over an agreement needs a row of its own before it can open there.
+3. **The judge.** A judge resists with Will alone. In a judge's own close (a bench, not a crowd or a voting house), what the papers add (`_lever`) is multiplied by `0.7 + 0.1 x law`: 0.7 at rank 0, 1.0 at 3, 1.2 at 5. Today it counts the same for every judge, and the close reads no skill. `validation` (Reason) is not touched.
 4. **A change of balance is needed.** *Measured* on a copy of the module with step 1's split; one neutral judge, all attributes 4, rank 5 in one skill and 0 in the other, 1,000 to 1,500 sittings a cell (standard error about 1.5 points):
 
 | sitting | strong speaker opens | strong answerer opens | both 3 |
@@ -184,7 +186,7 @@ On `claude/big-four-cast` (its owner's to apply): `management` for Brask 4, Birg
 
 - A lesson lifts a pupil by one, to 3 at most, and only under somebody of higher rank.
 - By doing the work: a rank for twice as many good results in a year as the rank being reached, never fewer than eight, and one such rise a year. So it can also be learned alone, slowly. (Built at two a rank: at one, as first written, the realm gained ranks as fast as before.) A season's ordinary work will count as one result.
-- Telling somebody a thing is no practice: `tell` names no skill, or whoever talks most would argue best.
+- A word in passing (`tell`, `lie`, `speak`) is no practice, or whoever talks most would argue best. A verdict given is practice whichever way the matter went.
 - Practice's passing bonus (`practice_cap`, 2 dice) stays.
 - Target: after 20 seasons at most one named person in eight holds 5 or more in any one skill.
 
