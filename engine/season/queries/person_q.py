@@ -1488,7 +1488,7 @@ class _Filed:
             self.stations: dict = {}           # `named_station`'s, by the person asked
             self.about: dict = {}              # `_about`'s, by the goal and the moment asked of, where the goal is about a seat, a person or a place
             self.officers: dict = {}           # `_houses_of`'s officers, by the moment asked of: `{person: the factions whose seat they sat in}`
-        if seats or any(c.predicate in _COMMIT_OPEN_KINDS for c in landed):
+        if seats or any(c.predicate in _COMMIT_OPEN_KINDS or _names_a_house(c) for c in landed):
             self.houses: dict = {}             # `house_named`'s, by the person asked
         self.about_doers: dict = {}        # `_about`'s, where the goal is about whoever did a kind of deed
         self.recent: dict = {}             # `recent_claims`', by the window
@@ -1620,6 +1620,11 @@ class _Filed:
         for c in claims:
             out.setdefault(c.subject, set()).update(d.subject for d in at[c.when, c.lap, c.predicate] if d.subject != c.subject and is_faction_proposition(d.subject))
         return out
+
+    @_part(lambda c: _names_a_house(c))
+    def moves(self, claims) -> dict:
+        """`{who: the claims that they joined a house, or left one, that name it}`."""
+        return _by(operator.attrgetter("subject"), claims)
 
     @_part(_names_hand, add=lambda filed, claims, hands: hands.update(_hands_named(claims)))
     def hands(self, claims) -> set:
@@ -5004,7 +5009,7 @@ def _factions_named(ledger, who, held) -> frozenset:
     out = set(_filed(ledger).joined.get(who, ()))
     out |= {faction_prop_id(f) for f, seats in SEATS_OF_FACTION.items() if any(who in held[s] for s in seats)}
     if not out:
-        moves = [c for c in ledger if c.subject == who and _names_a_house(c)]
+        moves = _filed(ledger).moves.get(who, ())
         last = max(((c.when, c.lap) for c in moves), default=None)
         joined, left = ({c.touched for c in moves if (c.when, c.lap) == last and c.predicate == kind} for kind in (JOINED_KIND, RELEASE_KIND))
         out = joined - left
@@ -5346,7 +5351,10 @@ def _verdict_of(p: Person, row: "VerbRow", operands: dict, via, weigh, actor, ti
 
 
 def _read_from(filed: _Filed, subject, predicate) -> tuple:
-    """All of a ledger that `LedgerReader.read` turns on for one cell: its claims, and, of whether somebody lives, when they were last seen alive (`_less_outseen`)."""
+    """All of a ledger that `LedgerReader.read` turns on for one cell: its claims, and, of whether somebody lives, when they were last seen alive (`_less_outseen`); of a deed heard of, the claims of it."""
+    stem, _, kind = str(predicate).partition(":")
+    if stem == "exists" and kind in DEED_TOUCHES:
+        return tuple(c for c in filed.claims if c.predicate == kind and _done_to(c) == subject)
     return tuple(filed.cell(subject, predicate)), filed.alive.get(subject) if predicate == KNOWN_PERSON_CLAIM.get("predicate") else None
 
 
