@@ -558,7 +558,7 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None):
                     near = atk
                 lc = (sum(r for r, c in near) / len(near), sum(c for r, c in near) / len(near))
                 zone, ang = octagon_angle(lc, d_pos, facing)
-                m = ANGLE_DEF_MOD[zone]
+                m = 0 if defender_subunit.behind_wall(attacker_subunit, [cid]) else ANGLE_DEF_MOD[zone]
                 _rk = cid
                 _clear = True   # clear this cell's reaction clock unless it is actively counting toward a wheel
                 if m < 0:
@@ -785,7 +785,7 @@ def _contact_face(dfd, atk, dfd_cells, atk_cells):
     contact's face, for the arc (`_arc_of`), the face count (`_compute_atom_sides`) and who fixes the front (`_compute_front_fixers`): BY PLACE, against
     the struck unit's one front. Whoever stands past the line of its foremost men is in front, past its rearmost behind, else on the end he is off."""
     by = atk.mean_position(atk_cells)
-    if by is None or not dfd_cells or dfd.cur_troops <= 0:
+    if by is None or not dfd_cells or dfd.cur_troops <= 0 or dfd.behind_wall(atk, dfd_cells):
         return 'F'
     (cr, cc), (fr, fc), cells = dfd.centroid(), dfd.front(), dfd.cells()
     ahead = [(p[0] - cr) * fr + (p[1] - cc) * fc for p in cells]
@@ -1106,7 +1106,7 @@ def _cell_arcs(atk, dfd, dfd_links):
         centre = (fmath.ltr_sum(r for r, _c in pts) / len(pts), fmath.ltr_sum(k for _r, k in pts) / len(pts))
         facing = dfd.get_cell_facing(*c)
         zone, _ang = octagon_angle(centre, dpos[c], facing)
-        out[c] = 'front' if looks_at(dpos[c], centre, facing) else _ARC_OF_ZONE[zone]
+        out[c] = 'front' if looks_at(dpos[c], centre, facing) or dfd.behind_wall(atk, [c]) else _ARC_OF_ZONE[zone]
     return out
 
 
@@ -1216,7 +1216,7 @@ def stand_strain(unit_a, unit_b, pairs, t):
         for atom, cells in ((p['atom_a'], p['a_cells']), (p['atom_b'], p['b_cells'])):
             if cells:
                 engaged.setdefault(id(atom), set()).update(cells)
-                atom._fought = True   # an army holds while a formed unit of it has not fought (`Army.line_gone`)
+                atom._fought = getattr(atom, '_fought', 0) or getattr(unit_a, '_bout', 0) or 1   # the first bout it came to blows in (`contact_draw._side_rolls`); an army holds while a formed unit of it has not fought (`Army.line_gone`)
         for dfd, atk, mine, theirs in ((p['atom_a'], p['atom_b'], p['a_cells'], p['b_cells']), (p['atom_b'], p['atom_a'], p['b_cells'], p['a_cells'])):
             if not (dfd.routed or atk.routed or atk.disordered):
                 contacts.setdefault(id(dfd), []).append((atk, mine, theirs))

@@ -460,3 +460,49 @@ def test_an_overwhelming_storm_goes_on_to_its_end(monkeypatch):
     assert [field_degree(f) for f in (*walled, breached)] == [WON] * 3
     assert min(_SCALE - f.attacker.share for f in walled) > 2 * (_SCALE - breached.attacker.share)
     assert len(closest) > 60 and min(closest) > 0.99, min(closest)      # men a pitch apart, less the float guard
+
+
+def test_a_wall_is_not_open_ground():
+    """Game-state, lane mass_battle, < 1 s. Horse at a gallop upon one end of a line of townspeople: on open ground it is a charge, on their flank. Where they hold a wall it is neither; where a file of it has nobody steady left the man beside
+    the gap is taken in the flank again, and the man farther off is not. Falsifier: `_momentum_speed` reads a stormer's gallop, or `Unit.behind_wall` is False, as both were while every storm of a town opened with a charge of horse."""
+    from modules.mass_battle.core.contact_draw import _momentum_speed
+    from modules.mass_battle.hierarchy.units import Army, Unit
+    from modules.mass_battle.orchestration import _cell_arcs, _contact_face
+    army = lambda name, unit: Army(name=name, faction=name, power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[unit])
+    horse = Unit.of_type('cavalry', 'Line', 2, (40, 46), troops=200, width=2, depth=2, advance_dir=-1)
+    folk = Unit.of_type('light_infantry', 'Line', 2, (40, 40), troops=600, width=6, depth=2, advance_dir=1)
+    host, _town = army('A', horse), army('B', folk)
+    end, rider = max(folk.cell_ids(), key=lambda c: c[1]), sorted(horse.cell_ids())[0]
+    at = folk.cell_positions()[end]
+    horse._node_pos = {c: (at[0] + i // 2, at[1] + 1 + i % 2) for i, c in enumerate(sorted(horse.cell_ids()))}
+    horse._facing = (0.0, -1.0)
+    horse.cell_last_speed = dict.fromkeys(horse.cell_ids(), 3)
+    read = lambda c: (_momentum_speed(horse, [rider]) > 1, _cell_arcs(horse, folk, {c: [rider]}).get(c), _contact_face(folk, horse, [c], [rider]))
+    in_the_open = read(end)
+    host.climbing = True
+    on_the_wall = read(end)
+    folk.break_cell(next(c for c in folk.cell_ids() if c[1] == end[1] - 1 and c[0] == 0))
+    folk.break_cell(next(c for c in folk.cell_ids() if c[1] == end[1] - 1 and c[0] == 1))
+    print(in_the_open, on_the_wall, read(end))
+    assert in_the_open[0] and in_the_open[1] != 'front' and in_the_open[2] != 'F', in_the_open
+    assert on_the_wall == (False, 'front', 'F')
+    assert read(end)[1:] == in_the_open[1:] and folk.behind_wall(horse, [min(folk.cell_ids())])
+
+
+def test_a_big_unit_stands_no_wider_than_the_enemys_whole_line():
+    """Game-state, lane mass_battle, < 1 s. 9,000 levy against three units of 1,500 stand as wide as the three together, and the deeper for it, every man of them there; against one of the three, as wide as that one. Two units may still
+    overlap it, and equal armies stand as they stood. Falsifier: `line_width` None, and the levy stands 90 cells wide and two deep."""
+    from modules.mass_battle.orderofbattle import build_unit
+    army = lambda *units: OrderOfBattle(tuple(UnitRow(f'u{i}', t, float(n)) for i, (t, n) in enumerate(units)))
+
+    def stands(mine, foe):
+        units = build_unit(mine, 'A', 'A', morale_start=5, foe=foe).units
+        cells = [u.cell_ids() for u in units]
+        return [(len({c for _r, c in ids}), len({r for r, _c in ids})) for ids in cells], sum(u.troop_total() for u in units)
+    line = [('light_infantry', 1500)] * 3
+    assert stands(army(('levy', 9000)), army(*line)) == ([(45, 4)], pytest.approx(9000))
+    assert stands(army(('levy', 9000)), army(line[0])) == ([(15, 12)], pytest.approx(9000))
+    assert stands(army(('levy', 1500), ('levy', 1500)), army(line[0]))[0] == [(15, 2)] * 2
+    assert stands(army(*line), army(*line)) == stands(army(*line), None)
+    assert stands(army(('levy', 9000)), army(('levy', 60)))[0] == [(14, 13)], 'a handful of enemies draws nobody out into a column'
+    assert stands(army(('levy', 1600)), army(line[0]))[0] == [(15, 2)], 'a hundred men more cost the front rank its density'

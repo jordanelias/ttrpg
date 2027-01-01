@@ -90,5 +90,6 @@ def test_a_side_with_an_order_of_battle_and_the_headcount_side_facing_it_are_siz
     assert not called
     assert falls == [("A", "0.9"), ("B", "0.75")]             # v17 ARMY/3: each side its own marshalled fall-back
     assert [(s, o is None, w) for s, o, w in sized] == [("A", False, 15.0), ("B", True, 6.0)]   # weights unscaled
-    assert [(s, f is None) for s, f in foes] == [("A", True), ("B", False)]   # each side is handed the OTHER side's order of battle
+    (_a, met), (_b, faced) = foes          # each side is handed the OTHER side's order of battle, or the line a side with none falls in as (`_headcount_order`)
+    assert faced is inp.orders_of_battle[0] and sum(u.troops for u in met.units) == float(under_arms_cap(6.0))
     assert b.total_troops() == float(under_arms_cap(6.0)), "the headcount side facing an army is under_arms_cap's"

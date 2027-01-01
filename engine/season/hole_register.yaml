@@ -2852,7 +2852,7 @@ rows:
       (`terrain.py::terrain_row_for_territory`'s existing fortification-dominates rule), and its one
       number, defender +3 DR (`terrain.WALLS_DEFENDER_DR`), lands on the engine's own `Unit.dr` in
       `massbattle._run_and_grade`. Binary, as A.9's row is, AT THE SHIPPED `None`: condition gates presence, it does not
-      scale the bonus. [CP-T04-05, B10-12: an int `field_walls_dr` IS graded, `int(field_walls_dr * fort_level)`, so `3` equals `None` only at fort 1.0.] Its other clauses (no flanking; Slow cannot advance) are not applied.
+      scale the bonus. [CP-T04-05, B10-12: an int `field_walls_dr` IS graded, `int(field_walls_dr * fort_level)`, so `3` equals `None` only at fort 1.0.] Of its other clauses, no flanking is applied since `ED-MB-0193`; Slow cannot advance is not.
       ⚠ THE UNIT IS ASSUMED: A.9's +3 is applied 1:1 to `Unit.dr`, which melee subtracts from
       `DAMAGE_BY_DEGREE[deg](power)` and volley from net successes -- neither is canon's \"net hits
       + weapon modifier - DR\". At the season's fixed power 4 and base dr 1, walls take a Success
