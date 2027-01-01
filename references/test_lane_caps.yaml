@@ -205,6 +205,10 @@ lanes:
         added: 1
         behaviour: >-
           an army at the least it may hold is offered no discharge, and a great one over its target still is
+      - batch: every ruler knows who heads each other house (ED-FA-0144)
+        added: 1
+        behaviour: >-
+          whoever heads a house starts out knowing who heads each other one, so what they feel about a rival counts when they weigh an act against that house
   engine:
     base: 1017
     warrants: []
