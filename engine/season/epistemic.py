@@ -60,7 +60,7 @@ from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .state.gate import TENURE_CLOSED
 from .queries import cache, world_q
-from .queries.person_q import DEED_TOUCHES, DUEL_FOUGHT, GIVEN_UP_KINDS, RELEASE_KIND, DUTY_OATHS, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
+from .queries.person_q import DEED_TOUCHES, DUEL_FOUGHT, GIVEN_UP_KINDS, RELEASE_KIND, DUTY_OATHS, WRIT_ANSWERED_KINDS, LedgerReader, addressees_of, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
 from .state.carriers import OBEYED_WRIT, Event, Person, subject_of
 from .state.world import World, register_snapshot_type
 
@@ -1123,7 +1123,7 @@ def realm_news(kind: str) -> bool:
 
 
 def aims_given_up(w: "World", e: "Event") -> tuple:
-    """ED-IN-0635: `((who, the Proposition), ...)` WHERE ALL THAT `e` ENDED IS SOMEBODY'S OWN AIM OR BELIEF, else `()`. An aim is a Proposition of what ought to be, or is, that is no faction's and on no paper: leaving a
+    """ED-IN-0635: `((who, the Proposition), ...)` WHERE ALL THAT `e` ENDED IS SOMEBODY'S OWN AIM OR BELIEF, else `()`. An aim is a Proposition of what ought to be, or is, that is no faction's and on no paper of theirs: leaving a
     faction, an oath, a seat, a war and a word given on terms all end in the open. Such an ending is known to them, to whoever was there, and to whoever near had been told of the aim by them (`_ch_reach`)."""
     if e.kind not in (TENURE_CLOSED, RELEASE_KIND) or not e.changes:
         return ()
@@ -1134,8 +1134,10 @@ def aims_given_up(w: "World", e: "Event") -> tuple:
         if prop is None or prop.mood not in (world_q.OUGHT_MOOD, world_q.HOLDS_MOOD) or is_faction_proposition(prop.id, prop):
             return ()
         out.append((t.subject, prop.id))
-    on_paper = {r.subject_matter.get("terms") for r in w.records.values() if isinstance(r.subject_matter, dict)}
-    return () if any(aim in on_paper for _who, aim in out) else tuple(out)
+    aims = {aim for _who, aim in out}
+    papers = [r for r in w.records.values() if isinstance(r.subject_matter, dict) and r.subject_matter.get("terms") in aims]
+    word_given = any(r.subject_matter["terms"] == aim and (who in addressees_of(r.subject_matter) or world_q.issuer_of(w, r.id) == who) for r in papers for who, aim in out)
+    return () if word_given else tuple(out)
 
 
 def _told_of_aim(w: "World", pid: str, aims: tuple) -> bool:
