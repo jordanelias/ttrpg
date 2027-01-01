@@ -57,7 +57,7 @@ from ..gaps import Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
 # imports `person_q` and `data/`); and `_stance_arm` calls it.
-from ..queries.person_q import (crisis_weights, wrong_size, word_against, _lean, first_deed_on,
+from ..queries.person_q import (faith_in, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
@@ -566,13 +566,14 @@ def _holds_a_post(p: Person, who: str, besides: str, memo: Optional[dict]) -> bo
     return bool(memo[_POSTED].get(who, set()) - {besides})
 
 
-def leaving_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> float:
-    """v19 JOINING: WHAT `p` HOLDS AGAINST AN OFFER, at `rosters.yaml: theirs_worth` and on stance's ladder (`stance_scalers`): on a `commit` to another house than the one they are sworn to, and on a
-    `release` of it, minus the oath (nothing where they think ill of the head) and each post of that house they would lay down, plus kin they know to be in the other. `0.0` for everybody sworn to
-    no house and for a house the two may both hold (`factions_compatible`). A head's own house counts whether or not they are sworn to it; a head taking up a cause gives up the oath alone. Own tenures and ledger only (AX-2)."""
+def leaving_steps(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> dict:
+    """v19 JOINING: WHAT `p` HOLDS AGAINST AN OFFER, AND FOR IT, in steps of feeling by its name in `rosters.yaml: theirs_worth`: on a `commit` to another house than the one they are sworn to, and on a
+    `release` of it, minus the oath (nothing where they think ill of the head) and each post of that house they would lay down, plus kin they know to be in the other. Empty for everybody sworn to
+    no house and for a house the two may both hold (`factions_compatible`), but for `faith`, which whoever joins a house weighs: how far it stands from their own faith, further than the one they
+    leave, against; and for, how far they share its faith, where the one they leave stands for a creed they no longer hold. A head's own house counts whether or not they are sworn to it; a head taking up a cause gives up the oath alone. Own tenures, faith and ledger only (AX-2)."""
     to = c.subject
     if c.verb not in ("commit", "release") or not to or not is_faction_proposition(to) or memo.get(_ANSWERING):
-        return 0.0
+        return {}
     sworn = [t.object for t in p.tenures if t.kind == "commit" and t.live and is_faction_proposition(t.object)]
     seats = {t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in SEAT_ROW_BY_ID}
     headed = [faction_prop_id(f) for f, seat in HEAD_SEAT.items() if f not in CAUSE_FACTIONS and seat in seats]     # their own house, sworn to it now or not
@@ -580,17 +581,28 @@ def leaving_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> float:
         left = [to] if to in sworn else []
     else:
         left = [] if to in sworn else [h for h in dict.fromkeys((*sworn, *headed)) if h != to and not factions_compatible(FACTION_BY_PROP[h], FACTION_BY_PROP[to])]
-    steps = 0.0
+    steps = dict.fromkeys(THEIRS_WORTH, 0.0)
     for house in left:
         name = FACTION_BY_PROP[house]
         head = HEAD_SEAT.get(name)
         if not any(h != p.id and regard(p, h, fx) < 0 for h in holders_named(p.ledger, head) if head):
-            steps -= THEIRS_WORTH["sworn_lord"]
+            steps["sworn_lord"] -= THEIRS_WORTH["sworn_lord"]
         if house in headed and c.verb == "commit" and FACTION_BY_PROP[to] in CAUSE_FACTIONS:
             continue                                  # a head taking up a cause gives up the oath and keeps the posts
-        steps -= THEIRS_WORTH["post"] * len(seats & set(SEATS_OF_FACTION.get(name, ())))
+        steps["post"] -= THEIRS_WORTH["post"] * len(seats & set(SEATS_OF_FACTION.get(name, ())))
     if left and c.verb == "commit" and any(house_named(p.ledger, t.object) == to for t in p.tenures if t.kind == "kin" and t.live):
-        steps += THEIRS_WORTH["kin"]
+        steps["kin"] += THEIRS_WORTH["kin"]
+    if c.verb == "commit" and to not in sworn:
+        theirs, old = faith_in(p, FACTION_BY_PROP.get(to), fx), max((faith_in(p, FACTION_BY_PROP[h], fx) for h in left), default=0.0)
+        steps["faith"] += THEIRS_WORTH["faith"] * min(0.0, theirs - max(0.0, old))
+        if theirs > 0 >= old and any(goals_data.engaged_poles(FACTION_BY_PROP[h], fx) for h in left):      # to share a house's faith is no reason to leave one's own, but where one's own stood for another
+            steps["faith"] += THEIRS_WORTH["faith"] * theirs
+    return steps
+
+
+def leaving_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> float:
+    """`leaving_steps`' sum, on stance's ladder (`stance_scalers`)."""
+    steps = ltr_sum(leaving_steps(p, c, fx, memo).values())
     if not steps:
         return 0.0
     g, share = stance_scalers(fx)
@@ -1450,6 +1462,9 @@ def spoke(terms: tuple) -> list:
 def felt_for(p: Person, c: "Candidate", fx: "Fixtures", memo: Optional[dict] = None) -> str:
     """ED-IN-0606: WHAT WAS AT THE BOTTOM OF A FEELING THAT SPOKE FOR `c`: `harmed` where it was what the one concerned had done to `p` or theirs, `own_by`'s name where it was that they are
     `p`'s own, and `""` where it was a plain liking or dislike. The largest addend of `regard_parts` on the side the feeling fell."""
+    drawn = {k: v for k, v in leaving_steps(p, c, fx, {} if memo is None else memo).items() if v > 0}      # a house joined for family's sake, or for what they believe
+    if drawn:
+        return max(sorted(drawn), key=drawn.get)
     if isinstance((c.operands or {}).get(ISSUER_SEAT_KEY), tuple):          # an offer: its terms and the thing offered spoke beside its maker (`_stance_arm`)
         return ""
     parts = regard_parts(p, who := stance_referent(p, c, fx, memo), fx)

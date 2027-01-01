@@ -7,12 +7,17 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 4202
+    base: 4201
     warrants:
       - batch: v19 PEACE, its terms weighed (ED-FA-0121, 2027-01-01)
         added: 2
         behaviour: >-
           a head leans against a peace that leaves a lost town with the enemy, and to it once the war is weary, a ruler is held or a town of theirs is besieged; the player is offered it throughout
+      - batch: whom a joining asks and what the Church's influence counts (`ED-IN-0343` to `0345`, 2027-01-01)
+        added: 8
+        behaviour: >-
+          a believer is held back from an enemy creed and one who has turned is drawn; a letter gets no yes for a house thought less of than one's own, but where family is; the Church's own business moves nothing and
+          deeds across its edge do, both ways; whose somebody was is read at the moment of the deed, from the world's first day, and after a death; towns yielded count
       - batch: the three rulers' aims and dislikes (`ED-FA-0144`, 2027-01-01)
         added: 3
         behaviour: >-
@@ -54,10 +59,18 @@ lanes:
         added: 2
         behaviour: >-
           a walk inside one town takes no day, waits until long work is done, and is made once a day; a road taken after it sets out the same day
-      - batch: the seat in words (`ED-IN-0634`, 2027-01-01)
-        added: 10
+      - batch: v19 ORDERS THAT MOVE PEOPLE, the order to drill (`ED-IN-0622`, `ED-IN-0627`, 2027-01-01)
+        added: 5
         behaviour: >-
-          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, and news of the reader says they
+          a lord who has forgotten who sits where still orders the commander he knows of, who drills because he was told and is then asked nothing more; five reasons nobody is told; a refusal gives no reason to drill; a town's lord orders who lives there and the crown does not; the Empire is feared where its passes open
+      - batch: the seat in words (`ED-IN-0634`, 2027-01-01)
+        added: 13
+        behaviour: >-
+          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, a talk of theirs that matters to them is put to the player and is the unplayed run where it is left to them, and news of the reader says they
+      - batch: the Chronicle's drawing together, its planted world (`ED-IN-0631`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          of those who have heard of one of two strifes, only those with a town, kin, a friend, an oath, a wrong or a waiting plea in common share anything with it; one of the same house does not, and one who has not heard is not counted
   engine:
     base: 1017
     warrants: []

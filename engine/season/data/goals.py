@@ -43,7 +43,7 @@ from dataclasses import dataclass, replace
 from typing import Optional
 
 from . import files
-from .rosters import (AFFILIATIONS, BODY_FACTION, FACTIONS, SEAT_ROW_BY_ID, load_yaml, office_faction,
+from .rosters import (FACTION_CREED, AFFILIATIONS, BODY_FACTION, FACTIONS, SEAT_ROW_BY_ID, load_yaml, office_faction,
                       require_member, roster, roster_map)
 from ..gaps import Forbidden, Unspecified
 
@@ -692,3 +692,29 @@ def goal(goal_id: str, fx=None) -> Optional[Goal]:
     if found is None:
         found = next((g for g in _tension_rows(fx) if g.id == goal_id), None)
     return found if found is not None else _SCENARIO_ROWS.get(goal_id)
+
+
+# A `deed_doers` goal's referents are the doers it acts AGAINST: every authored form names them so --
+# "threats" (`against:`), "corruption" (`kinds:`), "heresy" (`engaging:`) -- and the row carries no
+# `stance:` of its own. So a goal engaging a pole without a `stance:` takes the opposed side.
+# [ASSUMPTION; medium; Jordan to correct -- v9 IN-70; revert: a goal with no `stance:` engages no side,
+# and the affiliation term reads 0 for every authored faction.]
+_DEED_DOERS_SIDE = -1
+
+
+def engaged_poles(faction: str, fx=None) -> tuple:
+    """THE AFFILIATION POLES A FACTION'S OWN GOALS ENGAGE, and the side each takes: `((affiliation,
+    sign), ...)` in `goals.yaml` order, one pair per goal (v9 IN-70's affiliation term). A goal engages
+    a pole when its `object:` is a `deed_doers` naming it (`engaging: <affiliation>`, IN-67's form); its
+    side is the goal's `stance:` where authored, else `_DEED_DOERS_SIDE`. `faction` is the faction's
+    NAME, as `goals.yaml`'s `org: {faction: ...}` and `data/goals.py::expected` key it; its bodies' and
+    seats' goals are theirs, not the faction's (`expected`'s scope). Then the faction's creed poles
+    (`rosters.yaml: factions.creed.poles`, B38.14), in roster order, each pair not already present; a faction
+    with none reads the goal pairs alone. [ASSUMPTION; medium; Jordan to correct; revert: drop the `creed`
+    pairs, the goal pairs alone]. Reads the one goals loader; no World. `fx` (B47.08): the world's `Fixtures`, whose drawn Tension rows are its goals too
+    (`data/goals.py::world_rows`)."""
+    pairs = tuple((g.object["engaging"], g.stance if g.stance is not None else _DEED_DOERS_SIDE)
+                  for g in world_rows(fx)
+                  if (g.org_kind, g.org) == ("faction", faction)
+                  and g.object["kind"] == "deed_doers" and "engaging" in g.object)
+    return pairs + tuple(pair for pair in (FACTION_CREED.get("poles") or {}).get(faction, {}).items() if pair not in pairs)

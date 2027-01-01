@@ -42,7 +42,7 @@ stored as one figure. A town is **divided** when it holds a crowd for each of tw
 - **Run.** World 0 as built. Today nothing prints it. By a count of `cohorts.yaml`, 10 of 37 towns with crowds are
   divided: three each in Feldmark, Halvardshelm and Sigurdshelm, one in Grauwald. Control: creeds shuffled.
 - **Owns.** One row in `rosters.yaml` naming the faith's two creeds; one reading in `queries/world_q.py`, by weight
-  over a town's crowds, using `queries/person_q.py::stands_for` at its `stands` reading; a line in `harness/spans.py`.
+  over a town's crowds, using `queries/person_q.py::stands_for` at its `stands` reading; shown in `harness/whole_view.py`.
   The figure is eight times one share times the other: 2 for an even split, 0 where all agree.
 - **Waits for.** Nothing. **Changes.** None; read by DISPUTATION, HELD SHUT and ERA TURNS.
 - **Wrong if.** "Against" is read as a stored 0 (no crowd stores one, so every town reads 0); a named person's private
@@ -104,7 +104,7 @@ stored as one figure. A town is **divided** when it holds a crowd for each of tw
 - **Run.** World 0 by hand in Feldmark: the trouble stands, a law is made and kept, the trouble ends; a new act
   against the law reopens it. Kronmark never has it. Today part 8's reader calls 4,652 of 4,950 pairs opposed, so the
   card is written and not loaded. Control: creeds shuffled.
-- **Owns.** The creed row in TROUBLES' table, with its own reader (`queries/world_q.py`), since `::troubles` opens a
+- **Owns.** The creed row in TROUBLES' table, with its own reader (`queries/trouble_q.py`), since `::troubles` opens a
   trouble only on an event and a division present at the start has none: it is dated from the build. The card's
   loading in `deck/strife.yaml`; two rows of `rosters.yaml: occasion_answers`.
 - **One kind.** Divided, strained or both, it counts one; else one quarrel would summon the duke alone.
@@ -183,8 +183,8 @@ stored as one figure. A town is **divided** when it holds a crowd for each of tw
 - **Run.** By hand: the ruling side changes and holds, one turn; a war of three seasons under an unchanged law, none.
   Today the war cuts one. Control: the old cut on the same worlds.
 - **Owns.** Deleted: `queries/world_q.py::_peace_cuts`, `ERA_WAR`, `ERA_PEACE`, `ERA_CHANGE`, `::regimes`; the three
-  names in `telling.yaml: era_names`; `era_war_seasons` in `data/fixtures.py`; the regime column of
-  `harness/spans.py`; their tests. Edited: `::_eras`; `::presented`, which reads the open era and gets the unfinished matters directly; `harness/chronicle.py`. Kept:
+  names in `telling.yaml: era_names`; `era_war_seasons` in `data/fixtures.py`;
+  their tests. Edited: `::_eras`; `::presented`, which reads the open era and gets the unfinished matters directly; `harness/chronicle.py`. Kept:
   `era_quiet_seasons`, which GATHERINGS uses, and the replay of who rules.
 - **Waits for.** DIVIDED TOWNS, LAWS, SWITCHES (or a changed creed leaves no event), RETELLING.
   **Changes.** Part 8 section 4; TROUBLES, whose list of an era's conditions stays.
