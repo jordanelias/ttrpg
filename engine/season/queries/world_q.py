@@ -31,6 +31,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, MARGIN_
 from engine.dice_engine import sigma_leverage as _sigma_leverage     # B15.06: `mortal_terms`' pool rule, one owner
 from engine.dice_engine.fmath import ltr_sum
 
+from ..data.rosters import REALM_HOUSES, SAFE_HOUSES             # ED-FA-0129: `ruler_spared`
 from ..data.matrix import Step
 from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of, deck
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
@@ -8423,6 +8424,32 @@ def _sworn_retainers(w: World, p: Person) -> list:
 
 #: One reader per `rosters.yaml: continuation_ties` member: `(w, p) -> [person id]`. The roster fixes WHICH ties
 #: and their ORDER; this fixes only what each one reads. `check_continuation_ties` refuses a mismatch.
+def _cause_on_record(w: World, pid: str) -> bool:
+    """IS THERE A CAUSE, ALREADY ON RECORD, FOR A RULER TO DIE AT ANOTHER'S HAND (ED-FA-0129): a plot against them laid at least `Fixtures.ruler_plot_seasons` ago, still on (`plot_live`), and held by someone of their
+    household (their kin, or one who lives under their roof) or by a guard sworn to a seat of theirs (the head of a house, sworn to the King, is no guard). [ASSUMPTION; Jordan to correct: the one who strikes need not be in the plot.] The third cause,
+    capture in a war and a sentence, has no road to a death: no sentence kills."""
+    p, homes = w.persons[pid], residence_of(w)
+    household = _kin(p) | {q for q, r in homes.items() if q != pid and homes.get(pid) is not None and r == homes[pid]}
+    heads = _house_heads(REALM_HOUSES)
+    guards = {t.subject for s in w.seat_holds(pid) for t in sworn_to(w, s.object) if t.sworn and not any(h.object in heads for h in w.seat_holds(t.subject))}
+    laid = w.tick - w.fixtures.get("ruler_plot_seasons")
+    return any(plot_live(w, x) and x.subject == pid and x.when <= laid and set(plot_members(w, x.id)) & (household | guards) for x in w.propositions.values())
+
+
+def ruler_spared(w: World, pid: str, at_a_hand: bool) -> bool:
+    """WHETHER A DEATH DEALT TO `pid` NOW IS TO BE WITHHELD: they are largely immune (ED-FA-0129; `01_FOR_THE_BUILDER.md` section 4). For the first `Fixtures.ruler_safe_seasons`, whoever led one of
+    the three houses (`SAFE_HOUSES`) when the world began, against anything; after, whoever leads any house now (`REALM_HOUSES`, the Löwenritter with them), against a death AT ANOTHER'S HAND with no cause on record -- illness and age reach them
+    again. All but never: `Fixtures.ruler_mortal_share` of such deaths take them still, one keyed draw a person a season. Read where a death is SETTLED and nowhere else: never by what anyone believes
+    the odds to be (`mortal_terms`), so nothing tells an attacker, or the player, that a ruler cannot die. Writes nothing."""
+    if pid not in w.persons:
+        return False
+    if w.tick < w.fixtures.get("ruler_safe_seasons"):
+        safe = any(t.kind == "hold" and t.subject == pid and t.object in _house_heads(SAFE_HOUSES) and t.since <= 0 for t in w.tenures)
+    else:
+        safe = at_a_hand and any((t := hold_force(w, s)) is not None and t.subject == pid for s in _house_heads(REALM_HOUSES)) and not _cause_on_record(w, pid)
+    return safe and draw_factory(w.world_seed, lambda: w.tick)(pid, "ruler_spared").random() >= w.fixtures.get("ruler_mortal_share")
+
+
 def _kin_of(w: World, p: Person) -> list:
     """`kin`: those `p` is bound to by kinship, by their own edges or by what they hold of their own kin."""
     return sorted(_kin(p))
@@ -11168,7 +11195,8 @@ def plot_id(plotter: str, seat: str, holder: str) -> str:
 
 def target_seat(w: World, holder: str) -> Optional[str]:
     """THE SEAT A PLOT AGAINST `holder` NAMES: of the seats he holds that somebody may take from him (v19 MOTION, `someone_may_strip`: a declared way of taking it that no living person holds is none; a post nobody can strip
-    is nothing to vote on), the one on the highest rung kind (`RUNG_KINDS`' order), ties by id; `None` for a man who holds no such seat. [ASSUMPTION; medium; Jordan
+    is nothing to vote on), the one on the highest rung kind (`RUNG_KINDS`' order), ties by id. The head of a house nobody may strip of it (ED-FA-0129) is still plotted against, for the head's seat: no motion can
+    carry it (`plot_ripe`), and it is the cause on record a later death takes (`_cause_on_record`). `None` for a man who holds neither. [ASSUMPTION; medium; Jordan
     to correct; revert: the plot names every seat he holds -- `FA §3.3` S7 says *'the target seat'* and a man may hold several]."""
     best = None
     for t in w.seat_holds(holder):
@@ -11179,7 +11207,13 @@ def target_seat(w: World, holder: str) -> Optional[str]:
         key = (RUNG_KINDS.index(r.kind) if r is not None else -1, t.object)
         if best is None or key[0] > best[0] or (key[0] == best[0] and key[1] < best[1]):
             best = key
-    return None if best is None else best[1]
+    if best is not None:
+        return best[1]
+    return next((t.object for t in w.seat_holds(holder) if t.object in _house_heads(REALM_HOUSES)), None)
+
+
+def _house_heads(houses) -> set:
+    return {HEAD_SEAT[h] for h in houses if h in HEAD_SEAT}
 
 
 def plot_live(w: World, prop: Optional[Proposition]) -> bool:
@@ -11294,7 +11328,7 @@ def motion_open(w: World, p: Person, holder: str, now: tuple) -> Optional[tuple]
         return seat, None
     live = sorted((q for t in p.tenures if t.kind == "commit" and t.live and plot_live(w, q := w.propositions.get(t.object)) and q.subject == holder), key=lambda q: q.id)
     plot = next((q for q in live if plot_ripe(w, q)), live[0] if live else None)      # of several against one man, the one that outnumbers: the offer and the day name the same
-    if plot is None or w.offices[seat := plot.predicate.partition(":")[2]].rung is None or w.offices[seat].revocation in PARLIAMENT_BASES:
+    if plot is None or w.offices[seat := plot.predicate.partition(":")[2]].rung is None or w.offices[seat].revocation in PARLIAMENT_BASES or not someone_may_strip(w, seat, holder):      # a post nobody may take is moved against by no plot (ED-FA-0129)
         return None
     return seat, plot.id
 

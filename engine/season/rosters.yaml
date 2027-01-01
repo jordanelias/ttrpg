@@ -4793,6 +4793,14 @@ rosters:
       off_duke_valorsmark: [off_heir, off_widow_regent, off_princess, off_duchess_hafenmark, off_duke_varfell]
       # v19 SUCCESSION: a faction's other head seat needs no row: its claimants are the house's officers (`state/gate.py::claim_titles`).
 
+  safe_houses:
+    source: "JORDAN, ED-FA-0129 (2027-01-01), and `proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md` section 4 (ED-FA-0144)."
+    open: false
+    note: >-
+      THE REALM'S THREE HOUSES, WHOSE LEADERS ARE LARGELY IMMUNE TO DEATH (`queries/world_q.py::ruler_spared`): `goal_deeds: houses` less the Löwenritter. A house's leader is the holder of its head
+      seat (`factions.head_seat`), read and never named. The Confessor is not among them.
+    values: ["Valorsmark", "Hafenmark", "Varfell"]
+
   continuation_ties:
     source: >-
       JORDAN, ED-WR-0137 (2027-01-01): "you can also resume play as a close friend if your character dies. or you can just choose another character in that world to play [...] world persists, player's
