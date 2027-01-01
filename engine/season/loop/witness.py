@@ -18,7 +18,7 @@ from typing import Optional
 
 from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, Degree
 
-from ..data.days import stretch_days
+from ..data.days import LETTERS, stretch_days
 from ..data.matrix import MATRIX, Step
 from ..state.gate import BENCH_BASIS, TENURE_CLOSED, Token
 from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_STEM, WORLD_ONLY_STEMS, binding_from_act
@@ -26,7 +26,7 @@ from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
 from ..data.instruments import INSTRUMENTS
 from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FABRIC_NEWS, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
 from ..data.rosters import (HARM_GRADES, 
-    ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
+    ABSENT_PREDICATE, WRITTEN_TELLINGS, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
     BESIEGED_KINDS, PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
@@ -61,6 +61,7 @@ from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, world_q
 from ..data.instruments import UNLESS_KEY
 from ..queries.person_q import CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import present_persons
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.containment import edge_named
@@ -1853,6 +1854,11 @@ def witness(self, token: Token, events: list[Event]) -> int:
             _deposit(p, dc, e)
             if kind == world_q.CHALLENGE_DECLINED_KIND:     # v19 DUELS (DUEL-009): and WHICH call-out is over, so another to the same man still stands
                 _deposit(p, replace(dc, id=H(w.world_seed, w.tick, pid, f"over:{e.id}:{rec.id}"), subject=rec.id, predicate=CHALLENGE_OVER), e)
+    # LETTERS: WHOEVER WRITES TO SOMEBODY THEY TOOK TO BE WITH THEM HAS FOUND THAT THEY ARE NOT, as one refused a word with them does (above).
+    for e in events:
+        act = causing_act(w, e)
+        if act is not None and act.verb in WRITTEN_TELLINGS and act.form in LETTERS and act.actor in w.persons and act.sent_to in present_persons(w.persons[act.actor].ledger, act.actor) and (here := world_q.event_place(w, e)) is not None:
+            _deposit(w.persons[act.actor], Claim(H(w.world_seed, w.tick, act.actor, f"absent:{e.id}:{act.sent_to}"), act.actor, act.sent_to, ABSENT_PREDICATE, here, w.tick, CHANNEL_CLAIM_SOURCE[WITNESS_CHANNELS[0]], conf, "own", e.day), e)
     # AN OATH IS KNOWN TO WHOEVER IT IS SWORN TO, wherever they stand, and by who swore it: it is how a lord knows whom he may order (`person_q.commanded_read`). He takes the two claims an oath is, who swore and
     # the oath itself, where the fan left him without: one sworn in writing when the letter reaches him, any other in the stretch it was sworn in. [ASSUMPTION; Jordan to correct: that he is there, or hears of it at once]
     sworn = [(h.subject, e, t) for e in events if e.kind in DUTY_OATHS for c in e.changes if (t := edge_named(w, c.subject)) is not None and t.kind == "oblige" and (h := hold_force(w, t.object)) is not None]

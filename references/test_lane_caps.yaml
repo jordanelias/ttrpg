@@ -10,9 +10,9 @@ lanes:
     base: 4201
     warrants:
       - batch: LETTERS THAT TELL (after `ED-IN-0622`, 2027-01-01)
-        added: 1
+        added: 2
         behaviour: >-
-          news and lies go by letter, are read when they come and are held from their writer, with no sight of them; an argument with somebody who is not here is not offered
+          news and lies go by letter, are read when they come and are held from their writer, with no sight of them; an argument with somebody who is not here is not offered; a letter finds a reader who has just come, and nobody in the room; a prisoner sends none
       - batch: v19 ORDERS THAT MOVE PEOPLE, go and see (`ED-IN-0622`, 2027-01-01)
         added: 3
         behaviour: >-

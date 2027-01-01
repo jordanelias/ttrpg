@@ -8,12 +8,13 @@ import pytest
 
 from ..data.days import REPLY, WROTE
 from ..data.matrix import Step, WriteClass
+from ..epistemic import Seen
 from ..harness.flat_fold import flat_fold
 from ..harness.probes import apparatus_receipt
 from ..loop import resolve as R
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.witness import LETTER_LAPSED
-from ..queries import world_q
+from ..queries import person_q, world_q
 from ..state.carriers import Act, Claim, Event, Letter, Record, Said, Tenure
 from ..state.gate import Change, death_subjects
 from ..state.ids import ROOT
@@ -577,6 +578,8 @@ def test_news_goes_by_letter_and_an_argument_does_not():
     w = _world(**{STAYS: HOME})
     duke = w.persons[DUKE]
     duke.ledger += [Claim(f"c_{k}", DUKE, HOME, f"stores:{k}", 7, 0, "firsthand", 90, "own") for k in ("salt", "iron")]
+    duke.ledger.append(Claim("c_seen", DUKE, HOME, "seen", Seen(who=WHO), 0, "firsthand", 100, "own", lap=2))      # he takes them to be at his side still
+    assert WHO in person_q.present_persons(duke.ledger, DUKE)
     reach = world_q.reach_query(w, duke, world_q.letters_sent(w))
     about = lambda verb, to: reach(verb, {"subject": HOME, "to": to}).shut
     assert about("argue", WHO) and not about("argue", STAYS) and not about("tell", WHO) and not about("lie", WHO)
@@ -585,3 +588,25 @@ def test_news_goes_by_letter_and_an_argument_does_not():
     got = {(c.predicate, c.value, c.chain, c.lap) for c in w.persons[WHO].ledger if c.subject == HOME and c.predicate in ("stores:salt", "stores:iron") and c.chain}
     assert got == {("stores:salt", 7, (DUKE,), 16), ("stores:iron", 9, (DUKE,), 16)}, [(e.kind, e.day) for e in w.log]
     assert not any(c.predicate == "seen" and getattr(c.value, "who", None) == DUKE for c in w.persons[WHO].ledger)
+    assert not any(c.subject == HOME and c.chain for c in w.persons[STAYS].ledger) and not any(c.predicate == "news.told" for c in w.persons[STAYS].ledger), "whoever stood by learns neither what was written nor that it was"
+    assert [(c.predicate, c.lap) for c in duke.ledger if c.subject == HOME and c.predicate == "news.told"][0] == ("news.told", 10), "its writer knows at once that they wrote"
+    assert WHO not in person_q.present_persons(duke.ledger, DUKE), "and has found that their reader is not here"
+
+
+def test_a_letter_finds_a_reader_who_has_just_come_and_a_prisoner_sends_none():
+    """LETTERS: one chosen for a reader elsewhere, who stands in the writer's own town by the day it is written, is read that day and by them alone; the writer who took them to be at their side learns they were not.
+    A prisoner may not write, and the fold refuses what they chose before they were taken."""
+    from ..loop.post import send
+    w = _world(**{STAYS: HOME, WHO: HOME})
+    d = SeasonDriver(w)
+    act = w.acts.append(Act("word", DUKE, "tell", payload={"subject": HOME, "to": WHO}, day=10, form=WROTE, sent_to=WHO))
+    told = Event("ev", "news.told", [], ["word"], 0, degree="Success", day=10)
+    d.act_of["ev"] = act
+    w.step, token = Step.WITNESS, mint_token(w, WriteClass.INTERIOR)
+    fan = send(d, token, [(DUKE, told, "co_located"), (STAYS, told, "co_located")], {}, "document_key")
+    assert {pid for pid, *_ in fan} == {DUKE, WHO} and not w.under_way
+    duke = w.persons[DUKE]
+    reach = lambda: world_q.reach_query(w, duke, {})("tell", {"subject": HOME, "to": "p_king"})
+    was, sent = reach(), R._writes_to(w, act)
+    duke.tenures.append(Tenure("held", DUKE, "off_king", "detain", since=0))
+    assert (was.shut, sent) == (False, WHO) and reach().shut and R._writes_to(w, act) is None

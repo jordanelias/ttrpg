@@ -49,7 +49,7 @@ from ..data.requires import (ARMY_STATE_STEMS, SPELL_STEM,
     RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
 from ..data.rosters import (is_stand_in, FAITH_CREEDS, cohort_sides, MATERIALS, FALSIFYING_KINDS,
-    ABSENT_PREDICATE, SEEN_PREDICATE, WHERE_REFUSED, WORD_KEY, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
+    ABSENT_PREDICATE, SEEN_PREDICATE, WHERE_REFUSED, WRITTEN_TELLINGS, WORD_KEY, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
     CAUSE_FACTIONS, FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
@@ -6521,7 +6521,8 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
 
     def reach(verb: str, payload: Any, via: Optional[str] = None) -> Reach:
         r = by_row(verb, payload, via)
-        if verb == "argue" and r.form in LETTERS:      # LETTERS: an argument is two people answering each other, so none is had by letter
+        # LETTERS: an argument is two people answering each other, so none is had by letter; and a prisoner speaks to whoever comes, and sends none
+        if r.form in LETTERS and (verb == "argue" or verb in WRITTEN_TELLINGS and in_custody(p.tenures)):
             return r._replace(shut=True)
         if named is not None and strands(verb, payload, r):
             return r._replace(shut=True)
@@ -13183,7 +13184,7 @@ def _card_whose_court(w, p, k):
         if x not in _followers(w, p, k) and not any(ground & set(ancestry(w, r)) for r in whereabouts_named(w, p, (x,))):
             continue
         classed = (((actor, COMPLAINT_CLASS),) if actor and unfiled_matters(w, p, (actor,)) else ()) + ((x, ACCUSABLE_CLASS),)
-        out.append((_nearest(k["ties"], x), (x,), classed + (((x, MATTER_CLASS),) if x in _listed(w, p, k) else ()), at, (actor or bringer_of(w, x),)))      # the judge is who the lord tells privately
+        out.append((_nearest(k["ties"], x), (x,), classed + (((x, MATTER_CLASS),) if x in _listed(w, p, k) else ()), at, (actor if actor in w.persons else bringer_of(w, x),)))      # the judge is who the lord tells privately
     return out
 
 
