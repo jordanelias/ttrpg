@@ -221,6 +221,10 @@ lanes:
         added: 1
         behaviour: >-
           whoever heads a house starts out knowing who heads each other one, so what they feel about a rival counts when they weigh an act against that house
+      - batch: who heads each house is not lost (ED-FA-0144)
+        added: 2
+        behaviour: >-
+          a motion that empties a post tells nobody that its mover's seat is empty; and who heads each house is the last thing a full memory lets go
   engine:
     base: 1017
     warrants: []

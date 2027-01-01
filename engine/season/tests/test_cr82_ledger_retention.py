@@ -140,3 +140,17 @@ def test_a_lord_does_not_forget_who_serves_under_him():
     left = {c.id for c in lord.ledger}
     assert len(left) == 20 and {"new", "gone", "founded", "oath"} <= left and not {"old", "talk"} & left, left
     assert man in person_q.commanded_read(lord)
+
+
+def test_who_heads_each_house_is_the_last_thing_forgotten():
+    """ED-FA-0144. Late in a long game more is kept than a ledger holds, and the oldest of it went first: who heads the other houses, known since the world was made. CONTROL: of everything else kept, the oldest still goes."""
+    w = build_realm(SEED)
+    lord = w.persons["p_npc_020"]
+    said = lambda cid, subject, predicate, value, when: Claim(cid, lord.id, subject, predicate, value, when, "firsthand", 100, "own")
+    lord.ledger[:] = [said("head", "off_confessor", person_q.HELD_BY_PREDICATE, "p_npc_021", -2), said("first", "p_old", person_q.DUTY_TAKEN, True, -2)]
+    lord.ledger += [said(f"o{i}", f"p_{i}", person_q.DUTY_TAKEN, True, 5) for i in range(50)]
+    w.tick = 6
+    w.step = Step.WITNESS
+    witness.forget(w, mint_token(w, WriteClass.INTERIOR), lord, 20, frozenset())
+    left = {c.id for c in lord.ledger}
+    assert len(left) == 20 and "head" in left and "first" not in left, left

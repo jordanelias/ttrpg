@@ -195,6 +195,8 @@ def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
     served |= {id(c) for c in sent.values()} | {id(c) for c in p.ledger if c.chain and (c.subject, c.chain[-1]) in sent and c.when >= sent[c.subject, c.chain[-1]].when}
 
     def rank(c) -> int:
+        if id(c) in held or c.subject in HEAD_SEATS and c.predicate in seating and (c.when, c.lap) in changed:      # ED-FA-0144: last of all, when so much is kept that some of it must go, who heads each house
+            return 3
         if id(c) in served:
             return 2
         if c.predicate in POST_DECLINED_KINDS and c.doer == p.id and c.when >= tick - len(SEASONS_OF_YEAR):      # who turned a post down, for as long as they are not asked again (`declined_post`)
