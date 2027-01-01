@@ -969,9 +969,9 @@ def told_of(w: "World", e) -> frozenset:
         out = _close_to(w, e, _the_dead(w, e))
     elif e.kind == TENURE_CLOSED:
         out = _who_fills(w, _seats_of(w, e))
-    elif e.kind == world_q.TENURE_OPENED:
+    elif e.kind in world_q.SEAT_OPENING_KINDS:
         out = _who_fills(w, _seats_of(w, e), filled=True)
-    elif e.kind == "men.levied":      # ORDERS: each town men were raised from, and whoever holds or judges in it, wherever they are
+    elif e.kind == world_q.MEN_LEVIED:      # ORDERS: each town men were raised from, and whoever holds or judges in it, wherever they are
         act = causing_act(w, e)
         towns = {c.subject for c in e.changes if c.subject in w.rungs}
         crowds = {pid for pid, home in world_q.residence_of(w).items() if pid in w.persons and w.persons[pid].is_cohort and world_q.settlement_at(w, home) in towns}      # and the people they were taken from

@@ -31,7 +31,7 @@ from engine.substrate import composition
 
 from ..data.requires import ARMY_STATE_STEMS, Observation
 from ..queries import world_q
-from ..queries.world_q import DESERTED_STEM, faction_holding
+from ..queries.world_q import DESERTED_STEM, LEVIED_STEM, MEN_LEVIED, faction_holding
 from ..queries.inputs import ArmyCommand, ArmyOptionsQuery
 from ..state.gate import ENTITY, NO_CHANGE, Change, Subject, may_levy
 from .effects_shared import _operand, _scaled, _share, effect_for, short_of
@@ -148,10 +148,6 @@ def _raise(w: "World", a: "Act", rec, args: dict, res: "Resolution | None") -> C
     return Change((Subject.entity("records", rec.id, "army.recruited", observed=observed), *_towns_levied(w, rec.id, base, new)), perform)
 
 
-#: What a town learns of men raised from it: how many.
-LEVIED_STEM = "levied"
-
-
 def _towns_levied(w: "World", rid: str, base: dict, new: dict) -> tuple:
     """THE TOWNS AN ACT RAISED MEN FROM, one subject each, named by the town, with how many men of it came (ORDERS: a muster draws on several in one act, and each is to know it). What moves is the army's paper, as for a
     death that empties a seat (`state/gate.py::Subject.seat`): the town's own row is not written, its people only stand under arms."""
@@ -162,7 +158,7 @@ def _towns_levied(w: "World", rid: str, base: dict, new: dict) -> tuple:
                 out[town] = out.get(town, 0) + n
         return out
     before, after = men(base), men(new)
-    return tuple(Subject(t, (ENTITY, "records", rid, None), "men.levied", (Observation(t, LEVIED_STEM, after[t] - before.get(t, 0)),))
+    return tuple(Subject(t, (ENTITY, "records", rid, None), MEN_LEVIED, (Observation(t, LEVIED_STEM, after[t] - before.get(t, 0)),))
                  for t in sorted(after) if after[t] > before.get(t, 0))
 
 

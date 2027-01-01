@@ -2165,7 +2165,7 @@ DEFAULT_FIXTURES = Fixtures(
     challenge_answer_ticks=1,         # `H-1324`, swept 1 (SHIPPED) / 2 / 3
     # B12c.18 (CP-T08-08 as AM-E-19 repairs it). HOW MANY SEASONS BEFORE AN OBLIGEE'S TERM LAPSES A SEAT-HOLDER STARTS TO PAY HIS UPKEEP: a holder whose own ledger holds a `duty.taken` claim for a man sworn to a seat of his, whose
     # claimed season plus `oblige_term` falls within this many seasons of his newest claim and for whom he holds no later `term.renewed` claim, is asked the payment (`world_q.upkeep_due`: a `transfer` through the seat, from its rung, to where the
-    # man stands, for obligees x upkeep of the kind `default_store_kind`), and the oath's news reaches the holder of the seat it names (`epistemic._ch_post_remit`). `None` is the CONTROL and is SHIPPED: no question, no widened deposit, and every
+    # man stands, for obligees x upkeep of the kind `default_store_kind`). That the oath was sworn reaches the holder whatever this says (`loop/witness.py`). `None` is the CONTROL and is SHIPPED: no question, and every
     # hash is as before. Otherwise a whole number of seasons, at least 1 (refused at the reader). The flip is B98's.
     # [ASSUMPTION; medium; Jordan to correct; revert: `None`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-559 -- site: Fixtures upkeep_lead, graded `assumption`; the card names the dial and no value, so it is injected and swept None / 1 / 2, shipped off]

@@ -173,6 +173,10 @@ def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
             was = posts.get((c.subject, c.predicate))
             if was is None or (c.when, c.lap) >= (was.when, was.lap):
                 posts[c.subject, c.predicate] = c
+    for seat in {s for s, _ in posts}:      # a holder since replaced, or a post since emptied, is not kept as its holder
+        held_, later = posts.get((seat, "hold")), [c for (s, k), c in posts.items() if s == seat and (k in HOLD_CLOSE_KINDS or k == HELD_BY_PREDICATE and c.value != getattr(posts.get((seat, "hold")), "value", None))]
+        if held_ is not None and any((c.when, c.lap) > (held_.when, held_.lap) for c in later):
+            del posts[seat, "hold"]
     served = {id(c) for c in posts.values()}
 
     def rank(c) -> int:

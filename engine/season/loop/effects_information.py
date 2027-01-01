@@ -88,7 +88,7 @@ from ..state.gate import (
 )
 from ..state.ids import H
 
-from .effects_shared import _new_oblige_term, _operand, effect_for
+from .effects_shared import _new_oblige_term, _operand, effect_for, signed
 from .effects_economy import _fall                       # B23.04: `seize_place`'s Partial, `raze`'s formula
 
 # v9 SC-02 `22b` step 24: the kind a pursuit write earns, read off its matrix row (`write_matrix.yaml`
@@ -456,7 +456,7 @@ def _eff_warrant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     """S-R04.c3.02 (B27.32; H-945, H-951 (a)) -- A WARRANT IS A WRIT WHOSE `terms` IS THE ACCUSED: `issue`'s body exactly (`_mint_dispensation`), drawn at the same standing, the man the act names in `subject`
     (a `Docketed` referent) the writ's `terms` and `to` the executor. What makes it a warrant rather than a writ is the mark it is minted with (`rosters.yaml: warrant_sourced.mark`, read by `data/rosters.py::is_warrant`), not what its `terms` names; the row
     is `issue`'s with the class H-945 names and kinds of its own."""
-    return _mint_dispensation(w, a, None if res is None else res.degree, marks={WARRANT_MARK["dispensation"]: True, "at": last_known(w, a.actor, _operand(a, "subject")), "by": a.actor, "touches": [_operand(a, "subject")]})
+    return _mint_dispensation(w, a, None if res is None else res.degree, marks={WARRANT_MARK["dispensation"]: True, "at": last_known(w, a.actor, _operand(a, "subject")), **signed(w, a), "touches": [_operand(a, "subject")]})
 
 
 @effect_for("covenant")
@@ -1121,7 +1121,7 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     # (`arrest`). Present is `with`'s reading (one place).
     if kind == DETAIN_KIND and not restrained(w, party, DETAIN_KIND) and not in_the_same_town(w, party, a.actor):      # one already held is held on [ASSUMPTION: a second custody beside the first]
         town = last_known(w, a.actor, party)
-        made = _mint_document(w, a, "dispensation", {"terms": party, "to": [officer] if (officer := _officer_for(w, a.actor, seat, party, town)) is not None else None, "at": town, FORCE_KEY: degree, WARRANT_MARK["dispensation"]: True},
+        made = _mint_document(w, a, "dispensation", {"terms": party, "to": [officer] if (officer := _officer_for(w, a.actor, seat, party, town)) is not None else None, "at": town, FORCE_KEY: degree, WARRANT_MARK["dispensation"]: True, **signed(w, a), "touches": [party]},
                               _seat_rung(w, a))
         if not made.subjects:
             return NO_CHANGE

@@ -4,7 +4,7 @@ from __future__ import annotations
 from ..boot.realm import build_realm
 from ..data.matrix import WriteClass
 from ..decision import opening_set
-from ..loop import predicates
+from ..loop import effects_shared, predicates
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q
 from ..state.carriers import Act, Claim, View
@@ -123,6 +123,9 @@ def test_an_order_says_who_gave_it_and_whom_it_touches(monkeypatch):
     assert _do(w, d, Act(id="o2", actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": DUKE, "dest": TOWN, "deed": "drill"})) == ["order.given"]
     paper = lambda rid: w.records[rid].subject_matter
     assert paper("rec:o1")["by"] == paper("rec:o2")["by"] == KING
+    monkeypatch.setattr(effects_shared, "live_cover", lambda *_a: "rec:cover")
+    _do(w, d, Act(id="o3", actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": DUKE, "deed": "muster"}))
+    assert "by" not in paper("rec:o3"), "one who hides who he is does not sign"
     assert paper("rec:o1")["touches"] == [TOWN, "set_s_031"] and paper("rec:o2")["touches"] == []
 
 
@@ -142,4 +145,5 @@ def test_a_muster_is_known_in_each_town_it_drew_men_from():
     crowds = {p.id: world_q.settlement_at(w, world_q.lives_in(p)) for p in w.persons.values() if p.is_cohort}
     learned = {pid: {(c.subject, c.touched) for c in w.persons[pid].ledger if c.predicate == "men.levied"} for pid in crowds}
     assert all({(t, t), (DUKE, t)} <= learned[pid] for pid, t in crowds.items() if t in towns)
+    assert all(any((c.subject, c.predicate, c.value) == (t, "levied", counted[t]) for c in w.persons[pid].ledger) for pid, t in crowds.items() if t in towns), "and how many"
     assert not any(learned[pid] for pid, t in crowds.items() if t not in towns)

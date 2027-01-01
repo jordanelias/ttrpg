@@ -22,7 +22,7 @@ from ..data.verbs import VERB_TABLE
 from ..gaps import InstrumentDefect
 from ..loop.predicates import KEEPS_KEY, TERM_KEY, office_founded_by, office_named_by
 from ..queries import world_q
-from .effects_shared import short_of
+from .effects_shared import short_of, signed
 from ..queries.inputs import VOIDED_STAGE
 from ..queries.world_q import RESOLUTION_KIND, RESOLUTION_SEAT_KEY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, confirming_resolutions, restrained, unvoided_refusals, seat_faction, shut_to
 from ..queries.world_q import hold_force, inherited_from      # B37p.03: the estate claim's one predicate (`_req_succeed` asks it first)
@@ -67,8 +67,8 @@ def _eff_dispatch(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     d = a.payload if isinstance(a.payload, dict) else {}
     man = subject_of(a)
     # mustering is done to the towns the commander would draw men from; the other deeds are done to nobody
-    towns = sorted({t for c, *_ in world_q.levy_cohorts(w, man) if (t := world_q.settlement_at(w, world_q.lives_in(w.persons[c]))) is not None}) if d.get("deed") == "muster" else []
-    return _mint_document(w, a, "dispensation", {"terms": man, "to": man, "at": d.get("dest"), "force": None, "order": d.get("deed"), "by": a.actor, "touches": towns}, _seat_rung(w, a))
+    towns = sorted({t for c, *_ in world_q.levy_cohorts(w, man) if not world_q.barred_from_raising(w, world_q.faction_holding(w, man), c) and (t := world_q.settlement_at(w, world_q.lives_in(w.persons[c]))) is not None}) if d.get("deed") == "muster" else []
+    return _mint_document(w, a, "dispensation", {"terms": man, "to": man, "at": d.get("dest"), "force": None, "order": d.get("deed"), **signed(w, a), "touches": towns}, _seat_rung(w, a))
 
 
 def _declared_term(w: "World", a: "Act", off: "Office") -> "Optional[Term]":

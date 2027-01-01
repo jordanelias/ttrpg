@@ -1,10 +1,10 @@
-"""B12c.18 -- THE UPKEEP PAYMENT GETS A QUESTION (CP-T08-08 as AM-E-19 repairs it): `world_q.upkeep_due`, `Question.owed`, and `epistemic._ch_post_remit`'s widened deposit.
+"""B12c.18 -- THE UPKEEP PAYMENT GETS A QUESTION (CP-T08-08 as AM-E-19 repairs it): `world_q.upkeep_due`, `Question.owed`, and the oath's own news (`loop/witness.py`).
 
 WHAT IS ASKED, on `harness/scarce.governed` (the reeve of the march holds `off_march_reeve`, granting `issue`, over `terr_march` and its stocked treasury): a vassal swears to the seat
 (the real `oblige` act, folded and witnessed), and three seasons on -- with `upkeep_lead` set and the oath near its term's end -- the reeve's question carries a `transfer` through the seat,
 out of the seat's rung, to the place the vassal stands, for what the seat pays him; executing it emits `term.renewed` and winds the term on. A treasury that holds less than the payment forms
-nothing; a vassal at the seat's own rung forms nothing. CONTROL: with `upkeep_lead` None (shipped) no question forms and the oath's news reaches nobody through the widened clause.
-The clause's widening: the holder of the seat an oath names is deposited the oath (`inferred`); a holder of another seat is not.
+nothing; a vassal at the seat's own rung forms nothing. CONTROL: with `upkeep_lead` None (shipped) no question forms.
+The holder of the seat an oath names is deposited the oath (`inferred`); a holder of another seat is not.
 
 The oath's band is planted (`Success`) and the road at no days: what goods do on a road is `transfer`'s own test, not this file's.
 """

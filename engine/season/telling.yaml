@@ -400,6 +400,7 @@ stems:
   stores: "{whom} has {value} in store"
   need: "{whom} needs {value}"
   shortfall: "{whom} is short by {value}"
+  levied: "{value} men were taken from {whom} for soldiers"
   lacks: "{whom} has no {value}"
   card: "at {whom}, {value}"                                       # the card's own text
   war: "{whom} is at war with {value}"
