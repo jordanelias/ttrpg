@@ -13210,9 +13210,9 @@ def asked_questions(w: World, p: Person) -> tuple:
         acts.add(act.id)
     if not out:
         return out, frozenset()
-    heard_ids = {e.id for e in w.log if not acts.isdisjoint(e.causes)}
+    heard_ids = {e.id for a in acts for e in w.log.caused_by(a)}
     mine = {c.id for c in p.ledger}
-    superseded = frozenset(ch.subject for e in w.log if e.kind == "claim.deposited" and not heard_ids.isdisjoint(e.causes)
+    superseded = frozenset(ch.subject for i in heard_ids for e in w.log.caused_by(i) if e.kind == "claim.deposited"
                            for ch in e.changes if ch.subject in mine)
     return out, superseded | {q.about for q in out}
 

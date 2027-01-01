@@ -43,7 +43,7 @@ class EventLog:
     """Append-only event log with provenance checks. Indexable, iterable, reversible."""
 
     # roster-exempt: MECHANISM -- the log's own private attributes, as on `state/gate.py`.
-    __slots__ = ("_events", "_ids", "_gate", "_act_ids", "_on_append", "_kinds", "_at", "_of_kind", "_naming", "_ended", "_graded")
+    __slots__ = ("_events", "_ids", "_gate", "_act_ids", "_on_append", "_kinds", "_at", "_of_kind", "_naming", "_ended", "_graded", "_caused")
 
     def __init__(self, gate: Any = None, kinds: frozenset = frozenset(),
                  act_ids: Optional[Callable[[], frozenset]] = None,
@@ -52,12 +52,13 @@ class EventLog:
         self._ids: dict[str, Event] = {}         # id -> the first Event logged with it (`has_id`, `by_id`)
         # WHERE EACH EVENT STANDS, filed as it is appended (`append` is the one writer, nothing leaves the log and an appended Event is not edited, so no
         # entry can go stale): its id, its kind and each subject its changes name -> its position, and
-        # those that carry an `ending`, and those a draw gave a `degree`. What a reader of a few kinds or edges asks instead of the whole log.
+        # those that carry an `ending`, those a draw gave a `degree`, and each cause an Event names -> the Events that name it. What a reader of a few kinds or edges asks instead of the whole log.
         self._at: dict[str, int] = {}
         self._of_kind: dict[str, list[int]] = {}
         self._naming: dict[str, list[int]] = {}
         self._ended: list[Event] = []
         self._graded: list[Event] = []
+        self._caused: dict[str, list[Event]] = {}
         self._gate = gate
         # REQUIRED IN SUBSTANCE: the default is the EMPTY roster, which refuses every kind, so a log built
         # without one cannot quietly accept anything. A VALUE handed in, not an import (see the head).
@@ -133,6 +134,8 @@ class EventLog:
             self._ended.append(ev)
         if ev.degree is not None:
             self._graded.append(ev)
+        for cause in dict.fromkeys(ev.causes):
+            self._caused.setdefault(cause, []).append(ev)
         self._events.append(ev)
         self._ids.setdefault(ev.id, ev)
         if self._on_append is not None:
@@ -187,6 +190,10 @@ class EventLog:
     def graded(self) -> "list[Event]":
         """Every Event that was logged with a `degree`, in log order; read and never written."""
         return self._graded
+
+    def caused_by(self, cause: str) -> "list[Event]":
+        """Every Event that names `cause` among its causes, in log order; read and never written."""
+        return self._caused.get(cause, [])
 
     def extend(self, events) -> None:
         """⚠ ROUTES THROUGH `append`, ONE AT A TIME, AND THAT IS THE WHOLE REASON IT EXISTS.

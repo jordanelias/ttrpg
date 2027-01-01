@@ -1018,7 +1018,7 @@ def _watches(w: "World") -> dict:
         out: dict = {}
         kept = {u.act.id: (pid, u) for pid, u in (*((p.id, p.under_way) for p in w.persons.values() if p.under_way is not None), *w._ended) if u.act.verb == WATCH_CHANNEL}
         since = min((u.begun[0] for _, u in kept.values()), default=None)
-        for e in reversed(w.log if kept else ()):
+        for e in reversed(w.log.graded() if kept else ()):
             if e.emitted_at < since:
                 break
             if e.degree not in rates or (act := causing_act(w, e)) is None or act.id not in kept:
