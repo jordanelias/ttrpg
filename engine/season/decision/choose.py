@@ -42,6 +42,7 @@ from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
 from ..data.days import DRAFT, LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, TALK, WORK, WROTE, YES, day_after, first_free, span, take_days
 from ..data.instruments import ALSO_KEY
+from ..data.verbs import CONDEMNED_KIND, CONDEMNS_KEY
 from ..data.requires import ISSUER_SEAT_KEY
 from ..data.rosters import AMOUNT_SHARE_KEY, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, HEAD_SEAT, RUNG_KINDS, STANCE_MAX, collection_class, faction_prop_id
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
@@ -688,6 +689,8 @@ def house_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Option
         return 0.0
     if LAND_GIVEN in kinds and not any(t.kind == "hold" and t.live and c.subject in t.places for t in p.tenures):          # `give` gives papers as well, and a paper is no land
         kinds -= {LAND_GIVEN}
+    if (c.operands or {}).get(CONDEMNS_KEY) is None:          # to speak of somebody is no judgment on them (`loop/resolve.py` emits it for a judgment alone)
+        kinds -= {CONDEMNED_KIND}
     if not kinds:
         return 0.0
     about = [p.id] if kinds & DONE_FOR_SELF else sorted({x for x in (c.subject, stance_referent(p, c, fx, memo), (c.operands or {}).get("to")) if isinstance(x, str)})
@@ -795,7 +798,7 @@ def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures", 
     `rosters.yaml: rosters.occasion_answers` row lists `c.verb` and whose id sits in the candidate's `slot` (`c.subject` for `subject`, else the operand of that name)
     and, for a row with `needs: shortfall`, about whose id his OWN ledger holds a live shortfall claim (`data/requires.py::SHORTFALL_PREDICATE`, over the window
     `Fixtures.estimate_window_seasons` that `stability`'s callers read: the claim about the candidate's own referent, never the question's). Returns `(id, name, steps)`,
-    `steps` the row's own `steps:` or else `Fixtures.occasion_steps`; `None` where nothing matches or `q` is `None`. `fx` is a fourth parameter because the window and the
+    `steps` the row's own `steps:` or else `Fixtures.occasion_steps`, as many times over as there are reasons (`Question.pressed`); `None` where nothing matches or `q` is `None`. `fx` is a fourth parameter because the window and the
     common worth are fixtures. Reads the person's own ledger only (AX-2)."""
     if q is None or not q.occasions:
         return None
@@ -815,7 +818,7 @@ def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures", 
                 cl.subject == oid and str(cl.predicate).partition(":")[0] == SHORTFALL_PREDICATE
                 for cl in recent_claims(p.ledger, fx.get("estimate_window_seasons"))):
             continue
-        return oid, name, fx.get("occasion_steps") if row["steps"] is None else row["steps"]
+        return oid, name, (fx.get("occasion_steps") if row["steps"] is None else row["steps"]) * max(0, dict(q.pressed).get((name, oid), 1))
     return None
 
 

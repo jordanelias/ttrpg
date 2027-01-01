@@ -1838,6 +1838,7 @@ for _people, _power in PEOPLE_OF.items():
     require_member(_power, roster("factions"), f"`heritage_roster.people_of.{_people}` is {_power!r}, which is not a faction", "references/descriptor_registry.yaml -- heritage_roster",
                    law="a people's power is a faction the roster names", needs="a `token_class: faction` name")
 RELIEF_ACTS = roster("relief_acts")                # ED-IN-0606: the acts of war that can save a place
+UNSENT_HARMS = frozenset(roster_list("harm_grades", "unsent"))      # and those no word is sent of to the head of the house (`epistemic._heads_hurt`)
 ENDING_KINDS = frozenset(roster_list("harm_grades", "ends"))        # the harms that end the one they are done to, and with it every tie to them
 PLOT_PREDICATE = "plot"        # a plot's predicate and its id begin with it (`state/gate.py::is_plot`, `queries/world_q.py::plot_id`)
 TOWN_TAKEN = "town.taken"     # v19 AFTERMATH: the claim by which whoever it is owed to holds WHICH town was taken or razed
