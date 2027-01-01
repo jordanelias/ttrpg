@@ -955,10 +955,10 @@ def _claim_told(words, c, seen) -> str:
     return words.claim(c.subject, c.predicate, c.value, deed_doer(c, seen) or "", c.touched)
 
 
-def straw_lines(words, w, p, q, decided: list, ids: tuple, seen_index: Optional[dict] = None) -> list:
+def straw_lines(words, w, p, q, decided: list, ids: tuple, seen_index: Optional[dict] = None, verb: str = "") -> list:
     """v19 STRAWS: what an act decided by a last straw is told with -- the last thing heard and what it was piled on, from `Question.straws` and the actor's own ledger. `[]` where no straw decided it, or a claim is no longer held."""
     hit = next((s for s in q.straws if s[0] in ids), None)
-    if p is None or hit is None or not {"occasion:last_straw", "occasion:petition_refused"} & set(decided):
+    if p is None or hit is None or not ({"occasion:last_straw", "occasion:petition_refused"} & set(decided) or verb == "declare"):      # a war is told with its straw whatever else spoke for it
         return []
     seen = _seen_by({} if seen_index is None else seen_index, p.id, p.ledger)
 
@@ -1056,7 +1056,7 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
     def led_by(k) -> list:
         a = items[k][0]
         q = None if a is None or not a.decided else getattr(w.acts.scene_of(a.id), "occasion", None)
-        if q is not None and (straw := straw_lines(words, w, w.persons.get(a.actor), q, a.decided.split("+"), (subject_of(a), (a.payload or {}).get("rise")), seen_index)):
+        if q is not None and (straw := straw_lines(words, w, w.persons.get(a.actor), q, a.decided.split("+"), (subject_of(a), (a.payload or {}).get("rise")), seen_index, a.verb)):
             return straw
         out, seen, at = [], {k}, k
         while len(out) < 2:

@@ -447,7 +447,7 @@ demands:
   claim: "demanded {what} of {whom}, claiming it as theirs"
   people: "demanded {what} of {whom}, for their own people there"
   grain: "demanded {what} of {whom}, for its grain"
-  near: "demanded {what} of {whom}, the nearest town to their own"
+  redress: "demanded {what} of {whom}, in redress for the harm done to them"
 
 # What spoke for the act chosen (`decision/choose.py::spoke`), each a clause after "because".
 reasons:
@@ -517,7 +517,7 @@ occasions:
   asked: "they had been asked"
   recall: "someone under them had defied them once too often"
   peace_offered: "peace had been offered"
-  war_aim: "another power had what they had reason to want"
+  war_aim: "their house had a quarrel of a year with another power"
   war_appeal: "their demand had not been met, and the King could be asked"
   war_spent: "a war had gone on long enough to seek terms"
   demanded: "a town of theirs had been demanded"

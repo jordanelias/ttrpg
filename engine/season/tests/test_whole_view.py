@@ -1,6 +1,9 @@
 """`harness/whole_view.py`, the whole record of a played world (`proposals/2027-01-01-chronicle.md` sections 1 and 6)."""
 from __future__ import annotations
 
+import base64
+import gzip
+import json
 from types import SimpleNamespace
 
 from ..boot.realm import build_realm
@@ -15,6 +18,9 @@ def test_the_record_holds_every_act_and_every_trouble_that_stood_and_changes_not
     before = w.content_hash(), len(w.log)
     d = V.record(w)
     assert (w.content_hash(), len(w.log)) == before
+
+    packed = V.page(d).partition('type="text/plain">')[2].partition("</script>")[0]
+    assert json.loads(gzip.decompress(base64.b64decode(packed))) == json.loads(json.dumps(d, default=str))      # the page holds all of it
 
     told = {a["who"] for a in d["acts"].values()}
     assert {a.id for a in V.CH._act_of(w).values()} <= set(d["acts"]) and len(told) > 5

@@ -9,6 +9,8 @@ closed to a player in play (A-49). What happened is read off the log and the act
 from __future__ import annotations
 
 import argparse
+import base64
+import gzip
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -139,6 +141,7 @@ def _acts(w, words: Words) -> tuple:
 
 def _troubles(w, words: Words, item_of: dict) -> list:
     """Every trouble the record holds, each with the one it grew from (`root`), and any that stood at a season's close and that the record no longer shows, marked `lost` with the last season it stood."""
+    why = {e.id: o.value for e in w.log for o in e.observed if o.predicate == world_q.HUNGER_CAUSE}
     rows = world_q.every_trouble(w, w.tick - 1)          # as of the last season played: read a season later, a harvest not yet taken would count
     key = lambda t: (t.kind, t.place, t.sides, t.opened)
     at = {key(t): i for i, t in enumerate(rows)}
@@ -146,7 +149,7 @@ def _troubles(w, words: Words, item_of: dict) -> list:
     for t in rows:
         row, over = TROUBLE_KINDS[t.kind], world_q.trouble_over(w, t, rows)
         out.append({"kind": t.kind, "deck": row.deck, "card": row.card, "place": t.place, "sides": list(t.sides), "opened": t.opened_season, "closed": t.closed_season,
-                    "opener": item_of.get(t.opened), "closer": item_of.get(t.closed), "past": world_q.past_line(t, w.tick - 1), "line_season": world_q.line_season(t),
+                    "opener": item_of.get(t.opened), "closer": item_of.get(t.closed), "why": why.get(t.opened), "past": world_q.past_line(t, w.tick - 1), "line_season": world_q.line_season(t),
                     "deadline": world_q.deadline_of(w, t), "root": at[key(world_q.strife_of(w, t, rows))], "over": None if over is None else at.get(key(over))})
     last: dict = {}
     for r in w.readings:
@@ -155,7 +158,7 @@ def _troubles(w, words: Words, item_of: dict) -> list:
                 last[kind, place, sides, opened] = season, r["season"]
     for (kind, place, sides, opened), (began, stood) in last.items():
         out.append({"kind": kind, "deck": TROUBLE_KINDS[kind].deck, "card": TROUBLE_KINDS[kind].card, "place": place, "sides": list(sides), "opened": began, "closed": stood, "opener": item_of.get(opened),
-                    "closer": None, "past": None, "line_season": None, "deadline": None, "root": len(out), "over": None, "lost": True})
+                    "closer": None, "why": why.get(opened), "past": None, "line_season": None, "deadline": None, "root": len(out), "over": None, "lost": True})
     return out
 
 
@@ -184,8 +187,9 @@ def record(w, names: Optional[dict] = None) -> dict:
 
 
 def page(data: dict) -> str:
-    """The page with `data` in it. A `</` inside the data would close the script that holds it."""
-    return PAGE.read_text(encoding="utf-8").replace(DATA_MARK, json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=str).replace("</", "<\\/"))
+    """The page with `data` packed in it, which the page unpacks as it opens: a record says the same names and reasons thousands of times over, so packed it is about a sixth of the size."""
+    packed = gzip.compress(json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=str).encode(), mtime=0)
+    return PAGE.read_text(encoding="utf-8").replace(DATA_MARK, base64.b64encode(packed).decode())
 
 
 def main(argv=None) -> int:
