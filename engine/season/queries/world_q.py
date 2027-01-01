@@ -4168,14 +4168,14 @@ def _road_of(w: World, u: Underway) -> list:
     return list(route(w, a, b)[0]) or [settlement_at(w, a) or a, settlement_at(w, b) or b]
 
 
-def passes(w: World, p: Person) -> dict:
-    """v19 A TOWN CAN FALL: `{day: town}`, THE TOWNS BETWEEN THE ENDS OF THE ROAD OF THE MARCH `p` ORDERED AND THE DAY THEIR ARMY COMES TO EACH, counted from this season's first; `{}` for whoever leads none. An even pace, as
-    `_met_after` reckons it."""
-    a = marching(p)
-    if a is None or a.actor != p.id:
-        return {}
-    road, begun, until = _road_of(w, p.under_way), *(day_from(w.fixtures, w.tick, when) for when in (p.under_way.begun, p.under_way.until))
-    return {math.ceil(begun + Fraction(until - begun, len(road) - 1) * i): town for i, town in enumerate(road[1:-1], 1)}
+def passes(w: World) -> list:
+    """v19 A TOWN CAN FALL: `(day, town, act)` for each town between the ends of the road of an army on the march, and the day it comes there, counted from this season's first; `act` is the march. An even pace, as `_met_after`
+    reckons it. Read off whoever is still on the road, so an army whose commander has died on it goes on being seen."""
+    out = []
+    for a, u in {on.id: (on, p.under_way) for p in w.persons.values() if (on := marching(p)) is not None}.values():
+        road, begun, until = _road_of(w, u), *(day_from(w.fixtures, w.tick, when) for when in (u.begun, u.until))
+        out += [(math.ceil(begun + Fraction(until - begun, len(road) - 1) * i), town, a) for i, town in enumerate(road[1:-1], 1)]
+    return out
 
 
 def _met_after(w: World, u: Underway, v: Underway) -> Optional[int]:
@@ -16087,7 +16087,7 @@ def _world_strands(w: World, rd: _StrifeReading, terminal: Optional[Callable] = 
 from .person_q import SEAT_OPENING_KINDS, TENURE_OPENED
 #: ORDERS: the kind that tells each town men were raised from it, and what it reads of how many.
 MEN_LEVIED, LEVIED_STEM = "men.levied", "levied"
-PASSING_STEM = "passing"      # v19: `(town, passing, about how many soldiers)`, what `army.passed` shows whoever sees it
+PASSING_STEM = "passing"      # v19: `(town, passing:<the march>, about how many soldiers)`, what `army.passed` shows whoever sees it
 ARREST_KIND, DETENTION_ENDED_KIND = "arrest.made", "detention.ended"
 CAPTURED_KIND = "person.captured"
 TAKEN_KIND = "person.taken"        # WOUNDS: a prisoner of a lost field (`loop/effects_combat.py::TAKEN`)

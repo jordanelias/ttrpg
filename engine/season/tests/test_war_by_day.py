@@ -20,7 +20,7 @@ from ..loop.driver import SeasonDriver, mint_token
 from ..loop.effects_migration import LATE_STEM
 from ..loop.sides import sides_of
 from ..queries import world_q
-from ..state.carriers import Act, Candidate, Event, Scene, Underway
+from ..state.carriers import Act, Candidate, Event, Scene, Tenure, Underway
 from ..state.gate import seat_faction
 from ..state.world import decode, encode
 from ._dispatch_realm import armyless_fixtures, realm_seating_dispatch as build_realm
@@ -92,25 +92,36 @@ def test_an_army_is_on_its_road_ten_days_a_leg_and_fights_the_day_it_comes_up():
 
 
 def test_those_in_a_town_on_the_road_see_the_army_go_by_and_about_how_many():
-    """game-state (v19 A TOWN CAN FALL). Two legs from home there is a town between: on the day the army comes to it, and on no other, who stands in it learns who led soldiers past it and about how many, to one figure;
-    nobody in a town off the road does, and neither end of the road is passed. Once, however often the day is folded."""
+    """game-state (v19 A TOWN CAN FALL). Two legs from home there is a town between: on the day the army comes to it, and on no other, whoever is in it, in the street or in a house, learns who led soldiers past it and about how
+    many, to one figure; nobody off the road does, sworn to the seat the march went through or not; and neither end of the road is passed. Once, however often the day is folded, and though its commander has died on the road."""
     w = _realm()
     d = SeasonDriver(w)
     _on(d, 1, _march(1, AWAY))
-    (day, town), = world_q.passes(w, w.persons[SPY]).items()
+    (day, town, _act), = world_q.passes(w)
     assert town not in (world_q.march_origin(w, SPY), AWAY) and day == 11 and day in due_days(w, 1, 90)
-    host, here = _army(w), [p.id for p in w.persons.values() if world_q.place_of(w, p.id) == town]
-    off = next(p.id for p in w.persons.values() if world_q.place_of(w, p.id) not in (town, None) and p.id not in host)
+    host = _army(w)
+    far, housed, sworn = [p for p in w.persons.values() if not p.is_cohort and p.id not in host and world_q.place_of(w, p.id) is not None and world_q.settlement_at(w, world_q.place_of(w, p.id)) != town][:3]
+    post = world_q.settlement_at(w, w.offices[SEAT].rung) or w.offices[SEAT].rung
+    assert post != town
+    for who, at in ((housed, next(r for r in w.rungs if r != town and town in world_q.ancestry(w, r))), (sworn, post)):
+        for t in who.tenures:
+            if t.kind == "contain" and t.live:
+                t.object = at
+    w.add_tenure(Tenure("t_sworn", sworn.id, SEAT, "oblige", w.tick))
+    w.discard_caches()
+    here = [p.id for p in w.persons.values() if world_q.place_of(w, p.id) is not None and world_q.settlement_at(w, world_q.place_of(w, p.id)) == town]
     men = world_q.host_men(w, host, "fac_valorsmark")
-    assert here and not world_q.passes(w, w.persons[next(p for p in host if p != SPY)]) and _on(d, day - 1) == []
+    assert housed.id in here and len(here) > 1 and _on(d, day - 1) == []
+    w.persons[SPY].under_way = None                              # FIXTURE EDIT, NAMED: the army goes on without who led it
     assert _on(d, day) == ["army.passed"] and _on(d, day) == [] == _on(d, day + 1)
     seen, = [e for e in w.log if e.kind == "army.passed"]
     assert seen.causes == ["m1"] and seen.day == day and world_q.event_place(w, seen) == town
     d.witness(mint_token(w, WriteClass.INTERIOR), [seen])
-    knows = lambda p: {(c.subject, c.predicate, c.touched) for c in w.persons[p].ledger}
-    about = [c.value for c in w.persons[here[0]].ledger if (c.subject, c.predicate) == (town, world_q.PASSING_STEM)]
-    assert all((SPY, "army.passed", town) in knows(p) for p in here) and (SPY, "army.passed", town) not in knows(off), [x for x in knows(here[0]) if "pass" in x[1]]
-    assert about and abs(about[0] - men) <= 10 ** (len(str(men)) - 1) / 2 and not any(c.predicate == world_q.PASSING_STEM for c in w.persons[off].ledger)
+    told = lambda p: {c.value for c in w.persons[p].ledger if c.subject == town and str(c.predicate).partition(":")[0] == world_q.PASSING_STEM}
+    knows = lambda p: (SPY, "army.passed", town) in {(c.subject, c.predicate, c.touched) for c in w.persons[p].ledger}
+    assert all(knows(p) for p in here) and not any(knows(p.id) or told(p.id) for p in (far, sworn))
+    about, = told(housed.id)
+    assert abs(about - men) <= 10 ** (len(str(men)) - 1) / 2
 
 
 def test_the_season_brings_an_army_up_on_its_day(monkeypatch):

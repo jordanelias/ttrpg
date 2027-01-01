@@ -621,6 +621,9 @@ def _ch_co_located(w: "World", e, pid) -> bool:
     if act is not None and pid in (act.actor, None if asking is None else asking.actor):
         return True                             # FIELDWORK: they were where they did it, wherever they stood before and after
     then = w.places_on(e)                       # v17 M.C: who stood there on the Event's own day; the index is of now
+    if e.kind == ARMY_PASSED:                   # v19: soldiers going by are seen from every house in the town
+        at = then.get(pid) if then is not None else world_q.place_of(w, pid)
+        return at is not None and world_q.settlement_at(w, at) == place
     return then.get(pid) == place if then is not None else pid in cache.presence_index(w).get(place, ())
 
 
@@ -1423,7 +1426,7 @@ def observers_for(w: "World", e: "Event", mode: str, everyone: list) -> list:
     live = live_channels(mode)
     if mode == "total":
         return [(pid, WITNESS_CHANNELS[0]) for pid in everyone]
-    order = [c for c in WITNESS_CHANNELS if c in live]
+    order = [c for c in WITNESS_CHANNELS if c in live and (e.kind != ARMY_PASSED or c in (WITNESS_CHANNELS[0], WATCH_CHANNEL))]      # v19: an army going by is seen by those in the town or watching it, and is in no post's papers
     with w.reading():                # nobody's witnessing writes anything, so what each asks of the one Event is answered once
         found = ((pid, next((c for c in order if CHANNEL_PREDICATES[c](w, e, pid)), None)) for pid in everyone)
         return [(pid, ch) for pid, ch in found if ch is not None]
