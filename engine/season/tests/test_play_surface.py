@@ -1301,6 +1301,8 @@ def test_a_day_round_the_town_is_asked_and_answered_in_words():
     assert not [x for x in lines if CODE.search(x)]
     me = r["world"].persons[r["seat"]]
     other = next(x for x in page.names if x != me.id)
+    asks = page.answered(me, None, None, (PS.FollowUp(other, me.id), PS.FollowUp(other, me.id, True)))
+    assert asks[1:] == [f"   [0] ask {page.names[other]} about them", f"   [1] have it out with {page.names[other]}, who would not speak of them"]
     put = page.asked_about(me, NS(actor=other, payload={"subject": me.id, "on": other}), (Candidate("tell", other, {"to": other, "said": None}), "refused"))
     assert put[1].startswith(f"{page.names[other]} asks them about ") and put[-1] == "   [1] say nothing of it"
     assert played(False, lambda n: "")[0]["hash"] == SC.run("life", 0, 1, person="Peder Almstedt")["hash"]

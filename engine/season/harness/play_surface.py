@@ -1019,7 +1019,7 @@ class Pages:
 
     def question(self, c: Any) -> str:
         """A question they may put (`choose.FollowUp`), as a phrase."""
-        return self.t.page["ask"].format(who=self.words.name(c.who), whom=self._about(c))
+        return self.t.page["press" if c.press else "ask"].format(who=self.words.name(c.who), whom=self._about(c))
 
     def _about(self, c: Any) -> str:
         """What a question is about: another's own doings, or whoever or whatever it names."""

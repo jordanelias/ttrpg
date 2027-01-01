@@ -979,6 +979,7 @@ page:
   visit.none: "There is nobody here they could call on now"
   visit.set: "They will go round the town for a day, and first ask {who} about {whom}"
   ask: "ask {who} about {whom}"
+  press: "have it out with {who}, who would not speak of {whom}"
   asked: "{who} asks them about {whom}"
   silent: "say nothing of it"
   lapsed: "Nothing came of it when they went to {what}"
