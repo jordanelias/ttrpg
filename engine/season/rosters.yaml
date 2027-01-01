@@ -7500,8 +7500,9 @@ tables:
       churchmen's proclamations alone came to 5 to 21 a season against a cap of 5, so it rose by 5 every season of every world. Now nothing a churchman does to or for the Church's own counts, nor
       its proclaiming its own creed, nor a pledge renewed. WHAT A WEIGHT MEANS [ASSUMPTION; Jordan to correct: each]: 1, one outsider's own answer to the Church, for it or against it (joining or leaving
       it, its order obeyed or defied, its tithe promised or refused, a plea it granted, a plea passed up to it, a crowd won by a sermon); 2, something done to somebody by judgment or by force, across the line either
-      way (sentenced, arrested), and a churchman put into another house's post or out of it; 3, land taken, and a ruler the Church unseats. NOT COUNTED: the hungry fed (a store sent names a place and not whose; the
-      Church sent none outside its own land in twelve seasons), a case merely opened, a death (nobody did it), an offer turned down.
+      way (sentenced, arrested), and a churchman put into another house's post or out of it; 3, land taken or surrendered, and a ruler the Church unseats. NOT COUNTED: the hungry fed (a store sent names a place and not whose; the
+      Church sent none outside its own land in twelve seasons), a case merely opened, a death (nobody did it), an offer turned down, land given by agreement (`rung.ceded` is also how
+      whoever leaves a house hands its land back).
       CI start 28, range and season cap 5: the archived values [ASSUMPTION; medium; Jordan to correct]. BANDS name a `Fixtures` field each (the threshold), in ascending order; no band triggers anything yet.
     rows:
       church_influence:
@@ -7524,6 +7525,8 @@ tables:
           - {kind: tenure.opened,        sign: +1, weight: 2, actor_faction: other,             against: Church of Solmund}
           - {kind: tenure.revoked,       sign: -1, weight: 2, actor_faction: other,             against: Church of Solmund}
           - {kind: tenure.revoked,       sign: +1, weight: 3, actor_faction: Church of Solmund, against: other}
+          - {kind: place.surrendered,    sign: +1, weight: 3, actor_faction: other,             against: Church of Solmund}
+          - {kind: place.surrendered,    sign: -1, weight: 3, actor_faction: Church of Solmund, against: other}
           - {kind: rung.seized,          sign: +1, weight: 3, actor_faction: Church of Solmund, against: any}
           - {kind: rung.seized,          sign: -1, weight: 3, actor_faction: other,             against: Church of Solmund}
         bands:

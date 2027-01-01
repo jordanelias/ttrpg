@@ -258,4 +258,11 @@ def test_a_letter_gets_no_yes_for_a_house_thought_less_of_than_their_own(monkeyp
     w.discard_caches()
     assert world_q.terms_in_hand(w, p) == ("rec:letter",)
     monkeypatch.setattr(world_q, "opinion_of", lambda w_, p_, f: 1.0 if f == church else 0.0)
+    mine = next(t for t in p.tenures if t.kind == "commit" and t.live and t.object == "fac_restoration_movement")
+    monkeypatch.setattr(world_q, "opinion_of", lambda w_, p_, f: 0.1)
+    assert church not in world_q.terms_in_hand(w, p), "no better than his own"
+    mine.until = w.tick
+    w.discard_caches()
+    assert church in world_q.terms_in_hand(w, p), "one of no house may say yes to a house they think at all well of"
+    monkeypatch.setattr(world_q, "opinion_of", lambda w_, p_, f: 1.0 if f == church else 0.0)
     assert set(world_q.terms_in_hand(w, p)) == {church, "rec:letter"}, "control: nobody could ever be won over by letter"

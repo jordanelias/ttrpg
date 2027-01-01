@@ -7318,7 +7318,7 @@ def joinable(w: World, p: Person, heard: tuple) -> tuple:
     Proposition (`faction_props`, the roster's and an emerged one) of a faction he is not in -- passes iff `opinion_of(p, F) > max(INDIFFERENCE,
     opinion_of(p, own))`, `own` the best of his own factions' opinions and `INDIFFERENCE` for a person in none; so `commit` forms only on a creed he
     favours over his own. Every other Proposition, and a creed of a faction he is already in (`held_edge_declines` answers that one), passes
-    untouched and in order. Computed when asked, stored nowhere. Read by `questions_for` only: the term itself (`propositions_heard`) is unchanged."""
+    untouched and in order. Computed when asked, stored nowhere. Read by `questions_for`, and by `terms_in_hand` of an offer: the term itself (`propositions_heard`) is unchanged."""
     factions = faction_props(w)
     mine = own_factions(w, p)
     rivals = [o for o in heard if o in factions and o not in mine]
@@ -7488,7 +7488,7 @@ def house_then(w: World, x: Optional[str], when: int) -> Optional[str]:
     if x in FACTION_BY_PROP:
         return x
     when = max(when, 0)      # before the first season: as the world opens
-    ties = ((t.kind, t.object, t.since, t.until) for t in w.persons[x].tenures) if x in w.persons else w.estates.get(x, {}).get("ties", ())
+    ties = ((t.kind, t.object, t.since, t.until) for t in w.persons[x].tenures) if x in w.persons else (t[:4] for t in w.estates.get(x, {}).get("ties", ()))
     held = sorted((t for t in ties if t[2] <= when and (t[3] is None or t[3] >= when)), key=lambda t: (t[2], t[3] is None))
     for read in (lambda k, o: _HEADED.get(o) if k == "hold" else None, lambda k, o: o if k == "commit" and o in FACTION_BY_PROP else None,
                  lambda k, o: seat_faction(w, o) if k == "hold" and o in w.offices else None):
@@ -7837,13 +7837,14 @@ def clock_events(w: World, events) -> list:
     (`_sides`); `against` is every side the Event acted ON, `NOBODYS` for a person of none, read off `Event.changes` (the channel naming what it touched, `anchor_of`'s tier 2)
     and, for an answer to a paper, off whoever made the paper:
       * a changed commitment on a creed, or on the Church's tithe: that faction -- but a pledge renewed by one already pledged acts on nobody;
-      * any other changed Tenure of somebody not the actor (a man arrested or sentenced, a post taken or given): his side -- but a post of his own side given him acts on nobody;
+      * the one sentenced or arrested: his side, whatever the sentence made (an edge, a warrant, an order); a seat filled or a motion counted sentences nobody;
+      * any other changed Tenure of somebody not the actor (a post or land taken or given): his side -- but a post of his own side given him acts on nobody;
       * a changed Person other than the actor: his side;
       * an order obeyed or defied, a tithe refused, a plea granted: the side of whoever gave the order, asked the tithe or brought the plea. An offer turned down acts on nobody.
     [ASSUMPTION; medium; Jordan to correct: each of these readings]. Read-only."""
     TRACE.query("clock_events", "resolver")
     factions = faction_props(w)
-    tenure = {t.id: t for t in w.tenures}
+    tenure = {t.id: t for t in w.tenures} | _edges_of_the_dead(w)
     side, place = _sides(w, factions, tenure), {e.id: i for i, e in enumerate(w.log)}
     out = []
     for e in events:
@@ -7857,10 +7858,12 @@ def clock_events(w: World, events) -> list:
             if edge.kind == "commit" and creed in factions:
                 if not any(x is not edge and (x.subject, x.object) == (edge.subject, edge.object) for x in edges):      # the old pledge closed and the new one opened: a renewal
                     against.add(creed)
-            elif edge.subject != a.actor:
+            elif edge.subject != a.actor and e.kind not in (DETERMINED_KIND, "arrest.made"):
                 theirs = side(edge.subject, at)
                 if not (e.kind == "tenure.opened" and seat_faction(w, edge.object) == theirs):
                     against.add(theirs or NOBODYS)
+        if (judged := _judged(w, a, e, edges)) is not None:
+            against.add(side(judged, at) or NOBODYS)
         against |= {side(c.subject, at) or NOBODYS for c in e.changes if c.subject != a.actor and c.subject in w.persons}
         maker = _asked_by(w, a, e.kind)
         if maker is not None and maker != a.actor:
@@ -7874,22 +7877,24 @@ def _sides(w: World, factions, tenure: dict) -> Callable:
     (a parish priest is the Church's); `None` otherwise. By the log's order and not the season alone: one who loses a post on the first day and joins another house on the nineteenth lost it as who they were."""
     opened, closed = {}, {}
     for i, e in w.log.of_kinds(("commitment.made", "commitment.ended", "tenure.opened", "tenure.closed", "tenure.revoked")):
-        for c in e.changes:
-            t = tenure.get(c.subject)
-            if t is not None and t.since == e.emitted_at and t.id not in opened:
-                opened[t.id] = i
-            elif t is not None and t.until == e.emitted_at:
+        named = [tenure[c.subject] for c in e.changes if c.subject in tenure]
+        for n, t in enumerate(named):      # the Event of an opening names a pledge it closes first and the new one last; any other names what it closed
+            if e.kind in ("commitment.made", "tenure.opened") and not any((x.subject, x.object) == (t.subject, t.object) for x in named[n + 1:]):
+                opened.setdefault(t.id, i)
+            else:
                 closed.setdefault(t.id, i)
+    mine_of: dict = {}
+    for t in tenure.values():
+        if t.kind in ("commit", "hold"):
+            mine_of.setdefault(t.subject, []).append(t)
     seasons = [e.emitted_at for e in w.log]
 
     def stood(t, at: int) -> bool:
         tick = seasons[at]
-        return (t.since < tick or t.since == tick and opened.get(t.id, -1) < at) and (t.until is None or tick < t.until or t.until == tick and closed.get(t.id, -1) >= at)
+        return (t.since < tick or t.since == tick and opened.get(t.id, -1) < at) and (t.until is None or tick < t.until or t.until == tick and closed.get(t.id, math.inf) >= at)      # closed by a death, which no Event of these names: they held it to the last
 
     def side(pid: str, at: int) -> Optional[str]:
-        if pid not in w.persons:
-            return None
-        mine = [t for t in w.persons[pid].tenures if t.kind in ("commit", "hold") and stood(t, at)]
+        mine = [t for t in mine_of.get(pid, ()) if stood(t, at)]
         for of in ({t.object for t in mine if t.kind == "commit" and t.object in factions}, {seat_faction(w, t.object) for t in mine if t.kind == "hold"} - {None}):
             if len(of) == 1:
                 return next(iter(of))
@@ -7903,7 +7908,21 @@ def _asked_by(w: World, a: Act, kind: str) -> Optional[str]:
     rid = said.get("plea") if kind == PLEA_GRANTED else said.get("subject") if kind in (COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, TERMS_DECLINED) else None
     if rid not in w.records or kind == TERMS_DECLINED and w.records[rid].subject_matter.get(FORM_KEY) != TITHE_FORM:
         return None
-    return issuer_of(w, rid)
+    return maker_of(w, rid)      # alive or not: an answer given stays what it was
+
+
+def _judged(w: World, a: Act, e: Event, edges: list) -> Optional[str]:
+    """WHOM A SENTENCE OR AN ARREST FELL ON: the act's own subject, and not what it happened to open; `None` for any other kind, for a seat filled by a count and for a motion's resolution."""
+    if e.kind not in (DETERMINED_KIND, "arrest.made") or not isinstance(a.payload, dict):
+        return None
+    if any(x.kind == "hold" for x in edges) or any(w.records[c.subject].kind == RESOLUTION_KIND for c in e.changes if c.subject in w.records):
+        return None
+    return a.payload.get("subject")
+
+
+def _edges_of_the_dead(w: World) -> dict:
+    """`{tenure id: Tenure}` OF THE PLEDGES, POSTS AND LANDS OF THOSE WHO HAVE DIED, which leave `w.tenures` with them, off `World.estates`: what was done to them or by them does not change when they die."""
+    return {t[4]: Tenure(t[4], who, t[1], t[0], t[2], entry["tick"] if t[3] is None else t[3]) for who, entry in w.estates.items() for t in entry["ties"] if len(t) > 4}
 
 
 def clock(w: World, name: str, tick: Optional[int] = None) -> float:
@@ -8173,7 +8192,7 @@ def _in_person(said: "dict | None") -> bool:
 def terms_in_hand(w: World, p: Person) -> tuple:
     """A PAPER PUT IN HIS HAND, OR SENT TO HIM, ASKS FOR AN ANSWER (v19 AGREEMENTS, DELIVERED; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and the `terms_held` row]):
     for each paper of terms addressed to him, on his own live `hold` or read by post and never in his hand, that he has read and has neither answered nor refused, its TERMS (which `commit` answers: he gives his word) and the PAPER
-    (which `evade / defy` answers: he refuses it); holding it to think is doing neither. A peace is `peace_offered`'s and asks only once. Answered: a live `commit` of his on the
+    (which `evade / defy` answers: he refuses it); holding it to think is doing neither. The terms of another house only where he may take them up (`joinable`, or family known to be in it). A peace is `peace_offered`'s and asks only once. Answered: a live `commit` of his on the
     terms no older than his reading. Refused: his own lost or refused `commit` on them since. Void: the paper is gone from his hand, is no more, or is replaced by a
     newer one of its maker's on the same terms. It is refused the same way in hand or by post (`evade / defy`, v19 DECLINE, ASKED). His own edges and ledger; never the World's
     reading of who made it or whether it binds."""
