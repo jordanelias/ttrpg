@@ -14,12 +14,10 @@ All three come from memory, so they can be mistaken and can change. Once you hav
 
 Worked out on three saved worlds; nothing has been played.
 
-- **The first day.** Each ruler respects the other two well above an ordinary lord. Today the King's dislike would turn the Duchess away. Now he receives her.
-- **Fear.** The Duke told Ingrid Stenskald, whom he can dismiss, to mend a building. Stenskald hates him and refused. Now Stenskald sends word that it must wait, and does it at the last moment.
-- **The King and the Duke.** The King called the Duke to a sitting, and he refused. Now he goes: he is sworn to the King, who could have him arrested, though not stripped of his duchy.
-- **The Duchess**, given the same order, refused, and still does. She dislikes the King too much, and fears him too little.
-- **Respect.** Rikard Solberg dislikes the King, but would run his errand because it is the King who asks.
-- **A lost throne.** In one world the crown passed from the King to his wife. The Duke stopped fearing him, and soon feared her. The captain of his guard feared him as before, because he was still their duke, but respected him far less. People liked him as much as ever.
+- **The first day.** Each ruler respects the other two well above an ordinary lord.
+- **Fear.** The King called Kolbrun Thale to a sitting. Thale hates him and refused. Now Thale, who could be arrested, sends word that it must wait, and comes at the last moment.
+- **The King and the Duke.** The King called the Duke to a sitting, and he refused. Now he goes, from fear and respect together: he is sworn to the King, who could have him arrested, though not stripped of his duchy. Without the respect he would put it off. In another world, where he dislikes the King more and respects him less, he puts it off and then still refuses.
+- **Respect.** The Duchess dislikes the King and refused when he called her. Now she goes, because of what she has seen him do. Without that respect she would put it off. She refused the King four times in these worlds; under the rule she obeys all four, three at once and one late. A later order she would put off and then refuse.
 - **One deed, seen three ways.** The Duchess dismissed an officer. Someone whose post is in her hands is frightened. The Duke thinks better of her for it. Yrsa Vossen thinks worse.
 
 What becomes of a ruler who governs by fear alone I do not know: my made-up trials gave no clear answer.
@@ -28,7 +26,7 @@ What becomes of a ruler who governs by fear alone I do not know: my made-up tria
 
 Asking works like ordering. Asked where a friend is hiding, people tell someone they like or respect, to their face, that they will not say. **To someone they fear, they lie.** News is believed more readily from someone respected.
 
-Attunement decides how close you come to knowing what someone feels about you. In one world Theodor Kreutz, whose manners are excellent, scorns Prince Torben. Torben would see mostly respect. The Duke, looking on, would see the scorn. And someone who respects you can offend you through poor manners.
+Attunement decides how close you come to knowing what someone feels about you. In one world Frieda Kessler, whose manners are excellent, scorns the Confessor. The Confessor would see mostly respect. The King, looking on, would see the scorn. And someone who respects you can offend you through poor manners.
 
 People demand more readily of those who, they believe, fear and respect them.
 
@@ -46,8 +44,7 @@ People demand more readily of those who, they believe, fear and respect them.
 
 - Respect is all rank on the first day, and still mostly rank after four seasons, though deeds now raise and lower it. The rulers' respect for one another lasts.
 - Contempt spreads a little every season.
-- Most plain errands are done anyway, because people are sworn. Replayed on the newest version, fear and respect changed 1 of 18 real orders. They would change about half if the order hurt a friend, but orders do not yet say whom they hurt.
-- In those newest worlds Stenskald has come to like the Duke, so that case is from the older ones.
+- Most plain errands are done anyway, because people are sworn. On the newest version, fear and respect changed 13 of 58 real orders. They would change 16 if the order hurt a friend, but orders do not yet say whom they hurt.
 - A liked lord and an equally respected one get the same yes or no.
 
 ## One choice that is yours
