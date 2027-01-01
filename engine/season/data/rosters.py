@@ -25,7 +25,7 @@ from typing import NamedTuple, Optional
 from . import files
 from ..gaps import Forbidden, Unspecified
 from engine.substrate.descriptors import (
-    ATTRIBUTES as _ATTRIBUTES, CAPABILITIES as _CAPABILITIES, PRACTITIONER_STATS as _PRACTITIONER_STATS, TRAITS as _TRAITS,
+    ATTRIBUTES as _ATTRIBUTES, CAPABILITIES as _CAPABILITIES, PEOPLE_OF, PRACTITIONER_STATS as _PRACTITIONER_STATS, TRAITS as _TRAITS,
     capability as _capability, rank_in_scale,
 )
 
@@ -1804,6 +1804,9 @@ GOAL_DEEDS = roster_map("goal_deeds", "rows")      # ED-IN-0606: the deeds that 
 AMBITION_KINDS = frozenset(k for row in GOAL_DEEDS.values() for at in ("serves", "hurts", "arms") for k in row.get(at, ()))
 REALM_HOUSES = frozenset(roster_list("goal_deeds", "houses"))
 AXIS_SIDES = roster_map("political_axes", "bodies")          # ED-IN-0611: `{body: {axis: {side: strong | mild}}}`
+for _people, _power in PEOPLE_OF.items():
+    require_member(_power, roster("factions"), f"`heritage_roster.people_of.{_people}` is {_power!r}, which is not a faction", "references/descriptor_registry.yaml -- heritage_roster",
+                   law="a people's power is a faction the roster names", needs="a `token_class: faction` name")
 RELIEF_ACTS = roster("relief_acts")                # ED-IN-0606: the acts of war that can save a place
 ENDING_KINDS = frozenset(roster_list("harm_grades", "ends"))        # the harms that end the one they are done to, and with it every tie to them
 PLOT_PREDICATE = "plot"        # a plot's predicate and its id begin with it (`state/gate.py::is_plot`, `queries/world_q.py::plot_id`)

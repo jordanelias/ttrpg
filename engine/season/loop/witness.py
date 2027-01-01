@@ -687,7 +687,7 @@ def forget(w, token, p, cap: int, cited) -> None:
                                      "confidence_default", "kin_bond"))
 
     def read(r):
-        parts = regard_parts(p, r, fx)      # the caste estimate is left out: it reads a sighting `held_longer` keeps, never a deed
+        parts = regard_parts(p, r, fx)      # what a descent costs is left out: a sighting `held_longer` keeps, a house, a war, and what others of that people did, which is forgotten with the deed
         return (parts.stored + parts.judged + parts.told + parts.sentenced + parts.dues + parts.harmed + parts.cause,
                 _deed_grievance(p, r, *rest, *grievance_fade(fx, w.tick)))
     before = {r: read(r) for r in referents}
