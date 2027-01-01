@@ -12,7 +12,7 @@ from engine.substrate.names import CANONICAL
 
 from ..boot.realm import venues
 from ..data import tensions as tensions_data
-from ..data.rosters import MARGIN_ENDING, SEASONS_OF_YEAR, SEEN_PREDICATE
+from ..data.rosters import MARGIN_ENDING, SEASONS_OF_YEAR, SEEN_PREDICATE, WRITTEN_AS
 from ..data.states import TROUBLE_KINDS
 from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
 from ..queries import world_q
@@ -475,6 +475,8 @@ class Words:
             v = f"{'great' if value >= 4 else 'some' if value else 'no'} skill in {'argument' if rest == 'argue' else rest.replace('_', ' ')}"
         if stem == "seen":
             v = self.name(getattr(value, "who", None)) if getattr(value, "who", None) else SOMEONE
+        if stem == WRITTEN_AS:          # a claim about the writer, and another about the paper
+            v = whom if subject in self.w.persons else SOMEONE
         return (self.t.stems["*"] if value is False else self.t.stems.get(stem) or self.t.stems["*"]).format(whom=whom, value=v)
 
     def say(self, p, row, link: dict, seen) -> str | None:

@@ -105,6 +105,7 @@ def test_a_liked_pupil_draws_the_lesson_and_a_fellow_officer_is_no_opponent(monk
     p.stance = [("p_other", 1, 5)]
     assert total() > neutral, (total(), neutral)
     w2, a = _officer_and_head("Valorsmark")
+    a.capability = {"argue": 1}                           # ED-FA-0168: an officer with something to teach
     assert _formed(a, _war_q(B), _fx(band=2.0), "train", B), "a lesson for a fellow officer was declined as an act against him"
     monkeypatch.setattr(CH, "VERB_TABLE", {**VERB_TABLE, "train": replace(VERB_TABLE["train"], regard_sign=-1)})
     monkeypatch.setattr(O, "VERB_TABLE", CH.VERB_TABLE)

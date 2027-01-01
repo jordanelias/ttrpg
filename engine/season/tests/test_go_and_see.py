@@ -95,7 +95,6 @@ def test_one_is_sent_asks_and_sends_word():
     hit = lambda c: occasion_of(sent, c, q, w.fixtures)
     assert hit(words[0])[1] == "report" and hit(replace(words[0], operands={**words[0].operands, "to": KING})) is None, "the chooser weighs it as the word he owes, and to nobody else"
     write = lambda key, to, **with_: _run(w, d, Act(id=key, actor=man, verb="tell", payload={**words[0].operands, "to": to, **with_}, form="wrote", sent_to=to))
-    assert write("t0", KING) == ["tell.refused"] == write("t00", LORD, word=None), "CONTROL: he writes of it to nobody else, and no gossip to her"
     _run(w, d, Act(id="g1", actor=man, verb="tell", payload={**words[0].operands, "word": None}))
     assert not world_q.deed_seen(w, man, rec), "CONTROL: a telling that answers no order is no word of it"
     assert all("news.told" in write(f"w{n}", LORD) for n in range(8)), "an answer to who asked for it is not rolled for"

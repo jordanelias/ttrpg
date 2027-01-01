@@ -23,6 +23,7 @@ from ..data.matrix import Step, WriteClass
 from ..data.verbs import DEED_KINDS, NEEDY_CLASS
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
+from ..loop import witness
 from ..loop.witness import letter_taker
 from ..queries import person_q, world_q
 from ..seam.contest import Resolution
@@ -198,6 +199,7 @@ def test_a_letter_crossing_an_enemys_land_can_be_read_on_the_way(monkeypatch, wa
     out = d._fold(w, mint_token(w, WriteClass.ACTS), Act("a_cov", head, "covenant", via=seat, payload={"subject": war, "to": far, "form": "homage"}),
                   Resolution("Success", {}))
     w.log.extend(out)
+    monkeypatch.setattr(witness, "told_of", lambda w, e: frozenset({far}))      # ED-IN-0637: even one a paper is served on by name, as a warrant is on its officer, does not get what was taken on the road
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
 
     def read(p):

@@ -111,8 +111,10 @@ def _season_rolls(monkeypatch, seed) -> tuple:
 # and 17; main's [0, 2] holds under the merged tree and is kept. A selected-seed existence claim, not a rate.
 # RE-PICKED AT WAR AS A LAST RESORT (ED-FA-0125), seeds [0, 2] -> [3, 13]: the only rolls at 0 and 2 were a capture in a war opened in the first season, and no war opens then now. THE
 # SWEEP, this test's own body, seeds 0 to 17, run once and not kept: it holds at 3, 6, 7, 13 and 16 (no roll is read at the others); 3 rolls on challenges, 13 on an enmity fight.
+# RE-PICKED WITH THE 31 NEW PEOPLE (ED-WR-0130), seeds [3, 13] -> [1, 3]: nobody fights at 13 in the first season. THE SWEEP, this test itself under pytest at seeds 0 to 23, run once and not
+# kept: it holds at seventeen of them, and no roll is read at 0, 9, 12, 13, 16, 18 and 20. A selected-seed existence claim, not a rate.
 @pytest.mark.stretches(3)
-@pytest.mark.parametrize("seed", [3, 13])
+@pytest.mark.parametrize("seed", [1, 3])
 def test_falsifier_every_season_roll_reads_pool_8_against_ob_1_unless_an_authored_holder_is_party(seed, monkeypatch):
     """BA1.99 re-point (was: every roll reads pool 8 against Ob 1.0). On the world with no attribute seated (B11 lane A's persons-hold-scores
     at its revert: a drawn sheet moves a pool and an Ob by itself, and the falsifier is about the seam's read, not the sheets), a roll reads
@@ -127,7 +129,7 @@ def test_falsifier_every_season_roll_reads_pool_8_against_ob_1_unless_an_authore
     w0 = build_realm(seed)
     built = {p.id: p.capability[_ARMS] for p in w0.persons.values() if _ARMS in (p.capability or {})}
     authored = {v for who, v in built.items() if not who.startswith("p_of_")}      # a priest raised for an empty parish (ED-FA-0141) has a drawn sheet, and no authored one
-    assert authored == {3, 5}, authored                       # the BA1.01 `arms` scores, read off the build (setup: the world has holders)
+    assert authored == {3, 4, 5}, authored                       # the BA1.01 `arms` scores, read off the build (setup: the world has holders)
     pool_add, pool_floor = pool_pair(w0.fixtures, FIGHT_DICE_SITE)
     held = set(built.values())
     scores = {untrained(w0.fixtures)} | held | {v + 1 for v in held}
