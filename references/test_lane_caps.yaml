@@ -13,6 +13,10 @@ lanes:
         added: 1
         behaviour: >-
           the Church's head alone dismisses a parish priest, whoever named them, and may write orders to one named in play once they hear who it is; nobody replaces a priest who is in the post
+      - batch: LOOK FIRST, ANSWER AFTER (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          a lord who means both to answer a complaint and to have it looked into sends first, and answers once word comes, or the one sent refuses, or the season is ending; an answer meant alone is given as ever
       - batch: LETTERS THAT TELL (after `ED-IN-0622`, 2027-01-01)
         added: 2
         behaviour: >-
@@ -54,6 +58,10 @@ lanes:
         added: 1
         behaviour: >-
           somebody whose house takes no side in a quarrel, once pledged to one or having put out a paper for it, signs less readily for the other until they let it go; and nobody of the realm helps a foreign conquest for nothing
+      - batch: what somebody looks into (the page session's finding, 2027-01-01)
+        added: 1
+        behaviour: >-
+          of the deeds whose doer they do not know, people look into the harms and not the gossip, save what touches an aim of theirs
       - batch: FIELDWORK, what somebody stands to lose by telling (`ED-IN-0631`, 2027-01-01)
         added: 9
         behaviour: >-
