@@ -379,7 +379,7 @@ def test_a_question_sends_whoever_it_touches_to_those_who_will_vote():
     q = replace(q, occasions=tuple(o for o in q.occasions if o[1] == "canvass"))      # a private card about the same person is matched first, at the same worth
     tells = [c for c in opening_set(p, assemble(p, q, w.fixtures.get("view_k")), q, w.fixtures) if c.verb == "tell"]
     canvassed = {(c.subject, c.operands["to"]) for c in tells if (hit := occasion_of(p, c, q, w.fixtures)) and hit[1] == "canvass"}
-    assert canvassed == {(x, to) for x in (DUKE, KING) for to in (REICHARD, HOLDAR)}
+    assert canvassed == {(x, to) for x in (DUKE, KING) for to in voters}, "to their face where they are here, and by letter to the rest (LETTERS)"
     assert (KING, DUCHESS) in {(c.subject, c.operands["to"]) for c in tells}, "the same word to one who has no vote is offered, and is not canvassing"
 
     said = next(c for c in tells if (c.subject, c.operands["to"]) == (KING, REICHARD))
