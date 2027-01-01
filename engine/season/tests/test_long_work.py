@@ -20,7 +20,7 @@ from ..harness.flat_fold import flat_fold
 from ..loop.calendar import work_due
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
-from ..state.carriers import EFFORT, Act, Asked, Candidate, Event, Person, Question, Scene, Site, Tenure, Underway, effort_of
+from ..state.carriers import EFFORT, Act, Asked, Candidate, Event, Person, Question, Record, Scene, Site, Tenure, Underway, effort_of, put_off
 from ..state.ids import ROOT
 from ..state.world import decode, encode
 from .test_works_founding import _declare, plant_band
@@ -342,3 +342,25 @@ def test_a_man_taken_into_custody_on_the_last_day_of_his_work_does_not_finish_it
             w_.add_tenure(Tenure("t_held", SMITH, "off_dicastery", "detain", since=0))
     _play(w, {(0, 0, SMITH): [_act("restore", SMITH, **JOB)]}, on_day=taken)
     assert not _made(w) and w.persons[SMITH].under_way is None and [e.day for e in w.log if e.kind == "restore.refused"] == [20]
+
+
+@pytest.mark.parametrize("writ,day,read", [("rec:read", 11, 10), ("rec:other", 2, 11)], ids=["the-paper-being-read", "another"])
+def test_a_paper_is_carried_out_when_its_reading_is_done_and_another_beside_it(writ, day, read):
+    """A played clerk set down to read the King's commission and then to carry it out, and carried it out twelve days before the reading was done."""
+    plan = {(0, 0, SMITH): [_act("research", SMITH, subject="rec:read", site="site_mint"), _act("comply", SMITH, subject=writ)]}
+    w = _world()
+    for rid in ("rec:read", "rec:other"):
+        w.records[rid] = Record(rid, "S", "dispensation", subject_matter={"terms": SMITH, "to": [SMITH], "at": None, "force": None})
+    _play(w, plan)
+    ended = {e.day for e in w.log if e.causes[0].startswith("a_research")}
+    assert ended == {read} and [a.day for a in w.acts if a.verb == "comply"] == [day]
+    got = pack_scenes(Person("p_a"), [Candidate("research", "rec:read"), Candidate("comply", writ)], Allowance(5, wrote=5, day=1, last=8, end=90), DEFAULT_FIXTURES, lambda *a: ":".join(a))
+    assert [(sc.acts[0].verb, put_off(sc.acts[0].payload)) for sc in got] == [("research", False), ("comply", writ == "rec:read")], "past the stretch's last day they send word that it waits"
+
+
+def test_a_paper_still_being_read_from_the_stretch_before_is_not_carried_out_beside_it():
+    w = _world()
+    w.persons[SMITH].under_way = Underway(_act("research", SMITH, subject="rec:read"), "S", "S", (0, 1), (0, 30))
+    w.discard_caches()
+    reach = world_q.reach_query(w, w.persons[SMITH], {})
+    assert [reach("comply", {"subject": r}).beside for r in ("rec:read", "rec:other")] == [False, True]

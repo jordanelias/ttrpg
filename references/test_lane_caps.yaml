@@ -217,6 +217,10 @@ lanes:
         added: 1
         behaviour: >-
           an army at the least it may hold is offered no discharge, and a great one over its target still is
+      - batch: a paper is read before it is carried out (2027-01-01)
+        added: 3
+        behaviour: >-
+          what is done alone with a paper waits until the long reading of it ends, in the same stretch or a later one; what is done with another paper is still done beside the reading
   engine:
     base: 1017
     warrants: []

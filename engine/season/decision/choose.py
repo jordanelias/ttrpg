@@ -40,7 +40,7 @@ from engine.dice_engine import fmath
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
-from ..data.days import DRAFT, LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, TALK, WORK, WROTE, YES, day_after, first_free, span, take_days
+from ..data.days import DRAFT, LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, TALK, WORK, WROTE, YES, after_work_on, day_after, first_free, span, take_days
 from ..data.instruments import ALSO_KEY
 from ..data.verbs import CONDEMNED_KIND, CONDEMNS_KEY
 from ..data.requires import ISSUER_SEAT_KEY
@@ -2055,6 +2055,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     joins: dict = {}                     # whom he meets, or the one sitting -> the scene that has it
     replied: set = set()      # v19 PLEA: the petitions answered in writing in this stretch
     packed, answered = set(), set()      # the opportunities he has taken in this stretch, one each a season (`opportunity_key`), and whom he has answered on what (`first_reply`)
+    begun: set = set()                   # what the long work he chose is on (`after_work_on`)
     waiting: list = []                   # what waits for the end of the work that holds him: placed last, so the days he has beside it are not lost to it
     gone = None                          # the journey he sets out on, if he does
     spoken: dict = {}                    # whom of the town he would speak to -> how much of a meeting it fills
@@ -2103,7 +2104,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         keys = {chance, errand, ("town", town) if town else None, season} - {None}
         if keys & packed or allow.done(c.verb, payload, seat):
             continue
-        r = first_reply(allow.reach(c.verb, payload, seat), c.subject, answered)
+        r = after_work_on(first_reply(allow.reach(c.verb, payload, seat), c.subject, answered), c.subject, begun)
         if r.shut:          # v19 COURT: not to be done this stretch (`world_q.reach_query`)
             continue
         if r.leaves and any(x.verb == "motion" for sc in scenes for x in sc.acts):
@@ -2186,6 +2187,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         packed |= keys
         if r.form == REPLY:
             answered.add((r.other, c.subject))
+        if r.form == WORK:
+            begun.add(c.subject)
         if spend in left:
             left[spend] -= 1
         if r.calls:

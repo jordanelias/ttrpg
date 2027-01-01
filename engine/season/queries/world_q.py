@@ -37,7 +37,7 @@ from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of, deck
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.rosters import AMENDS_KEY, ARMY_UNPAID, BESIEGED_KINDS, BEYOND_BORDER, FOREIGN_CAST, HEAD_SEATS, JOURNEY_VERBS, PLANNABLE, SHOWN_KEY, WORKS_NEEDS, church_faction
 from ..data.rosters import PARISH, SHRINE_KIND, TITHE_PROP, TORN_PROP, church_creed, church_faction, old_faith   # v19 HOLY PLACES, PARISH
-from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WORK, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
+from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WORK, WROTE, Reach, after_work_on, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import CONDEMNED_KIND, CONDEMNS_KEY, LIE_VERBS, SITS, aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
 from ..data.content import sentence_kind      # v19 SENTENCE: the one reading of the offence list's sentences
@@ -6573,6 +6573,7 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
     mine = gathered(w, stands)
     towns: dict = {}
     days_ahead = days_named(w, p.id)
+    in_hand = [subject_of(u.act)] if (u := at_work(w, p)) is not None else ()
     courts_opened: dict = {}         # venue -> (whom a court there calls, whether it can sit this season)
     officers = officers_heard_of(w, p)
     # v19 MOTION: THE DAY THEY NAMED THEMSELVES AND HAVE NOT YET COUNTED. They set out on no road that cannot bring them back to it, or the day lapses for want of them.
@@ -6599,7 +6600,7 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
         return back is None or day_after(w.fixtures, opening(w), days + back) > when
 
     def reach(verb: str, payload: Any, via: Optional[str] = None) -> Reach:
-        r = by_row(verb, payload, via)
+        r = after_work_on(by_row(verb, payload, via), payload.get("subject") if isinstance(payload, dict) else None, in_hand)
         if named is not None and strands(verb, payload, r):
             return r._replace(shut=True)
         if days_ahead and r.form in (WORK, ROAD):      # the days they called others to: what would keep them from one is weighed against it (`choose.road_to_court`)
