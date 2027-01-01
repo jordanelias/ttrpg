@@ -4573,6 +4573,12 @@
         "shrine": "shrine",
         "post": "Parish Priest",
         "faction": "Church of Solmund",
+        "named_by": [
+          "off_cardinal_fortitude",
+          "off_cardinal_justice",
+          "off_cardinal_prudence",
+          "off_cardinal_temperance"
+        ],
         "questions": {
           "tithe": {
             "id": "church_tithe",
@@ -5352,7 +5358,8 @@
           "remit_acts": [
             "issue",
             "convene",
-            "determine"
+            "determine",
+            "confer"
           ],
           "modifier": "minor",
           "conferral": "appointed",
@@ -5377,7 +5384,8 @@
             "issue",
             "determine",
             "convene",
-            "dispatch"
+            "dispatch",
+            "confer"
           ],
           "modifier": "minor",
           "conferral": "appointed",
@@ -5397,7 +5405,8 @@
           "faction": null,
           "remit_acts": [
             "issue",
-            "determine"
+            "determine",
+            "confer"
           ],
           "modifier": "minor",
           "conferral": "appointed",
@@ -5417,7 +5426,8 @@
           "faction": null,
           "remit_acts": [
             "issue",
-            "determine"
+            "determine",
+            "confer"
           ],
           "modifier": "minor",
           "conferral": "appointed",
@@ -5688,7 +5698,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -5704,7 +5714,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -5720,7 +5730,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -5736,7 +5746,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -5752,7 +5762,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -5768,7 +5778,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -5784,7 +5794,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -5800,7 +5810,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -5816,7 +5826,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -5832,7 +5842,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -5848,7 +5858,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "raised_by": "NPC-050",
           "obligees": [],
@@ -5865,7 +5875,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -5881,7 +5891,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -5897,7 +5907,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -5913,7 +5923,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -5929,7 +5939,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -9884,14 +9894,15 @@
         "revocation_bases": {
           "source": "JORDAN, ED-IN-0256 ruling (3), 2026-09-18, VERBATIM: *\"rung above of same faction\"* -- WHO MAY STRIP A SEAT. Plan position `13d-i`; closes the `is_title` branch (`H-109`).",
           "open": false,
-          "note": "`rung_above_in_holdings` (JORDAN, 2026-10-12: *\"it's not ONLY based on hierarchy of rungs, but also where it is placed in holdings\"*): the seat's rung is one of the revoker's HOLDINGS and the revoker sits on the rung directly above; a seat whose rung nobody holds is stripped by nobody, its holder resigns. `rung_above_same_faction`, the one value ED-IN-0256 ruled: the holder of a seat on the rung DIRECTLY ABOVE the seat's own rung, in the SAME faction -- structural, NOT a rank comparison, and applied to every seat alike. `same_rung_same_faction` (B21b.25, IN-48's early dismissal of a regent, a seat conferred over a domain on the SAME rung as the title seat): the holder of ANY other seat on the revoked seat's own rung, of its faction, whose grant carries `revoke` -- the principal's seat is one such sibling, not the only one, and no seat is named by its conferrer (`Tenure.conferrer` is not a field). Only a seat that DECLARES it reaches it: the four cardinals and the senior inquisitor (v19 MOTION, A-35) do; no other shipped row does. A seat with NO declared basis (`None`) is revocable by nobody, which is what r2's `none` meant; it needs no member of its own. \u26a0 THIS ROSTER NAMES THE BASIS AND NOTHING ELSE -- the `fan_out_modes` split above. The rule is BEHAVIOUR and lives in `state/gate.py` (`REVOCATION_RULES`), which refuses at IMPORT if a member here has no rule there or the reverse, so the roster cannot grow a value the resolver silently treats as another. v11 CR-37 (B21c.05): `joint_concurrence` -- a seat stripped only when one body's carried motion and a second body's act agree. The revoking seat belongs to a body named in `concurring_bodies` (below; the gate's rule), AND (`state/gate.py::CONCURRED_BASES`) the revoking actor holds a live `resolution` naming the seat and its current holder, made by a determination through a seat other than the revoking one (`queries/world_q.py::confirming_resolutions`, asked by `_req_revoke` and again by `_eff_revoke`; the gate reads no Record, K-52). `off_king` declares it (the throne, CR-37); no other shipped row does. [ASSUMPTION; medium; Jordan to correct; revert: drop the member, its rule and `concurring_bodies`, `off_king` back to null.] B23.02 (A-58, C3-L7): `holder_of_rung` -- a seat anchored on the seized place itself (`world_q.seats_on`), stripped by whoever holds that place: the actor HOLDS the seat's own rung (`in_holdings`, the second conjunct of `rung_above_in_holdings` alone, since a seizer sits on no seat above a seized territory). It is the rule `_take_hold` closes the seats of a seized place by. The rule is `in_holdings` ALONE, so a `revoke` reaches such a seat too: any actor who holds its rung and sits in a seat whose grant carries `revoke` may strip it. No shipped row declares it (the three T1 council rows it was first given were returned to `rung_above_same_faction`). [ASSUMPTION; medium; Jordan to correct; revert: drop the member and its rule.] v19 PARLIAMENT (`ED-IN-0612`): `parliament` -- a post of the realm, emptied by Parliament's count alone (`loop/effects_governance.py::_eff_motion`) and stripped by no seat; the four posts `offices.yaml` marks declare it. [ASSUMPTION; Jordan to correct; revert: drop the member, the four rows back to `rung_above_same_faction`]",
+          "note": "`rung_above_in_holdings` (JORDAN, 2026-10-12: *\"it's not ONLY based on hierarchy of rungs, but also where it is placed in holdings\"*): the seat's rung is one of the revoker's HOLDINGS and the revoker sits on the rung directly above; a seat whose rung nobody holds is stripped by nobody, its holder resigns. `rung_above_same_faction`, the one value ED-IN-0256 ruled: the holder of a seat on the rung DIRECTLY ABOVE the seat's own rung, in the SAME faction -- structural, NOT a rank comparison, and applied to every seat alike. `same_rung_same_faction` (B21b.25, IN-48's early dismissal of a regent, a seat conferred over a domain on the SAME rung as the title seat): the holder of ANY other seat on the revoked seat's own rung, of its faction, whose grant carries `revoke` -- the principal's seat is one such sibling, not the only one, and no seat is named by its conferrer (`Tenure.conferrer` is not a field). Only a seat that DECLARES it reaches it: the four cardinals and the senior inquisitor (v19 MOTION, A-35) do; no other shipped row does. A seat with NO declared basis (`None`) is revocable by nobody, which is what r2's `none` meant; it needs no member of its own. \u26a0 THIS ROSTER NAMES THE BASIS AND NOTHING ELSE -- the `fan_out_modes` split above. The rule is BEHAVIOUR and lives in `state/gate.py` (`REVOCATION_RULES`), which refuses at IMPORT if a member here has no rule there or the reverse, so the roster cannot grow a value the resolver silently treats as another. v11 CR-37 (B21c.05): `joint_concurrence` -- a seat stripped only when one body's carried motion and a second body's act agree. The revoking seat belongs to a body named in `concurring_bodies` (below; the gate's rule), AND (`state/gate.py::CONCURRED_BASES`) the revoking actor holds a live `resolution` naming the seat and its current holder, made by a determination through a seat other than the revoking one (`queries/world_q.py::confirming_resolutions`, asked by `_req_revoke` and again by `_eff_revoke`; the gate reads no Record, K-52). `off_king` declares it (the throne, CR-37); no other shipped row does. [ASSUMPTION; medium; Jordan to correct; revert: drop the member, its rule and `concurring_bodies`, `off_king` back to null.] B23.02 (A-58, C3-L7): `holder_of_rung` -- a seat anchored on the seized place itself (`world_q.seats_on`), stripped by whoever holds that place: the actor HOLDS the seat's own rung (`in_holdings`, the second conjunct of `rung_above_in_holdings` alone, since a seizer sits on no seat above a seized territory). It is the rule `_take_hold` closes the seats of a seized place by. The rule is `in_holdings` ALONE, so a `revoke` reaches such a seat too: any actor who holds its rung and sits in a seat whose grant carries `revoke` may strip it. No shipped row declares it (the three T1 council rows it was first given were returned to `rung_above_same_faction`). [ASSUMPTION; medium; Jordan to correct; revert: drop the member and its rule.] v19 PARLIAMENT (`ED-IN-0612`): `parliament` -- a post of the realm, emptied by Parliament's count alone (`loop/effects_governance.py::_eff_motion`) and stripped by no seat; the four posts `offices.yaml` marks declare it. [ASSUMPTION; Jordan to correct; revert: drop the member, the four rows back to `rung_above_same_faction`] `head_of_the_house`: the holder of the head seat of the post's own house (`HEAD_SEAT`), wherever the post stands. The sixteen parish priests' posts declare it, so the Confessor may dismiss a priest whoever named them. [ASSUMPTION; Jordan to correct; revert: drop the member and its rule, the sixteen rows back to null]",
           "values": [
             "rung_above_same_faction",
             "rung_above_in_holdings",
             "same_rung_same_faction",
             "joint_concurrence",
             "holder_of_rung",
-            "parliament"
+            "parliament",
+            "head_of_the_house"
           ]
         },
         "concurring_bodies": {
@@ -19716,7 +19727,7 @@
         {
           "verb": "revoke",
           "weighs_gap": true,
-          "weighs_gap_note": "ED-FA-0141: to empty a post and know of nobody to put there weighs against it (`decision/choose.py::_somebody_for`, `Fixtures.gap_cost_steps`); a weight and never a bar, whoever holds the post.",
+          "weighs_gap_note": "ED-FA-0141: to empty a post and know of nobody to put there weighs against it (`decision/choose.py::_somebody_for`, `Fixtures.gap_cost_steps`); a weight and never a bar, whoever holds the post. And nobody does it for the pleasure of it: the doer's nature may speak against it and never for it.",
           "public": false,
           "stratum": "binding_decision",
           "eligibility": [

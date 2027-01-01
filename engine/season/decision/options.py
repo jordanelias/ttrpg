@@ -25,7 +25,7 @@ from ..data.content import asks, order_kinds
 from ..data.verbs import DOCKET_PETITION, NO_DEFIANCE, NOTHING_TO_GIVE, PLEADER_KEY
 from ..data.rosters import AMOUNT_SHARE_KEY, BESIEGE, MARCH_POSTURE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
-from ..data.rosters import PLOT_PREDICATE, ADMIT_ACT, HEAD_SEATS, faction_prop_id
+from ..data.rosters import PLOT_PREDICATE, seat_admits, seat_opens, HEAD_SEATS, faction_prop_id
 from ..data.rosters import PARISH, TITHE_PROP              # v19 PARISH: the tithe's question and whose head may ask it
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
 from ..data.rosters import NAMES_VOTE_KEY
@@ -126,10 +126,10 @@ def own_state_unmet(row: "VerbRow", reader: Any, binding: dict, own_only: bool) 
 
 
 # v16 S-R04.c2.02: THE BASES THE REVOKE FORMATION NARROWING READS PERSON-SIDE (`_opening_set`'s `remit:revoke` block), a mirror of `state/gate.py::REVOCATION_RULES`'
-# four, refused at import against `rosters.yaml: revocation_bases` as `state/gate.py` refuses its own table, so a fifth basis cannot be read here as some other one.
-_NARROWED_REVOCATION_BASES = frozenset({"joint_concurrence", "same_rung_same_faction", "rung_above_same_faction", "rung_above_in_holdings"})
+# five, refused at import against `rosters.yaml: revocation_bases` as `state/gate.py` refuses its own table, so a fifth basis cannot be read here as some other one.
+_NARROWED_REVOCATION_BASES = frozenset({"joint_concurrence", "same_rung_same_faction", "rung_above_same_faction", "rung_above_in_holdings", "head_of_the_house"})
 # B23.02: `holder_of_rung` (the actor holds the seat's own rung) reads holdings, which no person-side state shows, so this block narrows nothing for it (`_reaches` returns True for a basis outside the
-# narrowed four, the rule it states below); it is named here so the import check still refuses a basis nobody decided about.
+# narrowed five, the rule it states below); it is named here so the import check still refuses a basis nobody decided about.
 _UNNARROWED_REVOCATION_BASES = frozenset({"holder_of_rung", "parliament"})      # v19 PARLIAMENT: which posts Parliament alone empties is public law, and the fold refuses a `revoke` of one
 if set(REVOCATION_BASES) != _NARROWED_REVOCATION_BASES | _UNNARROWED_REVOCATION_BASES:
     raise Unspecified(f"`decision/options.py` narrows revoke formation by {sorted(_NARROWED_REVOCATION_BASES)} and leaves {sorted(_UNNARROWED_REVOCATION_BASES)} unnarrowed, `rosters.yaml: revocation_bases` holds {sorted(REVOCATION_BASES)}",
@@ -819,7 +819,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             # is the seat's own `revocation:`, `state/gate.py::may_revoke`) FORMS ONLY THROUGH A SEAT THE SUBJECT'S RULE REACHES, read off his own state and the static
             # rows (`SEAT_ROW_BY_ID`): the subject declares a basis, he does not hold it and has not heard it empty (`vacant_named`), and through `st` -- for the two
             # rung-above bases, `st` outranks it (`seat_rank`) with no seat of his own strictly between (`commanded_read`'s B43.04 reading) and, for the same-faction
-            # basis, shares its faction (`org_faction`); for `same_rung_same_faction`, another seat on its rung and faction; for `joint_concurrence`, a concurring body.
+            # basis, shares its faction (`org_faction`); for `same_rung_same_faction`, another seat on its rung and faction; for `joint_concurrence`, a concurring body;
+            # for `head_of_the_house`, the head seat of its faction.
             # The formation half of `REVOCATION_RULES`, never widening it: rank is not containment and holdings are not read, so the fold still refuses what this
             # over-includes. An unrostered (founded) subject is not narrowed. No World; it NARROWS and widens nothing.
             if "remit:revoke" in row.eligibility:
@@ -832,6 +833,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         return True
                     if basis == "joint_concurrence":
                         return s_row.get("body") in CONCURRING_BODIES
+                    if basis == "head_of_the_house":
+                        return st == HEAD_SEAT.get(org_faction("seat", subject))
                     if basis == "same_rung_same_faction":
                         return st != subject and s_row.get("rung") == o_row.get("rung") and org_faction("seat", st) == org_faction("seat", subject)
                     hi = seat_rank(st)
@@ -1726,11 +1729,12 @@ def _admitted_through(p: Person, row: "VerbRow", trace: bool) -> tuple:
             if need_treasury is None:
                 need_treasury = (row.requires_typed is not None
                                  and "from" in row.requires_typed.operands())
-            seats = _granting_holds(p, arg, need_treasury) if arg and not placeholder else ()
+            granting = lambda act: tuple(s for s in _granting_holds(p, act, need_treasury) if seat_opens(s, act, row.verb))
+            seats = granting(arg) if arg and not placeholder else ()
             if seats:
                 # a row naming two remit acts is admitted through every seat that grants either, not only the first act's (v19 SIEGES: `seize_place`)
                 seats = tuple(dict.fromkeys(seats + tuple(x for other in row.eligibility if other.partition(":")[0].strip() == "remit"
-                                                          for x in _granting_holds(p, other.partition(":")[2].strip(), need_treasury))))
+                                                          for x in granting(other.partition(":")[2].strip()))))
                 return (True, seats)
             if not trace:
                 continue
@@ -2725,7 +2729,7 @@ def _admitters(p: Person, prop: str) -> tuple:
     if p.is_cohort:
         return ()
     head = HEAD_SEAT.get(name)
-    seats = tuple(s for s in SEATS_OF_FACTION.get(name, ()) if s == head or ADMIT_ACT in (SEAT_ROW_BY_ID[s].get("remit_acts") or ()))
+    seats = tuple(s for s in SEATS_OF_FACTION.get(name, ()) if s == head or seat_admits(s))
     named = SeatHolders(p.ledger)
     if seats:
         # who they believe holds it; where they have no such belief, who their claims name

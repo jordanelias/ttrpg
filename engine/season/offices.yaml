@@ -135,6 +135,8 @@ parish:
   shrine:     shrine
   post:       "Parish Priest"
   faction:    "Church of Solmund"
+  # who may name a priest beside the Church's head, who alone may take the post away again; `confer` on these seats' rows is for this and nothing else (`state/gate.py::may_fill`)
+  named_by:   [off_cardinal_fortitude, off_cardinal_justice, off_cardinal_prudence, off_cardinal_temperance]
   # v19 PARISH: THE TWO QUESTIONS THE CHURCH SPEAKS ON BESIDE ITS CREED, made at the world's making as Propositions the head seat's rung is the subject of. `tithe` is what a tithe
   # agreement gives one's word to (`instruments.yaml: tithe`; a creed would make giving it a joining); `torn` is what a priest says where torn ground borders his territory.
   questions:
@@ -636,7 +638,7 @@ seats:
     rung:       {territory: "T9"}
     body:       "Cardinal of Fortitude"
     faction:    null
-    remit_acts: [issue, convene, determine]   # SEA-2 (v17 I05b): `determine` so this seat is an elector of its faction's elected head [ASSUMPTION; Jordan to correct]
+    remit_acts: [issue, convene, determine, confer]   # SEA-2 (v17 I05b): `determine` so this seat is an elector of its faction's elected head [ASSUMPTION; Jordan to correct]
     modifier:   minor   # SEA-2: a bench seat, as `off_senior_jarl_west`
     conferral:  appointed
     revocation: same_rung_same_faction   # v19 MOTION, A-35: the Church's head, on the same ground, may strip an officer
@@ -651,7 +653,7 @@ seats:
     scope:      {realm: true}   # B24a.04 (CR-60) [ASSUMPTION; medium; Jordan to correct; revert: no `scope:` key -- P4 Q1]: the church judges realm-wide (R-36's heresy case), acting (`rung`) only at T9
     body:       "Cardinal of Justice"
     faction:    null
-    remit_acts: [issue, determine, convene, dispatch]
+    remit_acts: [issue, determine, convene, dispatch, confer]
     modifier:   minor   # B05.23, T13 edit 5: a bench seat (`off_king`'s note)
     conferral:  appointed
     revocation: same_rung_same_faction   # v19 MOTION, A-35: the Church's head, on the same ground, may strip an officer
@@ -665,7 +667,7 @@ seats:
     rung:       {territory: "T9"}
     body:       "Cardinal of Prudence"
     faction:    null
-    remit_acts: [issue, determine]   # SEA-2 (v17 I05b): `determine` so this seat is an elector of its faction's elected head [ASSUMPTION; Jordan to correct]
+    remit_acts: [issue, determine, confer]   # SEA-2 (v17 I05b): `determine` so this seat is an elector of its faction's elected head [ASSUMPTION; Jordan to correct]
     modifier:   minor   # SEA-2: a bench seat, as `off_senior_jarl_west`
     conferral:  appointed
     revocation: same_rung_same_faction   # v19 MOTION, A-35: the Church's head, on the same ground, may strip an officer
@@ -679,7 +681,7 @@ seats:
     rung:       {territory: "T9"}
     body:       "Cardinal of Temperance"
     faction:    null
-    remit_acts: [issue, determine]   # SEA-2 (v17 I05b): `determine` so this seat is an elector of its faction's elected head [ASSUMPTION; Jordan to correct]
+    remit_acts: [issue, determine, confer]   # SEA-2 (v17 I05b): `determine` so this seat is an elector of its faction's elected head [ASSUMPTION; Jordan to correct]
     modifier:   minor   # SEA-2: a bench seat, as `off_senior_jarl_west`
     conferral:  appointed
     revocation: same_rung_same_faction   # v19 MOTION, A-35: the Church's head, on the same ground, may strip an officer
@@ -893,25 +895,25 @@ seats:
     note:       "[NEW]. r2 03 §A.15 flags this as the weakest row: canon gives the movement no organ and no territory, so `body: null` is honest and the rung (T15 Askeheim, the one realm territory no faction holds) is authored. `revocation: null` follows from canon's own \"informal\"."
 
 # v19 PARISH: ONE PRIEST'S POST PER OLD MAP AREA WITH A CHURCH, ON ITS CHIEF TOWN'S LAND, built EMPTY: none appears unraised, save where a row's
-# `raised_by:` names who had somebody of the place put in it before the game began (`boot/realm.py::seat_the_raised`; ED-SE-0119). The Church's head alone fills it (`state/gate.py::may_fill`) with somebody who lives in that
-# area (`loop/predicates.py::_req_confer`). No remit: a priest speaks and tends, which are anybody's own acts that the post opens to them (`world_q.flock`). No `revocation:` -- the head's
-# power to strip a priest is not yet written. [ASSUMPTION; Jordan to correct: the post's name, that it grants nothing and that a priest is a local]
-  - {id: off_priest_terr_T1, post: "Parish Priest", rung: {territory: "T1"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
-  - {id: off_priest_terr_T2, post: "Parish Priest", rung: {territory: "T2"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
-  - {id: off_priest_terr_T3, post: "Parish Priest", rung: {territory: "T3"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
-  - {id: off_priest_terr_T4, post: "Parish Priest", rung: {territory: "T4"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
-  - {id: off_priest_terr_T5, post: "Parish Priest", rung: {territory: "T5"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
-  - {id: off_priest_terr_T6, post: "Parish Priest", rung: {territory: "T6"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
-  - {id: off_priest_terr_T7, post: "Parish Priest", rung: {territory: "T7"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
-  - {id: off_priest_terr_T8, post: "Parish Priest", rung: {territory: "T8"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
-  - {id: off_priest_terr_T9, post: "Parish Priest", rung: {territory: "T9"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
-  - {id: off_priest_terr_T10, post: "Parish Priest", rung: {territory: "T10"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
-  - {id: off_priest_terr_T11, post: "Parish Priest", rung: {territory: "T11"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, raised_by: "NPC-050", obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH. ED-SE-0119: the Duchess had the Church installed here."}
-  - {id: off_priest_terr_T12, post: "Parish Priest", rung: {territory: "T12"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
-  - {id: off_priest_terr_T13, post: "Parish Priest", rung: {territory: "T13"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
-  - {id: off_priest_terr_T14, post: "Parish Priest", rung: {territory: "T14"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
-  - {id: off_priest_terr_T16, post: "Parish Priest", rung: {territory: "T16"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
-  - {id: off_priest_terr_T17, post: "Parish Priest", rung: {territory: "T17"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+# `raised_by:` names who had somebody of the place put in it before the game began (`boot/realm.py::seat_the_raised`; ED-SE-0119). The Church's head or a cardinal fills it (`parish.named_by`, `state/gate.py::may_fill`) with somebody who lives in that
+# area (`loop/predicates.py::_req_confer`). No remit: a priest speaks and tends, which are anybody's own acts that the post opens to them (`world_q.flock`). The
+# Church's head alone takes the post away again (`revocation: head_of_the_house`). [ASSUMPTION; Jordan to correct: the post's name, that it grants nothing and that a priest is a local]
+  - {id: off_priest_terr_T1, post: "Parish Priest", rung: {territory: "T1"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: head_of_the_house, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T2, post: "Parish Priest", rung: {territory: "T2"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: head_of_the_house, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T3, post: "Parish Priest", rung: {territory: "T3"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: head_of_the_house, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T4, post: "Parish Priest", rung: {territory: "T4"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: head_of_the_house, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T5, post: "Parish Priest", rung: {territory: "T5"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: head_of_the_house, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T6, post: "Parish Priest", rung: {territory: "T6"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: head_of_the_house, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T7, post: "Parish Priest", rung: {territory: "T7"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: head_of_the_house, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T8, post: "Parish Priest", rung: {territory: "T8"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: head_of_the_house, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T9, post: "Parish Priest", rung: {territory: "T9"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: head_of_the_house, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T10, post: "Parish Priest", rung: {territory: "T10"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: head_of_the_house, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T11, post: "Parish Priest", rung: {territory: "T11"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: head_of_the_house, holder: null, raised_by: "NPC-050", obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH. ED-SE-0119: the Duchess had the Church installed here."}
+  - {id: off_priest_terr_T12, post: "Parish Priest", rung: {territory: "T12"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: head_of_the_house, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T13, post: "Parish Priest", rung: {territory: "T13"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: head_of_the_house, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T14, post: "Parish Priest", rung: {territory: "T14"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: head_of_the_house, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T16, post: "Parish Priest", rung: {territory: "T16"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: head_of_the_house, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T17, post: "Parish Priest", rung: {territory: "T17"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: head_of_the_house, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
   - id:         off_warden_chief
     post:       "Warden-Chief"
     rung:       {territory: "T15"}

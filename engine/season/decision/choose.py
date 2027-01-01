@@ -934,6 +934,8 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
         if against := 0.0 if joins else memo["cause", c.subject]:      # and nobody puts their name to the other side's cause as readily as to their own
             g, share = stance_scalers(fx)
             stance -= (1.0 + g) * share * VALENCE_STEP * against
+    if row is not None and row.weighs_gap:      # nobody empties a post for the pleasure of it: one's nature may hold one back, and only a reason against the holder, or a prompt, moves one to it
+        pursuit = min(0.0, pursuit)
     if row is not None and row.weighs_gap and not _somebody_for(p, c.subject, memo):      # ED-FA-0141: a post they would empty and have nobody for
         g, share = stance_scalers(fx)
         stance -= (1.0 + g) * share * VALENCE_STEP * fx.get("gap_cost_steps")

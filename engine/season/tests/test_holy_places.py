@@ -13,12 +13,15 @@ from ..boot.realm import build_realm
 from ..data.geography import area_of
 from ..data.matrix import WriteClass
 from ..data.rosters import TITHE_PROP, TORN_PROP, church_creed, church_faction, old_faith
-from ..decision.options import opening_set
+from ..data.verbs import VERB_TABLE
+from ..decision.options import _admitted_through, opening_set
 from ..decision.questions import assemble
 from ..loop import money as M
+from ..loop.resolve import _eligible
 from ..loop.driver import SeasonDriver, mint_token
 from ..state.world import Step
 from ..queries import world_q as q
+from ..queries.person_q import commanded_read
 from ..state.carriers import Act, Claim
 
 _HEAD = "off_confessor"
@@ -164,14 +167,47 @@ def test_two_sermons_won_the_same_day_move_one_crowd_of_a_town():
     assert sorted(c.conviction[faith] for c in crowds) == [1, 2]
 
 
-def test_only_the_churchs_head_fills_a_priests_post():
+def test_the_churchs_head_and_the_cardinals_fill_a_priests_post_and_no_lord_does():
     w = build_realm(0)
-    head = _holder(w, _HEAD)
-    king = _holder(w, "off_king")
+    head, king = _holder(w, _HEAD), _holder(w, "off_king")
     posts = {o for o in w.offices if o.startswith("off_priest_")}
-    assert posts - {RAISED} <= set(q.vacancies(w, w.persons[head])) and not posts & set(q.vacancies(w, w.persons[king]))
-    from ..state.gate import may_fill
-    assert not any(may_fill(w, king, "off_king", w.offices[p]) for p in posts) and all(may_fill(w, head, _HEAD, w.offices[p]) for p in posts)
+    from ..state.gate import may_admit, may_fill
+    assert not posts & set(q.vacancies(w, w.persons[king])) and not any(may_fill(w, king, "off_king", w.offices[p]) for p in posts)
+    cardinals = {o: _holder(w, o) for o in w.offices if o.startswith("off_cardinal_")}
+    assert len(cardinals) == 4
+    for seat, who in {_HEAD: head, **cardinals}.items():
+        assert posts - {RAISED} <= set(q.vacancies(w, w.persons[who])) and all(may_fill(w, who, seat, w.offices[p]) for p in posts), who
+    church = church_faction()
+    assert not any(q.of_the_parish(w, who, w.offices[p]) for who in (head, *cardinals.values()) for p in posts), "one who names priests was made one"
+    for seat, who in cardinals.items():      # and that is all it opens to a cardinal: no other post, and nobody taken into the Church
+        assert [o for o in w.offices if may_fill(w, who, seat, w.offices[o])] == sorted(posts, key=list(w.offices).index), who
+        assert not may_admit(w, who, church), who
+        p = w.persons[who]
+        assert seat in _admitted_through(p, VERB_TABLE["confer"], False)[1] and not any(_eligible(None, w, Act("x", who, v, payload={}, via=seat), VERB_TABLE[v]) for v in ("retain", "establish")), who
+        assert not any(_admitted_through(p, VERB_TABLE[v], False)[0] for v in ("retain", "establish")), who
+    assert may_admit(w, head, church)
+
+
+def test_the_churchs_head_alone_dismisses_a_priest_whoever_named_them():
+    w, d = _world()
+    from ..state.gate import may_dismiss
+    head, cardinal, post = _holder(w, _HEAD), _holder(w, "off_cardinal_justice"), next(o for o in sorted(w.offices) if o.startswith("off_priest_") and o != RAISED)
+    for n in range(2):      # sent for, and then named
+        _fold(w, d, Act(f"n{n}", cardinal, "confer", payload={"subject": post, "to": f"p_of_{post}"}, via="off_cardinal_justice"))
+        d.census(mint_token(w, WriteClass.MATTER)) if n == 0 else None
+    assert _holder(w, post) == f"p_of_{post}"
+    assert [o for o in w.offices for t in w.seat_holds(cardinal) if may_dismiss(w, cardinal, t.object, w.offices[o])] == []
+    priest, p = f"p_of_{post}", w.persons[head]
+    assert priest not in commanded_read(p, _HEAD)
+    p.ledger.append(Claim("c_named", head, post, "held_by", priest, 0, "told_by", 75, "own"))      # word that a cardinal named them
+    assert priest in commanded_read(p, _HEAD) and priest not in commanded_read(w.persons[cardinal], "off_cardinal_justice"), "the head may order whom they may dismiss, once they hear who it is"
+    assert may_dismiss(w, head, _HEAD, w.offices[post]) and not may_dismiss(w, _holder(w, "off_king"), "off_king", w.offices[post])
+    other = next(x for x in sorted(w.persons) if x != w.persons[head].id and q.of_the_parish(w, x, w.offices[post]) and x != f"p_of_{post}" and not w.persons[x].is_cohort)
+    assert "tenure.opened" not in [e.kind for e in _fold(w, d, Act("over", head, "confer", payload={"subject": post, "to": other}, via=_HEAD))], "a priest is dismissed and not merely replaced"
+    for n in range(20):
+        if any(e.kind == "tenure.revoked" for e in _fold(w, d, Act(f"r{n}", head, "revoke", payload={"subject": post}, via=_HEAD))):
+            break
+    assert not any(t.live and t.object == post and t.kind == "hold" for t in w.tenures)
 
 
 def test_a_town_of_one_crowd_and_a_layman_move_no_faith():
