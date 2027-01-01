@@ -778,6 +778,7 @@ class Pages:
         self.every_talk = False                        # whether the player speaks in every talk of theirs, or only in those that matter to them (`talk`)
         self.picked: dict = {}                         # person -> the `plan_key`s they chose by number, and did not leave to themselves
         self.spoke = False                             # whether the player was asked to speak in the act being folded (`ended`)
+        self.own: set = set()                          # the lines of news that say what came of their own doing
         self.told_of: set = set()                      # the sentences that said how a talk went, as it ended: no news at the next stop
         self.left = False                              # whether the player has left the rest of this talk to them (`played_host`)
         self.now: Optional[tuple] = None               # the talk being had: `(who of theirs speaks, the other, the matter, the rite, why it was put to the player, whose mind is to be moved, whether it is argued)`
@@ -844,6 +845,8 @@ class Pages:
             text = as_they(text, self.words.name(p.id))
             if vague:
                 self.vague.add(_sentence(text))
+            if r.own:
+                self.own.add(_sentence(text))
             rank = (not r.own, -self.t.weights.get(c.predicate, 0), -c.when, -c.lap)
             out[text] = min(rank, out.get(text, rank))
         fates_ = [] if everything else [self.t.page["lapsed" if f["fate"] == GONE and "claim" not in f["why"] else f["fate"]].format(what=what) for f in self.books.get(p.id, Kept()).ended if f["fate"] in (REFUSED, GONE)
@@ -867,7 +870,7 @@ class Pages:
     def shown_news(self, room: int = MATTERS_SHOWN) -> list:
         """The page's few: two lines at most of what came of their own doing, and the rest what they have heard."""
         fresh = [x for x in self.fresh if x not in self.vague and x not in self.told_of]
-        mine = sorted((x for x in fresh if x.startswith("They ") or " told them that " in x), key=lambda x: x.startswith("They "))      # the last answer of a day's asking comes to no other page
+        mine = sorted((x for x in fresh if x.startswith("They ") or x in self.own or " told them" in x), key=lambda x: " told them" not in x)      # the last answer of a day's asking comes to no other page
         return (mine[:2] + [x for x in fresh if x not in mine])[:room]
 
     # -- what is asked of them ------------------------------------------------------------------
@@ -1017,7 +1020,7 @@ class Pages:
 
     def _about(self, c: Any) -> str:
         """What a question is about: another's own doings, or whoever or whatever it names."""
-        return self.words.name(c.on) + ("'s own doings" if c.on == c.who else "")
+        return "them" if c.on == self.pid else self.words.name(c.on) + ("'s own doings" if c.on == c.who else "")
 
     def answered(self, p: Any, asked: Any, heard: Any, options: Sequence, everything: bool = False) -> list:
         """What came of the question they put, as they heard it, and what they may ask next. That an answer was false, or left something out, is nothing they could know, and nothing here says so."""
@@ -1126,6 +1129,7 @@ class Pages:
         own = len(taken) > 1 and list(taken) == list(take_ranked(self.sheet))
         self.meant.setdefault(self.pid, {}).update(zip(keys, phrases))
         self.told.setdefault(self.pid, set()).update(c.id for c in self.person.ledger)
+        self.told_of.clear()
         self.books[self.pid] = replace(self.kept, picks=tuple(dict.fromkeys(keys)), gone=(), ended=(), watch=tuple(dict.fromkeys((*keys, *(k for k in self.kept.watch if k not in self.kept.picks)))))
         self.picked[self.pid] = (self.picked.get(self.pid, set()) & set(self.kept.watch)) | (set() if own else set(keys))      # a meeting put off is still one they chose
         few = list(dict.fromkeys(phrases))
@@ -1216,7 +1220,7 @@ class Pages:
         return [*lines, "They may:", *(f"   [{i}] {said(v.options[i])}" for i in first[:-1]), f"   [{first[-1]}] {said(v.options[first[-1]])}" + (f"  ({left} more under more)" if left > 0 else "")]
 
     def ended(self, act: Any, events: Sequence) -> list:
-        """How a talk the player was asked to speak in went, as it ends: what came of it, and the argument that moved the others most, with whose it was; `[]` for any other act. Told of what was said aloud."""
+        """How a talk the player was asked to speak in went, as it ends: what came of it, and the argument that moved whoever heard it most, with whose it was (how far it moved its own speaker is theirs alone to know); `[]` for any other act. Told of what was said aloud."""
         spoke, self.spoke = self.spoke, False
         e = next((x for x in events if world_q.ending_beats(x)), None)
         if not spoke or e is None or self.seat not in self.w.persons:
@@ -1224,7 +1228,7 @@ class Pages:
         words, t, me = self.words_for(self.w.persons[self.seat]), self.t.sitting, self.seat
         out = [_sentence(as_they(words.act(act, e.kind), words.name(me)))]
         self.told_of.update(out)
-        beats = [(sum(d for _who, d in b.moved), b) for b in world_q.ending_beats(e) if b.ground]
+        beats = [(sum(d for who, d in b.moved if who not in (b.mover, b.voice)), b) for b in world_q.ending_beats(e) if b.ground]
         far, b = max(beats, key=lambda x: abs(x[0]), default=(0, None))
         if far:
             key = f"ground.{b.ground}"

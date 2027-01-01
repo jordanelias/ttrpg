@@ -215,6 +215,7 @@ VAGUE = re.compile(r"\b(?:some(?:body|thing)|someone(?! was dismissed)|another|a
 
 
 def sentence(text: str) -> str:
+    text = text.replace(" at the country about ", " in the country about ")
     return text[:1].upper() + text[1:] + "."
 
 
