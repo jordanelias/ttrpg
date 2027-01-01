@@ -33,7 +33,7 @@ from ..data.verbs import LARDER_REMIT_ACTS
 from ..gaps import Unspecified
 from ..queries import world_q
 from ..queries.person_q import LedgerReader
-from ..state.containment import ancestry, descendants, edges_all, edges_to
+from ..state.containment import ancestry, descendants, edges_all, edges_to, file_edges
 from ..seam.wrappers.combat import party_end
 from .effects_combat import body_observed
 from ..state.carriers import Event, Record, Tenure, is_clock_stage, subject_of
@@ -1532,6 +1532,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # v9 IN-35: the lattice coupling, read off every Site's opening condition BEFORE the parallel map
     # writes one (`_lattice_strain`). `{}` at weight 0.
     pull = _lattice_strain(w, scale)
+    file_edges(w)
     w._in_parallel_map = True
     floors_all = w.fixtures.get("band_floors")
     # B12a.64: `{}` at weight 0 (no Site read, no row read, no draw taken); else the strained Sites and what bears on each, read BEFORE any wear is written.

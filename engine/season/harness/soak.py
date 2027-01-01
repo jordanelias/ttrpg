@@ -360,6 +360,7 @@ def _run_world(args: argparse.Namespace, head: str, world_dir: Path, argv: list)
             wall_s = time.time() - t0
             new_ev = list(w.log[n_log0:])
             new_acts = d.resolved[n_res0:]
+            season_hash = w.content_hash()
             for e in new_ev:
                 kind_of[e.id] = e.kind
 
@@ -386,7 +387,7 @@ def _run_world(args: argparse.Namespace, head: str, world_dir: Path, argv: list)
                 "tick_before": tick_before, "tick_after": w.tick, "wall_s": wall_s,
                 "acts": season_out["acts"], "events": season_out["events"],
                 "rounds": season_out["rounds"], "deposits": season_out["deposits"],
-                "hash": season_out["hash"],
+                "hash": season_hash,
                 "log_len": len(w.log), "acts_store_len": len(w.acts),
                 "resolved_len": len(d.resolved),
                 "persons_alive": len(w.persons), "persons_removed": persons_removed,
@@ -405,7 +406,7 @@ def _run_world(args: argparse.Namespace, head: str, world_dir: Path, argv: list)
             # (batch, season) because `season` alone repeats across batches (0..seasons_per_batch-1
             # each time) -- a `season_hashes` entry keyed on `season` alone would collide across
             # batches for batch >= 1. Found by the WD-REBASE^ soak critic pass, 2026-09-30.
-            season_hashes.append({"batch": b, "season": s, "hash": season_out["hash"]})
+            season_hashes.append({"batch": b, "season": s, "hash": season_hash})
 
             # `C.4`: clear AFTER this season's records are built, never before, and never a
             # reassignment -- `.clear()` only, so no caller holding a reference to `TRACE.rows`

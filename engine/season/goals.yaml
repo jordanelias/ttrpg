@@ -604,8 +604,8 @@ goals:
 # [ASSUMPTION; status: seed; Jordan to correct -- EVERY value below. THE GRAMMAR CANNOT ASK THE CASE'S THREE
 # CLAIMS: a stage is read with `subject` bound to the goal's referent (the king, `world_q.current_stage`) and
 # `actor` to the holder, so the heir and a territory have no operand; and a seizure or a lost territory reaches
-# a ledger as an event-kind claim (`tenure.closed` ...), which is no requirement stem. They collapse here to the
-# one claim kind the grammar can ask that bears on the throne: a matter docketed naming the king. The row binds
+# a ledger as an event-kind claim (`tenure.closed` ...), which says nobody it was done to. They collapse here to the
+# one thing heard that bears on the throne itself: a motion moved against the king (ED-IN-0638). The row binds
 # every Loewenritter committed to the goal, not Ehrenwall alone (the goal is the faction's). Revert: delete the
 # row; the realm hash returns to B10.72's.]
 goal_stages:
@@ -613,10 +613,12 @@ goal_stages:
     for: [goal_lowenritter_throne_security]
     opens: mandatory
     stages:
-      # The default lean (the goal's own pursuits); passed when her ledger holds a docketed matter naming the king.
+      # The default lean (the goal's own pursuits); passed when she hears that a motion has been moved against the king. It asked for a case
+      # naming him until no court could hear one against a king who holds the throne (#805); Parliament calls him to account (ED-FA-0119).
+      # A member's own motion does not wake them. They stay awake while they remember it, whether it carried or failed, and the step is asked afresh of whoever holds the seat next.
       - id: watch
         term: short
-        predicate: {form: existence, of: subject, kind: DocketItem}
+        predicate: {form: existence, of: subject, kind: date.scheduled}
         pursuits: {honour: 0.5, stability: 0.5}
       # The last stage (`opens: mandatory`): the lean shifts toward honour, the pursuit on the hierarchical axis that
       # `issue` and `petition` align with. Passed (the want believed met) when her ledger holds the king in her keeping
