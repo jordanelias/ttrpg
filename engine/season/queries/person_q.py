@@ -149,13 +149,27 @@ def tied_to(p: Person) -> set:
             | {c.subject for c in p.ledger if c.predicate.startswith(BOND_STEM)})
 
 
+def answers_had(p: Person) -> dict:
+    """`{person: how often they obeyed `p`, less how often they refused}`, of the orders `p` gave, as `p` remembers: the paper in `p`'s own memory says who was charged, and the newest word of it how they answered."""
+    charged = {c.subject: addressees_of(said) for c in p.ledger if (said := content_said(c)) and said.get("by") == p.id}
+    last: dict = {}
+    for c in p.ledger:
+        if c.subject in charged and c.predicate in (COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD) and (c.subject not in last or (c.when, c.lap) >= (last[c.subject].when, last[c.subject].lap)):
+            last[c.subject] = c
+    out: dict = {}
+    for rid, c in last.items():
+        for who in charged[rid]:
+            out[who] = out.get(who, 0) + (1 if c.predicate == COMPLIANCE_GIVEN else -1)
+    return out
+
+
 def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
     """`evict_over_cap`'s rank over `p`'s ledger: 0 for an earlier season's claim that touches nobody he is tied to; 1 for one that does, and
     for this season's (news is not dropped the day it arrives, or nobody could pass it on); 2 for what a paper or a case rests on (`cited`:
     claim ids, and `(subject, predicate, str(value))` of a case's charge and filings), with its sighting and hand, and for the newest marked
     sighting of each person, which `heritage_regard` reads. v19 WAR AND PEACE: 2 also for word of a war, until its peace is
     known (`over`: the wars the holder has heard are over), and for the newest word of who leads each power (what `thought_to_hold` reads of a `HEAD_SEATS` seat): a head who forgot either
-    could not offer terms. And 2 for the newest word of each post, of the house each person joined or left, and of each oath seen sworn: a lord does not forget his own officers, nor that a post stands empty. And 2, for a year, for an order to go and see that they gave and the word its bearer sent back. A leader or a war that is past is forgotten like anything else. [ASSUMPTION; Jordan to correct: these ranks.]"""
+    could not offer terms. And 2 for the newest word of each post, of the house each person joined or left, and of each oath seen sworn: a lord does not forget his own officers, nor that a post stands empty. And 2, for a year, for an order they gave, whether it was obeyed or refused, and the word one sent to see sent back. A leader or a war that is past is forgotten like anything else. [ASSUMPTION; Jordan to correct: these ranks.]"""
     tied = tied_to(p)
 
     def is_cited(c) -> bool:
@@ -186,12 +200,14 @@ def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
         if held_ is not None and any((c.when, c.lap) > (held_.when, held_.lap) for c in later):
             del posts[seat, "hold"]
     served = {id(c) for c in posts.values()}
-    sent = {}                             # GO AND SEE: `{(whom one of theirs was sent to ask after, who was sent): the paper}`, for a year
+    given, sent = {}, {}                  # for a year: the orders they gave, each by its paper; and of those GO AND SEE, `{(whom one of theirs was sent to ask after, who was sent): the paper}`
     for c in p.ledger:
         said = content_said(c) if tick - c.when < len(SEASONS_OF_YEAR) else None
-        if said and said.get("by") == p.id and said.get("about") is not None:
-            sent.update({(said["about"], who): c for who in addressees_of(said)})
-    served |= {id(c) for c in sent.values()} | {id(c) for c in p.ledger if c.chain and (c.subject, c.chain[-1]) in sent and c.when >= sent[c.subject, c.chain[-1]].when}
+        if said and said.get("by") == p.id:
+            given[c.subject] = c
+            sent.update({(said["about"], who): c for who in addressees_of(said)} if said.get("about") is not None else {})
+    served |= {id(c) for c in given.values()} | {id(c) for c in p.ledger if c.subject in given and c.predicate in (COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD)
+                                                 or c.chain and (c.subject, c.chain[-1]) in sent and c.when >= sent[c.subject, c.chain[-1]].when}
 
     def rank(c) -> int:
         if id(c) in served:

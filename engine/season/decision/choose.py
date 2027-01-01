@@ -62,7 +62,7 @@ from ..queries.person_q import (faith_in, crisis_weights, wrong_size, word_again
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
-    SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, opening_kinds, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, giver_named, giver_seen,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
+    SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, opening_kinds, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, answers_had, giver_named, giver_seen,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     DEED_TOUCHES, DONE_FOR_SELF, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
     content_said, offer_weighed, promise_cost, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, REFUSING_ANSWERS, WRIT_ANSWERED_KINDS,       # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
@@ -853,6 +853,39 @@ def choice_lean(key: str, value, axis: str) -> float:
     return deed_align(value, axis) if key == SAID_KEY else align_choice(key, value, axis)
 
 
+_CHARGED = ("charged",)     # `memo`'s: what each officer is worth beside the best who could be charged with the same (`whom_to_charge`)
+
+
+def _charge_of(c: Candidate) -> tuple:
+    """`(whom `c` charges, with what)`: a warrant its officer, with the taking of somebody; an order the one sent, with the deed, the place and whom it is about. `(None, None)` for any other act."""
+    ops = c.operands or {}
+    if c.verb == "warrant":
+        return ops.get("to"), ("warrant", c.subject)
+    return (c.subject, (ops.get("deed"), ops.get("dest"), ops.get("about"), ops.get("plea"))) if c.verb == "dispatch" else (None, None)
+
+
+def whom_to_charge(p: Person, cands: list, fx: "Fixtures") -> dict:
+    """WHOM A LORD CHARGES: `{(officer, task): worth, 0 or less}`: how far `p` trusts them to do it, less how far `p` trusts the best of those who could be charged with the same.
+    So another is preferred to one who has refused, and where there is no other nothing is taken off: nobody is barred. Trust is what `p` remembers of their answers, a step for each time they obeyed or
+    refused (`person_q.answers_had`), and, of a warrant's officer, whom no other term reads, what `p` feels about them; an order is already weighed by that. His own ledger only. [ASSUMPTION; Jordan to correct: a step an answer]"""
+    charges = {(man, task) for man, task in map(_charge_of, cands) if man is not None}
+    if len({man for man, _task in charges}) < 2:
+        return {}
+    gain, share = stance_scalers(fx)
+    had = answers_had(p)
+    felt = {man: feeling_toward(p, man, fx) for man, task in charges if task[0] == "warrant"}
+    worth = {(man, task): (1.0 + gain) * share * VALENCE_STEP * had.get(man, 0) + (felt[man] if task[0] == "warrant" else 0.0) for man, task in charges}
+    best: dict = {}
+    for (_man, task), value in worth.items():
+        best[task] = max(value, best.get(task, value))
+    return {(man, task): value - best[task] for (man, task), value in worth.items()}
+
+
+def charge_term(c: Candidate, memo: dict) -> float:
+    """What `whom_to_charge` takes off `c`, looked up by whom it charges with what, so a copy of `c` at some effort reads the same."""
+    return memo[_CHARGED].get(_charge_of(c), 0.0) if memo.get(_CHARGED) else 0.0
+
+
 def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable] = None,
                 q: Optional[Question] = None) -> tuple:
     """§F2's score, term by term: `(pursuit, stance, fit, aim, duty, occasion)`, and `score(c)` is `score_total` of them (IN-62; the sum; `aim` is `0.0` off a need question the person holds a live commit on and at `aim_gain` 0, `fit` is non-zero on a seating row at `confer_fit_weight`, `occasion` on an occasion-bearing row at `occasion_steps`). `aim` is appended after `fit`, not set before it:
@@ -909,7 +942,7 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
     # by that lean (what the obstacle of the old draw read). Positive leans add nothing.
     if c.verb == "comply" and (made := first_deed_on(p.ledger, c.subject)) is not None:
         pursuit += min(0.0, _lean(axis_w, made))
-    stance = stance_term(p, c, fx, memo) + leaving_term(p, c, fx, memo) + peace_term(c, fx, q)      # v19 JOINING: what they would give up is how they feel about going
+    stance = stance_term(p, c, fx, memo) + leaving_term(p, c, fx, memo) + peace_term(c, fx, q) + charge_term(c, memo)      # v19 JOINING: what they would give up is how they feel about going
     row = VERB_TABLE.get(c.verb)
     if row is not None and row.weighs_wrong and c.subject:      # v19 ROLLS: a bigger wrong is chosen to be let go the less often
         stance -= fx.get("wrong_cost_step") * wrong_size(p, c.subject, fx, fade_of(p)[0])
@@ -1762,6 +1795,7 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
         # CR-17: the person's believed-odds query rides his View (`View.odds`); a View built without one
         # (a test's, a callback's) answers None and the pursuit term stays as it was.
         odds = getattr(v, "odds", None)
+        memo[_CHARGED] = whom_to_charge(p, cands, fx)
         _terms: dict = {}                # id(c) -> the `score_terms` tuple `score(c)` summed: what `watch` is handed
         def score(c: Candidate) -> float:
             # IN-62: the terms have ONE owner, `score_terms`; the score is `score_total` of them.

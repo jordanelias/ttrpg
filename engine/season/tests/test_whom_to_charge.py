@@ -1,0 +1,59 @@
+"""WHOM A LORD CHARGES (after `ED-IN-0622`): what they remember of an officer's answers, and how they feel about them, counts against the others who could be charged with the same. game-state. Lane: season_loop."""
+from __future__ import annotations
+
+from dataclasses import replace
+
+from ..boot.realm import build_realm
+from ..decision.choose import answers_had, charge_term, deliberation_memo, score_terms, whom_to_charge, _CHARGED
+from ..queries import person_q
+from ..state.carriers import Candidate, Claim
+
+KING, VOSS, DUKE = "p_npc_020", "p_npc_052", "p_npc_070"
+
+
+def _charged(king, n, who, answer, when=0):
+    """The King's own paper `n` charging `who` with an arrest, and the answer he heard to it."""
+    king.ledger += [Claim(f"c_p{n}", KING, f"rec:w{n}", "content:dispensation", {"terms": "x", "to": [who], "warrant": True, "by": KING}, when, "firsthand", 100, "own"),
+                    Claim(f"c_a{n}", KING, f"rec:w{n}", answer, True, when, "told_by", 100, "own", lap=9)]
+
+
+def _warrant(to, subject="p_npc_080"):
+    return Candidate("warrant", subject, {"subject": subject, "to": to})
+
+
+def test_another_is_preferred_to_one_who_has_refused_and_nobody_is_barred(monkeypatch):
+    """Of two he feels alike about, whoever obeyed before one who refused, by a step an answer, and a copy of the charge at some effort reads the same; of two who never answered, whoever he likes better.
+    CONTROLS: one who is the only choice loses nothing, whatever he remembers of them, and no other act is touched."""
+    from ..decision import choose
+    w = build_realm(0)
+    king, fx = w.persons[KING], w.fixtures
+    liking = {VOSS: 0.0, DUKE: 0.0}
+    monkeypatch.setattr(choose, "feeling_toward", lambda _p, who, _fx: liking[who])
+    worth = lambda *cands: [round(charge_term(c, {_CHARGED: whom_to_charge(king, list(cands), fx)}), 3) for c in cands]
+    assert worth(_warrant(VOSS), _warrant(DUKE)) == [0, 0], "CONTROL: nothing remembered, nothing felt"
+    liking[DUKE] = -3.0
+    assert worth(_warrant(VOSS), _warrant(DUKE)) == [0, -3.0], "a rival is a poor choice before he ever refuses"
+    liking[DUKE] = 0.0
+    _charged(king, 1, DUKE, "compliance.withheld")
+    _charged(king, 2, VOSS, "compliance.given")
+    assert answers_had(king) == {DUKE: -1, VOSS: 1}
+    good, bad = worth(_warrant(VOSS), _warrant(DUKE))
+    assert good == 0 and bad < 0
+    assert worth(_warrant(DUKE)) == [0] and worth(_warrant(DUKE), _warrant(VOSS, "p_npc_081")) == [0, 0], "CONTROL: he alone can be charged with it"
+    strive = replace(_warrant(DUKE), operands={**_warrant(DUKE).operands, "effort": 2})
+    assert worth(_warrant(VOSS), _warrant(DUKE), strive)[1:] == [bad, bad]
+    memo = {**deliberation_memo(king, fx)}
+    plain = score_terms(king, _warrant(DUKE), fx, memo)[1]
+    memo[_CHARGED] = whom_to_charge(king, [_warrant(VOSS), _warrant(DUKE)], fx)
+    assert round(score_terms(king, _warrant(DUKE), fx, memo)[1] - plain, 3) == bad, "and it weighs in the choice"
+    assert whom_to_charge(king, [Candidate("tell", VOSS, {"to": VOSS}), Candidate("tell", DUKE, {"to": DUKE})], fx) == {}
+
+
+def test_a_lord_remembers_how_their_orders_were_answered_for_a_year():
+    """The paper and its answer outlast a full memory for a year, and no longer. CONTROL: another's order, and the answer to it, do not."""
+    w = build_realm(0)
+    king = w.persons[KING]
+    _charged(king, 1, DUKE, "compliance.withheld")
+    king.ledger += [Claim("c_o", KING, "rec:else", "content:dispensation", {"terms": "x", "to": [DUKE], "by": VOSS}, 0, "told_by", 100, "own"), Claim("c_oa", KING, "rec:else", "compliance.withheld", True, 0, "told_by", 100, "own")]
+    kept = lambda tick: {c.id for c in king.ledger if c.subject in ("rec:w1", "rec:else") and person_q.held_longer(king, frozenset(), tick)(c) == 2}
+    assert kept(3) == {"c_p1", "c_a1"} and kept(4) == set()
