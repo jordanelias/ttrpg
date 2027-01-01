@@ -81,8 +81,10 @@ def aggregate_questions(qs: list, rule: str):
     # B12c.18: the upkeep owed rides the head question (`questions_for`), so the merge keeps the head's; B12c.19: and the plans of the works he holds; B51.02: and the verbs the constitution in force makes unlawful (every question carries them).
     # B48.01: the producers' names ride the merge as the classes do (`Question.occasions`); `first` returns `qs[0]`, its own included.
     occasions = tuple(sorted({o for q in qs for o in q.occasions}))
-    return Question(f"q:agg:{rule}:{qs[0].id}", qs[0].source, refs, qs[0].about, classes, owed=qs[0].owed, works=qs[0].works, occasions=occasions,
-                    issuers=qs[0].issuers, hearings=qs[0].hearings, card=qs[0].card, backers=qs[0].backers, straws=qs[0].straws)
+    # v19 ROLLS: what each Proposition says is merged as the classes are, so a lean still weighs in a choice made on the merged question (`Question.sworn`).
+    sworn = tuple(dict(pair for q in qs for pair in q.sworn).items())
+    return Question(f"q:agg:{rule}:{qs[0].id}", qs[0].source, refs, qs[0].about, classes, owed=qs[0].owed, works=qs[0].works, plans=qs[0].plans, occasions=occasions,
+                    issuers=qs[0].issuers, hearings=qs[0].hearings, card=qs[0].card, told_to=qs[0].told_to, card_done=qs[0].card_done, backers=qs[0].backers, straws=qs[0].straws, sworn=sworn)
 
 
 def view_ids(p: Person, q: Any, k: int, rule: str) -> list:

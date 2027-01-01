@@ -214,13 +214,13 @@ def test_the_band_is_refused_below_what_his_build_time_state_can_carry():
 
 
 def _judge() -> Person:
-    """A person whose pursuits run opposite to the rows of `record.forged`, `exchange.made` and `transfer.made` (cosine below -0.8 each)."""
+    """A person whose pursuits run opposite to the rows of `record.forged`, `requisition.taken` and `transfer.made` (cosines -1.00, -0.25 and -0.83)."""
     p = Person(id="p_judge", name="judge")
     p.pursuits = {"doctrine": 5}
     return p
 
 
-_WRONGS = ("record.forged", "exchange.made", "transfer.made")
+_WRONGS = ("record.forged", "requisition.taken", "transfer.made")
 
 
 def _told(p, n: int, kind: str, origin: str, confidence: int = 100, doer: str = "p_king") -> None:
@@ -322,7 +322,7 @@ def _aligned_goal():
     verbs = sorted(V.VERB_TABLE)
     for g in goals_data.goals():
         f = goals_data.org_faction(g.org_kind, g.org)
-        if f is None or not _seats(f):
+        if f is None or not _seats(f) or g.deeds is not None:          # one with `deeds:` has no lean (ED-IN-0606)
             continue
         pull = {v: sum(to_axes(g.pursuits)[ax] * V.align(v, ax) for ax in PURSUIT_AXES) for v in verbs}
         hi, lo = max(verbs, key=pull.get), min(verbs, key=pull.get)

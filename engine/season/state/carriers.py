@@ -626,11 +626,16 @@ class Question:
     mandatory: bool = False
     owed: tuple = ()
     works: tuple = ()
+    plans: tuple = ()      # v19 PLANS: `((town, site kind), ...)`, the buildings the person may have a plan drawn for (`world_q.plans_open`); never hashed
     occasions: tuple = ()
     issuers: tuple = ()      # ED-FA-0059, v19 REGARD: `((writ id, seat id) or (paper or terms, (maker, paper, predicate[, True where the maker could order him])), ...)`, the seat that sent each writ he may answer; never hashed
     card: tuple = ()         # v19 PRIVATE CARDS: the ids the person's one private card rests on; a row declaring no class forms on them too, and `attention_key` never reads them; never hashed
+    told_to: tuple = field(default=(), metadata={"unhashed": True})      # and whom the card's row says is told: a `to_named` verb answers it only said to one of them
+    card_done: tuple = field(default=(), metadata={"unhashed": True})      # and `(verb, id)` of what they have already done about it this season: a `once` row asks none of them again
     backers: tuple = field(default=(), metadata={"unhashed": True})      # v19 MOTION: who is already in the plot he holds, so none is invited twice
+    flock: tuple = field(default=(), metadata={"unhashed": True})      # v19 HOLY PLACES: `((question, persons, spoken), ...)`, whom he may address on each (`world_q.pulpit`)
     straws: tuple = ()       # v19 STRAWS: `((id, straw claim id, older wrong claim or plea id), ...)`, what tipped him and what it was piled on, read by the telling; never hashed
+    sworn: tuple = field(default=(), metadata={"unhashed": True})      # v19 ROLLS: `((Proposition id, predicate), ...)` of its referents, what each word would be given to
     hearings: tuple = ()     # HEAR/2: `((man, seat id, paper id), ...)`, each man before his bench, a seat of his that may hear him and the paper his matter rests on; never hashed
 
     def referents_for(self, cls: Optional[str]) -> tuple:
@@ -731,12 +736,11 @@ class Scene:
     `interactions_per_scene` things done in one meeting spend one (R11, X1).
 
     A LAYER 1 DEPARTURE, NAMED HERE (B10.24; B4's third disposition; `04` not edited): `forgone`, `((verb, subject, margin), ...)`,
-    the candidates his scruple (`decision/options.py::scruple`) struck that he ranked above what he did -- the struck candidates whose
-    score exceeded the one that leads this Scene -- and, once a strike can be a draw, the candidates it left standing at a positive
-    margin that this Scene carries. It is the chooser's record of what was given up, NOT a belief the person holds about himself.
+    the candidates the person's own `lines` struck (`decision/choose.py::strike_scruples`) that he ranked above what he did -- the struck
+    candidates whose score exceeded the one that leads this Scene -- and what this Scene carries that crosses one of them. It is the chooser's record of what was given up, NOT a belief the person holds about himself.
     `choose.pack_scenes` stamps it from the ranker; its one reader is the fold (`loop/resolve.py::_scruple_overridden`), which
     emits `scruple.overridden` where the act's own `(verb, subject)` stands in it at a positive margin. `()` is a Scene whose
-    deliberation struck nothing (the gate unarmed, the shipped control) or that no chooser ranked."""
+    deliberation struck nothing or that no chooser ranked."""
     id: str
     actor: str
     acts: list = field(default_factory=list)
@@ -753,7 +757,7 @@ class Scene:
     day: int = 0           # v17 M.C: the first day it takes (`data/days.py`), given at DELIBERATE's release; 0 before it
     days: int = 0          # v17 M.C: how many days it takes, 0 for what is written
     asked: Optional[Asked] = None      # v17 M.D3: whose day it asked for and what they said; `None` where nobody was asked. Kept here for the fold, which carries the answer out
-    forgone: tuple = ()    # `((verb, subject, margin), ...)`: what his scruple struck that he ranked above his lead act; the docstring names it
+    forgone: tuple = ()    # `((verb, subject, margin), ...)`: what the person's own lines struck that he ranked above his lead act, and any it crosses; the docstring names it
 
     @property
     def slots(self) -> int:
@@ -900,6 +904,7 @@ class Underway:
     why: tuple = ()             # the Events that occasioned it: its Scene is not saved with the world, and its own Events cite them on its last day
     to: Optional[str] = None    # M.D1, a journey's: the rung he is going to; `until` is the day he is there
     by: tuple = ()              # the settlements his road goes through, the last one's own included
+    mustered: Optional[str] = None      # v19 TORN GROUND, a march's: the town its army set out from, whose road it takes (`origin` is where this one stood)
     settles: bool = False       # he goes to live there, and not to visit (`migrate`)
 
 
@@ -1082,8 +1087,11 @@ class Person:
     # B10.58 (A-108): A PERSON'S OWN MANNER OFFSET -- `{axis: float}` over `rosters.yaml: manner_offset_axes`, how far his way of going about things sits from what
     # his pursuits alone would make it, on that axis (each within `+-Fixtures.manner_offset_bound`). Filled ONCE at world build from a cast row's `manner:`
     # (`data/cast.py::manner_offset_of`), written at build only (`write_matrix.yaml`'s `Person.manner_offset` row has no step), and EMPTY where unauthored: an axis nobody
-    # holds is absent, never 0.0. ONE READER: `queries/person_q.py::projected_axes` adds it to the projected axis; the refusal gate asks for the projection without it.
+    # holds is absent, never 0.0. ONE READER: `queries/person_q.py::projected_axes` adds it to the projected axis.
     manner_offset: Mapping[str, float] = field(default_factory=dict)
+    # `ED-IN-0606` D: WHAT THIS PERSON WILL NOT DO, the verbs of their `npcs.yaml` row's `lines:`. Filled ONCE at world build (`boot/realm.py::_authored_lines`) and written nowhere in
+    # play (`write_matrix.yaml`'s row has no step); empty for most. Read by `decision/choose.py::strike_scruples` and shown on the player's sheet.
+    lines: tuple = ()
     # v17 M.D8, M.D1: what he is in the middle of (`Underway`), across the season's end: long work, written by `loop/effects_shared.py::set_under_way` (`queries/world_q.py::at_work` reads whether it still holds
     # him), or a journey, written by the act that begins it and by `loop/calendar.py::arrivals`, which ends it.
     under_way: Optional[Underway] = None
@@ -1160,6 +1168,7 @@ class PersonInterior:
     tick: int = 0
     claim_decay: int = 0
     remembered: Mapping = field(default_factory=lambda: MappingProxyType({}))     # `Person.remembered`, read-only (`kept_opinion`)
+    lines: tuple = ()     # `Person.lines`
 
     @property
     def is_cohort(self) -> bool:
@@ -1180,7 +1189,7 @@ def interior_of(p: Person, tick: int, claim_decay: int) -> PersonInterior:
         p.id, p.name, frozen(p.capability), frozen(p.pursuits), frozen(p.conviction), frozen(p.scar),
         frozen(p.attributes), frozen(p.manner_offset),
         p.body, p.thread_sensitivity, tuple(p.stance), tuple(p.tenures), tuple(p.ledger),
-        p.weight, p.heritage, tick, claim_decay, frozen(p.remembered))
+        p.weight, p.heritage, tick, claim_decay, frozen(p.remembered), p.lines)
 
 
 def fade_of(p) -> tuple:

@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO))
 
-from engine.season.data.rosters import territory_id_of               # noqa: E402
+from engine.season.data.geography import area_of as territory_id_of    # noqa: E402
 from engine.season.boot.realm import build_realm                      # noqa: E402
 from engine.season.queries import world_q                             # noqa: E402
 from engine.season.data import cast                                   # noqa: E402
@@ -167,8 +167,8 @@ bands = {t: b["band"] for b in geo["radiation_bands"] for t in b["territories"]}
 holder = {}
 for t in territories:
     tid = territory_id_of(t)
-    if tid in geo["provinces"]:
-        holder[tid] = cast.resolve_faction(geo["provinces"][tid].get("faction"))
+    if tid in geo["areas"]:
+        holder[tid] = cast.resolve_faction(geo["areas"][tid].get("faction"))
 foreign_roots = {territory_id_of(t) for t in territories if t not in under_realm}
 CON = desc["affiliation_roster"]["concerns"]
 S, E, C = CON["church"][0], CON["einhir"][0], CON["altonia"][0]

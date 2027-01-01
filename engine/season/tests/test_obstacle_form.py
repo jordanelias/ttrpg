@@ -53,7 +53,7 @@ def _fold(terms):
 
 
 ROSTER = obstacle_bound("host")                  # B24p.05: the members the HOST reads (`bound: host`); the module-bound four are `proceeding.py`'s own
-CONDITIONAL = ("standard", "stakes", "rank_gap", "regard", "cross_chain", "faction_power", "rival_tie", "opinion_of_faction", "invitee_tie_to_target", "regard_of_target", "ruin", "wound", "watch", "deed_band", "distance", "establishment", "dissent", "clarity", "deference", "unwelcome", "grievance", "scar", "garrison", "backlog", "violated", "cross_pressure", "divergence", "unfair")      # B28.04: `backlog` (a carried petition alone, `sigma._room_carried_to`; `backlog_step` ships 0.5). B38.84: `garrison` (a riot alone, `sigma._rises_at_a_place`; listed only at a walled place). B28.05: `grievance`, `scar` (a forgiveness alone, `sigma._lets_a_wrong_go`; `grievance_step` ships 0.5; `scar` also needs `scar_weight_shift` above 0, which ships 0.5). B28.02: `unwelcome` (a tender of a document alone, `sigma._tenders_a_document`; `unwelcome_step` ships 0.5, so it weighs where the receiver condemns the paper's making). B25.16: `clarity`, `deference` (a reading of a writ's terms alone, `sigma._construes`). B12c.12: `distance` (`transfer`'s, the row offered to `Needy`; `distance_step` ships 0, so it weighs nothing). B12c.09: `deed_band` (the notice draw's alone, `epistemic.notice`; no act's roll carries it). B12c.04: `ruin`, `wound`, `watch` (no row names a raw yet, so they weigh nothing). B21b.18: `invitee_tie_to_target`, `regard_of_target`. B05.21 (B21.09: `rank_gap`; B21.61: `cross_chain`; B21.69: `faction_power`; B21b.16: `rival_tie`, `opinion_of_faction`): members listed in an act's terms only where they weigh (the rest of the roster stands at 0.0); B28.08: `violated` (a pledge's, `sigma._pledges`) and `cross_pressure` (counts nothing: no contrariness owner); B28.09: `divergence` (a covenant's drafting alone, `sigma._drafts_terms`; `divergence_step` ships 0.5, so it weighs where the counterparty condemns the terms)
+CONDITIONAL = ("standard", "stakes", "rank_gap", "regard", "cross_chain", "faction_power", "rival_tie", "opinion_of_faction", "invitee_tie_to_target", "regard_of_target", "ruin", "wound", "watch", "deed_band", "establishment", "dissent", "unwelcome", "garrison", "backlog", "violated")      # B28.04: `backlog` (a carried petition alone, `sigma._room_carried_to`; `backlog_step` ships 0.5). B38.84: `garrison` (a riot alone, `sigma._rises_at_a_place`; listed only at a walled place). B28.02: `unwelcome` (a tender of a document alone, `sigma._tenders_a_document`; `unwelcome_step` ships 0.5, so it weighs where the receiver condemns the paper's making). B12c.12: `distance` (`transfer`'s, the row offered to `Needy`; `distance_step` ships 0, so it weighs nothing). B12c.09: `deed_band` (the notice draw's alone, `epistemic.notice`; no act's roll carries it). B12c.04: `ruin`, `wound`, `watch` (no row names a raw yet, so they weigh nothing). B21b.18: `invitee_tie_to_target`, `regard_of_target`. B05.21 (B21.09: `rank_gap`; B21.61: `cross_chain`; B21.69: `faction_power`; B21b.16: `rival_tie`, `opinion_of_faction`): members listed in an act's terms only where they weigh (the rest of the roster stands at 0.0); B28.03: `violated` (an obedience's, `sigma._obeys_a_writ`)
 STANDING = tuple(n for n in ROSTER if n not in CONDITIONAL)
 LANE_A_STEPS = ("forgery",)                        # outside the roster (U-6); lane A's `room` step left it at B05.17 (the hostile half is the `reception` member, the rest leverage)
 BOUNDS = ("ceiling", "floor")
@@ -61,19 +61,17 @@ SHIPPED_TABLE = V.VERB_TABLE_YAML                 # read at import, before any t
 ROLLED = ("tell", "lie", "argue", "speak", "determine", "arrest", "interrogate", "research", "examine", "surveil", "establish",   # B21.09: `establish`
           "confer", "revoke", "succeed",                                                                                          # B21.14
           "issue",                                                                                                                # B21.56
-          "exchange",                                                                                                             # v17 REFUSE/4
           "retain",                                                                                                               # B21b.16
           "conspire",                                                                                                             # B21b.18
           "sabotage",                                                                                                             # B12c.08: the prize `a task`
           "raze",                                                                                                                 # B22.31: the prize `a task`
           "found", "build",                                                                                                       # B12c.21: the prize `a task`
           "oblige", "utter", "interview", "tie",
-          "construe",                                                                                                             # B25.16: drawn (`contests: "a proposition"`)
           "destroy_record",                                                                                                       # B26.10: the prize `a task`
           "seize",                                                                                                                # B26.11: the prize `a task`
           "move", "migrate", "train",                                                                                           # B22.08, B22.13: the prize `a task`
           "give",                                                                                                                 # B28.02: drawn (`contests: "a standing"`)
-          "challenge",                                                                                                            # B28.06: drawn (`contests: "a standing"`)
+          "covenant",                                                                                                             # v19 ROLLS: the negotiation it opens (no prize)
           "riot",                                                                                                                 # B38.84: the prize `a task`
           "seize_place",                                                                                                          # B23.04: the prize `a task`
           "warrant")                                                                                                              # S-R04.c3.02: drawn (`contests: "a standing"`)
@@ -338,7 +336,7 @@ def test_a_circumstance_row_raises_the_obstacle_by_its_gain(monkeypatch):
     outcomes = {}
     for arm, ceiling, gain in (("uncapped", None, 0.25), ("shipped", DEFAULT_FIXTURES.get("obstacle_ceiling"), 1.0)):   # the shipped arm's gain overshoots its cap
         w = _world(reception_gain=gain, obstacle_ceiling=ceiling)
-        w.persons["p_low"].attributes = {attribute: 4}
+        w.persons["p_low"].attributes = {attribute: 6}
         before = _module().obstacle(sigma.contest_input(w, ["p_low"], verb="arrest", subject="site_harbour"))
         assert dict(before[1])["capability"] == 0.0, before                              # CONTROL: nothing ships, the member stands at 0
         with monkeypatch.context() as m:
@@ -346,15 +344,15 @@ def test_a_circumstance_row_raises_the_obstacle_by_its_gain(monkeypatch):
             inp = sigma.contest_input(w, ["p_low"], verb="arrest", subject="site_harbour")
             after = _module().obstacle(inp)
             out = sigma.resolve(w, ["p_low"], ["c"], "a standing", verb="arrest", subject="site_harbour", rng=draw.seeded(draw.H2("test_obstacle_form", 0)))
-        assert dict(after[1])["capability"] == 4 * gain, (arm, after)                    # 4 held x the gain, one operand (name, raw, 1.0)
+        assert dict(after[1])["capability"] == 6 * gain, (arm, after)                    # 4 held x the gain, one operand (name, raw, 1.0)
         assert _fold(after[1]) == after[0], after
         named = [f for f in out["fed_by"] if f[1] == "circumstance"]
-        assert named == [(sigma.SOCIAL_ROLL_SITE, "circumstance", attribute, "actor", 4, 4 * gain)], out["fed_by"]    # `fed_by` names the row
+        assert named == [(sigma.SOCIAL_ROLL_SITE, "circumstance", attribute, "actor", 6, 6 * gain)], out["fed_by"]    # `fed_by` names the row
         outcomes[arm] = (before[0], after[0], dict(after[1]))
     low, high, terms = outcomes["uncapped"]
-    assert high - low == 1.0 and "ceiling" not in terms, outcomes                       # exactly the gain's worth, nothing clipped
+    assert high - low == 1.5 and "ceiling" not in terms, outcomes                       # exactly the gain's worth, nothing clipped
     low, high, terms = outcomes["shipped"]
-    assert high - low < 4.0 and terms["capability"] == 4.0 and terms["ceiling"] < 0, outcomes   # the cap bites: the rise is clipped, as a room's is
+    assert high - low < 6.0 and terms["capability"] == 6.0 and terms["ceiling"] < 0, outcomes   # the cap bites: the rise is clipped, as a room's is
 
 
 def test_a_circumstance_row_whose_when_fails_adds_nothing(monkeypatch):
@@ -407,7 +405,7 @@ def test_the_levels_are_the_sources_the_leverage_sums():
     operands = {"proofs": 2.5, "reception": 1.4}
     levels = sigma.advantage_levels(fx, operands)
     # B26.01: `approach` is listed only where it brings a level (no pressing act here; the levels reach the content hash), so here it is not.
-    assert tuple(n for n, _, _ in levels) == tuple(m for m in roster("advantage_sources", ordered=True) if m != "approach") \
+    assert tuple(n for n, _, _ in levels) == tuple(m for m in roster("advantage_sources", ordered=True) if m not in ("approach", "company")) \
         and [n for n, _, _ in levels][-4:] == ["proofs", "favour", "office", "wounds"], levels
     by = {n: (f, a) for n, f, a in levels}
     assert by["proofs"] == (["minor"] * 3, []) and by["favour"] == (["major"] * 1, []), by                  # 2.5 and 1.4 round half up
@@ -566,7 +564,7 @@ def test_stakes_read_the_tenure_kind_the_act_opens_through_the_docketed_row():
     sized = {**kinds, "detain": 0.5, "ban": 1.0, "oblige": 0.25}
     w = _world(stakes_ob=sized)
     arrest = dict(_module().obstacle(sigma.contest_input(w, ["p_low"], verb="arrest", subject="p_other"))[1])
-    assert arrest["stakes"] == 0.5, arrest
+    assert "stakes" not in arrest, arrest          # v19 ARREST: a struggle has no stake; `detain`'s size is read below through a ruling
     # B24.10 REPOINT: `determine` proceeds (B24.08) and is never read through `contest_input`, so what is observed of it is the kind `_stakes_term` reads for it
     # (`sigma._stakes_kind`, the one reader the term calls), on the docketed row's `disposes:`
     assert sigma._stakes_kind(w.fixtures, "determine", sigma._docketed_row(w, "p_other")) == "oblige"      # `UNDECLARED_DISPOSAL`: nothing docketed

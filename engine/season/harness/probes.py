@@ -28,6 +28,8 @@ than a regex firing on a common word. Every source cited is in the PR #337 -> no
 
 from __future__ import annotations
 
+from contextlib import contextmanager
+
 
 from .. import decision
 from ..queries import world_q
@@ -529,13 +531,17 @@ def p8():
 @probe("P9", "an order is the subordinate's own choice", "S11.1", by="construction",
        tests="a superior must be able to direct a subordinate, and the subordinate must be able to refuse or deviate")
 def p9():
+    from ..state.carriers import Claim
     w = tiny_world()
     log = []
+    # an order is of a kind and rests on news: the duke has heard the harbour at S is worn, so he may send the clerk to mend it
+    # [JUSTIFIED: any worn condition below full would do; the probe only needs the duke to have heard the harbour is worn]
+    w.persons["p_high"].ledger.append(Claim("c_worn", "p_high", "site_seam", world_q.SITE_WORN_PREDICATE, 40, 0, "firsthand", 100, "own"))
     def choose(p, v, s, ask_budget):
         if p.id == "p_high":
             # G3: a remit act names the seat it is exercised through (`Act.via`); `dispatch` is
             # the duke's by `off_duke`'s grant, so the order goes out through `off_duke`.
-            return [Act_(w, p, "dispatch", payload="p_mid", via="off_duke")]
+            return [Act_(w, p, "dispatch", payload={"subject": "p_mid", "dest": "S", "deed": "mend"}, via="off_duke")]
         if p.id == "p_mid":
             log.append("ran-own-choose")
             return [Act_(w, p, "refuse")]
@@ -2904,3 +2910,16 @@ def p42():
             "onto its subject and both halves became true at once with no signature changed. "
             "That is PLAN §3.3's smaller amendment; V2 §F3 took the larger one and made `budget` "
             "a second World-taking function, which `:634` forbids")
+
+
+@contextmanager
+def war_at_will():
+    """A WAR WITH NO ROAD TO IT, for a scene or a probe whose question is the war itself: inside, every declaration `gate.may_declare` admits opens a war, for nothing named. In play a head needs a
+    reason, a demand and the King first (`world_q.war_stage`, v19 WAR AND PEACE)."""
+    was = world_q.war_stage, world_q.war_ground
+    world_q.war_stage = lambda w, p, own, target: None if own == target or world_q.at_war(w, own, target) else world_q.WAR_OPEN
+    world_q.war_ground = lambda w, p, own, target: (None, None)
+    try:
+        yield
+    finally:
+        world_q.war_stage, world_q.war_ground = was

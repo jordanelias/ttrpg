@@ -10,6 +10,7 @@ from ..decision import choose as CH
 from ..loop.driver import SeasonDriver
 from ..queries import world_q
 from ..state.carriers import Act, Scene, Tenure
+from ._dispatch_realm import mend_order
 from . import test_dispatch_sends as DS
 from .test_in53_vacancy_need import _formed
 
@@ -26,13 +27,15 @@ def _swear(w, pid=DS.MAN):
 
 
 def _order(n, man):
-    return Scene(f"s{n}", DS.DUKE, [Act(f"o{n}", DS.DUKE, "dispatch", via=DS.SEAT, payload={"subject": man, "for": f"r{n}"})])
+    return Scene(f"s{n}", DS.DUKE, [Act(f"o{n}", DS.DUKE, "dispatch", via=DS.SEAT, payload={"subject": man, "dest": "D", "deed": "mend", "for": f"r{n}"})])
 
 
 def _released(sworn, spent, men=(DS.MAN,)):
     w = DS.P.tiny_world()
     for man in men if sworn else ():
         _swear(w, man)
+    for man in men:
+        mend_order(w, DS.DUKE, man, "D")
     w.frozen = True
     d = SeasonDriver(w)
     d._spent = {(pid, form): spent for pid in w.persons for form in ("met", "wrote")}

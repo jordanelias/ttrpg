@@ -30,9 +30,10 @@
 #   derives:  optional `{from: <goal id>, kind: <goal_derivations member>}`. A body goal derives only
 #             from a goal of its own faction, a seat goal only from a goal of its own body or
 #             faction; a faction goal derives only from a faction goal. Acyclic.
-#   axis:     optional (CL-THRUST B2.1): a `rosters.yaml: thrust_axes` member, the line this goal's thrust runs
-#             along. Refused on an `orientation` row -- it mints no Proposition, so no one can be committed to
-#             it. B38.52 drafts one on each non-orientation row whose aim a `thrust_axes` member names (`# axis: seed (D-19)`). No code reads `Goal.axis` yet (premise-check, R06.ch: stripping all eight changes no hash): the values are drafted content that waits for its reader.
+#   deeds:    optional: a `rosters.yaml: goal_deeds` row, the kinds of deed that serve this ambition or hurt it. A deed at its object weighs on its people's
+#             choices, and on what others make of whoever did it (`person_q.ambition_side`). A goal without one leans by its pursuits, on its own question.
+#             Required on every row but an `orientation`, which may carry one whose row needs no object (`any`).
+#   axis:     optional, with `deeds:`: `{<political_axes member>: <the side it advances>}`.
 #   source:   a provenance string (`offices.yaml`'s `source:` precedent).
 #
 # TOP-LEVEL `goal_stages:` (CL-THRUST B2.2), optional; a missing key reads as `[]`. One row is authored (B10.73, at the
@@ -61,7 +62,8 @@ goals:
     org: {faction: Valorsmark}
     text: the Crown holds the peninsula under the dynasty -- the king's seat is the Crown's goal
     object: {kind: seat_holders, seats: [off_king]}
-    axis: political_authority   # axis: seed (D-19) [ASSUMPTION; Jordan to correct]
+    deeds: rule
+    axis: {throne: Valorsmark}
     stance: 1
     pursuits: {stability: 0.4, honour: 0.3, stewardship: 0.3}
     source: >-
@@ -75,8 +77,9 @@ goals:
   # ---- Loewenritter (faction; the Crown's army, ED-IN-0293 row 2 (7)) --------------------------------
   - id: goal_lowenritter_military_security
     org: {faction: Löwenritter}
-    text: the Loewenritter keep the realm militarily secure and stable
-    object: {kind: orientation}
+    text: the Order keeps Ehrenfeld, the hinge of the realm, safe
+    object: {kind: rung, rung: set_s_014}
+    deeds: keep
     pursuits: {stability: 0.6, honour: 0.4}
     derives: {from: goal_crown_peninsular_sovereignty, kind: influences}
     source: >-
@@ -90,7 +93,8 @@ goals:
     org: {faction: Löwenritter}
     text: the Loewenritter keep the king's seat secure
     object: {kind: seat_holders, seats: [off_king]}
-    axis: political_authority   # axis: seed (D-19) [ASSUMPTION; Jordan to correct]
+    deeds: rule
+    axis: {throne: Valorsmark}
     stance: 1
     pursuits: {honour: 0.5, stability: 0.5}
     derives: {from: goal_crown_peninsular_sovereignty, kind: influences}
@@ -105,7 +109,8 @@ goals:
     org: {body: Riskbreakers}
     text: the Riskbreakers ensure the safety of the royal family and the monarch
     object: {kind: seat_holders, seats: [off_king, off_widow_regent, off_heir, off_princess]}
-    axis: political_authority   # axis: seed (D-19) [ASSUMPTION; Jordan to correct]
+    deeds: rule
+    axis: {throne: Valorsmark}
     stance: 1
     pursuits: {stability: 0.5, honour: 0.3, family: 0.2}
     derives: {from: goal_lowenritter_throne_security, kind: establishes}
@@ -120,6 +125,7 @@ goals:
     org: {body: Riskbreakers}
     text: the Riskbreakers prevent threats to the royal family -- whoever a Riskbreaker knows to have done harm to them
     object: {kind: deed_doers, against: goal_riskbreakers_royal_safety}
+    deeds: against
     pursuits: {stability: 0.5, justice: 0.3, honour: 0.2}
     derives: {from: goal_lowenritter_throne_security, kind: establishes}
     source: >-
@@ -130,15 +136,16 @@ goals:
       as harm done to the royal family, not threats to the realm at large.]
   - id: goal_riskbreakers_prevent_corruption
     org: {body: Riskbreakers}
-    text: the Riskbreakers prevent corruption -- whoever a Riskbreaker knows to have distorted the terms of a ruling or destroyed a record
-    object: {kind: deed_doers, kinds: [terms.distorted, record.destroyed]}
+    text: the Riskbreakers prevent corruption -- whoever a Riskbreaker knows to have destroyed a record
+    object: {kind: deed_doers, kinds: [record.destroyed]}
+    deeds: against
     pursuits: {justice: 0.6, virtue: 0.4}
     derives: {from: goal_lowenritter_throne_security, kind: establishes}
     source: >-
       ED-IN-0293 row 3 (8), the user, 2026-10-14: "riskbreaker goal is to ensure safety of royal family
       monarch as well as prevent corruption and threats". Which DEED_KINDS are corruption is the author's:
-      `terms.distorted` (the `construe` verb: a law's or ruling's terms bent) and `record.destroyed` (the
-      `destroy_record` verb: evidence put out of reach); `record.created` is left out because
+      `record.destroyed` (the `destroy_record` verb: evidence put out of reach; `construe` rolls nothing since v19 ROLLS and
+      reports no twisted reading); `record.created` is left out because
       `create_record` emits it beside `forge`, and the claim does not say which. [ASSUMPTION; medium;
       revert: Jordan names the kinds.]
 
@@ -147,7 +154,6 @@ goals:
     org: {body: Cardinal of Justice}
     text: the Inquisitors find heretical activity -- whoever an Inquisitor knows to have done a deed the shared vow column engages (any vow-shaped deed, keeping a vow included; Einhir has no column of its own)
     object: {kind: deed_doers, engaging: einhir_restoration}
-    axis: uphold_church   # axis: seed (D-19) [ASSUMPTION; Jordan to correct]
     pursuits: {doctrine: 0.6, justice: 0.2, stability: 0.2}
     derives: {from: goal_church_root_out_heresy, kind: establishes}
     source: >-
@@ -164,8 +170,10 @@ goals:
   # ---- Restoration Movement (faction; reformist template) --------------------------------------------
   - id: goal_restoration_einhir_revival
     org: {faction: Restoration Movement}
-    text: the Restoration Movement revives the Einhir way
-    object: {kind: orientation}
+    text: the Movement makes Grauwald a living home of the Einhir way
+    object: {kind: rung, rung: set_s_026}
+    axis: {faith: einhir}
+    deeds: mend
     pursuits: {justice: 0.3, liberty: 0.25, community: 0.2, virtue: 0.15, scholastics: 0.1}
     source: >-
       The coordinator's relay of the user, 2026-10-14 (not in ED-IN-0293): the Restoration Movement's
@@ -176,6 +184,8 @@ goals:
     org: {faction: Restoration Movement}
     text: the Restoration Movement evades capture -- the Cardinal of Justice and the Senior Inquisitor are its enemies
     object: {kind: seat_holders, seats: [off_cardinal_justice, off_senior_inquisitor]}
+    axis: {faith: einhir}
+    deeds: against
     stance: -1
     pursuits: {liberty: 0.7, individuality: 0.3}
     source: >-
@@ -200,8 +210,10 @@ goals:
   # ---- Crown (further aims) --------------------------------------------------------------------------
   - id: goal_crown_resist_altonia
     org: {faction: Valorsmark}
-    text: the Crown resists Altonia -- the peninsula is not accommodated away
-    object: {kind: orientation}
+    text: the Crown keeps its heir out of Altonian hands
+    object: {kind: seat_holders, seats: [off_heir]}
+    axis: {empire: valoria}
+    deeds: safe
     pursuits: {honour: 0.4, stability: 0.3, liberty: 0.3}
     source: >-
       Intent only: `faction_canon_v30` Part B Crown, Foil Dynamics axis 8 (External threat), and Doctrine
@@ -210,6 +222,14 @@ goals:
       Regent); the plan names the Crown's aim as resistance to Altonia, and an orientation takes neither
       side. ASSUMPTION; medium; Jordan to correct -- revert: delete the row and the accommodation reading
       stands. Altonia is a faction since IN-36, seated only by `build_realm(foreign=True)`.]
+  - id: goal_crown_realm_united
+    org: {faction: Valorsmark}
+    text: the Crown keeps the realm united
+    object: {kind: orientation}
+    deeds: unity
+    pursuits: {stability: 0.4, justice: 0.3, stewardship: 0.3}
+    source: >-
+      `ED-IN-0606`, `ED-IN-0611` (Jordan, 2026-12-30), row 11 of `06_house_ambitions.md`. No axis: were it on `throne`, Varfell and Hafenmark would resent every peace. [ASSUMPTION; Jordan to correct: the weights]
   - id: goal_crown_inner_circle_counsel
     org: {body: Inner Circle}
     text: the Inner Circle keeps the king's counsel -- the realm's arms, treasury and intelligence sound
@@ -232,6 +252,7 @@ goals:
     org: {body: Praefectures}
     text: the Praefectures keep order and do justice -- whoever a Praefect knows to have raised a riot or laid a place waste
     object: {kind: deed_doers, kinds: [riot.made, site.razed, rung.razed, site.ravaged]}
+    deeds: against
     stance: -1
     pursuits: {justice: 0.5, stability: 0.4, stewardship: 0.1}
     source: >-
@@ -243,8 +264,10 @@ goals:
   # ---- Church of Solmund -----------------------------------------------------------------------------
   - id: goal_church_solmundan_orthodoxy
     org: {faction: Church of Solmund}
-    text: the Church establishes Solmundan Orthodoxy across the peninsula
+    text: the Church spreads the strict orthodoxy of Solmund across the peninsula and stamps out every other belief
     object: {kind: orientation}
+    axis: {faith: church}
+    deeds: orthodoxy
     pursuits: {doctrine: 0.6, stability: 0.2, virtue: 0.2}
     source: >-
       Intent only: `faction_state_authoring_v30` §3 (mission: "Establish Solmundan Orthodoxy across the
@@ -254,7 +277,6 @@ goals:
     org: {faction: Church of Solmund}
     text: the Church roots out heresy -- whoever a churchman knows to have done a deed the shared vow column engages (any vow-shaped deed, keeping a vow included; Einhir has no column of its own)
     object: {kind: deed_doers, engaging: einhir_restoration}
-    axis: uphold_church   # axis: seed (D-19) [ASSUMPTION; Jordan to correct]
     pursuits: {doctrine: 0.7, justice: 0.2, stability: 0.1}
     source: >-
       Intent only: `faction_canon_v30` Part B Church, Institutional Beliefs ("heresy is to be rooted out
@@ -266,7 +288,8 @@ goals:
     org: {faction: Church of Solmund}
     text: the Church suppresses the Restoration Movement -- its leader is the Church's rival
     object: {kind: seat_holders, seats: [off_restoration_leader]}
-    axis: suppress_einhir_revival   # axis: seed (D-19) [ASSUMPTION; Jordan to correct]
+    deeds: against
+    axis: {faith: church}
     stance: -1
     pursuits: {doctrine: 0.6, stability: 0.4}
     source: >-
@@ -314,8 +337,10 @@ goals:
   # ---- Hafenmark (mercantile-procedural) -------------------------------------------------------------
   - id: goal_hafenmark_dynastic_assertion
     org: {faction: Hafenmark}
-    text: Hafenmark asserts the dynasty of its constitutional duchy
-    object: {kind: orientation}
+    text: Hafenmark takes the Crown
+    object: {kind: seat_holders, seats: [off_duchess_hafenmark]}
+    axis: {throne: Hafenmark}
+    deeds: rule
     pursuits: {honour: 0.3, stewardship: 0.3, wealth: 0.2, stability: 0.2}
     source: >-
       Intent only: `faction_state_authoring_v30` §4 (mission: "Establish Dynastic Assertion of the
@@ -323,8 +348,9 @@ goals:
       correct -- the weights.]
   - id: goal_hafenmark_constitutional_order
     org: {faction: Hafenmark}
-    text: Hafenmark keeps the constitutional order -- rule by procedure, not by decree
-    object: {kind: orientation}
+    text: Hafenmark keeps Parliament's seat at Gransol safe and sitting
+    object: {kind: rung, rung: set_s_018}
+    deeds: keep
     pursuits: {justice: 0.5, stability: 0.3, liberty: 0.2}
     source: >-
       Intent only: `faction_state_authoring_v30` §4 (parliamentary and procedural acts; the most rigid,
@@ -334,6 +360,8 @@ goals:
     org: {faction: Hafenmark}
     text: Hafenmark suppresses the Church's influence -- the Confessor is its rival
     object: {kind: seat_holders, seats: [off_confessor]}
+    axis: {church_power: against}
+    deeds: against
     stance: -1
     pursuits: {liberty: 0.4, justice: 0.3, stewardship: 0.3}
     source: >-
@@ -357,6 +385,7 @@ goals:
     org: {faction: Varfell}
     text: Varfell holds the Southernmost dominion -- Askeheim, the region the two gates open on
     object: {kind: rung, rung: terr_T15}
+    deeds: take
     pursuits: {honour: 0.5, reputation: 0.3, stewardship: 0.2}
     source: >-
       Intent only: `faction_state_authoring_v30` §5 (mission: "Establish Southernmost Dominion through
@@ -367,15 +396,34 @@ goals:
     org: {faction: Varfell}
     text: Varfell holds Oastad, its gate to Askeheim
     object: {kind: rung, rung: terr_T13}
+    deeds: take
     pursuits: {honour: 0.4, stability: 0.4, stewardship: 0.2}
     derives: {from: goal_varfell_southernmost_dominion, kind: influences}
     source: >-
       Intent only: `valoria_geography_v30.yaml` T13 Oastad ("Varfell southern gate to Askeheim"), the foot of
       the Southernmost dominion. `influences`: the dominion goal still binds the persons who hold the gate.
       [ASSUMPTION; medium; Jordan to correct -- the second referent; the weights.]
+  - id: goal_varfell_takes_the_crown
+    org: {faction: Varfell}
+    text: Varfell takes the Crown
+    object: {kind: seat_holders, seats: [off_duke_varfell]}
+    axis: {throne: Varfell}
+    deeds: rule
+    pursuits: {honour: 0.4, reputation: 0.3, stewardship: 0.3}
+    source: >-
+      `ED-IN-0606`, `ED-IN-0611` (Jordan, 2026-12-30), `07_axes.md`: the three houses compete to rule the realm. [ASSUMPTION; Jordan to correct: the weights]
+  - id: goal_varfell_caste_overturned
+    org: {faction: Varfell}
+    text: Varfell overturns the caste that holds down the southern Einhir
+    object: {kind: rung, rung: terr_T6}
+    axis: {caste: end}
+    deeds: take
+    pursuits: {justice: 0.5, liberty: 0.3, honour: 0.2}
+    source: >-
+      `ED-IN-0606`, `ED-IN-0611` (Jordan, 2026-12-30), row 8 of `06_house_ambitions.md`. [ASSUMPTION; Jordan to correct: the weights]
   - id: goal_varfell_thread_knowledge
     org: {faction: Varfell}
-    text: Varfell keeps the Thread truth accessible -- knowledge of the Thread is its to hold
+    text: Varfell keeps the old Einhir tales and texts open to anyone
     object: {kind: orientation}
     pursuits: {scholastics: 0.5, liberty: 0.3, individuality: 0.2}
     source: >-
@@ -395,16 +443,19 @@ goals:
   # ---- Guilds (no authored head; the body's seated members hold the goals) ---------------------------
   - id: goal_guilds_commerce_sustained
     org: {faction: Guilds}
-    text: the Guilds keep commerce sustained
-    object: {kind: orientation}
+    text: the Guilds keep trade moving through Goldenfurt
+    object: {kind: rung, rung: set_s_006}
+    deeds: keep
     pursuits: {wealth: 0.6, stewardship: 0.2, stability: 0.2}
     source: >-
       Intent only: `faction_canon_v30` §7 axis 5 (Economic control) and §9 (the Guilds' Economic Leverage);
       `worldbuilding_v30` §5 (Guild structure). [ASSUMPTION; medium; Jordan to correct -- the weights.]
   - id: goal_guilds_no_faction_controls
     org: {faction: Guilds}
-    text: no faction controls the Guilds -- guild autonomy against state and Church taxation
-    object: {kind: orientation}
+    text: the Guilds keep their trade out of the Lord Treasurer's hand
+    object: {kind: seat_holders, seats: [off_lord_treasurer]}
+    deeds: against
+    stance: -1
     pursuits: {liberty: 0.5, wealth: 0.3, individuality: 0.2}
     source: >-
       Intent only: `faction_canon_v30` §7 axis 5 (Guild autonomy against State / Church taxation) and
@@ -423,8 +474,10 @@ goals:
   # ---- Restoration Movement (further aims) -----------------------------------------------------------
   - id: goal_restoration_caste_ended
     org: {faction: Restoration Movement}
-    text: the Restoration Movement ends the caste order -- communal sovereignty in its place
-    object: {kind: orientation}
+    text: the caste order ends first in Stillhelm
+    object: {kind: rung, rung: terr_T6}
+    axis: {caste: end}
+    deeds: take
     pursuits: {justice: 0.4, liberty: 0.3, individuality: 0.3}
     source: >-
       Intent only: `faction_state_authoring_v30` §6 (mission: "Establish Cultural Revolution through
@@ -432,13 +485,23 @@ goals:
       [ASSUMPTION; medium; Jordan to correct -- the mission read as ending the caste order; the weights.]
   - id: goal_restoration_practitioners_protected
     org: {faction: Restoration Movement}
-    text: the Restoration Movement protects the practitioners the Church would save from themselves
-    object: {kind: orientation}
+    text: the Movement keeps Edeyja out of the Church's hands
+    object: {kind: person, case: NPC-001}
+    axis: {faith: einhir}
+    deeds: shelter
     pursuits: {community: 0.4, liberty: 0.4, virtue: 0.2}
     source: >-
       Intent only: `faction_canon_v30` Part B Church, Institutional Beliefs 3 and Foil Dynamics (axes 2, 9:
       practitioners against the Church). [ASSUMPTION; medium; Jordan to correct -- the weights.]
 
+  - id: goal_wardens_southernmost
+    org: {faction: Wardens}
+    text: the Wardens hold the Southernmost and mend what the Calamity broke there
+    object: {kind: rung, rung: terr_T15}
+    deeds: mend
+    pursuits: {stewardship: 0.6, community: 0.2, scholastics: 0.2}
+    source: >-
+      `ED-IN-0606`, `ED-IN-0611` (Jordan, 2026-12-30), `07_axes.md`; `ED-IN-0607` (1); Edeyja's own goal in `references/npc_registry.yaml` ("Hold the Southernmost as long as I draw breath"). [ASSUMPTION; Jordan to correct: that their ambition is hers, and the weights]
   # ---- Loewenritter (other bodies; none holds a seated member in build_realm(0) today) ----------------
   - id: goal_lions_table_coordination
     org: {body: "Lions' Table"}
@@ -471,8 +534,8 @@ goals:
     org: {faction: Altonia}
     text: Altonia conquers Valoria
     object: {kind: rung, rung: r_valoria}
-    axis: altonian_ascendancy   # axis: seed (D-19) [ASSUMPTION; Jordan to correct]
-    stance: -1
+    deeds: take
+    axis: {empire: altonia}
     pursuits: {honour: 0.4, reputation: 0.3, wealth: 0.3}
     source: >-
       The user, 2026-10-14, DIRECT: "altonia generically wants to conquer valoria" (ED-IN-0293 row 3; the three
@@ -487,7 +550,8 @@ goals:
     org: {seat: off_katepano}
     text: the Katepano presses on Valorsplatz, the Crown's capital, through the Lowenskyst pass
     object: {kind: rung, rung: set_s_001}
-    axis: altonian_ascendancy   # axis: seed (D-19) [ASSUMPTION; Jordan to correct]
+    deeds: take
+    axis: {empire: altonia}
     pursuits: {honour: 0.5, reputation: 0.3, stability: 0.2}
     derives: {from: goal_altonia_conquer_valoria, kind: influences}
     source: >-

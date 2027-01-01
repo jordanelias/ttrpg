@@ -176,5 +176,7 @@ def test_play_prints_the_offer_and_holds_no_second_menu():
             assert (act in gates) if act else not gates, (ln, act, gates)
             checked += 1
     assert checked >= 5, checked
-    rows = [ln for ln in lines if ln.lstrip().startswith("[")]
+    seated: list = []      # v19 WAR AND PEACE: a paper can no longer be gone to war with, which was all the order opening offered through a seat; the succession opening offers more
+    G.play(0, 1, "succession", pick=(), out=seated.append)
+    rows = [ln for ln in (*lines, *seated) if ln.lstrip().startswith("[")]
     assert any(" through lo_" in ln for ln in rows) and any("=" in ln.split(" · ")[0] for ln in rows), rows[:6]

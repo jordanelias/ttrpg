@@ -47,7 +47,7 @@ def test_computing_every_effect_without_performing_it_moves_nothing():
         for n, (actor, via) in enumerate(seats):
             for x in (*subjects, actor, via):
                 act = Act(id=f"{verb}:{n}", actor=actor, verb=verb, via=via, payload={
-                    "subject": x, "to": seats[0][0], "from": x, "at": x, "site": x, "amount": 1, "kind": "grain", "return_kind": "timber", "cites": []})
+                    "subject": x, "to": seats[0][0], "from": x, "at": x, "site": x, "amount": 1, "kind": "grain", "cites": []})
                 for band in BANDS:
                     try:
                         change = EFFECTS[verb](w, act, Resolution(band, {}))

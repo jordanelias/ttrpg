@@ -6,6 +6,7 @@ from ..boot.realm import build_realm
 from ..queries import person_q, world_q
 from ..queries.person_q import SEEN_PREDICATE
 from ..epistemic import Seen
+from ..data.rosters import FACTION_BY_PROP
 from ..data.verbs import VERB_TABLE
 from ..state.gate import BENCH_BASIS
 from ..state.carriers import Act, Claim, Question, Tenure, View
@@ -24,11 +25,15 @@ def _benches(w):
     return {w.offices[t.object].scope_rung for t in w.tenures if t.kind == "hold" and t.live and BENCH_BASIS in t.granted_acts and t.object in w.offices}
 
 
+#: v19 PROVINCES: Königsbrück, Goldenfurt, Saltbrück and Sundfjord start with no lord of their own.
+_NO_LORD = ["terr_T18", "terr_T19", "terr_T20", "terr_T21"]
+
+
 def test_every_held_territory_has_a_bench_of_its_own():
     w = build_realm(0)
     held = _held_territories(w)
     assert len(held) >= 12
-    assert not [r for r in held if r not in _benches(w)]
+    assert [r for r in held if r not in _benches(w)] == _NO_LORD
 
 
 def test_a_duke_hears_his_own_ground_and_takes_no_lord_there():
@@ -73,7 +78,7 @@ def test_a_villages_plea_is_heard_at_its_territory_and_climbs_when_the_office_ca
 
 def test_the_kings_household_and_the_cardinals_are_sworn():
     w = build_realm(0)
-    for seat, offices in (("off_king", ("off_lord_steward", "off_royal_marshal", "off_lord_treasurer", "off_spymaster", "off_parliamentary_clerk")),
+    for seat, offices in (("off_king", ("off_royal_marshal", "off_spymaster", "off_parliamentary_clerk")),
                           ("off_confessor", ("off_cardinal_justice", "off_cardinal_prudence", "off_cardinal_fortitude", "off_cardinal_temperance"))):
         holders = {t.object: t.subject for t in w.tenures if t.kind == "hold" and t.live}
         assert {holders[o] for o in offices} <= set(world_q.establishment_of(w, seat)), seat
@@ -107,7 +112,8 @@ def test_a_petition_about_a_man_forms_no_commit_on_him():
     w = build_realm(0)
     holder, accused = "p_npc_020", "p_npc_021"
     p = w.persons[holder]
-    prop = next(i for i in sorted(w.propositions) if not any(t.kind == "commit" and t.live and t.subject == holder and t.object == i for t in w.tenures))
+    prop = next(i for i in sorted(w.propositions) if i not in FACTION_BY_PROP and not any(      # v19 JOINING: a house's is formed only where they know whom to ask
+        t.kind == "commit" and t.live and t.subject == holder and t.object == i for t in w.tenures))
     formed = {}
     for rid, terms in (("pet_man", accused), ("pet_prop", prop)):
         w.add_tenure(Tenure(f"t_{rid}", holder, rid, "hold", 0))
@@ -127,7 +133,8 @@ def test_half_of_each_territorys_starting_reserve_stays_with_its_duchy(monkeypat
     duchies, realm_total = held(build_realm(0))
     monkeypatch.setattr(realm, "DUCHY_RESERVE_SHARE", 0.0)
     duchies0, realm_total0 = held(build_realm(0))
-    assert duchies0 == {"grain": 0, "salt": 0} and min(duchies.values()) > 0, (duchies0, duchies)
+    # at share 0 the duchy still keeps the whole reserve of the towns with no lord of their own, which it governs
+    assert all(duchies0[k] < duchies[k] for k in duchies), (duchies0, duchies)
     assert realm_total == realm_total0, (realm_total, realm_total0)
 
 

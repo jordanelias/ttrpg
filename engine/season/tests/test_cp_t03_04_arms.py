@@ -29,6 +29,7 @@ from collections import Counter
 import pytest
 
 
+from ..data.rosters import is_stand_in
 from ..data import rosters as R
 from ..data import verbs as VERBS
 from ..data.matrix import Step, WriteClass
@@ -329,7 +330,7 @@ def test_season_every_person_holding_arms_2_some_survivor_grows_at_the_encounter
     for p in w.persons.values():
         p.capability = {**(p.capability or {}), KEY: 2}
     assert _a_season_of_fights(w) == 3
-    vals = Counter(int(p.capability[KEY]) for p in w.persons.values())
+    vals = Counter(int(p.capability[KEY]) for p in w.persons.values() if not is_stand_in(p.id))      # ED-FA-0126: a stand-in comes in after the planting
     assert sum(vals.values()) >= 50
     assert min(vals) >= 2 and max(vals) >= 3, dict(vals)
     # `train` also raises a held key, so the growth is attributed: at least one `capability.raised` caused by a

@@ -199,7 +199,7 @@ def _eff_assign_troops(w: "World", a: "Act", res: "Resolution | None" = None) ->
 
 @effect_for("disband_unit")
 def _eff_disband_unit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """DISBAND A UNIT: remove unit `name`; its troops return to the trained, unassigned pool (a Partial band sends half home, the count an Observation `discharged`). Naming none, the doctrine's step:
+    """DISBAND A UNIT: remove unit `name`; its troops return to the trained, unassigned pool. Naming none, the doctrine's step:
     every unit under the rout floor that no trained man waits to fill."""
     return _apply(w, a, "disband", _payload(a, "name"), "army.disbanded", res)
 
@@ -209,8 +209,8 @@ def _eff_discharge_troops(w: "World", a: "Act", res: "Resolution | None" = None)
     """DISCHARGE TROOPS: send `count` trained, unassigned troops of `troop_type` from `cohort` home; they leave the army
     and stop counting against the cohort's cap. B21.59: through a seat, as `recruit` is -- the act's `via` must be a muster seat of the army's
     faction whose purview reaches where the cohort lives (`may_levy`); `raisable_by` is not asked, so a lord can send home men whose ground
-    his faction has since lost. B22.21: naming no command, the doctrine's step (what the army holds over its target, and every man of a cohort the seat may no longer levy), each count
-    scaled by the band's share."""
+    his faction has since lost. B22.21: naming no command, the doctrine's step (what the army holds over its target, and every man of a cohort the seat may no longer levy).
+    v19 ROLLS: no die, so the whole count goes."""
     rec, cohort = _army(w, a), _payload(a, "cohort").get("cohort")
     if rec is None:
         return NO_CHANGE
@@ -222,10 +222,7 @@ def _eff_discharge_troops(w: "World", a: "Act", res: "Resolution | None" = None)
         return _apply(w, a, "discharge", facts, "army.discharged", res)
     if not isinstance(cohort, str) or not may_levy(w, a.actor, a.via, cohort, rec.subject_matter["faction"], raising=False):
         return NO_CHANGE
-    args = _payload(a, "cohort", "troop_type", "count")
-    if isinstance(args.get("count"), int):               # v17 ARMY/2: the named number is the band's share of it, as the doctrine's step is, rounded up
-        args = dict(args, count=_scaled(args["count"], res, ceil=True))
-    return _apply(w, a, "discharge", args, "army.discharged", res)
+    return _apply(w, a, "discharge", _payload(a, "cohort", "troop_type", "count"), "army.discharged", res)
 
 
 def faction_officers(w: "World", faction: str) -> tuple:

@@ -58,9 +58,9 @@ from ..seam.contest import Resolution
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..state.carriers import Act, Candidate, Claim, Person, Tenure
 from .test_in10_record_operands import _acts, _resolve
-from ._seat_at_success import covenant_at_success, give_at_success  # noqa: F401  (the fixtures; their reasons are in their module)
+from ._seat_at_success import give_at_success  # noqa: F401  (the fixtures; their reasons are in their module)
 
-pytestmark = pytest.mark.usefixtures("give_at_success", "covenant_at_success")   # B28.02: the covenant's hand-over is folded at Success; B28.09: so is its drafting (`_seat_at_success.py`); the addressee's commit is the question
+pytestmark = pytest.mark.usefixtures("give_at_success")   # B28.02: the covenant's hand-over is folded at Success; B28.09: so is its drafting (`_seat_at_success.py`); the addressee's commit is the question
 
 SEAT, DUKE = "off_duke", "p_high"          # grants `issue`; seated at S
 OTHER = "p_king"                           # the counterparty, moved to S so a `give` can reach him
@@ -137,7 +137,7 @@ def test_a_covenant_mints_a_dispensation_naming_the_proposition_held_by_its_make
     assert rec.subject_matter["terms"] == pid
     assert list(rec.subject_matter["to"]) == [OTHER]
     offered = next(e for e in w.log if e.kind == "covenant.offered")
-    assert offered.degree is not None and rec.subject_matter["force"] == offered.degree, "B28.09 (#747): the drafting is drawn and its band is the instrument's `force`"
+    assert offered.degree is None and rec.subject_matter["force"] is None, "v19 ROLLS: the drafting is not drawn, so the instrument carries no `force`"
     assert rec.rung == w.offices[SEAT].rung, "drawn up at the exercised seat's rung"
     assert rec.stages, "the term is wound (H-80's default for an act declaring none)"
     assert hold_force(w, "rec:cv_c").subject == DUKE, "the mint holds only the maker (K-54)"
@@ -434,7 +434,8 @@ def test_homage_is_not_offered_to_a_man_the_maker_knows_as_another_factions():
 def test_an_offer_already_made_is_not_made_again_to_the_same_person():
     """game-state (v19 WANTS). The maker's own claim of the paper keeps the same form on the same terms from being offered that person again. CONTROLS: it is offered them before; and it is offered another after."""
     w, d = _world()
-    pid = _utter(w, d)
+    pid = sorted(FACTION_BY_PROP)[0]                                # homage is made on the maker's house and no other matter
+    w.propositions[pid] = dataclasses.replace(w.propositions[_utter(w, d)], id=pid)
     duke = w.persons[DUKE]
     duke.tenures += [Tenure("high", DUKE, HEAD_SEATS[0], "hold", since=0), Tenure("own_word", DUKE, pid, "commit", since=0)]      # homage goes to one who stands lower
     third = next(x for x in sorted(w.persons) if x not in (DUKE, OTHER))

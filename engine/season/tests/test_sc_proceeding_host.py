@@ -496,12 +496,12 @@ def _act(verb, **payload):
 
 def test_six_rows_proceed_and_name_a_loadable_row():
     """Each of the six verbs carries a `proceeds` cell whose every entry names an arrangement the tree loads (or the docket's own row), a
-    form, and a drawing move; no other verb is routed (`interview` is its own item's). B28.13: `covenant` proceeds too, its sitting FOLLOWING its own task draw
-    (`VerbRow.sits_after_draw`), so it is the one row that proceeds and is not dealt by its sitting. A planted cell that names a
+    form, and a drawing move; no other verb is routed (`interview` is its own item's). B28.13: `covenant` proceeds too, and names no prize (v19 ROLLS): its sitting
+    opens off the act itself. A planted cell that names a
     row nothing loads is refused naming the verb: the check observes the failure it excludes."""
     routed = {v: r for v, r in VERB_TABLE.items() if r.proceeds}
     assert set(routed) == set(SIX) | {"covenant"}, sorted(routed)
-    assert {v for v, r in routed.items() if not r.dealt_by_sitting()} == {"covenant"} == {v for v, r in routed.items() if r.sits_after_draw()}
+    assert {v for v, r in routed.items() if not r.contests} == {"covenant"} and all(r.dealt_by_sitting() for r in routed.values())
     checked = 0
     for verb, row in routed.items():
         for when, rid, form, move, item in row.proceeds:

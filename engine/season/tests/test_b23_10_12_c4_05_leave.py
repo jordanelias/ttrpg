@@ -22,7 +22,6 @@ from engine.season.state.carriers import Act, Claim, Event, Proposition, Tenure
 from engine.season.state.gate import may_muster
 
 import pytest
-from ._seat_at_success import covenant_at_success  # noqa: F401  (the fixture; its reason is in its module)
 from .test_b23_04_seize_place import _formed
 from .test_b23_08_09_18_won_fold import FIELD, MARCHER, MARCHER_SEAT, _patch_field, _seated_field, _seize, _won_outcomes
 from .test_b23_land import DUCHESS, DUCHY_SEAT, HAFENMARK, _fold
@@ -129,6 +128,11 @@ def _named(w, pid=MARCHER, rung=FIELD):
     return w
 
 
+def _from_outside(monkeypatch):
+    """v19 WAR AND PEACE: between powers of the realm only a war is an occasion to march, so the claim and the grievance are read with the Church made a power from outside."""
+    monkeypatch.setattr(world_q, "FOREIGN_FACTION_IDS", world_q.FOREIGN_FACTION_IDS | {CHURCH})
+
+
 def test_no_war_no_claim_no_grievance_forms_no_march():
     """game-state. The control: the Spymaster holds a seat granting `dispatch`, has been told of the Church town, and has no war, no claim and no
     grievance against its holder: no occasion, no `march` on it."""
@@ -138,7 +142,7 @@ def test_no_war_no_claim_no_grievance_forms_no_march():
     assert FIELD not in _formed(w, MARCHER, "march")
 
 
-def test_a_march_forms_on_a_held_claim_proposition():
+def test_a_march_forms_on_a_held_claim_proposition(monkeypatch):
     """game-state. The `claim` occasion's third arm: a live `commit` of his to the Crown's `claim:<faction>:<rung>` on the Church town offers `march` on it.
     A claim of another faction's on it offers nothing."""
     w = _named(build_realm(0))
@@ -149,11 +153,13 @@ def test_a_march_forms_on_a_held_claim_proposition():
     mine = world_q.claim_id(CROWN, FIELD)
     w.propositions[mine] = Proposition(id=mine, mood=world_q.CLAIM_MOOD, subject=CROWN, predicate="claim", value=FIELD, when=w.tick)
     w.add_tenure(Tenure("commit:mine", MARCHER, mine, "commit", since=w.tick))
+    assert FIELD not in world_q.field_occasions(w, w.persons[MARCHER]) and FIELD not in _formed(w, MARCHER, "march"), "a lord went to war over a claim, and nobody had declared one"
+    _from_outside(monkeypatch)
     assert world_q.field_occasions(w, w.persons[MARCHER]).get(FIELD) == "claim"
     assert FIELD in _formed(w, MARCHER, "march")
 
 
-def test_a_march_forms_on_a_held_claim_against_the_holder():
+def test_a_march_forms_on_a_held_claim_against_the_holder(monkeypatch):
     """game-state. The `claim` occasion's second arm: the Spymaster once sat in a seat anchored on the Church town (`revocation: holder_of_rung`) and a
     Church `seize_place` of the town closed it: he is offered `march` on it. CONTROL: the same seat closed by his own release offers nothing."""
     def lost(by_seizure):
@@ -170,19 +176,22 @@ def test_a_march_forms_on_a_held_claim_against_the_holder():
         return w
 
     w = lost(True)
+    assert FIELD not in world_q.field_occasions(w, w.persons[MARCHER])
+    _from_outside(monkeypatch)
     assert world_q.field_occasions(w, w.persons[MARCHER]).get(FIELD) == "claim"
     assert FIELD in _formed(w, MARCHER, "march")
     control = lost(False)
     assert FIELD not in world_q.field_occasions(control, control.persons[MARCHER])
 
 
-@pytest.mark.usefixtures("covenant_at_success")      # B28.09: the instrument's drafting is drawn; this test is about the march under it
 def test_a_march_forms_on_a_grievance_below_the_setting(monkeypatch):
     """game-state. A stance row against the person holding the Church town, below `march_grievance_regard` (shipped -5.0), offers `march` on it; at the
     control (`None`) it does not. A-103: the march then folded has no claim behind it and is not refused for want of one."""
     w = _named(build_realm(0))
     holder = world_q.governing_hold(w, FIELD).subject
     w.persons[MARCHER].stance = list(w.persons[MARCHER].stance) + [(holder, -5.0, 2.0)]
+    assert FIELD not in world_q.field_occasions(w, w.persons[MARCHER]) and FIELD not in _formed(w, MARCHER, "march"), "a lord went to war over a quarrel, and nobody had declared one"
+    _from_outside(monkeypatch)
     assert world_q.field_occasions(w, w.persons[MARCHER]).get(FIELD) == "grievance"
     assert FIELD in _formed(w, MARCHER, "march")
     w.fixtures = w.fixtures.sweep("march_grievance_regard", None)
@@ -195,7 +204,6 @@ def test_a_march_forms_on_a_grievance_below_the_setting(monkeypatch):
 
 # ---- S-R04.c4.05 -----------------------------------------------------------------------------------------------------------------
 
-@pytest.mark.usefixtures("covenant_at_success")      # B28.09: the instrument's drafting is drawn; this test is about the march under it
 def test_the_beaten_side_withdraws_by_its_own_move(monkeypatch):
     """game-state. The Crown's marshal wins a field against two Hafenmark men in the Hafenmark town (the defender concedes). Neither is a man the
     marshal's seat may muster, so the fold leaves them on the field; each is offered his own `move` to a town his faction governs off the field

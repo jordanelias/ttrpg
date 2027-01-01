@@ -33,7 +33,7 @@ from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATION
 from ..gaps import Unspecified
 from ..queries.inputs import ArmyCommand, RALLY_DRAW
 from ..queries.person_q import DUEL_FOUGHT, HAND_PREDICATE, forgiveness_mark, held_against
-from ..queries.world_q import aftermath_band, ancestry, ARMY, army_commander, army_of, army_read, arrival_entry, hold_force, BODY_STEM, DESERTED_STEM, DETAIN_KIND, entry_ending, faction_holding, field_defender, holder_faction_of, home_of, passage_granted, restrained, SPENT_STAGE, withdrawal_rung, enrolled_men, free_men, host_men, place_of, relief_of, towns_shut_by
+from ..queries.world_q import flock, is_townspeople, aftermath_band, ancestry, ARMY, army_commander, army_of, army_read, arrival_entry, hold_force, BODY_STEM, DESERTED_STEM, DETAIN_KIND, entry_ending, faction_holding, field_defender, holder_faction_of, home_of, passage_granted, restrained, SPENT_STAGE, withdrawal_rung, enrolled_men, free_men, host_men, place_of, relief_of, towns_shut_by
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS
@@ -1352,8 +1352,8 @@ def _eff_tend(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     whole, `NoOpReceipt`) writes nothing and so deposits nothing. MATTER's recovery writes it too (B37p.05, `loop/matter.py`)."""
     who = _operand(a, "subject")
     p = w.persons.get(who)
-    if p is None:
-        return NO_CHANGE
+    if p is None or (is_townspeople(w, who) and who not in flock(w, a.actor)):
+        return NO_CHANGE     # v19 HOLY PLACES: a town's own crowd is tended only by the Church's man where a church stands; anyone may still tend one person
     # v11 CP-T03-07: HEALS TOWARD THE PERSON'S OWN CEILING, never `condition_scale`: a marked man is restored to his mark.
     # B07.02 (18-A edit 5, D-05): the band lets a share of the headroom land (`_scaled`; share 1, or no band, is the whole).
     # R04.c2d B37p.04 (CP-T10-04 items 3, 4): `tend` HEALS `tend_share` OF THE HEADROOM to the ceiling (floored, at least 1 while a gap is open), then the band's share of that; `tend_share` 1.0 is the whole headroom as before.
@@ -1416,27 +1416,20 @@ def _eff_forgive(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     DECLINES (`NO_CHANGE` -> `forgive.refused`): an actor who is no person; nothing held against the
     referent (#453: *'no negative row -> `NO_CHANGE`'*).
 
-    B28.05 (S1-D §2): THE DRAWN MARK. The act is a `graded_tasks` row, so its band arrives on `res` (a lost draw folds to `forgive.failed` before
-    this effect, `loop/resolve.py::_fold`). The band names a FACTOR (`Fixtures.forgive_factor_by_band`): each of his rows against `subject` is kept
-    at that factor of its weight (0 removes it, 0.5 halves it), and the FORGIVENESS MARK `(subject, 0.0, 0.0, when, factor, lap)` is appended (`(when, lap)`: the landing order of his newest deed of `subject`), which
-    `queries/person_q.py::forgiven_since` reads so the deeds of `subject` he held before it count at the factor (`deeds_judged`, `holds_dispute`,
-    `world_q.reception`). Something to forgive is now a row against him OR a wrong (`holds_dispute`, at the World's fixtures, as
-    `rosters.yaml: own_stance_declines` reads it), and a band the table names no factor for declines. An act with no band (the arm `off`, a fold
-    by hand) forgives whole, at 0 and leaves the mark all the same [ASSUMPTION: whole is the effect before B28.05; revert: decline it]. Every write is his own field."""
+    v19 ROLLS: THE FORGIVENESS IS WHOLE AND IS NOT DRAWN. Each of his rows against `subject` is removed and the FORGIVENESS MARK `(subject, 0.0, 0.0, when, factor, lap)`,
+    factor 0, is appended (`(when, lap)`: the landing order of his newest deed of `subject`), which `queries/person_q.py::forgiven_since` reads so the deeds of `subject`
+    he held before it no longer count (`deeds_judged`, `holds_dispute`, `world_q.reception`). Something to forgive is a row against him OR a wrong (`holds_dispute`, at
+    the World's fixtures, as `rosters.yaml: own_stance_declines` reads it). How large a wrong he holds weighs in whether he CHOOSES it (`decision/choose.py::score_terms`,
+    `person_q.wrong_size`). Every write is his own field."""
     p = w.persons.get(a.actor)
     who = _operand(a, "subject")
     if p is None or who is None:
         return NO_CHANGE
-    fx = w.fixtures
     against = held_against(p, who)
     if not holds_against(w, p, who):
         return NO_CHANGE
-    factor = 0.0 if res is None else fx.get("forgive_factor_by_band").get(res.degree)
-    if factor is None:
-        return NO_CHANGE
-    kept = [row if row not in against else (row[0], row[1], float(row[2]) * factor, *row[3:])
-            for row in p.stance if factor or row not in against]       # in place, so the rows keep their order
-    kept.append(forgiveness_mark(p, who, factor, w.tick))      # its reach is the landing order of what he holds now (`person_q.forgiveness_mark`)
+    kept = [row for row in p.stance if row not in against]       # the rows he keeps, in order
+    kept.append(forgiveness_mark(p, who, 0.0, w.tick))      # its reach is the landing order of what he holds now (`person_q.forgiveness_mark`)
 
     def perform() -> None:
         p.stance = kept
