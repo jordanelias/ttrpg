@@ -1743,8 +1743,11 @@ def _payload_of(c: "Candidate") -> Optional[dict]:
     return d or None
 
 
+VISIT = "visit"       # `pack_scenes`' name for the one scene a day about a whole town is
+
+
 def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
-                occasion: Optional["Question"] = None) -> list:
+                occasion: Optional["Question"] = None, visit: bool = False) -> list:
     """v17 M.C: WHAT HE WILL DO IN THIS STRETCH, IN THE ORDER HE CHOSE IT: down his ranked candidates, each a scene of its own or one more thing done in a meeting or a day about the place already packed.
 
     `allow` (`decision/budget.py::Allowance`) says what he may still do and how each act would reach. What a candidate costs is read off `data/days.py::Reach` and nowhere else:
@@ -1756,6 +1759,9 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         a word to someone he has heard holds an office is a meeting (`queries/world_q.py::reach_query`);
       * everything else takes its days. What is done at a court somebody called shares one sitting, the row's days once, or none where he had promised them (M.D6).
 
+      * A VISIT (ED-FI-0059, Jordan: every conversation of a town in one day, for one of his five): where he would speak to as many people of the town he is in as a meeting holds things
+        (`Reach.visits`: nobody above him, nothing marked `scene`), he goes round it in a day instead. It holds any number of them, and with each as much as a meeting would, but he presses one person once in it (ED-FI-0060, `VerbRow.presses`). The stretch is
+        then packed again so (`visit`). [ASSUMPTION; Jordan to correct: three people make it worth a scene];
       * LONG WORK holds him in its place until its days are done, over the season's end if need be; beside it he writes, meets who is there and sits in a court there, a day longer
         for each such day, and what else he would do waits until it ends, and is packed last (M.D8, X4; `data/days.py::take_days`). He gives it his days and no effort beside them.
 
@@ -1772,6 +1778,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     aim up to fill his five. A player's own pick is asked neither.
 
     `H-78`: `scene_packing_rule` is `greedy` (his order; shipped), `one_per_scene` (nothing joins a meeting) or `by_subject` (his order, what shares a subject taken together)."""
+    order = ranked              # as it was handed in: a second packing needs what it carries (`Ranked.leans`), which the filters below drop
     rule = fx.get("scene_packing_rule")
     require_member(
         rule,
@@ -1837,6 +1844,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     packed, answered = set(), set()      # the opportunities he has taken in this stretch, one each a season (`opportunity_key`), and whom he has answered on what (`first_reply`)
     waiting: list = []                   # what waits for the end of the work that holds him: placed last, so the days he has beside it are not lost to it
     gone = None                          # the journey he sets out on, if he does
+    spoken: dict = {}                    # whom of the town he would speak to -> how much of a meeting it fills
 
     standing: dict = {}                  # `house_standing`'s memo
     answers: dict = {}      # `occasion_of`'s memo: the question's occasions a verb answers, read once a packing
@@ -1894,13 +1902,18 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             waiting.append(c)
             continue
         need = 1 + (c.operands or {}).get(EFFORT, 0)
-        together = (SITTING, r.court) if r.form == SITTING else r.other if r.form in (MET, SMALL) else None
+        rounds = visit and r.visits and (VISIT in joins or left[MET] > 0)
+        if rounds and (spoken.get(r.other, 0) + need > width or VERB_TABLE[c.verb].presses and VISIT in joins and any(VERB_TABLE[x.verb].presses for x in joins[VISIT].lead)):
+            continue
+        if r.visits:
+            spoken[r.other] = spoken.get(r.other, 0) + need
+        together = VISIT if rounds else (SITTING, r.court) if r.form == SITTING else r.other if r.form in (MET, SMALL) else None
         sc = joins.get(together)
-        if r.form == SMALL and (sc is None or sc.slots + need > width):
+        if r.form == SMALL and not rounds and (sc is None or sc.slots + need > width):
             sc = joins.get(SMALL)        # no meeting of theirs has room for it: the day he goes about the place he is in
         if sc is not None and sc.beside and not r.beside:
             sc = None                    # what his work does not let him do is no part of a meeting beside it
-        if sc is not None and sc.slots + need <= width:
+        if sc is not None and (rounds or sc.slots + need <= width):
             # v19 FREE WORDS: a marked act joining a small meeting makes it a scene, if he has one left
             turns = r.form == MET and VERB_TABLE[c.verb].scene and not any(VERB_TABLE[x.verb].scene for x in sc.lead)
             if turns and left[MET] <= 0:
@@ -1915,14 +1928,14 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             if turns:
                 left[MET] -= 1
                 left[TALK] += 1
-            sc.acts.append(act(c, r.form, None if sc.acts[0].form == SMALL else sc.lead[-1]))      # among people met in passing one thing hangs on no other
+            sc.acts.append(act(c, r.form, None if rounds or sc.acts[0].form == SMALL else sc.lead[-1]))      # among people met in passing one thing hangs on no other
             sc.lead.append(c)
             sc.days += longer
             day += longer
             held += longer if held >= sc.at else 0
             packed |= keys
             continue
-        spend = spends_form(r.form, c.verb)
+        spend = MET if rounds else spends_form(r.form, c.verb)
         plea = (c.operands or {}).get("plea")
         if plea is not None and spend == WROTE:      # v19 PLEA (Jordan: letters are capped, they do not eat what a person may do): an owed answer takes none of the five, and a petition gets one
             if plea in replied:
@@ -1967,9 +1980,11 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         if r.form == ORDER:
             ordered.add((c.verb, c.subject))
         if (together is not None or r.form == SMALL) and width > 1:
-            joins[SMALL if r.form == SMALL else together] = sc
+            joins[SMALL if r.form == SMALL and not rounds else together] = sc
         if r.leaves and not away:
             away, gone = True, sc
+    if not visit and 1 < width <= len(spoken) and int(allow) > 0:
+        return pack_scenes(p, order, allow, fx, mint, occasion, visit=True)
     for sc in scenes:
         for a, c in zip(sc.acts, (sc.first, *sc.lead[1:])):
             a.decided = "" if decide is None else decide(c)
@@ -1978,7 +1993,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
                 sc.acts.append(give)
     # `occasion=` IS NOT DECORATION: `choose` already holds the question, and dropping it here is what left the act with no route back to what raised it (`N3`).
     return [Scene(mint(p.id, "scene", str(n)), p.id, sc.acts, occasion=occasion, days=sc.days,
-                  forgone=() if forgone_of is None else forgone_of(sc.first, sc.lead)) for n, sc in enumerate(scenes)]
+                  forgone=() if forgone_of is None else forgone_of(sc.first, sc.lead), visit=sc is joins.get(VISIT)) for n, sc in enumerate(scenes)]
 
 
 class _Packed:

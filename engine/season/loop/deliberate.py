@@ -264,7 +264,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         # scene's interactions (`Scene.slots`), so one effort-2 act plus one more is 4 against a cap of 3.
         # With every effort 0 (the shipped chooser) `slots` is `len(sc.acts)` and this is the check it was.
         for sc in (chosen if cap is not None else ()):
-            if sc.slots > cap:
+            if sc.slots > cap and not sc.visit:      # ED-FI-0059: a visit holds the town
                 # ⚠ `Ungraded`, NOT `Forbidden`. `Forbidden`'s own docstring is "a law
                 # forbids what the case requires", and this bound is a SWEPT HARNESS
                 # DEFAULT that Jordan explicitly did not rule. Filing it as `Forbidden`
@@ -443,6 +443,14 @@ def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders:
     leaves = _departures(scenes, departs)
     approach: dict = {}                     # lead act id -> (its Scene, whom it asks)
     for sc in scenes.values():
+        if sc.visit:            # ED-FI-0059: each of them is asked, over the first thing that would take a meeting with them; a no, or another day, is theirs alone and the visit goes on
+            asked = {}
+            for a in _canonical_order(w, sc.acts):
+                who = world_q.approached(w, a) if sc.id in spread else None
+                if who is not None and who not in asked and not w.persons[who].is_cohort:
+                    asked[who] = answer(*deciders[who], replace(deepcopy(a), verb=seems(a.verb))) if who in deciders else YES
+            sc.noes = tuple(sorted(who for who, said in asked.items() if said != YES))
+            continue
         lead = next((a for a in sc.acts if a.form == MET), None)
         forced = any(a.verb in VERB_TABLE and VERB_TABLE[a.verb].how == "force" for a in sc.acts)       # nobody is asked for a day somebody means to take by force
         who = world_q.approached(w, lead) if lead is not None and not forced and sc.id in spread and sc.day <= leaves.get(sc.actor, sc.day) else None

@@ -29,7 +29,7 @@ from ..data.rosters import (BED_VERBS, CUSTODY_REFUSED_BY_ROW, CUSTODY_VERBS, DE
 
 from types import SimpleNamespace
 from typing import Any, Optional
-from ..data.days import LATER, ROAD, YES
+from ..data.days import LATER, NO, ROAD, YES
 from ..data.rosters import FORM_KEY
 from ..data.instruments import PEACE_FORMS
 from ..data.matrix import Step, matrix_row
@@ -60,7 +60,7 @@ from ..queries.world_q import CITES_CLAUSE, PASSED_PLEA, PETITION_FILED, PETITIO
 from ..state.containment import ground_of, home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
-from ..state.carriers import Act, Event, StateChange, Underway, bedridden, effort_of, operand_of, put_off, subject_of
+from ..state.carriers import Asked, Act, Event, StateChange, Underway, bedridden, effort_of, operand_of, put_off, subject_of
 from ..state.gate import Change, NoOpReceipt, NotYours, Subject, Token, _seat_grants, in_holdings
 from ..state.containment import edges_of, edges_to
 from ..state.ids import SeatId, draw_factory, H
@@ -2085,6 +2085,11 @@ def resolve(self, token: Token, acts: list[Act],
             if not _met[a.scene]:
                 out.extend(_put_off(self, w, token, a, _sc))        # told once, whatever else was to be done in it
         if not _met.get(a.scene, True):
+            continue
+        if _sc is not None and _sc.noes and (_who := world_q.other_party(w, a.verb, a.payload)) in _sc.noes:      # ED-FI-0059: one of those a visitor called on would not see them
+            if (a.scene, _who) not in _met:        # told once, whatever else was wanted of them
+                _met[a.scene, _who] = False
+                out.extend(_put_off(self, w, token, a, replace(_sc, asked=Asked(_who, NO, at=world_q.gathered(w, world_q.place_of(w, a.actor))))))
             continue
         # B08.02 (A-9): AN INTERACTION HUNG ON THE BAND OF THE ONE BEFORE (`Act.after`) is read against the Events in hand,
         # before its own admission -- skipped, it is refused at `sequence` and costs its slot. `loop/encounter.py` asks the same.

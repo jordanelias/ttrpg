@@ -325,6 +325,11 @@ class VerbRow:
         """THE KINDS OF THIS ROW THAT SAY THE ACT CAME TO NOTHING WITHOUT BEING REFUSED: a degree-keyed row's `Failure` kinds, and a flat row's `emits_failed:`."""
         return (*self.emits_by_degree.get("Failure", ()), *self.emits_failed)
 
+    @property
+    def presses(self) -> bool:
+        """FIELDWORK (ED-FI-0060): IS IT A POINT PRESSED ON SOMEBODY -- a conversation argued in full, and not a word said in passing?"""
+        return any(row == "conversation" and form == "full" for _when, row, form, *_rest in self.proceeds)
+
     def dealt_by_sitting(self) -> bool:
         """B24p.19: THE ACT'S DICE ARE ITS SITTING'S -- the row proceeds. Asked by the pool reader (`seam/wrappers/pool.py::governing_score`), the believed odds
         (`seam/wrappers/sigma.py`) and the loader's one-kind rule, which pool and price such a row through its sitting alone. A row that proceeds and names no

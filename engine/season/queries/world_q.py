@@ -6398,6 +6398,10 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
         sworn = w.offices.get(payload.get("subject")) if verb == "oblige" and isinstance(payload, dict) else None
         if sworn is not None and stands_over(w, p.id, sworn):      # no oath is offered to one the swearer's own seat already stands over
             return r._replace(shut=True)
+        row = VERB_TABLE.get(verb)
+        if (row is not None and via is None and r.days <= 1 and r.form in (MET, SMALL) and row.how in ("person", "either") and not row.scene and (row.counterparty or row.how == "person")
+                and r.other in w.persons and r.other != p.id and r.other not in officers and mine is not None and town(r.other) == mine):
+            r = r._replace(visits=True)
         # v17 M.D9 (X8), NEWS (v19): who holds an office above the speaker's is reached only as a caller. `utter` addresses nobody: whom it is of is not spoken to.
         if r.form != SMALL or not (VERB_TABLE[verb].counterparty or VERB_TABLE[verb].how == "person"):
             return r

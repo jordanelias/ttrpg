@@ -758,6 +758,8 @@ class Scene:
     days: int = 0          # v17 M.C: how many days it takes, 0 for what is written
     asked: Optional[Asked] = None      # v17 M.D3: whose day it asked for and what they said; `None` where nobody was asked. Kept here for the fold, which carries the answer out
     forgone: tuple = ()    # `((verb, subject, margin), ...)`: what the person's own lines struck that he ranked above his lead act, and any it crosses; the docstring names it
+    visit: bool = False    # ED-FI-0059: a day about a whole town, with as many people as he would speak to, for one of his five
+    noes: tuple = ()       # of a visit: who would not see him, settled as `asked` is
 
     @property
     def slots(self) -> int:
@@ -784,7 +786,7 @@ class Scene:
     @property
     def met(self) -> int:
         """v17 M.C: the meetings it spends of the five its actor may start: one, however much is done in it, where any act of it is one (`Act.form`), else none."""
-        return int(any(spends_form(a.form, a.verb) == MET for a in self.acts))
+        return int(self.visit or any(spends_form(a.form, a.verb) == MET for a in self.acts))
 
     @property
     def talk(self) -> int:
