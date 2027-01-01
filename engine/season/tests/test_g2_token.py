@@ -139,6 +139,7 @@ def test_g2_season_hands_six_steps_a_token_and_deliberate_none():
         "work_due": "WriteClass.ACTS",      # v17 M.D8: the long work that ends on a day, at the head of it
         "arrivals": "WriteClass.ACTS",      # v17 M.D1: who arrives on a day, at the head of it
         "encounter": "WriteClass.ACTS",
+        "settled_in": "WriteClass.INTERIOR",      # FIELDWORK: who has come to be known in their town, at the tail of each WITNESS
         "witness": "WriteClass.INTERIOR", "census": "WriteClass.MATTER",
     }, handed
 

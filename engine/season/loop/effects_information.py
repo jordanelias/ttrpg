@@ -23,7 +23,8 @@ from engine.substrate import composition
 from ..data.arrangements import ARRANGEMENTS, RITES, adjourns, kind_at, kinds_of
 from ..data.content import untried         # v19 SENTENCE: what the offence list gives a court
 from ..data.days import FIRST_DAY
-from ..data.instruments import ACCORD_FORM, ALSO_KEY, INSTRUMENTS, PEACE_FORMS, PROMISES     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
+from ..data.instruments import ACCORD_FORM, LEASE_FORM, ALSO_KEY, INSTRUMENTS, PEACE_FORMS, PROMISES     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
+from ..data.rosters import SHOWN_KEY
 from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
 from ..data.rosters import is_stand_in
@@ -43,7 +44,7 @@ from ..data.rosters import (
     ORDER_RETREAT_AT, ORDER_RETREAT_KEY, RECORD_CONTENT, RECORD_KIND_KEYS, RESOLUTION_KIND, RESOLUTION_SEAT_KEY,
     RIG_KEY, RIG_LEVELS, STAKES_KEY, SUBTREE_OCCUPATION_KINDS, forge_quality_at, pressed)
 from ..gaps import Forbidden
-from ..data.verbs import CITES_KEY, CONFESSION_MATTER, DEED_KINDS, DISPOSING_BANDS, SAID_KEY, TERMS_DRAFTED, VERB_TABLE
+from ..data.verbs import CONDEMNS_KEY, CITES_KEY, CONFESSION_MATTER, DEED_KINDS, DISPOSING_BANDS, SAID_KEY, TERMS_DRAFTED, VERB_TABLE
 from ..queries import faction_q, world_q
 from ..queries.inputs import (ACCEPTED_STAGE, ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, DISMISSED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
                               is_dismissed, is_failed)
@@ -71,7 +72,7 @@ from ..queries.world_q import (asker_of, works_under_way,
     charged_offence, excused_harms, sentenced_row,         # v19 SENTENCE
     HELD_OVER_KIND, earliest_sitting, first_court_day,      # v19 COURT: a matter held over, and the court's new day
     spoken_to,
-    commands, in_the_same_town, maker_of, residence_of, road_days, settlement_at,
+    commands, last_known, in_the_same_town, maker_of, residence_of, road_days, settlement_at,
     refused_this_season,
     petition_asks, pleads_for,                                          # v19 PLEA
     AT_STEM, held_in_place, realm_head_seat,               # v19 ARREST: the claim saying where a person is; who can go; who is sovereign
@@ -424,18 +425,6 @@ def _mint_dispensation(w: "World", a: "Act", force, marks: dict | None = None) -
     return _mint_document(w, a, "dispensation", content, _seat_rung(w, a))
 
 
-def last_known(w: "World", issuer: str, wanted: str) -> Optional[str]:
-    """WHERE `issuer` LAST KNEW `wanted` TO BE, never where they are: the town of the newest place their own ledger holds of them (an `at` claim, or `stands_at`, what a refusal for want of reach
-    leaves), else their home."""
-    p = w.persons.get(issuer)
-    held = [(c.when, c.lap, i, c.value) for i, c in enumerate(p.ledger if p is not None else ()) if c.predicate in (AT_STEM, WHERE_REFUSED) and c.subject == wanted and w.class_of(c.value) == "Rung"]
-    at = max(held, key=lambda h: h[:3])[3] if held else residence_of(w).get(wanted)
-    town = settlement_at(w, at) if at is not None else None
-    if town is None and (home := residence_of(w).get(wanted)) is not None:      # last heard of in no town (on a march, say): their home
-        town = settlement_at(w, home)
-    return town
-
-
 def _officer_for(w: "World", judge: str, seat: str, wanted: str, town: Optional[str]) -> Optional[str]:
     """WHO A BENCH'S OWN WARRANT IS ADDRESSED TO: one the judge's seat commands who can make the arrest there, at liberty and holding a seat that may arrest and whose purview reaches that town; never
     the judge, the wanted person or the sovereign. One already in the town is preferred, then the nearest by road. `None`: nobody, and the warrant names nobody."""
@@ -488,7 +477,7 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
         war, to = w.propositions[terms], next(iter(addressees_of(_addressed(_content_of(a, "dispensation")))), None)
         if not any(world_q.speaks_for(w, a.actor, x) and world_q.speaks_for(w, to, y) for x, y in ((war.subject, war.value), (war.value, war.subject))):
             return NO_CHANGE
-    if (form in PEACE_FORMS and not on_a_war) or (form == ACCORD_FORM and (on_a_war or creed)):
+    if (form in PEACE_FORMS and not on_a_war) or (form in (ACCORD_FORM, LEASE_FORM) and (on_a_war or creed or terms.startswith(f"{PLOT_PREDICATE}:"))):      # ED-FA-0144: nor is a lease: to take one would be to join that house, or that plot
         return NO_CHANGE
     made = _mint_dispensation(w, a, None)
     # His word opens only where it is a word of his own to give: not a war (`at_war` reads a live commit as waging it, so offering terms on a war would join him to it), and not a
@@ -1707,7 +1696,13 @@ def _resolved_sheet(w: "World", a: "Act") -> Optional[dict]:
 
 @effect_for("forge")
 def _eff_forge(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """v12 B26.09 (`14_VERBS_MATERIAL_D` §3) -- A FALSE COPY OF A PAPER THE FORGER HOLDS: the exemplar (the act's `subject`) copied whole, its one key `rosters.yaml: forged_key` names set to
+    """FORGERIES (ED-FA-0160): A LETTER THAT SAYS WHAT SERVES ITS FORGER, in the hand of whoever wrote the paper he copies (`issuer_of` the act's `subject`): an `account` of the act's `to`, saying the
+    act's `said` (`person_q.words_worth_forging`), made for the act's `show`. Whoever reads it may believe it (`loop/witness.py`).
+    Declined, beyond what every forgery is, where nobody or the forger wrote the copied paper, or the one it is made for, who knows their own hand.
+
+    An act carrying no `said` (built by hand; the realm forms none) makes the older forgery, below.
+
+    v12 B26.09 (`14_VERBS_MATERIAL_D` §3) -- A FALSE COPY OF A PAPER THE FORGER HOLDS: the exemplar (the act's `subject`) copied whole, its one key `rosters.yaml: forged_key` names set to
     the act's `to` (the person the false paper names -- a sheet's `head`, a writ's, petition's, account's or case file's `terms`), and the copy minted through `_mint_document`, the one mint, as a Record of
     the exemplar's own kind, in the forger's hand, carrying the band's `rosters.yaml: forge_quality` (an examination's roll reads it as its obstacle, `seam/wrappers/sigma.py::contest_input`;
     a better forgery is harder to find). The rest is TRUE AT THE MOMENT OF COPYING: a forgery a reader could check against the world on every key but one is the convincing kind. The copy winds no
@@ -1725,6 +1720,14 @@ def _eff_forge(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     if (rec is None or rec.kind not in FORGEABLE_KINDS or not isinstance(rec.subject_matter, dict) or to is None
             or not any(t.subject == a.actor and t.object == rec.id and t.kind == "hold" and t.live for t in w.tenures)):
         return NO_CHANGE
+    said = a.payload.get(SAID_KEY)
+    if isinstance(said, Said):      # FORGERIES: a letter that says what serves him, in the hand of whoever wrote the paper he copies
+        quality, held = forge_quality_at(None if res is None else res.degree), rec.subject_matter.get(ACCOUNT_SAID_KEY)
+        # a forged letter's hand is its feigned writer's: who truly made it is nobody's to know by it
+        writer = held["chain"][-1] if world_q.forged(w, rec.id) and isinstance(held, dict) and held.get("chain") else world_q.issuer_of(w, rec.id)
+        if quality is None or writer in (None, a.actor, a.payload.get(SHOWN_KEY)):
+            return NO_CHANGE
+        return _mint_document(w, a, ACCOUNT_KIND, {**_content_of(a, ACCOUNT_KIND), "terms": to, ACCOUNT_SAID_KEY: said._replace(chain=(writer,))._asdict()}, rec.rung, forgery_quality=quality, stages=[])
     key = FORGED_KEY[rec.kind]
     if _as_ids(rec.subject_matter.get(key)) == _as_ids(to):
         return NO_CHANGE
@@ -2191,7 +2194,7 @@ def _eff_utter(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     if _held_cites(w, a.actor, d.get(CITES_KEY)) is None:
         return NO_CHANGE                  # a cite he does not hold: refused whole, before any write
     prop, held = _mint_utterance(w, a.actor, pid, mood or "OUGHT",
-                                 d.get("subject") or (said.subject if said is not None else None) or a.actor,
+                                 (said.subject if said is not None and d.get(CONDEMNS_KEY) else None) or d.get("subject") or (said.subject if said is not None else None) or a.actor,      # a judgment on a killing says who was killed
                                  d.get("predicate") or (said.predicate if said is not None else ""),
                                  d.get("value") if "value" in d or said is None else said.value)
 

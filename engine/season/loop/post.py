@@ -82,7 +82,8 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
         # a paper the act made (a writ, a warrant) is made where it is written and is known there
         if not docs and e.degree is not None and act.sent_to in to and VERB_TABLE[act.verb].contests:
             here_, there, riding = road_of(w, e, act.actor, act.sent_to)
-            if (days := world_q.road_days(w, here_, there, "rider")):
+            days = world_q.road_days(w, here_, there, "rider")
+            if days or (days == 0 and riding is not None):      # one riding to the very town it is written in reads it when they arrive
                 read_on = day_after(w.fixtures, (e.emitted_at, e.day or FIRST_DAY), days)
                 far = there, max(read_on, riding.until) if riding is not None else read_on     # one on a road reads it when they arrive
                 to |= {act.actor}
