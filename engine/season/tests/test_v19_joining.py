@@ -77,6 +77,24 @@ def test_a_joining_is_asked_of_somebody_who_may_admit_and_ends_the_old_pledge():
     assert not land(duke) and not {t.object for t in w.persons[duke].tenures if t.kind == "hold" and t.live} & set(posts), land(duke)
     assert all(world_q.holder_faction_of(w, r) == "fac_varfell" for r in had), [world_q.holder_faction_of(w, r) for r in had]
 
+    # A HEAD WHO TAKES UP A CAUSE keeps their seat, and the land they hold stays their house's: a king sworn to the Church does not hand it his towns
+    w = build_realm(0)
+    king, church = "p_npc_020", "fac_church_of_solmund"
+    had = land(king)
+    towns = lambda f: sum(world_q.holder_faction_of(w, r) == f for r in w.rungs if w.rungs[r].kind == "territory")
+    before = towns("fac_valorsmark"), towns(church)
+    home, votes = world_q.home_settlement(w, king), world_q.town_votes(w)
+    assert king in world_q.mustered(w, home, "fac_valorsmark"), "premise"
+    assert had and "commitment.made" in _commit(w, king, church, "p_npc_021", 40)
+    assert {t.object for t in w.persons[king].tenures if t.kind == "commit" and t.live and t.object.startswith("fac_")} == {church}, "premise: sworn to the Church alone"
+    assert land(king) == had and (towns("fac_valorsmark"), towns(church)) == before, (before, towns("fac_valorsmark"), towns(church))
+    assert world_q.town_votes(w) == votes, "the house's votes went over with the oath"
+    assert king in world_q.mustered(w, home, "fac_valorsmark") and king not in world_q.mustered(w, home, church), "the king is in arms for the Church, or for nobody"
+    assert world_q.sworn_faction(w, king) == church, "and for the law he rules by, he is the Church's"
+    next(t for t in w.persons[king].tenures if t.kind == "commit" and t.live and t.object == church).until = w.tick      # he gives that word up too, and is sworn to nobody
+    w.discard_caches()
+    assert (towns("fac_valorsmark"), towns(church)) == before, "a head sworn to nobody lost their house its land"
+
 
 def test_an_empty_seat_filled_with_someone_of_the_place_raises_them():
     """C4: the refusal of a `confer` on someone not yet there calls them into being, at the seat's place, a friend of whoever raised them; then the same `confer` seats them."""

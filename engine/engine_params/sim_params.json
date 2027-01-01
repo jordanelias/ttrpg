@@ -10,7 +10,7 @@
   "count": 643,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 76,
+    "engine.season": 77,
     "mass_battle": 152,
     "characters": 5,
     "fieldwork": 15,
@@ -194,7 +194,7 @@
         ],
         "fac_varfell": [
           "off_duke_varfell",
-          8000,
+          6000,
           null
         ],
         "fac_hafenmark": [
@@ -1033,6 +1033,17 @@
       "module": "engine.season",
       "file": "engine/season/queries/world_q.py",
       "note": "and the different seasons harm must have come in, so that one bad season is no build-up [ASSUMPTION; Jordan to correct]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.WAR_MEANS",
+      "name": "WAR_MEANS",
+      "value": 2,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/queries/world_q.py",
+      "note": "the different soft means a head has tried before war is open to them (`means_tried`) [ASSUMPTION; Jordan to correct]",
       "citation": null,
       "citation_grade": null
     },
