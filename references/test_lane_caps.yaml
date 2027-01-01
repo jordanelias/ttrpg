@@ -7,7 +7,7 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 4202
+    base: 4200
     warrants:
       - batch: the three rulers' aims and dislikes (`ED-FA-0144`, 2027-01-01)
         added: 3

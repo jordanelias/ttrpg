@@ -191,6 +191,10 @@ const ONE = {
   person(id) {
     const p = D.people[id], posts = Object.entries(D.courses.post).filter(([, c]) => c.some(v => v?.[0] === id));
     return p && ['people', `<h2>${esc(nameOf(id))}</h2><p>${p.alive ? p.house ? `Of ${esc(nameOf(p.house))}.` : '' : '<span class="hit">Dead.</span>'} ${posts.map(([k, c]) => esc(cap(nameOf(k))) + (c.at(-1)?.[0] === id ? '' : p.alive ? ', no longer' : ', formerly')).join('; ')}</p>${figuresOf(id)}
+      ${D.aims.some(a => a[0] === id) ? `<h3>What they were after</h3>${D.aims.filter(a => a[0] === id).sort((a, b) => a[3] - b[3]).map(([, aim, text, since, until]) => {
+        const done = keys.filter(k => D.acts[k].who === id && D.acts[k].aim === aim);
+        return row(esc(cap(text)), `${until == null ? 'since ' : ''}${esc(season(since))}${until == null ? '' : ` to ${esc(season(until))}`}`, done.length ? `${done.length} act${done.length > 1 ? 's' : ''} for it: ${done.slice(-3).map(act).join('; ')}${done.length > 3 ? '; and earlier ones' : ''}` : 'No act for it is recorded.');
+      }).join('')}` : ''}
       <h3>Troubles they are in</h3>${none(troubles.filter(t => t.sides.includes(id)).map(troubleRow))}<h3>What they did</h3>${largest(keys.filter(k => D.acts[k].who === id))}`];
   },
   act(id) {

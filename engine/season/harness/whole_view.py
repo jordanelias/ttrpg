@@ -125,14 +125,16 @@ def _acts(w, words: Words) -> tuple:
             text = words.fact(e.kind, "", words.name(CH._about_of(e)) if CH._about_of(e) else "", "")
         why = [f"because {said}" for said in words.because(a.decided.split("+"))] if a is not None and a.decided else []
         asked = getattr(w.acts.scene_of(a.id), "occasion", None) if a is not None else None
+        aim = None
         if asked is not None and asked.source == "need" and asked.about in w.propositions and subject_of(a) in asked.asked_about():     # else the aim is not what this act was about
-            why.insert(0, f"in pursuit of {words.proposition(asked.about)}")
+            aim = asked.about
+            why.insert(0, f"in pursuit of {words.proposition(aim)}")
         if a is not None and a.prompt:
             led = [a.prompt]
         else:                      # what befalls by the season (a card, a wearing away, a term's end) cites its own last time, which did not cause it
             led = [c for c in events[0].causes if a is not None or kind_of.get(c) != events[0].kind]
         rows[k] = {"text": text[:1].upper() + text[1:], "season": events[0].emitted_at, "who": a.actor if a is not None else None,
-                   "place": words.where(a.actor, events[0].emitted_at) if a is not None else words.place(CH._about_of(e) or ""), "why": list(dict.fromkeys(why)),
+                   "place": words.where(a.actor, events[0].emitted_at) if a is not None else words.place(CH._about_of(e) or ""), "why": list(dict.fromkeys(why)), "aim": aim,
                    "led": [u for u in dict.fromkeys(item_of.get(c, c) for c in led) if u in items and u != k],
                    "changed": [[words.name(c.subject), _field(c, x.emitted_at, words.tenures), *_from_to(c)] for x in events for c in x.changes],
                    "know": len(know[k]), "size": max(size.get(x.kind, 0) for x in events), "kinds": sorted({x.kind for x in events} & set(JUDGED))}
@@ -162,6 +164,18 @@ def _troubles(w, words: Words, item_of: dict) -> list:
     return out
 
 
+def _aims(w, words: Words) -> list:
+    """`[who, the aim, its words, the first season they held it, the last, or None where they hold it still]`, by `world_q.ambitions` as each season stood."""
+    out = []
+    for pid, p in sorted(w.persons.items()):
+        held: dict = {}
+        for season in range(w.tick) if not p.is_cohort else ():
+            for aim in world_q.ambitions(w, p, at=season):
+                held.setdefault(aim, []).append(season)
+        out += [[pid, aim, words.proposition(aim), at[0], at[-1] if at[-1] < w.tick - 1 else None] for aim, at in held.items()]
+    return out
+
+
 def record(w, names: Optional[dict] = None) -> dict:
     """The whole record as plain data. `names` is `{person id: name}` of those who have died since, whom the world no longer holds."""
     words = Words(w, CH.telling(), names or {})
@@ -181,7 +195,7 @@ def record(w, names: Optional[dict] = None) -> dict:
             "counts": {"events": len(w.log), "acts": sum(a["who"] is not None for a in acts.values())},
             "figures": {k: {**f._asdict(), "lines": {n: v[0] / v[1] if isinstance(v, tuple) else v for n, v in f.lines.items()}} for k, f in FIGURES.items()},
             "courses": courses, "crossings": crossings(w, moved), "creeds": {k: _num(v) for k, v in states_q.realm_creed_shares(w).items()},
-            "trouble_kinds": {k: {"deck": r.deck, "card": r.card, "line": r.line} for k, r in TROUBLE_KINDS.items()}, "troubles": troubles, "acts": acts,
+            "trouble_kinds": {k: {"deck": r.deck, "card": r.card, "line": r.line} for k, r in TROUBLE_KINDS.items()}, "troubles": troubles, "acts": acts, "aims": _aims(w, words),
             "judges": {a.id: (world_q.seat_faction(w, a.via) if a.via else world_q.faction_holding(w, a.actor)) or "" for a in w.acts if a.id in acts and acts[a.id]["kinds"]},
             "places": {r: {"kind": g.kind, "above": above[r]} for r, g in w.rungs.items()}, "people": people, "names": {x: words.name(x) for x in sorted(map(str, shown))}}
 
