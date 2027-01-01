@@ -14,14 +14,14 @@ lanes:
         behaviour: >-
           a forged letter says what turns its reader, is believed or seen through as the work and the reader are good, and is given up with its giver blamed when found out; an honest teller may be called a liar by one who
           believes otherwise, which who saw it so makes nothing of; no word of a secret deed goes to the head of a house
-      - batch: a house left is not still answered for (ED-IN-0615, 2027-01-01)
-        added: 1
-        behaviour: >-
-          somebody asked about after joining a house, and again after word of their leaving it, is no longer said to be of it
       - batch: v19 ORDERS THAT MOVE PEOPLE, go and see (`ED-IN-0622`, 2027-01-01)
         added: 3
         behaviour: >-
           a lord who holds a complaint sends one of their own to ask about it, who writes back what they found there and nothing they knew before; any answer, a refusal to answer among them, is word; one who refused is not asked again
+      - batch: word of a leaving drops a kept house (2027-01-01)
+        added: 1
+        behaviour: >-
+          somebody asked which house another is of, who then hears that the other left it, no longer names that house
       - batch: FIELDWORK, who is to be met in a town (2027-01-01)
         added: 9
         behaviour: >-
@@ -50,6 +50,14 @@ lanes:
         added: 3
         behaviour: >-
           an army with an enemy's town on the road behind it is fed by its own towns no longer; who wins a town is offered no march elsewhere until it is settled; a besieger is offered the storm of the walls before him and no second siege
+      - batch: v19 a starving town may yield (`ED-SE-0123`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          who commands inside a starving town may yield it, the sooner for each season without bread, its dead and no help coming; a lord's order to hold weighs against it, and is broken by it
+      - batch: v19 hunger is a want of bread (`ED-SE-0122`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          a town with bread and no salt is not hungry and nobody in it is harmed, and its bread spoils up to twice as fast; a town with salt and no bread starves
       - batch: what people are good at, the first part (`ED-FA-0158`, 2027-01-01)
         added: 8
         behaviour: >-

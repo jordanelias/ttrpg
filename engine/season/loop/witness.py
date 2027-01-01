@@ -1954,6 +1954,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
             continue
         if any(x.subject == rid and x.doer == man and x.predicate == COMPLIANCE_WITHHELD for x in w.persons[man].ledger):     # he refused it: standing there is not holding it
             continue
+        if world_q.yielded_against(w, man, rec):      # nor is standing in a town they yielded (ED-SE-0123)
+            continue
         _deposit(p, Claim(H(w.world_seed, w.tick, p.id, f"held:{rid}"), p.id, rid, ORDER_HELD, True, w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own"), w.first_event_naming(rid))
     w._in_parallel_map = False
     # v17 M.D2: A LETTER THAT FOUND NOBODY CAME BACK. Its writer learns of the one it was for that it lapsed, as one knows by a paper's business; of what became of him they are told only that he has died.

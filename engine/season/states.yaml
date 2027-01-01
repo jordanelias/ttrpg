@@ -15,7 +15,7 @@ figures:
   towns_held: {level: house, measures: "towns held", lines: {}, side: up, feeds: "the era, question 5; the ending", then: "the ending, where every town is one house's and the realm is quiet"}
   coin: {level: store, measures: "coin in a chest", lines: {}, side: down, feeds: dues, then: "nothing by itself"}
   unpaid: {level: army, measures: "seasons running a company has gone without pay", lines: {goes_home: 2}, side: up, feeds: soldiers, then: "it goes home"}
-  food_missing: {level: town, measures: "the share of its next meal that the stores it eats from would leave unfed", lines: {}, side: up, feeds: hunger, then: "above nothing at all, hunger begins"}
+  food_missing: {level: town, measures: "the share of the bread of its next meal that the stores it eats from would leave wanting", lines: {}, side: up, feeds: hunger, then: "above nothing at all, hunger begins"}
   food_on_hand: {level: town, measures: "seasons of its own need in its own stores, of the grown food it has least of", lines: {failed_harvest: 2}, side: down, feeds: hunger, then: "after bad weather, the harvest counts as failed"}
   food_within_reach: {level: town, measures: "seasons of grown food in the stores it may draw on, its own among them, for all who draw on them", lines: {a_year: 4}, side: down, feeds: hunger, then: "below the line, no births at the harvest"}
   people: {level: town, measures: "heads living there", lines: {}, side: down, feeds: hunger, then: "nothing yet"}
