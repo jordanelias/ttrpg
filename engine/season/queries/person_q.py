@@ -172,15 +172,17 @@ def place_told(c) -> Optional[str]:
     return c.value if c.predicate in (AT_STEM, WHERE_REFUSED) else c.touched if c.predicate in JOURNEY_KINDS else None
 
 
-def hunted(p: Person, tick: int) -> frozenset:
-    """THE PEOPLE `p` HAS SOMEBODY OUT TO ARREST, as `p` remembers: named by a warrant of `p`'s own, of this season or the last, that `p` has not heard was refused, nor heard since of any arrest of them tried."""
-    out = {c.subject: (said.get("terms"), (c.when, c.lap)) for c in p.ledger if tick - c.when <= 1 and (said := content_said(c)) and said.get("by") == p.id and said.get("warrant") and addressees_of(said)}
+def sent_after(p: Person, tick: int) -> list:
+    """`[(whom, the officers sent), ...]`: WHOM `p` HAS SOMEBODY OUT TO ARREST, as `p` remembers: each warrant of `p`'s own, of this season or the last, that `p` has not heard was refused, nor heard since of any
+    arrest of them tried."""
+    out = {c.subject: (said.get("terms"), addressees_of(said), (c.when, c.lap)) for c in p.ledger
+           if tick - c.when <= 1 and (said := content_said(c)) and said.get("by") == p.id and said.get("warrant") and addressees_of(said)}
     over = {c.subject for c in p.ledger if c.subject in out and c.predicate == COMPLIANCE_WITHHELD}
     last = {}
     for c in p.ledger:
         if c.predicate.startswith("arrest.") and c.touched in (None, c.subject):        # an arrest of them, and none they made
             last[c.subject] = max((c.when, c.lap), last.get(c.subject, (c.when, c.lap)))
-    return frozenset(x for rid, (x, since) in out.items() if rid not in over and not last.get(x, (-1, 0)) > since)
+    return [(x, sent) for rid, (x, sent, since) in out.items() if rid not in over and not last.get(x, (-1, 0)) > since]
 
 
 def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":

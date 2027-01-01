@@ -124,7 +124,7 @@ from .person_q import (
     _seen_index, deed_valence, paired_deed_term, projected_axes)
 # v9 SC-02 `22a`: `reception` and `proofs` read which claims record a person's deeds, what each is worth
 # to its holder, and which deeds were done TO him, off the same person-side owners `regard` reads.
-from .person_q import _last_moved, hunted, is_news, place_told      # ORDERS: what one sent to see has learned since he came
+from .person_q import _last_moved, is_news, place_told, sent_after      # ORDERS: what one sent to see has learned since he came
 from .person_q import attributed_deeds, deed_term, grievance_fade, regard, holds_dispute, known_persons, suffered_deeds   # `holds_dispute`: v11 CR-87, the `dispute` stem's one owner
 from .person_q import WAR_ON_PLACES, forgiven_since                                                             # B28.05: the forgiveness mark `reception`'s own term reads
 from .person_q import leads_held                                                                 # v12 B26.18: the deeds whose doer his ledger does not name
@@ -14500,8 +14500,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     held_terms.append(("pulpit", tuple((q, "Proposition") for q, _ids, spoken in occasions if spoken and q != TORN_PROP)))
     held_terms.append(("torn", tuple((q, "Proposition") for q, _ids, _s in occasions if q == TORN_PROP)))
     held_terms.append(("tithe", tuple((q, "Proposition") for q, _ids, spoken in occasions if not spoken)))
-    out_after = hunted(p, w.tick)
-    held_terms.append(("accused", tuple((m, DOCKETED_CLASS) for m in accused_before(w, p) if m not in out_after)))        # one officer at a time: a warrant is offered for nobody they already have somebody out to take (`hunted`). S-R04.c3.02: the accused a live docket item names before his bench, as `Docketed`; `warrant` forms only on them
+    out_after = {x for x, _sent in sent_after(p, w.tick)}
+    held_terms.append(("accused", tuple((m, DOCKETED_CLASS) for m in accused_before(w, p) if m not in out_after)))        # one officer at a time: a warrant is offered for nobody they already have somebody out to take (`sent_after`). S-R04.c3.02: the accused a live docket item names before his bench, as `Docketed`; `warrant` forms only on them
     if out or added or any(pcs for _, pcs in held_terms):
         held_terms.append(("enemy", tuple((e, ENEMY_CLASS) for e in enemies_heard(w, p))))
         # v12 B26.09 (`14_VERBS_MATERIAL_D` §3; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `forge`'s `referent_class` to `Record`]): AND THE PAPERS OF A FORGEABLE KIND HE HOLDS (`papers_held`), as `Paper`, which `forge`

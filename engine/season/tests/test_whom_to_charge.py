@@ -41,6 +41,9 @@ def test_another_is_preferred_to_one_who_has_refused_and_nobody_is_barred(monkey
     assert answers_had(king) == {DUKE: -1, VOSS: 1}
     good, bad = worth(_warrant(VOSS), _warrant(DUKE))
     assert good == 0 and bad < 0
+    king.ledger.append(Claim("c_busy", KING, "rec:busy", "content:dispensation", {"terms": "y", "to": [VOSS], "warrant": True, "by": KING}, 0, "firsthand", 100, "own"))
+    assert worth(_warrant(VOSS), _warrant(DUKE)) == [0, 0], "a step less for each person whoever obeyed is already out after: here it makes up for the other's refusal"
+    king.ledger.pop()
     assert worth(_warrant(DUKE)) == [0] and worth(_warrant(DUKE), _warrant(VOSS, "p_npc_081")) == [0, 0], "CONTROL: he alone can be charged with it"
     strive = replace(_warrant(DUKE), operands={**_warrant(DUKE).operands, "effort": 2})
     assert worth(_warrant(VOSS), _warrant(DUKE), strive)[1:] == [bad, bad]
@@ -72,17 +75,18 @@ def test_no_second_officer_is_sent_after_somebody_until_word_comes_of_the_first(
     """He is out after them from the paper on. ENDS: his refusal, word of an arrest tried since, or a season gone by. CONTROLS: word of one tried before the paper; another lord's warrant."""
     w = build_realm(0)
     king, x = w.persons[KING], "x"
+    hunted = lambda tick: {who for who, _sent in person_q.sent_after(king, tick)}
     tried = lambda when, lap: Claim(f"c_t{when}{lap}", KING, x, "arrest.refused", True, when, "told_by", 100, "own", lap=lap)
     _charged(king, 1, DUKE, "compliance.given", when=1)
     paper = king.ledger[-2]
-    assert person_q.hunted(king, 1) == person_q.hunted(king, 2) == {x} and not person_q.hunted(king, 3)
+    assert hunted(1) == hunted(2) == {x} and not hunted(3)
     king.ledger.append(tried(0, 5))
-    assert person_q.hunted(king, 1) == {x}, "CONTROL: tried before"
+    assert hunted(1) == {x}, "CONTROL: tried before"
     king.ledger.append(Claim("c_by", KING, x, "arrest.made", True, 1, "told_by", 100, "own", lap=paper.lap + 1, touched="z"))
-    assert person_q.hunted(king, 1) == {x}, "CONTROL: an arrest the wanted one made"
+    assert hunted(1) == {x}, "CONTROL: an arrest the wanted one made"
     king.ledger.append(tried(1, paper.lap + 1))
-    assert not person_q.hunted(king, 1)
+    assert not hunted(1)
     _charged(king, 2, DUKE, "compliance.withheld", when=2)
-    assert not person_q.hunted(king, 2), "he refused"
+    assert not hunted(2), "he refused"
     king.ledger.append(Claim("c_o", KING, "rec:o", "content:dispensation", {"terms": "y", "to": [DUKE], "warrant": True, "by": VOSS}, 2, "told_by", 100, "own"))
-    assert not person_q.hunted(king, 2), "CONTROL: another's warrant"
+    assert not hunted(2), "CONTROL: another's warrant"
