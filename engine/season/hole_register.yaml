@@ -3795,7 +3795,7 @@ rows:
 
   - id:        H-197
     tier:      1
-    hole:      "HOW OFTEN A TELLING IS MADE IN CONFIDENCE (telling `G6`, confidences). A telling may be PRIVATE: every hearer of it holds the told claim with `Claim.visibility == (teller, addressee)` -- the circle -- instead of `own`, and a holder who later tells a claim held under a circle to an addressee outside it emits `confidence.broken` (betrayal as an event the world can react to). Nothing says how often a telling is made in confidence; `telling_privacy` is the chance per telling [ASSUMPTION]. Also assumed with the shape, none of it a swept value: (a) the circle is the ACT's -- one keyed draw per telling, `(actor, the value the row's `counterparty:` names)` -- so a bystander who overhears (recipiency stays WITNESS's, §10 decision 1: private whispers NOT built) holds the same circle and is outside it; (b) a breach is read at RESOLVE off the retelling actor's OWN ledger (`F8`'s carve-out), matching the said `(subject, predicate, value, chain)` -- `Said` carries no circle, so a copy evicted between CHOOSE and RESOLVE breaks nothing; (c) the confider's own copy is `own`, so a teller never breaks their own confidence, and a self-disclosure (§10 decision 3) is an ordinary telling; (d) `confidence.broken` rides `tell`'s told bands only, never `Failure`, adds no refusal route, and its witnessed claim lands on the telling's TOPIC by `claim_subjects`' empty-changes fallback (`H-79`), so G1 (`H-192` (a)) would judge it as the topic's deed under `tell`'s alignment -- no `deed:confidence.broken` cell is authored"
+    hole:      "HOW OFTEN A TELLING IS MADE IN CONFIDENCE (telling `G6`, confidences). A telling may be PRIVATE: every hearer of it holds the told claim with `Claim.visibility == (teller, addressee)` -- the circle -- instead of `own`, and a holder who later tells a claim held under a circle to an addressee outside it emits `confidence.broken` (betrayal as an event the world can react to). Nothing says how often a telling is made in confidence; `telling_privacy` is the chance per telling [ASSUMPTION]. Also assumed with the shape, none of it a swept value: (a) the circle is the ACT's -- one keyed draw per telling, `(actor, the value the row's `counterparty:` names)` -- so a bystander who overhears (recipiency stays WITNESS's, §10 decision 1: private whispers NOT built) holds the same circle and is outside it; (b) a breach is read at RESOLVE off the retelling actor's OWN ledger (`F8`'s carve-out), matching the said `(subject, predicate, value, chain)` -- `Said` carries no circle, so a copy evicted between CHOOSE and RESOLVE breaks nothing; (c) the confider's own copy is `own`, so a teller never breaks their own confidence, and a self-disclosure (§10 decision 3) is an ordinary telling; (d) `confidence.broken` rides `tell`'s told bands only, never `Failure`, adds no refusal route, and its witnessed claim is about the TELLER and names whoever confided in them (`Claim.touched`; FIELDWORK, 2027-01-01: it fell on the telling's topic until then), weighed by `harm_grades`; no `deed:confidence.broken` cell is authored"
     kind:      "NUMBER"
     owner:     "`loop/witness.py::_circle_of` (the told deposit's circle line) writes `Claim.visibility` (`state/carriers.py`); `loop/resolve.py::_confidence_broken` reads it in the fold and keeps `confidence.broken` (`tell`'s `emits:`, `verb_table.yaml`) only on a breach"
     grade:     "assumption"
@@ -8966,11 +8966,24 @@ rows:
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.press_weighs` the one home. READER: `decision/choose.py::what_they_answer`"
     grade:     "assumption"
-    default:   "1.0 -- SHIPPED with pressing [ASSUMPTION; Jordan to correct]. Moves a world only where somebody has been pressed"
+    default:   "3.0 -- SHIPPED (1.0 until what a secret costs was weighed against it, `H-2426`) [ASSUMPTION; Jordan to correct]. Moves a world only where somebody has been pressed"
     site:      "Fixtures press_weighs, read by `decision/choose.py::what_they_answer`"
-    sweep:     [0.0, 1.0, 3.0]
+    sweep:     [0.0, 1.0, 3.0, 5.0]
     unblocks:  "a refusal that may be changed by argument and is not settled by it"
-    cite:      "`proposals/2027-01-01-fieldwork-visit/01_the_visit_and_the_conversation.md` section 6, *What lands is weighed with everything else, and then they choose*. MEASURED over 304 refusals had out between people of one town as worlds 0 and 1 open, at 0.25, 1 and 3: whoever was brought round answered and whoever was pushed away (but 4 of 101 at 0.25) did not, because nobody there yet has feelings or a secret for it to weigh against. CONTROL: 0.0. FALSIFIER: `engine/season/tests/test_fieldwork_pressing.py`"
+    cite:      "`proposals/2027-01-01-fieldwork-visit/01_the_visit_and_the_conversation.md` section 6, *What lands is weighed with everything else, and then they choose*. MEASURED over 304 refusals had out between people of one town as worlds 0 and 1 open, at 0.25, 1 and 3: whoever was brought round answered and whoever was pushed away (but 4 of 101 at 0.25) did not, because nobody there yet has feelings or a secret for it to weigh against. MEASURED AGAIN with a wrong planted on each of the same pairs, pressed after refusing, at 1, 3 and 5: a friend's is told by 0 and 2%, 40 and 30%, 47 and 30% (worlds 0 and 1); their own by 7 and 3%, 7 and 4%, 24 and 15%. As shipped, at 3: a friend's 44 and 28%, their own 7 and 4%. CONTROL: 0.0. FALSIFIER: `engine/season/tests/test_fieldwork_pressing.py`"
+    source:    "ED-IN-0631 (the design's approval)"
+
+  - id:        H-2426
+    tier:      1
+    hole:      "WHAT A SECRET WEIGHS -- `secret_weighs`, in steps of regard for each step of what somebody stands to lose by telling (`person_q.telling_costs`, 0 to 5): how strong a reason to keep it is, beside what the one asked feels and wants."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.secret_weighs` the one home. READER: `decision/choose.py::what_they_answer`"
+    grade:     "assumption"
+    default:   "1.0 -- SHIPPED [ASSUMPTION; Jordan to correct]. Moves a world only where somebody is asked of a wrong of their own or of somebody dear to them, or of a thing told them in confidence. That they think of the gravest wrong they know of whoever they are asked about (`person_q.wrong_known`) does not turn on it, and moves answers at any setting"
+    site:      "Fixtures secret_weighs, read by `decision/choose.py::what_they_answer`"
+    sweep:     [0.0, 1.0, 2.0]
+    unblocks:  "a secret that is not told like a trifle"
+    cite:      "`proposals/2027-01-01-fieldwork-visit/01_the_visit_and_the_conversation.md`. CONTROL: 0.0. FALSIFIER: `engine/season/tests/test_fieldwork_secrets.py`"
     source:    "ED-IN-0631 (the design's approval)"
 
   - id:        H-1362
