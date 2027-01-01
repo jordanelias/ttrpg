@@ -4715,21 +4715,30 @@ def armies_to_muster(w: World, p: Person) -> tuple:
                  if footing_wanted(w, p.id, w.records[rid].subject_matter["faction"]) == "war" and army_state(w, rid, p.id, raising=True)["muster_room"])
 
 
-def unfriendly_near(w: World, p: Person, faction: str) -> bool:
-    """WHETHER `p` HAS REASON TO FEAR FOR `faction` (`ED-IN-0627`, the cause of drill): a war of its own he knows of (`_wars_known`), or a power he has heard of and reads below indifference (`opinion_of`,
-    `war_targets`' own bar) that holds ground in or beside a territory where `faction` holds some. [ASSUMPTION; Jordan to correct: a quarrel turning to war is read as that opinion]"""
-    if _wars_known(w, p):
-        return True
+@kept_while_reading
+def _beside(w: World) -> dict:
+    """`{faction: the other powers that hold ground in or beside a territory where it holds some}`. A power beyond the border is beside the lands its passes open on."""
     lands: dict = {}
     for r in w.rungs.values():
         land, holder = (enclosing_territory(w, r.id), holder_faction_of(w, r.id)) if r.kind in MARCH_TARGET_KINDS else (None, None)
         if land is not None and holder is not None:
             lands.setdefault(holder, set()).add(land)
-    for power in FOREIGN_CAST:      # a power beyond the border is beside the lands its passes open on
+    for power in FOREIGN_CAST:
         lands.setdefault(faction_prop_id(power), set()).update(land for _town, land in geo_data.altonian_passes())
-    near = {x for land in lands.get(faction, ()) for x in (land, *geo_data.adjacent_territories().get(land, ()))}
+    out = {}
+    for faction, own in lands.items():
+        near = {x for land in own for x in (land, *geo_data.adjacent_territories().get(land, ()))}
+        out[faction] = tuple(other for other, held in sorted(lands.items()) if other != faction and other in FACTION_BY_PROP and near & held)
+    return out
+
+
+def unfriendly_near(w: World, p: Person, faction: str) -> bool:
+    """WHETHER `p` HAS REASON TO FEAR FOR `faction` (`ED-IN-0627`, the cause of drill): a war of its own he knows of (`_wars_known`), or a power he has heard of and reads below indifference (`opinion_of`,
+    `war_targets`' own bar) that holds ground in or beside a territory where `faction` holds some. [ASSUMPTION; Jordan to correct: a quarrel turning to war is read as that opinion]"""
+    if _wars_known(w, p):
+        return True
     heard = propositions_heard(w, p)
-    return any(other != faction and other in FACTION_BY_PROP and other in heard and near & held and opinion_of(w, p, other) < INDIFFERENCE for other, held in sorted(lands.items()))
+    return any(other in heard and opinion_of(w, p, other) < INDIFFERENCE for other in _beside(w).get(faction, ()))
 
 
 def at_drill(w: World, faction: Optional[str], host) -> bool:
@@ -13620,7 +13629,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              ("estate", estates_named(w, p)),
              # v16 S-R04.c2.01 ([ASSUMPTION; Jordan to correct; revert: drop the term and its `occasion_answers` row]), APPENDED LAST: THE MEN A SEAT OF HIS
              # GRANTING `dispatch` MAY ORDER, WHERE HE HAS AN ERRAND FOR THEM (`errands`), as `Person` -- the occasion `errand`, which `dispatch` answers.
-             ("errand", tuple(dict.fromkeys((*(m for m, _, _ in errand_rows), *(m for m, _ in mustering), *(m for m, _, _ in holding))))),
+             ("errand", tuple(dict.fromkeys((*(m for m, _, _ in errand_rows), *(m for m, _ in mustering), *(m for m, _, _ in holding), *(m for m, _, _ in drilling))))),
              # R08.in (S-R08.02 [ASSUMPTION; medium; Jordan to correct; revert: drop this term and the `faction_seat` row]), APPENDED LAST: THE SEATS HE WAS TOLD OF THAT ARE HIS OWN FACTION'S
              # (`faction_seats`), as the class `World.class_of` gives each -- `oblige` forms only on these (`narrows: true`); the id also rides the `seat` term, so `confer` and the rest are unchanged.
              ("faction_seat", faction_seats(w, p, seats)),
@@ -16962,7 +16971,7 @@ def holds_due(w: World, p: Person) -> tuple:
 
 def drills_due(w: World, p: Person) -> tuple:
     """`ED-IN-0627`: `(commander, town, seat)` for each commander a seat of `p`'s commands whose army has a unit to drill: one of raw men, or any not yet trained where `p` fears for the army's faction
-    (`unfriendly_near`). The town is where the men of such a unit are, in the seat's purview: the commander's own where he is in one, else the nearest to him by road. One whose army has had its drill this
+    or the seat's own (`unfriendly_near`). The town is where the men of such a unit are, in the seat's purview: the commander's own where he is in one, else the nearest to him by road. One whose army has had its drill this
     season, who sits before a town or is on the road, or who has an order of `p`'s to drill that stands (unanswered, or obeyed and not yet done) is not told. Resolver-side and read-only."""
     seats = _dispatch_seats(w, p)
     armies = _armies_held(w) if seats else ()
@@ -16973,7 +16982,7 @@ def drills_due(w: World, p: Person) -> tuple:
     standing = {man for _rid, rec in _my_orders(w, p, "drill", pledged) for man in addressees_of(rec.subject_matter)}
     out, told = [], set(standing)
     for s in seats:
-        mine, against = men_to_order(w, p, s), _against_of(w, p, s)
+        mine, against, afraid = men_to_order(w, p, s), _against_of(w, p, s), unfriendly_near(w, p, seat_faction(w, s))
         for man, faction, rid in armies:
             if man not in mine or man in told or against(man) or marching(w.persons[man]) is not None or at_work(w, w.persons[man]) is not None:
                 continue
@@ -16982,7 +16991,7 @@ def drills_due(w: World, p: Person) -> tuple:
                 continue
             untrained = set(army_state(w, rid, man, record)["untrained"])
             units = [u for u in record["units"] if u["name"] in untrained and u["assigned"]]
-            if not (raw := [u for u in units if u.get("drill", 0) < 0]) and not unfriendly_near(w, p, faction):
+            if not (raw := [u for u in units if u.get("drill", 0) < 0]) and not (afraid or unfriendly_near(w, p, faction)):
                 continue
             here = settlement_at(w, place_of(w, man))
             towns = {settlement_at(w, place_of(w, c)) for u in raw or units for c, _n in u["assigned"] if c in w.persons} - {None}

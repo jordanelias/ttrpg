@@ -3,9 +3,10 @@ from __future__ import annotations
 
 from ..boot.realm import build_realm
 from ..data.matrix import WriteClass
+from ..decision import opening_set
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q
-from ..state.carriers import Act, Claim
+from ..state.carriers import Act, Claim, View
 from ..state.gate import is_sworn_to
 from ._dispatch_realm import undrawn
 from .test_in10_record_operands import _resolve
@@ -42,6 +43,8 @@ def test_a_lord_orders_a_commander_to_drill_and_learns_that_it_was_done(monkeypa
     w, rid, d = _told(monkeypatch)
     king, duke = w.persons[KING], w.persons[DUKE]
     assert DUKE not in person_q.commanded_read(king, KING_SEAT) and (DUKE, TOWN, KING_SEAT) in world_q.drills_due(w, king)
+    formed = [c for q in world_q.questions_for(w, king) for c in opening_set(king, View(KING, [], w.fixtures.get("view_k")), q, w.fixtures) if c.verb == "dispatch" and c.subject == DUKE]
+    assert {(c.operands["deed"], c.operands["dest"]) for c in formed} == {("drill", TOWN)}, "and he can choose to give it"
     assert world_q.armies_to_drill(w, duke) == (), "CONTROL: of his own accord he drills nobody"
     assert _do(w, d, Act(id="o1", actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": DUKE, "dest": TOWN, "deed": "drill"})) == ["order.given"]
     order = w.records["rec:o1"]
