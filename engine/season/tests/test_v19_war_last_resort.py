@@ -528,7 +528,7 @@ def test_a_harm_to_one_of_a_house_reaches_its_head_and_says_who_did_it(kind, ver
         for lap in range(1, 6):
             d.lap = lap
             d.witness(mint_token(w, WriteClass.INTERIOR), [])
-        heard = [c for c in w.persons[DUCHESS].ledger if c.predicate == kind and c.subject == (by if kind in ("bond.refused", "tenure.revoked") else hurt)]
+        heard = [c for c in w.persons[DUCHESS].ledger if c.predicate == kind and c.subject == (by if kind in ("bond.refused", "tenure.revoked") or kind == "arrest.made" and case != "covered" else hurt)]      # the doer's own claim, where it names whom they did it to
         assert bool(heard) == (case != "own house") or (case, kind) == ("own house", "tenure.revoked"), (case, "the head was not told")      # a post emptied is told to whoever may fill it
         assert [i for _when, grade, i in Q.harms_between(w, w.persons[DUCHESS], HAF, CROWN)] == ([heard[0].id] if case in ("other house", "her own town") else []), case
 
