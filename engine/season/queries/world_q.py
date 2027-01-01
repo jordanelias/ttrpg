@@ -6783,7 +6783,7 @@ def keeps_from(w: World, pid: str, form: str, verb: str, payload: Any, begins: t
 def day_to_be_named(w: World, a: Act, now: tuple) -> list[tuple]:
     """`days_named`'s shape, for the court or plot's motion `a` calls today, whose day is not known until it is folded: the soonest it could be, the caller's own road from the next opening. `[]` where it
     calls nobody they must be there with."""
-    if SITS not in VERB_TABLE[a.verb].writes or not isinstance(a.payload, dict) or MOTION_KEY in a.payload:
+    if a.verb not in VERB_TABLE or SITS not in VERB_TABLE[a.verb].writes or not isinstance(a.payload, dict) or MOTION_KEY in a.payload:
         return []
     venue = subject_of(a)
     if venue not in w.rungs or a.verb == "motion":
