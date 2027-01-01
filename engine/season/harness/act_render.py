@@ -11,10 +11,11 @@ from engine.substrate.names import CANONICAL
 
 from ..boot.realm import venues
 from ..data import tensions as tensions_data
-from ..data.rosters import MARGIN_ENDING
+from ..data.rosters import MARGIN_ENDING, SEEN_PREDICATE
 from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
 from ..queries import world_q
-from ..queries.person_q import DEED_TOUCHES, PAIRED_KINDS
+from ..queries.person_q import DEED_TOUCHES, PAIRED_KINDS, deed_doer
+from ..state.attribution import causing_act
 from ..state.carriers import subject_of
 
 
@@ -204,6 +205,28 @@ _GOODS = ("stores", "need", "shortfall")
 _HEARTS = ("scar.taken", "scar.healed", "conviction.moved", "pursuit.moved")
 
 
+#: The stems of claims that say nothing a reader can follow by themselves: who was seen stands beside the deed, and what a paper says is told where the paper is named.
+UNSAID = (SEEN_PREDICATE, "content", "exists", "self", "with", "present_at", "sitting", "stores.changed", "purse.changed")
+
+
+#: What marks a line of news that leaves out who or what, where it is not about the reader: it waits under `news`, and the page's few go to lines that say something.
+VAGUE = re.compile(r"\b(?:some(?:body|thing)|someone(?! was dismissed)|another|a paper(?! about| touching)|nobody)\b|had to do with|was in it|had a part|rose or fell|there (?:was|is) (?:news|a proclamation)", re.I)
+
+
+def sentence(text: str) -> str:
+    return text[:1].upper() + text[1:] + "."
+
+
+def as_they(text: str, name: str) -> str:
+    """A line of news told to the one it names: `they`, `them` and `their` in place of their name."""
+    me = re.escape(name)
+    text = re.sub(rf"\b{me}'s\b", "their", text, flags=re.I)
+    text = re.sub(rf"(^|\bthat |, and |\bwhen |\bwhere ){me} (was|is|has)\b", lambda m: f"{m[1]}they {dict(was='were', has='have')[m[2]] if m[2] != 'is' else 'are'}", text, flags=re.I)
+    text = re.sub(rf"^(.+?) and {me} (?=became|fought)", r"they and \1 ", text, flags=re.I)
+    text = re.sub(rf"(^|\bthat |, and |\bwhen |\bwhere ){me}\b", r"\1they", text, flags=re.I)
+    return re.sub(rf"\b{me}\b", "them", text, flags=re.I)
+
+
 class Words:
     """The one namer and sentence-maker over one world. `table` is `telling.yaml`'s loaded tables; `names` is `{person id: name}` for everyone the run saw, the
     dead included (a dead person is no longer in `w.persons`). With a `reader` (a `Person`, the one played) nothing is named by what that person could not know of it: a paper whose
@@ -229,6 +252,7 @@ class Words:
             if t.kind == "contain":
                 self.stood.setdefault(t.subject, []).append(t)
         self.persons_named = frozenset(map(self.name, self.names))
+        self.factions_named = frozenset(self.proposition(pid) for pid in w.propositions if str(pid).startswith("fac_"))
 
     # -- names ---------------------------------------------------------------------------------
 
@@ -364,6 +388,8 @@ class Words:
         template = None
         if not who:                                                   # a post lost is not a post emptied
             template = (self.t.unattributed.get(f"{kind}@person") if whom in self.persons_named else None) or self.t.unattributed.get(kind)
+        if whom in self.factions_named:
+            template = self.t.unattributed.get(f"{kind}@faction") or template
         template = template or self.t.sentences.get(kind)
         if template is None:
             return f"something happened to {whom or 'someone'}"
@@ -414,6 +440,27 @@ class Words:
             v = self.name(getattr(value, "who", None)) if getattr(value, "who", None) else SOMEONE
         return (self.t.stems["*"] if value is False else self.t.stems.get(stem) or self.t.stems["*"]).format(whom=whom, value=v)
 
+    def say(self, p, row, link: dict, seen) -> str | None:
+        """One claim of `p`'s in words, `None` where it is of no kind a reader could follow. `row` is `person_q.account`'s, `link` is `world_q.events_by_claim(w)`, `seen` is `p`'s own sightings
+        (`person_q._seen_index`). A deed of their own is told as they did it; any other as the claim says it, its doer named only where `p`'s own sightings name one."""
+        c, stem = row.claim, str(row.claim.predicate).partition(":")[0]
+        gone = stem == "exists" and not c.value
+        if (stem in UNSAID and not gone) or not (c.predicate in self.t.sentences or stem in self.t.stems) or self.name(c.subject) in ("something", SOMEONE):
+            return None
+        if gone and c.predicate == "exists:Person":
+            return f"{self.name(c.subject)} is dead"
+        e = link.get(c.id) if row.own else None
+        act = causing_act(self.w, e) if e is not None and e.kind == c.predicate else None
+        if act is not None and act.actor == p.id and c.predicate not in ("tenure.closed", "tenure.revoked"):     # of whom they stripped, the act asks the world, which forgets the dead
+            wrote = [x.subject for x in e.changes]                  # their own deed's claim is about themselves as often as about whom they did it to
+            hurt = c.subject if c.subject in wrote or not wrote else wrote[0]
+            return self.act(act, e.kind, hurt, (hurt,))
+        return self.claim(c.subject, c.predicate, c.value, deed_doer(c, seen) or (p.id if row.own else ""), c.touched)
+
+    def vague(self, text: str, p) -> bool:
+        """Whether a sentence of `say`'s leaves out who or what, and is not about `p`."""
+        return bool(VAGUE.search(text)) and self.name(p.id) not in text
+
     def _befell(self, kind: str, subject) -> bool:
         """Whether the reader can tell that a death or a wound befell `subject`, who may be claimed for having dealt it: they hold that the one is dead, or saw such a thing
         and hold it of nobody else of that day."""
@@ -432,7 +479,7 @@ class Words:
     def choice(self, verb: str, subject, operands, me: str = "") -> str:
         """What a person may do, as a phrase after "they may": `telling.yaml: choices`, the row for what the choice carries where there is one. `me` is the chooser."""
         ops = operands or {}
-        carried = {k for k, x in ops.items() if x is not None} | {x for x in ops.values() if isinstance(x, str)}
+        carried = ({"faction"} if str(subject).startswith("fac_") else set()) | {k for k, x in ops.items() if x is not None} | {x for x in ops.values() if isinstance(x, str)}
         template = next((text for key, text in self.t.choices.items() if key.startswith(f"{verb}@") and key.partition("@")[2] in carried), self.t.choices[verb])
         name = lambda x: "themselves" if x == me else self.name(x)
         plan = (ops.get("subject_matter") or {}).get("plan")
