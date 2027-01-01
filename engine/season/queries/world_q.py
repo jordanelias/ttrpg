@@ -2531,7 +2531,7 @@ def town_reading(w: World, rung_id: str) -> dict:
 def _short_cause(w: World, rung_id: str, prov: Optional[str], kind: str, draw: dict) -> str:
     """The first thing on record that bears on `rung_id` going without `kind`. `hunger_cause` owns why a town goes hungry (the road, the harvest); then what bears on this kind alone: the works that
     yield it, a levy, an army, the ground; and failing those, what `hunger_cause` says."""
-    why = hunger_cause(w, rung_id, draw)
+    why = hunger_cause(w, rung_id, draw, kinds=(kind,))
     if why in (CUT_OFF, HARVEST_FAILED):
         return why
     under = {prov, *descendants(w, prov)} if prov is not None else {rung_id}
@@ -3031,12 +3031,12 @@ HARBOUR_BROKEN, SHORT_OF_HANDS = "a harbour broken", "short of hands"     # v19 
 _HARBOUR_KIND = "harbour"
 
 
-def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = None) -> Optional[str]:
+def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = None, kinds=GROWN_KINDS) -> Optional[str]:
     """WHY THE TOWN `rung_id` IS HUNGRY under `draw`, or `None` where it is not (ED-SE-0098: the player can see which). Each answer must cover what is missing in the land that feeds it, of a kind
     it is short of: `CUT_OFF` where the lords' stores and other towns' surplus over their own people's want that war keeps from it would (a town the map does not hold is never cut off); else
-    `HARVEST_FAILED` where what the last failed harvests lost there would; else `TOO_MANY_MOUTHS`; v19 SITES adds `SHIP_MISSING` (where what a late ship did not land would), after the harvest; v19 PLEA adds `HARBOUR_BROKEN` (asked before the harvest) and `SHORT_OF_HANDS` (before too many mouths). `reach` is a caller's own `_beyond_towns`. [ASSUMPTION; Jordan to correct: the first that holds, in that order]"""
+    `HARVEST_FAILED` where what the last failed harvests lost there would; else `TOO_MANY_MOUTHS`; v19 SITES adds `SHIP_MISSING` (where what a late ship did not land would), after the harvest; v19 PLEA adds `HARBOUR_BROKEN` (asked before the harvest) and `SHORT_OF_HANDS` (before too many mouths). `reach` is a caller's own `_beyond_towns`; `kinds` is what it is asked of, hunger being a want of bread (ED-SE-0122; `_short_cause` asks it of the one kind short). [ASSUMPTION; Jordan to correct: the first that holds, in that order]"""
     want, got = demanded(w, rung_id, draw), delivered(w, rung_id, draw)
-    short = {k for k in want if k in GROWN_KINDS and want[k] > got.get(k, 0)}
+    short = {k for k in want if k in kinds and want[k] > got.get(k, 0)}
     if not short:
         return None
     reach = _beyond_towns(w) if reach is None else reach
@@ -7513,8 +7513,7 @@ DEMAND_REASONS = ("taken", "wrong", "claim", "people", "grain", "redress")     #
 
 def _town_wanted(w: World, p: Person, own: str, target: str) -> Optional[tuple]:
     """`(town, why)`: WHICH TOWN OF `target`'S `p`, HEAD OF `own`, WANTS, or `None`. In this order, of the towns on the border: one whose people side with `own` or stand for a
-    creed `p` stands for and `target`'s head does not; one `p` has heard has grain, while a place of `own` goes without; else the nearest to where `p` sits. LIMIT: grain is the one want read, the only good a place is
-    said to go without (`places_wanting`). [ASSUMPTION; Jordan to correct: the order]"""
+    creed `p` stands for and `target`'s head does not; one `p` has heard has grain, while a place of `own` goes without; else the nearest to where `p` sits. LIMIT: grain is the one want read. [ASSUMPTION; Jordan to correct: the order]"""
     towns = _borders(w, own, target)
     ruler = w.persons.get(head(w, target))
     faith = FAITH_CREEDS.intersection(stands_for(p, "stands")) - frozenset(stands_for(ruler, "stands") if ruler is not None else ())
@@ -7522,7 +7521,7 @@ def _town_wanted(w: World, p: Person, own: str, target: str) -> Optional[tuple]:
     if any(ours.values()):
         return max(towns, key=ours.get), "people"
     food = f"{STOCK_PREDICATE}:{w.fixtures.get('default_store_kind')}"
-    if any(holder_faction_of(w, r) == own for r in places_wanting(w, p)):
+    if any(holder_faction_of(w, r) == own for r in places_wanting(w, p, hungry=True)):
         held = {c.subject: c.value for c in p.ledger if c.predicate == food and c.subject in towns and isinstance(c.value, int)}      # the newest word of each
         if any(held.values()):
             return max(held, key=held.get), "grain"
@@ -11110,12 +11109,14 @@ def fabric_resented(w: World, p: Person) -> tuple:
     return ()
 
 
-def places_wanting(w: World, p: Person) -> frozenset:
-    """`places_in_need`'s clause (a) alone: the rungs `p` has heard are going without -- short of a kind, or holding none of it -- newest claim per (rung, kind)."""
+def places_wanting(w: World, p: Person, hungry: bool = False) -> frozenset:
+    """`places_in_need`'s clause (a) alone: the rungs `p` has heard are going without -- short of a kind, or holding none of it -- newest claim per (rung, kind). `hungry`: of bread alone (ED-SE-0122)."""
     newest: dict = {}
     for i, c in enumerate(p.ledger):
         stem, sep, kind = str(c.predicate).partition(":")
         if stem == STOCK_PREDICATE and kind != w.fixtures.get("default_store_kind"):      # v19 TRADE: salt is reported too, and a store empty of it is news of salt, not of a place going without
+            continue
+        if hungry and kind not in GROWN_KINDS:
             continue
         if sep and kind and stem in (SHORTFALL_PREDICATE, STOCK_PREDICATE) and c.subject in w.rungs:     # `f"{scalar}:{key}"` of the `stores` form (`decision/options.py::store_kind_of`'s stem)
             key = (c.when, c.lap, i)

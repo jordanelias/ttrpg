@@ -1252,8 +1252,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
         for src, gaps in sub.shortfalls}
     # B12b.40 (D-69): A FIRST DEARTH IS REPORTED ONCE. `sub.shortfalls` now names a rung the dearth CROSSED at even where no source gave out (`subsist`); that rung has no
     # debit write this barrier if it was already empty (or never stocked), so its Observation rides the `body.changed` write of the first short cohort homed under it
-    # (the falls loop below, `observed=`). `unridden` is those, rung -> Observations. With `body_step` 0 there is no fall and so no such write: the crossing is then
-    # unreported, which is the control arm's note. WITNESS routes it to the rung's governors by `Observation.subject` (`world_q.governors_of`), no edit there.
+    # (the falls loop below, `observed=`), or, where nobody falls, the store's own write. `unridden` is those, rung -> Observations. WITNESS routes it to the rung's governors by `Observation.subject` (`world_q.governors_of`), no edit there.
     # B22.16: the standing ration, after the larder's own draw and before the yield; `produced_on` is what the yield is credited on.
     keeps = _keeps_worse(w, world_q._draw_dict(sub.draw))      # read at this season's meal, before anybody falls or moves
     produced_on = tuple((rid, tuple(kinds.items())) for rid, kinds in sorted(larder_after.items())) if _standing_ration(w, token, larder_after, short_seen) else sub.larder_after
@@ -1336,6 +1335,10 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
             # death through the one owner: see _die; B12b.41: it cites the fall that brought it
             _die(w, token, pid, cause=fell.id if fell else None)
 
+    # ED-SE-0122: a want of salt fells nobody, so what no fall carried is carried by the store, written with nothing taken (`_standing_ration`'s way).
+    for rid in unridden:
+        larder_after[rid] = {kind: (w.rungs[rid].stores or {}).get(kind, 0)}
+
     # -- A FED BODY MENDS (B12b.14, `09_WR_provided_arcs` edit 2, `H-211`'s rising half) ----------
     # `body_mend` False is THE CONTROL: this block is skipped, no write, no crossing, the season is today's. True is the arm: a cohort whose
     # RATION this season (units taken over units wanted, over its draw cells -- the outcome's own `draw.rows`, so the ration and the fall read one draw)
@@ -1347,7 +1350,8 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     if w.fixtures.get("body_mend"):
         step = int(w.fixtures.get("body_step"))
         for row in sub.draw.rows:
-            want, take = (sum(c[i] for c in row.cells) for i in (1, 2))
+            want = sum(c[1] for c in row.cells)
+            take = sum(c[2] if c[0] in GROWN_KINDS else c[1] for c in row.cells)      # a want of salt slows nobody's mending (ED-SE-0122)
             person = w.persons.get(row.pid)
             if person is None or want <= 0 or 2 * take <= want:
                 continue

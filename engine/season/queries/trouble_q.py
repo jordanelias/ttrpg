@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Callable, Optional
 
 from ..data.requires import SHORTFALL_PREDICATE, STOCK_PREDICATE
-from ..data.rosters import DECLARED, DRAWN, FACTION_BY_PROP, HUNGER_ENDED, INVESTED, LOST, SEASONS_OF_YEAR, WON, church_faction
+from ..data.rosters import DECLARED, DRAWN, FACTION_BY_PROP, GROWN_KINDS, HUNGER_ENDED, INVESTED, LOST, SEASONS_OF_YEAR, WON, church_faction
 from ..data.states import TROUBLE_KINDS
 from ..data.tensions import CARD_KINDS, card_of
 from ..data.verbs import DOCKETING_KINDS, DOCKET_PETITION, SCHEDULED_KIND, VERB_TABLE
@@ -685,7 +685,7 @@ def troubles_known(w: World, p: Person, rows: list, now: Optional[int] = None) -
     now, said = w.tick if now is None else now, {}
     for c in p.ledger:
         said.setdefault((c.subject, c.predicate), []).append(c.when)
-    wanting, held = places_wanting(w, p), {t.id: t for t in w.tenures}
+    wanting, held = places_wanting(w, p, hungry=True), {t.id: t for t in w.tenures}
 
     def heard(event_id: str, t: Trouble, opening: bool) -> Optional[int]:
         e, line = w.log.by_id(event_id), TROUBLE_KINDS[t.kind].line
@@ -697,7 +697,7 @@ def troubles_known(w: World, p: Person, rows: list, now: Optional[int] = None) -
         when += [at for o in e.observed for at in said.get((o.subject, o.predicate), ()) if at >= first]
         when += [at for at in said.get((anchor_of(w, e), e.kind), ()) if a is not None and at == e.emitted_at]
         if opening and t.kind in _HUNGERS and t.place in wanting:
-            when += [at for (x, what), ats in said.items() if x == t.place and str(what).partition(":")[0] in (SHORTFALL_PREDICATE, STOCK_PREDICATE) for at in ats if at >= first]
+            when += [at for (x, what), ats in said.items() if x == t.place and str(what).partition(":")[0] in (SHORTFALL_PREDICATE, STOCK_PREDICATE) and str(what).partition(":")[2] in GROWN_KINDS for at in ats if at >= first]
         return sorted(when)[often - 1] if len(when) >= often else None
     out = []
     for t in rows:

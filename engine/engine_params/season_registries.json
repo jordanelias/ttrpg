@@ -13560,7 +13560,7 @@
         },
         "food_missing": {
           "level": "town",
-          "measures": "the share of its next meal that the stores it eats from would leave unfed",
+          "measures": "the share of the bread of its next meal that the stores it eats from would leave wanting",
           "lines": {},
           "side": "up",
           "feeds": "hunger",

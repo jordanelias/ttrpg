@@ -130,3 +130,22 @@ def test_a_town_without_salt_is_not_hungry_and_its_bread_keeps_badly(monkeypatch
         assert any("salt" in w._subsistence_shortfall.get(p, ()) for p in folk) == (salt < want), "it is still known who went without salt"
     w, folk, _, _ = season(0, 5000, 100)
     assert q.hunger(w, TOWN)[0] == "starving" and any(w.persons[p].body < body for p, body in folk.items() if p in w.persons)
+    monkeypatch.undo()
+    # fed from its lord's store, its own bare: the want of salt is told though nobody is harmed, and a hurt crowd mends as fast as with salt
+    def from_above(salt):
+        with pytest.MonkeyPatch.context() as m:
+            w = _shut_in(m, 0, 0)
+        for rung in w.rungs.values():      # no other town has salt to spare it
+            rung.stores = {**(rung.stores or {}), "salt": 0}
+        for rid in q.ancestry(w, TOWN)[1:]:
+            if rid in w.rungs:
+                w.rungs[rid].stores = {"grain": 5000, "salt": salt}
+        folk = q.townsfolk(w, TOWN)
+        for p in folk:
+            w.persons[p].body = 500
+        w.tick += 1
+        told = {o.predicate for e in SeasonDriver(w).matter(mint_token(w, WriteClass.MATTER), []) for o in e.observed if o.subject == TOWN}
+        return told, [w.persons[p].body for p in folk]
+    (bare, hurt), (salted, mended) = from_above(0), from_above(5000)
+    assert "shortfall:salt" in bare and "shortfall:salt" not in salted
+    assert hurt == mended and min(mended) > 500
