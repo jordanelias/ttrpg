@@ -81,6 +81,15 @@ REMIT = ("requisition", "open_case", "determine", "issue")
 # above his own pool's even line; `obstacle_model` is deleted (B05.14). The judge is made strong by the POOL FLOOR alone (60: Success-or-better 0.998 against the shipped determination, 30 reads 0.89)
 # (`pool_of(.., pool_floor)`, the roller's dice only): every opposition, obstacle and score stays the shipped one.
 JUDGE = {"pool_floor": 60}
+
+
+def _judge_no_ruler(w, seat=SEAT):
+    """ED-SC-0110: A RULER DOES NOT JUDGE A CASE THEY BROUGHT, and in these small worlds one person opens the case and rules on it. So their post is called a judge's and not a duke's; what it may do and where is as it was."""
+    w.offices[seat].post = "Judge"
+    w.discard_caches()
+    return w
+
+
 OPENS = ("Overwhelming", "Success")
 
 
@@ -96,6 +105,8 @@ def _world(**fx):
     for who in (PARTY, OUTSIDER):
         w.persons[DUKE].ledger.append(Claim(f"c_knows_{who}", DUKE, who, "exists:Person", 1, 0,
                                             "firsthand", 100, "own"))
+    if JUDGE.items() <= fx.items():
+        _judge_no_ruler(w)
     d = SeasonDriver(w)
     d.matter(mint_token(w, WriteClass.MATTER), [])
     return w, d
@@ -170,6 +181,8 @@ def _ready(verb, **fx):
     if verb == "determine":
         fx = {**JUDGE, **fx}
     w, d = _world(**fx)
+    if verb == "determine":
+        _judge_no_ruler(w)
     if verb == "determine":
         assert _kinds(_fold(w, d, _open("setup"))) == ["case.opened"]
     return w, d

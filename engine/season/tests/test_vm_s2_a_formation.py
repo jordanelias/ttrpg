@@ -52,7 +52,7 @@ from .test_in12_seize import DUKE as SEIZER, _world as _seize_world
 from .test_in53_vacancy_need import _formed, _know
 from .test_cp_t05_02_self_plea import _docketed_party
 from .test_sc01_fired_slot import _sitting
-from .test_u7_remit import DUKE, OUTSIDER, _fold, _open, _world as _remit_world
+from .test_u7_remit import _judge_no_ruler, DUKE, OUTSIDER, _fold, _open, _world as _remit_world
 from .test_works_founding import ABSENT, PRESENT, _world
 
 # The seeds of the gate's reading. The base's admitted `interview`s of a present person other than the actor, read at the fold at B25.02's
@@ -124,6 +124,7 @@ def _summoned_world():
     witnessed, so the Duke holds the firing's claim, sits on the bench (`judging_set`) and saw the docketing; and the King, outside the duchy and on
     no bench, handed the Duke's claims of the docketing and of the firing (a witness of both, off the bench)."""
     w, d = _remit_world()
+    _judge_no_ruler(w)
     did = _sitting(w, d)
     out = _fold(w, d, _open("oc"))
     w.log.extend(out)
