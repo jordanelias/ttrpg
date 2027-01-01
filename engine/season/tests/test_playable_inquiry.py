@@ -370,3 +370,11 @@ def test_a_contradicted_teller_becomes_a_question():
     _caught(flat)
     assert record(flat.persons[LOOKER], LIAR, flat.fixtures, flat.tick) == 1.0
     assert _liar_questions(flat) == [], "his record is neutral: no question"
+
+
+def test_a_forger_taken_up_and_then_ruled_against_has_not_won(monkeypatch):
+    """A successor may be the forger: a disposal naming the seated person reads `caught`, lost; naming anyone else, `determined`."""
+    w = S.inquiry_world()
+    monkeypatch.setattr(S, "disposed", lambda w: ["p_forger"])
+    assert S.INQUIRY_KINDS[S.inquiry_ending(w, "p_forger")] == "lost"
+    assert S.INQUIRY_KINDS[S.inquiry_ending(w, S.INVESTIGATOR_SEAT)] == "won"

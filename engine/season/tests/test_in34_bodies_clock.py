@@ -319,18 +319,27 @@ def test_in34_a_second_person_died_at_matter_cites_the_first_it_chains_to():
 def test_in34_at_certain_illness_every_individual_dies_no_cohort_does_and_it_is_keyed():
     """THE EXTREME: `illness_rate` 1 is a chance every individual meets. Each dies exactly once and
     no cohort dies (a population's bound is E-1's, not this hazard). The same seed twice gives the
-    same deaths, at an arm a draw can miss."""
-    def run(rate):
+    same deaths, at an arm a draw can miss. In the first eight seasons the leaders of the three houses
+    are all but never taken by it (ED-FA-0129, `world_q.ruler_spared`); past the eighth, in the same world,
+    illness reaches them as anyone."""
+    def run(rate, tick=0):
         w = _build(0)
+        w.tick = tick
         w.fixtures = w.fixtures.sweep("illness_rate", rate)
         _lethal(w)
         people = _individuals(w)
         return people, _died(_matter(w)), w
 
     people, dead, w = run(1.0)
-    assert people and sorted(dead) == people and len(dead) == len(set(dead)), (
+    rulers = {"p_npc_020", "p_npc_050", "p_npc_052"}      # who leads Valorsmark, Hafenmark and Varfell as the realm is built
+    assert people and rulers <= set(people) and sorted(dead) == sorted(set(people) - rulers) and len(dead) == len(set(dead)), (
         f"{len(people)} individuals, {len(dead)} deaths at certain illness")
-    assert w.persons and all(p.is_cohort for p in w.persons.values()), "a cohort died, or one lived"
+    assert {pid for pid, p in w.persons.items() if not p.is_cohort} == rulers, "a cohort died, or one lived"
+    assert any(p.is_cohort for p in w.persons.values())
+    later, all_dead, w_later = run(1.0, tick=w.fixtures.get("ruler_safe_seasons"))
+    assert rulers <= set(later) and sorted(all_dead) == later and len(all_dead) == len(set(all_dead)), (
+        f"{len(later)} individuals, {len(all_dead)} deaths at certain illness past the eighth season")
+    assert w_later.persons and all(p.is_cohort for p in w_later.persons.values()), "a cohort died, or one lived"
     arm = ILL_ARMS[0]
     people, once, _w = run(arm)
     assert 0 < len(once) < len(people), f"{len(once)} of {len(people)} died at {arm}; no draw is observed"

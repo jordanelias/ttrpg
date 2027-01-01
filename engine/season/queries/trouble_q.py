@@ -20,7 +20,7 @@ from ..state.containment import ancestry
 from ..state.gate import PERSON_DIED, TENURE_CLOSED, claim_titles, held_by_name, seat_faction, under_regency
 from ..state.ids import H
 from ..state.world import World
-from .person_q import COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, DETERMINED_KIND, PLEA_GRANTED, RELEASE_KIND, TERMS_DECLINED, addressees_of, doubted
+from .person_q import COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, DETERMINED_KIND, PLEA_GRANTED, REFUSING_ANSWERS, RELEASE_KIND, TERMS_DECLINED, addressees_of, doubted
 from .world_q import (
     CUT_OCCUPIER, CUT_OFF, CUT_SIEGE, DOCKET_VENUE, ERA_CONDITION_READERS, ERA_HUNGER, HUNGER_KIND, JUDGE_ASK, LEVY_TAKEN, PASSED_PLEA, PETITION_FILED,
     PETITION_RECORD_KIND, PLEA_PREDICATE, REFUSED_PLEA, ROSE_PREDICATE, SEAT_OPENING_KINDS, SEIZED_KIND, TOWN_REFUSED, Trouble, _SUCCESSION_REFUSED_KIND, _StrifeReading,
@@ -282,12 +282,48 @@ def _pleas(rd: _StrifeReading, _key) -> list:
     return sorted(out, key=lambda x: w.log.positions[x[1].id])
 
 
-def _plea_kind(w: World, rec, asker: Person, deaf: str) -> str:
-    """Which kind an unanswered plea is, each of one: ground the Church asks for; a crowd held lower by descent, asking one who is not of it; any other."""
-    lower = TROUBLE_KINDS["lower_plea"].line["asker"]
-    if faction_of(w, asker.id) == church_faction() and _petition_town(w, rec) is not None and any(True for _ in w.seat_holds(asker.id)):
-        return "church_asks"
-    return "lower_plea" if asker.is_cohort and asker.heritage == lower and getattr(w.persons.get(deaf), "heritage", None) != lower else "plea_unanswered"
+def _plea_kind(w: World, rec, asker: Person) -> str:
+    """Which kind an unanswered plea is, each of one: ground the Church asks for; any other."""
+    return "church_asks" if faction_of(w, asker.id) == church_faction() and _petition_town(w, rec) is not None and any(True for _ in w.seat_holds(asker.id)) else "plea_unanswered"
+
+
+def _tries(rd: _StrifeReading, _key) -> dict:
+    """`{petition: [the Events of each act done to answer it, whatever came of it]}`, in log order; a no is no try."""
+    out: dict = {}
+    for e in rd.w.log:
+        a = causing_act(rd.w, e)
+        rid = a.payload.get("plea") if a is not None and isinstance(a.payload, dict) and a.verb not in REFUSING_ANSWERS else None
+        if rid is not None:
+            out.setdefault(rid, []).append(e)
+    return out
+
+
+def _lower_plea(w, rd, now, line):
+    """A town's crowd held lower by descent left waiting by a lord who is not of it and who granted others the very thing they ask: one a town and lord for each time. It stands beside the plea itself (`plea_unanswered`), from when
+    both are so until the plea ends or the lord tries to answer it, barred or not. That a crowd of theirs asks for bread is no such thing by itself."""
+    at, pleas, tries = w.log.positions, rd.once("pleas", None, _pleas), rd.once("tries", None, _tries)
+    lower = {asker.id for _r, _m, asker, *_ in pleas if asker.heritage == line["asker"]}
+    for (deaf, town) in dict.fromkeys((x[3], x[4]) for x in pleas if x[2].is_cohort and x[2].id in lower and getattr(w.persons.get(x[3]), "heritage", None) != line["asker"]):
+        spells = []
+        for rec, made, asker, lord, home, ended in pleas:
+            if (lord, home) != (deaf, town) or asker.id not in lower or (ask := _first_ask(rec)) is None:
+                continue
+            granted = min((e for r, _m, other, x, *_ in pleas if x == deaf and other.id not in lower for e in tries.get(r.id, ()) if e.kind == PLEA_GRANTED and any(o.subject == r.id and o.value == ask for o in e.observed)),
+                          key=lambda e: at[e.id], default=None)
+            over = min((e for e in (ended, *tries.get(rec.id, ())) if e is not None), key=lambda e: at[e.id], default=None)
+            opened = None if granted is None else max(made, granted, key=lambda e: at[e.id])
+            if opened is not None and (over is None or at[over.id] > at[opened.id]):
+                spells.append((opened, over))
+        run = None
+        for opened, over in sorted(spells, key=lambda x: at[x[0].id]):
+            if run is not None and (run[1] is None or at[run[1].id] > at[opened.id]):
+                run = run[0], None if run[1] is None or over is None else max(run[1], over, key=lambda e: at[e.id])
+            else:
+                if run is not None:
+                    yield _t("lower_plea", town, (deaf,), *run)
+                run = opened, over
+        if run is not None:
+            yield _t("lower_plea", town, (deaf,), *run)
 
 
 def _plea_of(kind: str) -> Callable:
@@ -295,7 +331,7 @@ def _plea_of(kind: str) -> Callable:
         """One a town (or, for a person of name, a matter) and holder for each time any plea of it waited, from the first unanswered to the last answered; of persons of name, only from the second who asks one holder the same."""
         at, spells = w.log.positions, {}
         for rec, made, asker, deaf, town, ended in rd.once("pleas", None, _pleas):
-            if _plea_kind(w, rec, asker, deaf) != kind:
+            if _plea_kind(w, rec, asker) != kind:
                 continue
             key = (deaf, town) if asker.is_cohort or kind == "church_asks" else (deaf, _petition_terms(rec.subject_matter), "named")
             runs = spells.setdefault(key, [])
@@ -501,7 +537,7 @@ TROUBLE_READERS = {
     "uneven_levy": _uneven_levy, "dues_refused": _dues_refused, "plea_unanswered": _plea_of("plea_unanswered"), "case_waiting": _case_waiting,
     "seat_unobeyed": _seat_unobeyed, "oath_given_back": _oath_given_back, "blood": _blood, "not_given_up": _takings("not_given_up"), "fields_lost": _fields_lost,
     "war_gone_quiet": _war_gone_quiet, "still_held": _still_held, "church_took": _takings("church_took"), "church_asks": _plea_of("church_asks"),
-    "risen": _risen_town, "lower_plea": _plea_of("lower_plea"), "fed_short_abroad": _fed_short_abroad, "sentenced": _sentenced,
+    "risen": _risen_town, "lower_plea": _lower_plea, "fed_short_abroad": _fed_short_abroad, "sentenced": _sentenced,
 }
 FAILING_PLACE = "failing_place"
 KEPT_FROM_FOOD = "kept_from_food"
@@ -529,8 +565,24 @@ def deadline_of(w: World, t: Trouble) -> Optional[int]:
     return None if seasons is None else t.opened_season + seasons
 
 
+def _counted(w: World, kind: str, place: str, rows: list, need: int, now: int, pick: Callable) -> list:
+    """THE SPELLS IN WHICH `need` OF THE TROUBLES `rows` STOOD PAST THEIR LINES TOGETHER, as `pick` counts those standing (in the order they passed them). Each is opened by the one that made the number, and closed by the last to
+    end when it is no longer met: read over the whole log, so a spell that is over keeps both, and one of several ending moves neither."""
+    at = w.log.positions
+    rows = sorted((t for t in rows if line_season(t) <= now and (t.closed_season is None or line_season(t) < t.closed_season)), key=lambda t: (line_season(t), at[t.opened]))
+    out = []
+    for season in sorted({s for t in rows for s in (line_season(t), t.closed_season) if s is not None and s <= now}):
+        got = pick([t for t in rows if line_season(t) <= season and (t.closed_season is None or t.closed_season > season)])
+        standing = bool(out) and out[-1].closed is None
+        if len(got) >= need and not standing:
+            out.append(got[need - 1]._replace(kind=kind, place=place, sides=(), opened_season=line_season(got[need - 1]), closed=None, closed_season=None))
+        elif len(got) < need and standing:
+            out[-1] = out[-1]._replace(closed=max((t.closed for t in rows if t.closed_season == season), key=at.get), closed_season=season)
+    return out
+
+
 def _in_a_land(w: World, kind: str, rows: list, now: int) -> list:
-    """The kind counted over a land: `line["of"]` standing past its line in more than `share` of the land's towns (or, for seats, of its seats), and in `least`. Opened by the one that made the number."""
+    """The kind counted over a land: `line["of"]` standing past its line in more than `share` of the land's towns (or, for seats, of its seats), and in `least` (`_counted`). STATED LIMIT: of the towns and seats there are today."""
     line = TROUBLE_KINDS[kind].line
     if line["of"] == "empty_chair":
         had = {t.sides[0] for t in rows if t.kind == "empty_chair"}      # a post nobody has filled yet counts for nothing
@@ -542,27 +594,35 @@ def _in_a_land(w: World, kind: str, rows: list, now: int) -> list:
         for land in ancestry(w, rung):
             if land in w.rungs and w.rungs[land].kind in line["over"]:
                 lands.setdefault(land, set()).add(part)
-    first: dict = {}
-    for t in sorted((t for t in rows if t.kind == line["of"] and t.closed_season is None and past_line(t, now)), key=line_season):
-        for part in within(t):
-            first.setdefault(part, t)
     (over, of), out = line["share"], []
+    hits = [(t, frozenset(within(t))) for t in rows if t.kind == line["of"]]
+
+    def one_a_part(standing: list) -> list:
+        """The first standing in each part of the land, a trouble once for each part it stands in."""
+        first: dict = {}
+        for t in standing:
+            for part in reached[t]:
+                first.setdefault(part, t)
+        return sorted(first.values(), key=standing.index)
     for land, inside in lands.items():
-        need = max(line["least"], over * len(inside) // of + 1)
-        got = sorted((first[x] for x in inside if x in first), key=lambda t: (line_season(t), w.log.positions[t.opened]))
-        if len(got) >= need:
-            out.append(got[need - 1]._replace(kind=kind, place=land, sides=(), opened_season=line_season(got[need - 1])))
+        reached = {t: sorted(parts & inside) for t, parts in hits if parts & inside}
+        out += _counted(w, kind, land, list(reached), max(line["least"], over * len(inside) // of + 1), now, one_a_part)
     return out
 
 
 def _failing_places(w: World, rows: list, now: int) -> list:
-    """The towns where `least` kinds of trouble stand past their lines at once, no two of one Event. Opened by the one that made the number."""
-    least, at = TROUBLE_KINDS[FAILING_PLACE].line["least"], {}
-    for t in sorted((t for t in rows if t.closed_season is None and past_line(t, now)), key=line_season):
-        town = settlement_at(w, t.place)
-        if town is not None and all(t.kind != x.kind and t.opened != x.opened for x in at.get(town, ())):
+    """The towns where `least` kinds of trouble stand past their lines at once, no two of one Event (`_counted`)."""
+    def apart(standing: list) -> list:
+        out: list = []
+        for t in standing:
+            if all(t.kind != x.kind and t.opened != x.opened for x in out):
+                out.append(t)
+        return out
+    at: dict = {}
+    for t in rows:
+        if (town := settlement_at(w, t.place)) is not None:
             at.setdefault(town, []).append(t)
-    return [ts[least - 1]._replace(kind=FAILING_PLACE, place=town, sides=(), opened_season=line_season(ts[least - 1])) for town, ts in at.items() if len(ts) >= least]
+    return [t for town, ts in at.items() for t in _counted(w, FAILING_PLACE, town, ts, TROUBLE_KINDS[FAILING_PLACE].line["least"], now, apart)]
 
 
 def every_trouble(w: World, now: Optional[int] = None) -> list:
