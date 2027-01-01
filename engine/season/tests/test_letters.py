@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import pytest
 
+from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
+
 from ..data.days import REPLY, WROTE
 from ..data.matrix import Step, WriteClass
 from ..harness.flat_fold import flat_fold
@@ -160,7 +162,7 @@ def test_one_written_to_a_man_on_a_road_is_taken_to_where_he_is_going():
     w.under_way.clear()
     p.under_way = Underway(Act("ride", WHO, "move"), None, FAR, (0, 9), (0, 30), to=HOME, by=(HOME,))
     d.act_of["ev2"] = w.acts.append(Act("word", DUKE, "tell", payload={"subject": WHO, "to": WHO}, day=10, form="reply", sent_to=WHO))
-    told = Event("ev2", "news.told", [], ["word"], 0, degree="Success", day=10)
+    told = Event("ev2", "news.told", [], ["word"], 0, degree=DEGREE_LABEL[Degree.SUCCESS], day=10)
     send(d, token, [(DUKE, told, "co_located")], {}, "document_key")
     assert (WHO, (0, 30)) in [(x.to, x.until) for x in w.under_way]
 

@@ -1756,7 +1756,7 @@ def _load_verb_table() -> dict:
     # skip nothing and report the deposit half built.
     # B07.01: the route carries `form:` (one of `ROUTE_FORMS`) and may carry `armed_by:`, a `Fixtures` member shipped
     # `on` or `off` (UNDECIDED (11) (iii)); nothing else.
-    _declared_kinds = {k for v in out.values() for k in (*v.emits, *v.emits_on_refusal)}
+    _declared_kinds = {k for v in out.values() for k in (*v.emits, *v.emits_on_refusal)} | {k for r in MATRIX.values() for k in r.emits or ()}
     _bad = sorted(
         [f"route {v!r}: no verb row" for v in GRADED_TASKS if v not in out]
         + [f"route {v!r}: fields {sorted(r) if isinstance(r, dict) else r!r}"
@@ -1768,7 +1768,7 @@ def _load_verb_table() -> dict:
         + [f"route {v!r}: `armed_by: {r['armed_by']!r}` names no `Fixtures` member shipped `on` or `off`"
            for v, r in GRADED_TASKS.items()
            if isinstance(r, dict) and "armed_by" in r and _arm_default(str(r["armed_by"])) not in ("on", "off")]
-        + [f"undeposited kind {k!r}: no verb row declares it"
+        + [f"undeposited kind {k!r}: no verb or matrix row declares it"
            for k in UNDEPOSITED_KINDS if k not in _declared_kinds])
     if _bad:
         raise SystemExit(f"rosters.yaml: `graded_tasks` / `undeposited_kinds`: {_bad}. A route is "

@@ -270,3 +270,39 @@ def test_a_plea_is_of_those_held_lower_where_another_town_was_given_what_they_as
     w.log.append(Event(id="barred", kind="act.refused", changes=[], causes=["a_try"], emitted_at=w.tick))
     (tried,) = read()
     assert tried.opened == passed.opened and tried.closed == "barred", "he tried, and was not deaf to them"
+
+
+def test_the_realm_is_at_odds_where_two_powers_order_for_their_own_sides():
+    """The Restoration orders for the old faith, and the Church against it: the faith is contended, from the second order until one of them has ordered nothing for four seasons. CONTROLS: one side alone; the Confessor ordering
+    for the old faith, which is not his side; an order from before those seasons; and the Empire's quarrel, of which none of these is a part."""
+    w = build_realm(0)
+    church, old = ("p_npc_021", "off_confessor", "goal_church_suppress_restoration"), ("p_npc_003", "off_restoration_leader", "goal_restoration_einhir_revival")
+
+    def orders(n, who, season, kind="dispensation.issued"):
+        pid, seat, goal = who
+        w.acts.append(Act(f"a_{n}", pid, "issue", payload={"subject": goal}, via=seat))
+        w.log.append(Event(id=f"e_{n}", kind=kind, changes=[], causes=[f"a_{n}"], emitted_at=season))
+        w.tick = season
+
+    def read(kind="faith_contended"):
+        return _of(Q.every_trouble(w), kind)
+    orders(0, old, 0)
+    orders(1, (*church[:2], old[2]), 1)
+    assert read() == []
+    orders(2, church, 4)
+    assert read() == [], "the other side's order is four seasons old"
+    orders(3, old, 5)
+    (at_odds,) = read()
+    assert (at_odds.opened, at_odds.sides, at_odds.place, at_odds.closed) == ("e_3", ("fac_restoration_movement", "fac_church_of_solmund"), None, None) and read("empire_contended") == []
+    orders(4, old, 7, "dispensation.ignored")
+    assert read() == [at_odds]
+    w.tick = 8
+    (over,) = read()
+    assert over == at_odds._replace(closed="e_4", closed_season=8), "the Church has ordered nothing since season 4"
+    orders(5, church, 8, "dispensation.ignored")
+    again = read()
+    assert again == [over, at_odds._replace(opened="e_5", opened_season=8, sides=at_odds.sides[::-1])], "an order nobody heeds is an order, and a new one after the end is a new quarrel"
+    orders(6, ("p_npc_020", "off_king", "goal_crown_resist_altonia"), 9)
+    assert read("empire_contended") == []
+    orders(7, ("p_npc_011", "off_kommerkiarios", "goal_altonia_conquer_valoria"), 9)
+    assert [t.sides for t in read("empire_contended")] == [("fac_altonia", "fac_valorsmark")]
