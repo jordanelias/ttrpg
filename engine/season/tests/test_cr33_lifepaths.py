@@ -152,7 +152,7 @@ def test_a_planted_lifepath_builds_the_key_held_at_pool_default_and_rolls_the_sa
     expected = {f"p_{cid.lower().replace('-', '_')}": {**cast.capability_of(r, default), **cast.capabilities_of(r)}
                 for cid, r in _planted_cache().items()}
     expected = {pid: cap for pid, cap in expected.items() if cap}
-    holders = {pid: x.capability for pid, x in w.persons.items() if x.capability}
+    holders = {pid: x.capability for pid, x in w.persons.items() if x.capability and not pid.startswith("p_of_")}      # nor anybody raised to a post before the game began (ED-SE-0119): no written row
     assert len(expected) >= 40 and holders == expected, holders
     assert holders[P_ID] == {"inquiry": default}
     assert holders["p_npc_004"]["inquiry"] == cast.capabilities_of(cast.row("NPC-004"))["inquiry"] != default
