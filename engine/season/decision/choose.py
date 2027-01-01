@@ -559,7 +559,8 @@ def _turned_down(p: Person, who: str, seat: str, memo: Optional[dict]) -> bool:
 def _somebody_for(p: Person, seat: str, memo: dict) -> bool:
     """DOES `p` KNOW OF ANYBODY TO PUT IN `seat`: one of their own house, or somebody they have raised, who holds no post, has not turned this one down and is not its holder? Their own ledger and tenures only (AX-2).
     Somebody could always be sent for, so that is not counted: it is the not knowing whom that makes one think twice."""
-    sitting = set(_holders_of(p, seat, memo))
+    said = believed_holder_claim(p, seat)
+    sitting = {*_holders_of(p, seat, memo), *(() if said is None else (said.value,))}
     return any(who not in sitting and not who.startswith((COHORT_PREFIX, STAND_IN_PREFIX)) and not _turned_down(p, who, seat, memo) and not _holds_a_post(p, who, seat, memo)
                and (who.startswith(NEWCOMER_PREFIX) or house_standing(p, who, memo) == 0.0) for who in known_persons(p.ledger, p.id))
 
