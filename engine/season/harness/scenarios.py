@@ -652,14 +652,19 @@ def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[
 
     def decide(view) -> Optional[Choice]:
         if pages is not None:
+            if pages().left:
+                return None
             for line in pages().sitting(view):
                 out(line)
             while True:
-                text = _typed("They say (a number; blank, their own judgement; or more): ", read)
+                text = _typed("They say (a number; blank, their own judgement; leave, the rest of it to them; or more): ", read)
                 if text.strip().casefold() == "more":
                     for line in pages().sitting(view, everything=True):
                         out(line)
                     continue
+                if text.strip().casefold() == "leave":
+                    pages().left = True
+                    return None
                 chosen = picked(text, len(view.options))
                 if chosen is None:
                     return None
