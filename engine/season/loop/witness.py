@@ -35,7 +35,7 @@ from ..data.rosters import COVERT_KINDS
 from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE, WISH_STEM)
-from ..data.verbs import CHALLENGE_OVER, EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, SCHEDULED_KIND, TERMS_DRAFTED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
+from ..data.verbs import ASKED_KIND, KIND_VERB, CHALLENGE_OVER, EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, SCHEDULED_KIND, TERMS_DRAFTED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
 from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, MOTION_LAPSED, VOTE_UNCAST, QUESTIONED_ABOUT, QUESTIONING_KEY
 # ⚠ `04:178` lists WITNESS's reads as the log, the presence cache, the channel predicates and the act
 # store. Refraction (v9 IN-15, H-201) is asker-first -- it grades what THIS holder believes -- so its rule lives
@@ -1342,7 +1342,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # and `(himself, interview.asked, True)`; neither names the question's subject, and the first is about a rung, not the questioner. A refusal deposits nothing (nobody was asked).
         # De-duplicated on `(questioner, questioned_about, day)` through `seen_obs`, as every observation is.
         asking = self.act_of.get(e.id)
-        if (obs_mode != "none" and only is None and asking is not None and QUESTIONING_KEY in CHOICE_SOURCED.get(asking.verb, ())
+        if (obs_mode != "none" and only is None and asking is not None and (asking.verb == KIND_VERB[ASKED_KIND] or QUESTIONING_KEY in CHOICE_SOURCED.get(asking.verb, ()))
                 and asking.actor != pid and binding_from_act(asking).get(VERB_TABLE[asking.verb].counterparty) == pid):
             qrow = VERB_TABLE[asking.verb]
             asked_kinds = {k for ks in qrow.emits_by_degree.values() for k in ks}      # the kinds of an act that was folded and asked him: a refusal, a lost draw or a fold's own `act.ineligible` is none of them

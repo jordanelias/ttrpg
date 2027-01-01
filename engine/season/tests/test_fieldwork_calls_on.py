@@ -10,10 +10,11 @@ from ..data.verbs import VERB_TABLE
 from ..decision.budget import Allowance
 from ..decision.choose import Candidate, Ranked, pack_scenes
 from ..harness import probes as P
+from ..loop.deliberate import _settle_approaches
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
 from ..queries.person_q import said_of
-from ..state.carriers import Act, Claim, Person, Tenure
+from ..state.carriers import Act, Asked, Claim, Person, Tenure
 from ..seam import Resolution
 
 pytestmark = pytest.mark.notice_off
@@ -50,6 +51,7 @@ def test_a_caller_finds_whoever_is_elsewhere_in_the_town_and_is_heard_there():
     w.log.extend(out)
     d.act_of.update({e.id: a for e in out})
     assert [world_q.event_place(w, e) for e in out] == ["S"]
+    w.add_tenure(Tenure("t_since", "p_low", "off_duke", "detain", since=0))      # taken before the stretch is witnessed: where it was said does not move
     w.step = Step.WITNESS
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     assert (len(_told(w, "p_high")), len(_told(w, "p_other")), len(_told(w, "p_mid"))) == (1, 1, 0)
@@ -104,6 +106,14 @@ def test_words_with_three_or_more_of_a_town_are_one_days_visit_and_cost_one_scen
     assert not any(sc.visit for sc in _packed(w, 5, met=0)), "with no scene left there is no visit"
 
 
+def test_a_visit_presses_once_and_a_second_press_is_a_meeting_of_its_own():
+    """ED-FI-0060. Nothing chosen is dropped for being on a visit."""
+    w, _ = _town()
+    visit, own = _packed(w, 3, verb="argue")[0], _packed(w, 3, verb="argue")[1:]
+    assert VERB_TABLE["argue"].presses and visit.visit and len(visit.acts) == 1
+    assert [(sc.visit, len(sc.acts)) for sc in own] == [(False, 1), (False, 1)]
+
+
 def test_a_visit_holds_only_what_the_visitor_leans_to():
     w, _ = _town()
     p = w.persons["p_low"]
@@ -120,7 +130,7 @@ def test_one_who_will_not_see_a_visitor_does_not_end_the_visit():
     (visit,) = _packed(w, 3, verb="tie")
     for a in visit.acts:
         a.scene, a.day, a.form = visit.id, 1, "met"
-    visit.noes = ("p_mid",)
+    visit.noes = {"p_mid": Asked("p_mid", "no", at="S")}
     d.w.frozen = False
     out = d.resolve(mint_token(w, WriteClass.ACTS), visit.acts, scenes={visit.id: visit})
     refused = {d.act_of[e.id].payload["subject"] for e in out if e.kind == "approach.refused"}
@@ -180,3 +190,43 @@ def test_talk_of_somebody_is_not_a_call_on_them():
     w = P.tiny_world()
     assert world_q.calls_on(w, "tell", "p_low", "p_high") == "S"
     assert world_q.calls_on(w, "utter", "p_low", "p_high") is None
+
+
+@pytest.mark.parametrize("say, kinds", [("refused", ["interview.asked", "interview.declined"]), ("tell", ["interview.asked", "news.told"])])
+def test_a_played_person_answers_over_the_players_line(monkeypatch, say, kinds):
+    """`serve` puts the question to whoever plays them, with what they could say, and what is picked is what is done. The season is one sitting: the asking alone."""
+    from ..harness import play_surface as PS
+    from .test_play_surface import _piped
+    w, _ = _town()
+    out = []
+
+    def season(d, choose, question, contest_max_depth=None):
+        d.day, d._reply, d.w.step = 1, choose.reply, Step.RESOLVE
+        out.extend(d.resolve(mint_token(d.w, WriteClass.ACTS), [Act("a_ask", "p_high", "interview", payload={"subject": "p_low", "on": "Hh"}, day=1, form="met")], contest_max_depth=contest_max_depth))
+
+    def reply(m):
+        says = m["asked"]["says"]
+        return {"say": next(n for n, o in enumerate(says) if say in (o, o["verb"] if isinstance(o, dict) else None))}
+    monkeypatch.setattr(PS.SeasonDriver, "season", season)
+    said = _piped(monkeypatch, w, "p_low", reply)
+    assert [(m["asked"]["from"], m["asked"]["about"]) for m in said if "asked" in m] == [("p_high", "Hh")]
+    assert [e.kind for e in out] == kinds
+
+
+def test_one_who_asks_a_visitor_to_come_another_day_is_met_then():
+    """Another day is not a no: it is written down with what was wanted of them, and the rest of the visit goes on."""
+    w, d = _town()
+    d.day = 1
+    (visit,) = _packed(w, 3, verb="tie")
+    for a in visit.acts:
+        a.scene, a.day, a.form = visit.id, 1, "met"
+    for a in visit.acts:
+        w.acts.append(a)
+    says = {"p_mid": "later", "p_other": "no"}
+    deciders = {who: (w.persons[who], None) for who in PEOPLE}
+    _settle_approaches(d, {visit.id: visit}, {visit.id: (1,)}, set(), deciders, {}, 18, lambda p, v, act: says.get(p.id, "yes"))
+    assert {who: (x.said, x.when is not None, len(x.acts)) for who, x in visit.noes.items()} == {"p_mid": ("later", True, 1), "p_other": ("no", False, 0)}
+    w.step = Step.RESOLVE
+    out = d.resolve(mint_token(w, WriteClass.ACTS), visit.acts, scenes={visit.id: visit})
+    assert sorted((e.kind, d.act_of[e.id].payload["subject"]) for e in out if e.kind.startswith("approach.")) == [("approach.deferred", "p_mid"), ("approach.refused", "p_other")]
+    assert [b["asked"] for b in w.booked] == ["p_mid"]

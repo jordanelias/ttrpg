@@ -1006,8 +1006,7 @@ def answer_request(p: Person, v: View, act: Act, fx: "Fixtures", draw=None) -> s
         return NO
     memo[_ANSWERING] = True
     terms = score_terms(p, c, fx, memo)
-    gain, share = stance_scalers(fx)
-    toward = (1.0 + gain) * share * _bounded(regard(p, act.actor, fx), fx.get("stance_clamp")) * admission_weight(p, c, fx, memo)       # as `score_terms` prices its own
+    toward = feeling_toward(p, act.actor, fx) * admission_weight(p, c, fx, memo)       # as `score_terms` prices its own
     return NO if score_total((terms[0], toward, *terms[2:])) < 0 else YES
 
 
@@ -1019,8 +1018,7 @@ def _answer_arrest(p: Person, act: Act, fx: "Fixtures") -> str:
     memo[_ANSWERING] = True
     writ, issuer = act.payload["serving"], act.payload.get("issuer")
     go, stay = (score_total(score_terms(p, Candidate(verb, writ, {}), fx, memo)) for verb in ("comply", "evade / defy"))
-    gain, share = stance_scalers(fx)
-    go += sum((1.0 + gain) * share * _bounded(regard(p, who, fx), fx.get("stance_clamp")) for who in (act.actor, issuer) if who is not None)
+    go += sum(feeling_toward(p, who, fx) for who in (act.actor, issuer) if who is not None)
     if stay <= go:
         return YES
     return YES if act.payload.get("outnumbered") and not (issuer is not None and regard(p, issuer, fx) < 0) else NO
@@ -1029,7 +1027,7 @@ def _answer_arrest(p: Person, act: Act, fx: "Fixtures") -> str:
 REFUSED, UNKNOWN = "refused", "unknown"      # what a person asked may do beside saying something: say they will not, or that they do not know
 
 
-def feeling_toward(p: Person, other: str, fx: "Fixtures", memo: dict) -> float:
+def feeling_toward(p: Person, other: str, fx: "Fixtures") -> float:
     """WHAT `p` FEELS ABOUT SOMEBODY THEY ARE FACE TO FACE WITH, in the units of a score: today their regard, as `answer_request` weighs it. The one place a conversation reads a feeling
     (ED-FA-0147: fear and respect join here)."""
     gain, share = stance_scalers(fx)
@@ -1047,12 +1045,16 @@ def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick:
     q = Question(f"q:asked:{asker}:{on}", ASKED_SOURCE, (on,), None, classes=((asker, ASKER_CLASS),))
     v = assemble(p, q, fx.get("view_k"), questions=(q,))
     cands = [x for x in opening_set(p, v, q, fx) if "said" in CHOICE_SOURCED.get(x.verb, ()) and (x.operands or {}).get("to") == asker]
+    if not cands:
+        return UNKNOWN                  # what they remember of it is nothing anybody could pass on
     memo = deliberation_memo(p, fx)
-    feels = feeling_toward(p, asker, fx, memo)
+    feels = feeling_toward(p, asker, fx)
     worth = {id(x): score_total(score_terms(p, x, fx, memo, None, q)) + (-max(0.0, feels) if VERB_TABLE[x.verb].false_word else feels) for x in cands}
     cands = strike_scruples(p, cands, fx, draw, lambda x: worth[id(x)])[0]
     options = [*cands, REFUSED]
     if pick is not None and (taken := pick(tuple(options))) is not None:
+        if taken not in options:
+            raise Forbidden(f"{p.id} was asked about {on} and the answer was {taken!r}, which is none offered", "decision/choose.py::what_they_answer", needs="one of `options`, or `None`", law="FIELDWORK")
         return taken
     tau = fx.get("choice_temperature")
     lean = lambda n: (worth[id(options[n])] if n < len(cands) else 0.0) + (tau * _gumbel(draw, p.id, f"answers:{asker}:{on}:{n}") if tau else 0.0)
@@ -1062,7 +1064,7 @@ def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick:
 class Request(NamedTuple):
     """One approach, as `settle_requests` reads it: the Scene that makes it, who asks whom, the days of the season it would take, and what was said. `many`: a cohort was asked, which is
     many people, so it gives no day of its own and puts nobody off. `hears`: how many callers the one asked hears in a day (v17 M.D4)."""
-    scene: str
+    scene: Any              # the Scene's id, or of a visit `(its id, whom it asks)`
     asker: str
     asked: str
     days: tuple
@@ -1940,7 +1942,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         need = 1 + (c.operands or {}).get(EFFORT, 0)
         rounds = visit and r.visits and (VISIT in joins or left[MET] > 0)
         if rounds and (spoken.get(r.other, 0) + need > width or VERB_TABLE[c.verb].presses and VISIT in joins and any(VERB_TABLE[x.verb].presses for x in joins[VISIT].lead)):
-            continue
+            rounds = False               # ED-FI-0060: one press in a visit, and with each person a meeting's worth; what is past that is a meeting of its own
         if r.visits:
             spoken[r.other] = spoken.get(r.other, 0) + need
         together = VISIT if rounds else (SITTING, r.court) if r.form == SITTING else r.other if r.form in (MET, SMALL) else None

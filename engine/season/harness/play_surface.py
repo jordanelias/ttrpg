@@ -81,7 +81,7 @@ from ..data.days import LATER, LETTERS, NO, NO_END, REPLY, YES, stretch_days
 from ..data.geography import geography
 from ..data.requires import HEARING_KEY, ISSUER_SEAT_KEY, UNKNOWN
 from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, OCCASION_ANSWERS, PERSON_DEMANDED, PERSON_DIED, SEEN_PREDICATE
-from ..data.verbs import CONCLUDED_KEY, CONCLUDED_RANK_KEY, DEED_KINDS, RECORD_REFERENT_KINDS, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, act_key, NOTHING_TO_GIVE, PLEADER_KEY
+from ..data.verbs import CONCLUDED_KEY, CONCLUDED_RANK_KEY, DEED_KINDS, RECORD_REFERENT_KINDS, SAID_KEY, SAID_RANK_KEY, TOPIC_OPERAND, VERB_TABLE, act_key, NOTHING_TO_GIVE, PLEADER_KEY
 from ..decision.budget import Allowance
 from ..decision.choose import TERM_NAMES, _payload_of
 from ..decision.options import seat_of
@@ -352,7 +352,8 @@ class SurfaceRow:
 
 def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[[Any], Sequence[int]] = take_ranked,
                   on_build: Optional[Callable[[Any], None]] = None, on_drive: Optional[Callable[[SeasonDriver], None]] = None,
-                  answer: Optional[Callable[[Any, Any, Any], Optional[str]]] = None, record: bool = True) -> tuple:
+                  answer: Optional[Callable[[Any, Any, Any], Optional[str]]] = None, record: bool = True,
+                  reply: Optional[Callable[[Any, Any, tuple], Any]] = None) -> tuple:
     """Seat each of `seats` on `development_space(..., pick)` (default `take_ranked`, the control: the run is then the automated run, its hash the plain run's) over
     `build_realm(seed)` for `seasons` seasons, and record one `SurfaceRow` per deliberation of a seated person, in the order they happened. It forms nothing and ranks
     nothing: the rows are the `Offer` and `Situation` `seen_at` reads (`decision/sheet.py`'s readers) and the encoder is `state/world.py::canonical`, the one the world hash uses.
@@ -389,6 +390,8 @@ def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[
     auto = chooser(w, verbs=verbs)
     if answer is not None:
         space.answer = lambda p, v, act: answer(p, v, act) or auto.answer(p, v, act)
+    if reply is not None:
+        space.reply = reply
     if on_drive is not None:
         on_drive(d)
     choose = dispatching_chooser(auto, {pid: space for pid in seats})
@@ -779,6 +782,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
     He is not stopped on a road, nor where nothing at all is asked of him (`View.question` is `None`): there he chooses nothing, and what would have stopped him does at the next opening.
     WHERE THEY RUN ON: `{"runs_on": {...}}`, and his kept picks are taken, or nothing where there are none. The reply is `{}`, or `{"halt": true}`: he is stopped here and asked.
     WHERE SOMEBODY COMES TO HIM (v17 M.D3): `{"approach": {...}}`, and the reply is `{"answer": "yes" | "no" | "later"}`, or `null` for what he would say of himself.
+    WHERE SOMEBODY ASKS HIM SOMETHING (FIELDWORK, ED-IN-0615): `{"asked": {..., "says": [...]}}`: what he could tell or lie, and `"refused"`. The reply is `{"say": index}`, or `null` likewise.
     What is under way goes on whatever he replies: a halt undoes nothing.
 
     v19 MEANWHILE: a seated person is asked first, and between a line going out and its reply being read everyone else chooses (`SeasonDriver.meanwhile`), so a client that reads its
@@ -873,8 +877,16 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
             raise refused(said, "no such answer", '`{"answer": "yes" | "no" | "later" | null}`')
         return said
 
+    def reply(p: Any, act: Any, options: tuple) -> Any:
+        says = [o if isinstance(o, str) else {"verb": o.verb, "subject": o.subject, **o.operands} for o in options]
+        n = ask({"asked": {"person": p.id, "from": act.actor, "about": act.payload.get(TOPIC_OPERAND) or subject_of(act), "season": built[0].tick, "day": act.day, "says": wire(says)}},
+                '`{"say": index | null}`').get("say")
+        if n is not None and not (type(n) is int and 0 <= n < len(options)):
+            raise refused(n, "no such answer", '`{"say": index | null}`')
+        return None if n is None else options[n]
+
     try:
-        surface_trace(seed, seasons, seats, pick=pick, on_build=built.append, on_drive=drivers.append, answer=answer, record=False)
+        surface_trace(seed, seasons, seats, pick=pick, on_build=built.append, on_drive=drivers.append, answer=answer, reply=reply, record=False)
     except Forbidden as e:
         if not isinstance(e, PickRefused) and e.where != "harness/play_surface.py::surface_trace":
             raise                  # an engine refusal no `refusal_of` caught is a defect (gaps.py): it propagates, it is not the client's pick

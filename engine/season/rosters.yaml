@@ -893,8 +893,8 @@ rosters:
       declare it: they form on a docketed matter only. The class decides formation alone: what the question is ABOUT still includes it (`question_own_classes`).
       LIMIT, read not fixed: `open_case` (`Person`) no longer forms on a docketed matter THROUGH THESE TWO QUESTIONS (`own_referents_of_class` reads plain referents),
       but still does through any other question naming the party as a plain referent (a claim about him), and the fold declines it (`docketed`).
-      `Asker` (v12 B25.14, S2C §3 [ASSUMPTION; medium; Jordan to correct; revert: drop the value and the `asked` loop's stamp]): THE MAN WHO ASKED HIM, stamped
-      by `queries/world_q.py::questions_for` on the `asked` question it raises from his own `interview.asked` claim (the act's actor), `Governor`'s shape (no
+      `Asker` (v12 B25.14, S2C §3 [ASSUMPTION; medium; Jordan to correct; revert: drop the value]): THE MAN WHO ASKED HIM, stamped
+      by `decision/choose.py::what_they_answer` on the question put to him in the sitting (the act's actor), `Governor`'s shape (no
       collection; named by `data/verbs.py::ASKER_CLASS`). No row declares it: `decision/options.py::operand_bags` fans a row that answers a question
       (`tell`, `lie`: `occasion_answers`) over it alone, so on the asked question he answers the asker or keeps silent.
       `Accusable` (B27.30, c_justice BS-1 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, `open_case` declares `Person`]): A PERSON THE ASKER HOLDS A DISPUTE WITH,
@@ -1509,11 +1509,10 @@ rosters:
   questioning_levels:
     source: "B26.01 (`19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10, R-19-11; rulings A-25): how hard a questioner presses."
     note: >-
-      HOW HARD A QUESTIONER PRESSES, A PAYLOAD KEY (`questioning`) ON `interview` AND `interrogate`, a choice of `choice_sourced` (the key is `questioning`, not `approach`: `approach` is
+      HOW HARD A QUESTIONER PRESSES, A PAYLOAD KEY (`questioning`) ON `interrogate`, a choice of `choice_sourced` (the key is `questioning`, not `approach`: `approach` is
       the name the PC lane's key is reserved under, which is not built (no `approach` key is on the tree; the `choices:` block's note says so), and the glossary row *approach* is the source's name for the advantage member that reads this one). `calm` is the default and the control:
-      it brings no level. `press` brings one `Fixtures.press_level` for the questioner in his own engagement draw (`seam/wrappers/sigma.py::_approach_levels`), and costs the questioner one step of the questioned man's regard (`loop/effects_information.py`, `_eff_interview` and
-      `_eff_interrogate`). NOTHING LOWERS AN OBSTACLE (A-25): a level is a mu-shift on the roll, never an Ob term. Ordered, because `choice_sourced` fans the Candidates in this order;
-      refused at import for a roster that is not exactly `calm` then `press`. [ASSUMPTION; medium; Jordan to correct; revert: delete this roster, the two `choice_sourced` lines and the `approach` member.]
+      it brings no level. `press` brings one `Fixtures.press_level` for the questioner in his own engagement draw (`seam/wrappers/sigma.py::_approach_levels`), and costs the questioner one step of the questioned man's regard (`loop/effects_information.py::_eff_interrogate`). NOTHING LOWERS AN OBSTACLE (A-25): a level is a mu-shift on the roll, never an Ob term. Ordered, because `choice_sourced` fans the Candidates in this order;
+      refused at import for a roster that is not exactly `calm` then `press`. [ASSUMPTION; medium; Jordan to correct; revert: delete this roster, the `choice_sourced` line and the `approach` member.]
     values: [calm, press]
 
   amount_shares:
@@ -3655,7 +3654,6 @@ rosters:
       # writes it into the Record's content (`record_kinds.optional`). [ASSUMPTION; medium; Jordan to correct; revert: delete these two lines, and both mint bare.]
       issue: [form]
       covenant: [form]
-      interview: [questioning]
       interrogate: [questioning]
     # A KEY RANGED OVER THE ACTOR'S OWN LEDGER (`data/verbs.py::LEDGER_RANGES`): `key: [predicate, ...]` -- an id is in the range when a claim he holds about it
     # carries one of these predicates. `exists:Site` is the existence read the row's cell makes; `condition` the read a look at a Site makes; `condition.worn`
@@ -3909,14 +3907,11 @@ rosters:
       table lacks, a row that writes nothing (it has no write to decline), or a kind the row does not emit.
       [ASSUMPTION; medium; Jordan to correct; revert: empty `values`, under which a `comply` on a writ naming no place is refused
       `compliance.impossible`, and `comply`'s write is `[]` again.]
-      B26.01: `interview` is listed with the three kinds its engaged bands emit: a CALM interview (the default) costs the questioned man no regard, so its `(Person, stance)` write declines and the
-      interview is answered by its band's own kind, as before; only a `press` writes.
       B24.25: `speak` is listed beside it, with the four kinds its bands emit. A speech that cites nothing (every computed `speak` until B24.27) files no stage, so its
       `(Record, stages)` write declines and the speech is answered as it was, by its band's own kind -- `emits_at` still picks the one the band declares.
     values:
       comply: [compliance.given]
       speak: [matter.carried, matter.advanced, matter.held, matter.turned]
-      interview: [interview.asked, interview.pressed, interview.disclosed]
       riot: [riot.put_down]
 
   lie_verbs:
@@ -5757,7 +5752,7 @@ rosters:
       (`sigma._wound_levels`); never an obstacle term and never a die. A person subject's body is read only by the true input: a believer's
       own body is his to know, another's is not (`believed_input`). A `wound_level` of None is the control: the source brings no level.
       B26.01 adds `approach` (host, last; the name is the source's [ASSUMPTION; medium; Jordan to correct; revert: the member, `sigma._approach_levels` and `Fixtures.press_level`]): a questioner's
-      `questioning` (`questioning_levels`) at `press` brings one `press_level` FOR him in the engagement draw of his `interview` or `interrogate`. `calm`, `press_level` `None` (the control) and every
+      `questioning` (`questioning_levels`) at `press` brings one `press_level` FOR him in the engagement draw of his `interrogate`. `calm`, `press_level` `None` (the control) and every
       other act bring no level and are not listed among the act's levels. The level the source's text puts AGAINST the questioned man's answering `lie` is not built: a `lie` proceeds and no source of this
       roster reaches a proceeding's draw.
     values: [company, effort, capability, proofs, favour, office, wounds, approach]
@@ -5984,7 +5979,7 @@ rosters:
     # name no `restore` this one does not (`crossed_sites` stamps `Site`, on which no `restore` forms). [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     fabric:      {answered_by: [restore]}
     # PROMPTS/2 (v17 part 3 §6): A QUESTION PUT TO HIM. `asked` is the question put in an interview (`decision/choose.py::what_they_answer`); `tell` and `lie` there fan to the
-    # asker (`decision/options.py::operand_bags`). Silence stays possible: the term adds worth, it forces no act. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
+    # asker (`decision/options.py::operand_bags`). Silence stays possible (`what_they_answer`). [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     asked:       {answered_by: [tell, lie]}
     # PROMPTS/6 (v17 part 3 §6; V5): A DEFIER PAST THE BAR. `recall` (`world_q.recalls`: a person whose answers his own ledger counts at `recall_suspicion`, and each seat of his
     # the asker may strip) is answered by `revoke`, whose subject is the seat. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]

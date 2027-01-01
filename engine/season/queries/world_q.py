@@ -1933,12 +1933,8 @@ def event_place(w: World, e, homes: Optional[dict] = None) -> Optional[str]:
     homes = then or homes
     a = causing_act(w, e)
     who = a.actor if a is not None else anchor_of(w, e)
-    asking = w.acts.get(a.prompt) if a is not None and a.prompt is not None else None
-    if asking is not None and other_party(w, asking.verb, asking.payload) == a.actor:
-        return place_of(w, a.actor, homes)       # FIELDWORK: an answer is given where the question was put, which is where the one asked is
-    called = calls_on(w, a.verb, who, other_party(w, a.verb, a.payload), homes) if a is not None and a.form not in LETTERS else None
-    if called is not None:
-        return called               # FIELDWORK: said where the one they called on was
+    if a is not None and a.at is not None:
+        return a.at                 # FIELDWORK: where the one they called on was, or where the question was put
     if who in then:
         return then[who]
     if a is not None:
@@ -6503,14 +6499,14 @@ def in_the_same_town(w: World, a: str, b: str) -> bool:
     return here is not None and there is not None and road_days(w, here, there) == 0
 
 
-def calls_on(w: World, verb: Optional[str], who: str, other: Optional[str], homes: Optional[dict] = None) -> Optional[str]:
+def calls_on(w: World, verb: Optional[str], who: str, other: Optional[str]) -> Optional[str]:
     """FIELDWORK (ED-IN-0630: walking inside a town is free): WHERE `who` GOES TO SPEAK TO `other`, AND COMES BACK FROM -- the place `other` is at, elsewhere in the town `who` is in; `None`
-    where the act is not one done with somebody (`how` of `person` or `either`: force needs them in one spot; `utter` names whom it is OF and is said to whoever is by), they are in one place already or in no one town, `who` is a crowd or cannot leave
-    where they are, or may not enter there. `homes`: where everyone stood on another day. [ASSUMPTION; Jordan to correct: they go back, so a word with somebody moves nobody.]"""
+    where the act is not one done with somebody (`how` of `person` or `either`: force needs them in one spot; `utter` names whom it is OF and is said to whoever is by), they are in one
+    place already or in no one town, `who` is a crowd or cannot leave where they are, or may not enter there. Read as the act is done; `Act.at` keeps it. [ASSUMPTION; Jordan to correct: they go back, so a word with somebody moves nobody.]"""
     row = VERB_TABLE.get(verb)
     if row is None or row.how not in ("person", "either") or not (row.counterparty or row.how == "person") or who == other or who not in w.persons or other not in w.persons or w.persons[who].is_cohort:
         return None
-    here, there = place_of(w, who, homes), place_of(w, other, homes)
+    here, there = place_of(w, who), place_of(w, other)
     if here is None or there is None or here == there or gathered(w, here) != gathered(w, there):
         return None
     return there if not held_in_place(w, who) and admits_audience(w, who, there) else None

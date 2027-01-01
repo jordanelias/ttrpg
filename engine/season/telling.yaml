@@ -227,8 +227,6 @@ sentences:
   interview.asked: "{who} asked {whom} some questions"
   interview.declined: "{whom} would not answer {who}'s questions"
   interview.unknown: "{whom} could tell {who} nothing of it"
-  interview.disclosed: "{whom} told {who} something they had not meant to"
-  interview.pressed: "{who} pressed {whom} hard with questions"
   interview.refused: "{who} could not put questions to {whom}"
   issue.refused: "{who} could not issue an order concerning {whom}"
   levy.shirked: "the levy on {whom} went unpaid"

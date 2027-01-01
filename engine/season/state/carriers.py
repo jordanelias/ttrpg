@@ -759,7 +759,7 @@ class Scene:
     asked: Optional[Asked] = None      # v17 M.D3: whose day it asked for and what they said; `None` where nobody was asked. Kept here for the fold, which carries the answer out
     forgone: tuple = ()    # `((verb, subject, margin), ...)`: what the person's own lines struck that he ranked above his lead act, and any it crosses; the docstring names it
     visit: bool = False    # ED-FI-0059: a day about a whole town, with as many people as he would speak to, for one of his five
-    noes: tuple = ()       # of a visit: who would not see him, settled as `asked` is
+    noes: dict = field(default_factory=dict)       # of a visit: `{who would not see him that day: their `Asked`}`, a no or another day, settled as `asked` is
 
     @property
     def slots(self) -> int:
@@ -855,6 +855,9 @@ class Act:
     form: str = field(default="", kw_only=True)
     # v17 M.D2: WHOM A PIECE IN WRITING IS SENT TO, stamped with its `form`: a seat's letter goes to whoever sat in it as the stretch opened (`queries/world_q.py::other_party`). `None` for any other act.
     sent_to: Optional[str] = field(default=None, kw_only=True)
+    # FIELDWORK: WHERE IT WAS SAID, for an act done with somebody its doer went to in their town (`queries/world_q.py::calls_on`), settled as it is folded, since either may be elsewhere,
+    # held or dead by the time it is witnessed; `None`, where its doer stood. Out of equality, as `prompt` is. KEYWORD-ONLY.
+    at: Optional[str] = field(default=None, compare=False, kw_only=True, metadata={"unhashed": True})
     # THE SEAT EXERCISED. `04 §B.9`: `Act := (id, actor : PersonId, via : SeatId?, ...)`, and
     # `04:120` (AX-1): *"only a person acts ... a seat enters through `Act.via`"*. An office id, or
     # `None` for a person acting as themselves. It is what `_eligible`'s `remit:` branch, `_req_revoke`,

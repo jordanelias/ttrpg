@@ -2512,7 +2512,7 @@ if not AMOUNT_SHARES or any(not (isinstance(s, str) and s.isdigit() and 1 <= int
         f"`amount_shares` is {list(AMOUNT_SHARES)!r}", "rosters.yaml -- amount_shares",
         needs="a non-empty roster of strings, each a whole number of per-mille from 1 to 1000",
         law="B12b.19 -- a share is a part of a stock handed over (A-56); a member no arithmetic can apply would be a choice nothing performs")
-# B26.01 (`19_LACUNA_questioning_has_an_approach_and_a_cost`; A-25): HOW HARD A QUESTIONER PRESSES, a payload key (`QUESTIONING_KEY`) `interview` and `interrogate` carry as a choice.
+# B26.01 (`19_LACUNA_questioning_has_an_approach_and_a_cost`; A-25): HOW HARD A QUESTIONER PRESSES, a payload key (`QUESTIONING_KEY`) `interrogate` carries as a choice.
 # Ordered, because `choice_sourced` fans the Candidates in this order; exactly `calm` (the default and the control: no level) and `press`. Refused at import for any other roster.
 QUESTIONING_LEVELS = roster("questioning_levels", ordered=True)
 QUESTIONING_KEY = "questioning"

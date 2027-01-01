@@ -18,9 +18,9 @@ lanes:
         behaviour: >-
           a walk inside one town takes no day, waits until long work is done, and is made once a day; a road taken after it sets out the same day
       - batch: FIELDWORK, the visit and the answer (`ED-FI-0059`, `ED-FI-0060`, `ED-IN-0615`, 2027-01-01)
-        added: 10
+        added: 12
         behaviour: >-
-          a caller finds whoever they go to speak to in their town, is heard where that person is and comes back, and talk of somebody is not a call on them; a town's round of calls is one day and one scene, with one press in it; whoever is asked a question answers, lies or refuses in the same sitting, and a played person gives their own answer
+          a caller finds whoever they go to speak to in their town, is heard where that person is and comes back, and talk of somebody is not a call on them; a town's round of calls is one day and one scene, with one press in it, and who says another day is met then; whoever is asked a question answers, lies or refuses in the same sitting, and a played person gives their own answer
   engine:
     base: 1017
     warrants: []

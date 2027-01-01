@@ -508,7 +508,7 @@ def _wound_levels(fx: Any, operands: dict) -> tuple:
 
 # ---------------------------------------------------------------------------------------------
 # THE `approach` SOURCE (B26.01, `19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10; A-25): HOW HARD A QUESTIONER PRESSES. `Fixtures.press_level`, a `LEVEL_SIGMA` name (shipped `minor`,
-# `None` the control), once FOR a questioner whose act carries `questioning: press`, in the engagement draw of his `interview` or `interrogate` (both single rolls: `contests: a standing` /
+# `None` the control), once FOR a questioner whose act carries `questioning: press`, in the engagement draw of his `interrogate` (a single roll: `contests: a standing` /
 # `a proposition`). A level is a mu-shift on the roll and NEVER an obstacle term (A-25): the terms of a pressed roll are the terms of a calm one. The operand is `(levels for, levels against)`
 # as counts; `(0, 0)` for every other act. THE SOURCE'S AGAINST HALF IS NOT BUILT: the row's text puts one level against the questioned man's answering `lie`, but a `lie` proceeds
 # (`VerbRow.proceeds`, B24p.16) and is never pooled here, so no source of this roster reaches its draw; the against list stays empty. [ASSUMPTION; medium; Jordan to correct; revert: the

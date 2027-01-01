@@ -14,6 +14,7 @@ write below presents it. This module constructs none and calls no minter --
 
 from __future__ import annotations
 
+from copy import deepcopy
 import random
 from dataclasses import fields, is_dataclass, replace
 from engine.dice_engine.dice_engine import DEGREE_LABEL, MARGIN_SCALE, Degree, degree_from_net
@@ -29,7 +30,7 @@ from ..data.rosters import (BED_VERBS, CUSTODY_REFUSED_BY_ROW, CUSTODY_VERBS, DE
 
 from types import SimpleNamespace
 from typing import Any, Optional
-from ..data.days import LATER, NO, ROAD, SMALL, YES
+from ..data.days import LATER, LETTERS, ROAD, SMALL, YES
 from ..data.rosters import FORM_KEY
 from ..data.instruments import PEACE_FORMS
 from ..data.matrix import Step, matrix_row
@@ -58,11 +59,11 @@ from ..queries.person_q import (COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries import world_q
-from ..queries.world_q import CITES_CLAUSE, PASSED_PLEA, PETITION_FILED, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, PLEA_WHY, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, issuer_of, accepts_offer, declines_offer, grant_failed, pleas_held, plea_town, road_enemies, pleas_answered, besiegers, ROSE_PREDICATE, TOWN_REFUSED, grievance_unmet, _may_yet_grant, spoken_to, AT_STEM, settlement_at, whereabouts_told
+from ..queries.world_q import calls_on, CITES_CLAUSE, PASSED_PLEA, PETITION_FILED, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, PLEA_WHY, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, issuer_of, accepts_offer, declines_offer, grant_failed, pleas_held, plea_town, road_enemies, pleas_answered, besiegers, ROSE_PREDICATE, TOWN_REFUSED, grievance_unmet, _may_yet_grant, spoken_to, AT_STEM, settlement_at, whereabouts_told
 from ..state.containment import ground_of, home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
-from ..state.carriers import Asked, Act, Event, StateChange, Underway, bedridden, effort_of, operand_of, put_off, subject_of
+from ..state.carriers import Act, Event, StateChange, Underway, bedridden, effort_of, operand_of, put_off, subject_of
 from ..state.gate import Change, NoOpReceipt, NotYours, Subject, Token, _seat_grants, in_holdings
 from ..state.containment import edges_of, edges_to
 from ..state.ids import SeatId, draw_factory, H
@@ -900,6 +901,8 @@ def _fold(self, w: "World", token: Token, a: Act,
     _ok, _refusal_kinds, verdict = (True, (), verdict) if formed else self._admits(w, a, row)
     if not _ok:
         return refuse(_refusal_kinds)
+    if a.at is None and a.form not in LETTERS:
+        a.at = calls_on(w, a.verb, a.actor, other_party(w, a.verb, a.payload))
     if row.observes:
         looked = WorldReader(w, a.actor).looks(row, binding_from_act(a))
     # REFUSE/1: AN ACT NO ROLL COULD HAVE CARRIED IS REFUSED ON A LOST ONE TOO, with the write clause's kinds and the effect's reason, as on a won one below.
@@ -1707,10 +1710,10 @@ def _replies(self, w: "World", token: Token, a: Act) -> list:
     who, topic = a.payload["subject"], a.payload.get(TOPIC_OPERAND) or a.payload["subject"]
     me = interior_of(w.persons[who], w.tick, w.fixtures.claim_decay())
     hand = self._reply
-    said = what_they_answer(me, a.actor, topic, w.fixtures, draw_factory(w.world_seed, lambda: w.tick), pick=None if hand is None else lambda options: hand(me, a, options))
+    said = what_they_answer(me, a.actor, topic, w.fixtures, draw_factory(w.world_seed, lambda: w.tick), pick=None if hand is None else lambda options: hand(me, deepcopy(a), options))
     if isinstance(said, str):
         return _act_events(self, w, a, (ASKED_ANSWERS[said],))
-    reply = Act(H(w.world_seed, w.tick, who, f"answers:{a.id}"), who, said.verb, payload=payload_of(said), day=a.day, form=SMALL, prompt=a.id)
+    reply = Act(H(w.world_seed, w.tick, who, f"answers:{a.id}"), who, said.verb, payload=payload_of(said), day=a.day, form=SMALL, prompt=a.id, at=place_of(w, who))
     out = self._fold(w, token, reply, Resolution(_HANDED_BAND, {}), formed=a.id)
     self.act_of.update({e.id: reply for e in out})
     return out
@@ -2113,7 +2116,7 @@ def resolve(self, token: Token, acts: list[Act],
         if _sc is not None and _sc.noes and (_who := world_q.other_party(w, a.verb, a.payload)) in _sc.noes:      # ED-FI-0059: one of those a visitor called on would not see them
             if (a.scene, _who) not in _met:        # told once, whatever else was wanted of them
                 _met[a.scene, _who] = False
-                out.extend(_put_off(self, w, token, a, replace(_sc, asked=Asked(_who, NO, at=world_q.gathered(w, world_q.place_of(w, a.actor))))))
+                out.extend(_put_off(self, w, token, a, replace(_sc, asked=_sc.noes[_who])))
             continue
         # B08.02 (A-9): AN INTERACTION HUNG ON THE BAND OF THE ONE BEFORE (`Act.after`) is read against the Events in hand,
         # before its own admission -- skipped, it is refused at `sequence` and costs its slot. `loop/encounter.py` asks the same.
