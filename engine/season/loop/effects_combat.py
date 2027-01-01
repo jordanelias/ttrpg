@@ -224,9 +224,9 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             w.persons[pid].capability = raised
 
     def _wound(pid: str, body: int) -> None:
+        if body == w.persons[pid].body:
+            w.persons[pid].hurt_at = w.tick  # a new wound that moves no body: an agreed duel's floor, or one already left for dead and felled again
         w.persons[pid].hurt(body, w.tick)
-        if a.verb == "accept" and not lethal:
-            w.persons[pid].hurt_at = w.tick  # a new wound, though an agreed duel's floor may leave the body where it was
         if body > 0:
             return
         # ⚠ `w.tenures`, NOT `p.tenures + w._unowned`: `p.tenures` is the tenures this person is the
@@ -277,7 +277,7 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         # `observation_deposit_mode` (`actor`: the act's actor alone), no new channel. A `none`-model party
         # (`bodies[pid] is None`) observes no body; a wounded ACTOR's subject also carries `hand_observed` (B42.13: who struck him).
         # [ASSUMPTION; medium; Jordan to correct; revert: the field and the Observation]
-        clamped = a.verb == "accept" and not lethal and bodies[pid] == w.persons[pid].body     # an agreed duel's floor: the body stays and the wound is new (`hurt_at`)
+        clamped = bodies[pid] == w.persons[pid].body     # the body stays and the wound is new (`hurt_at`): an agreed duel's floor, or a felling that could not kill
         named += (Subject.entity("persons", pid, earns=own, fields=(BODY_STEM, CEILING, "hurt_at") if clamped else (BODY_STEM, CEILING),
                                  observed=body_observed(pid, bodies[pid]) + marked_observed(w, pid, marks)
                                  + hand_observed(pid, a.actor, ending)),)       # B42.13: a wounded ACTOR names who struck him

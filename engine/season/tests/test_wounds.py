@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from ..boot.realm import build_realm
 from ..data.matrix import Step, WriteClass
-from ..queries import world_q
+from ..queries import person_q, world_q
 from ..state.gate import seat_faction
 from ._field_outcomes import field_outcome
 from .test_march import _march_act
@@ -139,13 +139,19 @@ def test_the_three_rulers_are_covered_by_rule_and_after_eight_seasons_only_from_
     who = lambda by_hand: tuple(p for p in sorted(w.persons) if world_q.ruler_spared(w, p, by_hand))
     assert who(False) == who(True) == RULERS
     w.tick = w.fixtures.get("ruler_safe_seasons")
-    assert who(True) == RULERS and who(False) == ()
+    assert who(True) == (*RULERS, "p_npc_070") and who(False) == ()      # any house now, the Löwenritter's head with them
     king = RULERS[0]
-    mine = next(t.subject for s in w.seat_holds(king) for t in sworn_to(w, s.object) if t.sworn)
-    for age, spared in ((1, True), (w.fixtures.get("ruler_plot_seasons"), False)):      # a plot too fresh is no cause
-        w.propositions["plot:t"] = Proposition("plot:t", PLOT_MOOD, king, f"{PLOT_PREDICATE}:off_king", None, w.tick - age)
-        w.add_tenure(Tenure(f"t_plot_{age}", mine, "plot:t", "commit", since=w.tick - age))
-        assert world_q.ruler_spared(w, king, True) is spared, age
+    assert all(world_q.target_seat(w, p) is not None for p in RULERS)      # or no plot could ever be a cause
+    seat = world_q.target_seat(w, king)
+    home = world_q.residence_of(w)
+    mine = next(p for p, r in sorted(home.items()) if p != king and r == home[king])
+    outsider = next(p for p, q in sorted(w.persons.items()) if not q.is_cohort and home.get(p) != home[king] and p not in person_q._kin(w.persons[king]) and p not in RULERS)
+    late = w.fixtures.get("ruler_plot_seasons")
+    for n, (member, age, spared) in enumerate(((outsider, late, True), (mine, 1, True), (mine, late, False))):      # strangers' plot, one too fresh, one that counts
+        pid = f"plot:t{n}"
+        w.propositions[pid] = Proposition(pid, PLOT_MOOD, king, f"{PLOT_PREDICATE}:{seat}", None, w.tick - age)
+        w.add_tenure(Tenure(f"t_plot_{n}", member, pid, "commit", since=w.tick - age))
+        assert world_q.ruler_spared(w, king, True) is spared, (member, age)
 
 
 def test_a_ruler_dealt_a_killing_blow_lives_and_the_odds_believed_are_not_touched():
@@ -160,8 +166,10 @@ def test_a_ruler_dealt_a_killing_blow_lives_and_the_odds_believed_are_not_touche
         seen = {king: set(), other: set()}
         for seed in range(60):
             w.world_seed = seed
-            for pid, band in combat.resolve(w, [king, other], [], "the body", verb="fight").get("mortal", {}).items():
+            got = combat.resolve(w, [king, other], [], "the body", verb="fight")
+            for pid, band in got.get("mortal", {}).items():
                 seen[pid].add(band)
+                assert got["wound_state"][pid]["felled"] is (band == "fail"), (share, seed, pid)      # `felled` is the field that kills
         dealt[share] = (seen, combat.fight_estimate(w, other, None, king, "fight"))
     (kept, odds_kept), (taken, odds_taken) = dealt[0.0], dealt[1.0]
     assert "fail" in taken[king] and "fail" not in kept[king], (taken, kept)
@@ -179,4 +187,4 @@ def test_an_illness_that_kills_the_weakened_lays_a_ruler_low_and_takes_the_other
         w.persons[pid].body = 300      # weakened, and still so after the season's mending
     d = SeasonDriver(w)
     d.matter(mint_token(w, WriteClass.MATTER), [])
-    assert all(p in w.persons for p in RULERS) and any(p not in w.persons for p in named), [p for p in named if p not in w.persons][:5]
+    assert all(p in w.persons and w.persons[p].body < 300 for p in RULERS) and any(p not in w.persons for p in named), [p for p in named if p not in w.persons][:5]
