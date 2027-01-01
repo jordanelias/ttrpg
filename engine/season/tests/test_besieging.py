@@ -441,7 +441,7 @@ def test_a_commander_marches_by_what_they_believe_of_the_enemys_numbers(monkeypa
 
 
 def test_the_head_of_the_house_may_yield_a_town_it_won_on_anothers_land():
-    """ED-SE-0128, game-state. A town held on land no post of the house reaches is its head's to give up once they know of the siege, and no other lord's from afar; and the head of one house has no say over another's town."""
+    """ED-SE-0130, game-state. A town held on land no post of the house reaches is its head's to give up once they know of the siege, and no other lord's from afar; and the head of one house has no say over another's town."""
     from ..state.gate import commands_within, purview_reaches
     w, d = _world()
     jarl, seat = "p_npc_052", "off_duke_varfell"
