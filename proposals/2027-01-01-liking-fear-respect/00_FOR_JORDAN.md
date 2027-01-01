@@ -46,6 +46,8 @@ People demand more readily of those who, they believe, fear and respect them.
 
 - Respect is all rank on the first day, and still mostly rank after four seasons, though deeds now raise and lower it. The rulers' respect for one another lasts.
 - Contempt spreads a little every season.
+- Most plain errands are done anyway, because people are sworn. Replayed on the newest version, fear and respect changed 1 of 18 real orders. They would change about half if the order hurt a friend, but orders do not yet say whom they hurt.
+- In those newest worlds Stenskald has come to like the Duke, so that case is from the older ones.
 - On the first day, the Duke would give up a town if the King asked. A town may be priced too low.
 - A liked lord and an equally respected one get the same yes or no.
 

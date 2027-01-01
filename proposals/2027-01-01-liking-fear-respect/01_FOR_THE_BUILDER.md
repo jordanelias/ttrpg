@@ -298,6 +298,7 @@ In /tmp/claude-0/s/128510413753/scratchpad: `ask_game.py` (the gate's answers), 
 
 ## 9. Not verified
 
+- The worked choices and the tables are from worlds played before main's mend of the change of faith. `play/` holds the probes, what to run before landing 1, and the same readings on main at e620d18c5: the yearly shape holds, but of 18 real orders fear and respect change 1 as it stands, and case 1 (Stenskald) no longer occurs.
 - Who may dismiss whom was asked of each world's first day and used for all its seasons.
 - I did not check that new marks on a sighting leave `heritage_regard` and `title_ordinal` undisturbed.
 - 26 real orders to named people exist in the saves. What they would cost anybody is invented. House loyalty, wants and 08's two scales were not in the trial.
