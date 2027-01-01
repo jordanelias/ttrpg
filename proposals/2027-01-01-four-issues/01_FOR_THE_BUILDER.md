@@ -44,9 +44,9 @@ Rulings answered: `ED-FA-0153`, `ED-FA-0156`; beside them `ED-IN-0607` and `0611
 
 | | why nothing else serves | size |
 |---|---|---|
-| **12. Keeping the old rite** (`keep_rite`) | heresy is ruled and needs a deed; the old faith has no deed at all; and burial by the old rite is the same act with the dead as its subject | a throwaway build took 133 lines over 11 files, and five faults in it are named in section 5 |
+| **12. Keeping the old rite** (`keep_rite`) | heresy is ruled and needs a deed; the old faith has no deed at all; and burial by the old rite is the same act with the dead as its subject | a throwaway build took about 140 lines over 11 files; its faults are in section 5 |
 
-Occasions of `keep_rite`, each once for its cause and none by a clock: a death in one's family or town; a harvest that fails or a hunger that **begins in play** (not one the town starts with). The town's crowd keeps it together and named people join it, so that one cause gives one rite and not one for each believer. In the open at the town's shrine while one stands open; behind doors once it is shut. So shutting a shrine does not stop the rites: it hides them, and makes the Church look for them. Hidden, it is seen by family and by whoever was let in.
+Occasions of `keep_rite`, each once for its cause and none by a clock: a death in one's family or town; a storm, a sickness or a tear in the world that falls on the town (the cards already drawn each season); a hunger that **begins in play**, not one the town starts with. Whoever there holds to the old faith keeps it together, once for the cause. In the open at the town's shrine while one stands open; behind doors once it is shut. So shutting a shrine does not stop the rites: it hides them, and makes the Church look for them. Hidden, it is seen by family and by whoever was let in.
 
 **Not added:** marriage (the PACTS work); any order against dress or speech; an Altonian clergy (Altonia's people are Solmundan "and other randoms", `ED-IN-0611`); Altonian law as an act (the card *The judge at the pass* carries it); a ruler's leave for the Church to summon laymen (the rulers' session's, as it has sized it). No meter, no clock, no card.
 
@@ -88,31 +88,32 @@ Thale's southern birth is a rumour in the archive ("unconfirmed"); let it stay o
 
 ## 5. The trial
 
-Three worlds (seeds 0, 1, 2), four seasons, `storybar.drive`, arm `off`, `PYTHONHASHSEED=0`. *Before* is this branch with the road mended. *After* adds births, the caste reading of section 6, the test of 1, Doukas living at Löwenskyst, 9 and 12. Nothing else of section 2 was built. The reason was counted and not fed back: nobody in the trial remembers being refused *for birth*. The build was thrown away.
+Three worlds (seeds 0, 1, 2), four seasons, `storybar.drive`, arm `off`, `PYTHONHASHSEED=0`. *Before* is this branch with the road mended. *After* adds births, the caste reading of section 6, the test of 1, Doukas living at Löwenskyst, 9 and 12. Nothing else of section 2 was built. The reason was counted and not fed back: nobody in the trial remembers being refused *for birth*. The build was thrown away. It was run twice: the first time everybody kept a rite in the first season over hunger the towns began with, which the critic found would leave almost nothing once mended; the occasions were mended and it was run again. The figures are the second run's, with the first's after a stroke where they differ in kind.
 
 | world | 0 | 1 | 2 |
 |---|---|---|---|
-| refusals face to face met by southerners, after | 270 | 269 | 321 |
-| of them decided by birth (before: no reason on any) | 75 | 69 | 78 |
-| by how many people, of how many | 12, of 7 | 10, of 6 | 8, of 8 |
-| the two who refused most, share | 53% | 55% | 59% |
-| old rites kept: open, hidden (before: none) | 14, 5 | 15, 5 | 15, 4 |
+| refusals face to face met by southerners, after | 291 | 287 | 309 |
+| of them decided by birth (before: no reason on any) | 54 / 75 | 62 / 69 | 52 / 78 |
+| by how many people, of how many | 8, of 5 | 11, of 9 | 10, of 5 |
+| the two who refused most, share | 59% | 40% | 35% |
+| old rites: causes in the year, by season | 9: 2, 3, 3, 1 | 8: 3, 3, 1, 1 | 11: 2, 3, 6, 0 |
+| keepers' acts: open, hidden | 17, 2 | 13, 4 | 23, 3 |
 | heresy charged | 0 | 0 | 0 |
 | shrines shut | 0 | 0 | 0 |
-| Church sentences on people outside it: before, after | 8, 0 | 3, 3 | 2, 6 |
-| dealings between the three Altonians and the realm: road shut, *before*, after | 37, 297, 189 | 16, 114, 52 | 37, 623, 126 |
+| Church sentences on people outside it: before, after | 8, 0 | 3, 5 | 2, 11 |
+| dealings between the three Altonians and the realm: road shut, *before*, after | 37, 297, 274 / 189 | 16, 114, 483 / 52 | 37, 623, 318 / 126 |
 
 **Births alone** (two seasons, `heritage_regard` as it ships): birth decided 57 of 108, 42 of 93 and 50 of 124 refusals of southerners. The King refused most in all three (15, 13, 18); southerners refused one another for it. So the reading comes first.
 
 **What the trial showed wrong, to be put right in the build**
-1. Most were of an argument, a plot or news (world 0, of 75: 31, 22, 2), and some of care, a gift, an offer of terms or a friendship (8, 6, 4, 2). None was of a guild, an oath or a hearing, and one in all of a post: hence 7, and the same test on a lord's answer to a plea.
-2. Two people make more than half of them. Frieda Kessler is one in two worlds, because the trial wrote her as for the caste. Guild masters should lean so only where the newcomer would be their rival.
-3. 15 of some 20 rites fell in the first season, one for each believer, over hunger the towns began with.
-4. No churchman saw a rite, so nobody was charged. Most parishes begin with no priest (filling them is decided, `ED-FA-0141` and `0142`, and not built). That a case forms from a rite seen was checked only on the charge itself, by hand.
-5. Three churchmen, Cardinals among them, kept the old rite themselves in each world: most likely the known fault by which a shaken faith turns a person to what they stood against (not traced here). Mend that before 9 or 12.
-6. A hidden rite in a large household was seen by all nine of it, the King among them.
-7. The witness's claim does not say what the rite was for.
-8. Dealings with Altonia were fewer after than before in every world from the third season on. The trial changed several things at once and does not say which did it. Doukas at the pass was never tried alone: his own dealings went from 40 to 72, 13 to 6 and 94 to 23.
+1. Most refusals were of an argument, a plot, a gift or news (world 0: 25 arguments, 10 plots, 9 offers of terms, 5 of care). None was of a guild, an oath or a hearing. Five were of a post that a southerner *offered*; none of one a southerner asked for. Hence 7.
+2. In world 0 two people make 59% of them, 21 of the 54 by Frieda Kessler, whom the trial wrote as for the caste. Guild masters should lean so only where the newcomer would be their rival.
+3. No churchman saw a rite, so nobody was charged. Most parishes begin with no priest (filling them is decided, `ED-FA-0141` and `0142`, and not built). **9 is silent until they are filled, and should land after them.** That a case forms from a rite seen was checked only on the charge itself, by hand.
+4. One churchman in each world (Linder, Tormann, Linder) kept the old rite himself: most likely the known fault by which a shaken faith turns a person to what they stood against (not traced here). Mend that before 9 or 12.
+5. A hidden rite in a large household was seen by all nine of it, the King among them.
+6. The witness's claim does not say what the rite was for.
+7. No shrine was shut in any run, so hidden rites were few, and the turn from open to hidden was not seen in play.
+8. Dealings with Altonia vary too much from run to run to say that anything but the road moved them. Doukas at the pass was never tried alone: his own dealings went from 40, 13 and 94 to 121, 79 and 99 in the second run, and to 72, 6 and 23 in the first.
 
 ## 6. For the neighbours
 

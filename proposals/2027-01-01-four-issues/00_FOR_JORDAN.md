@@ -17,7 +17,7 @@ Einhir heritage, Altonian influence, the Church and caste stand in every world b
 
 **Caste.** A southerner asks for a post, a place in a guild, a hearing or a friendship, and is told no; where their birth decided it, **the no says so**. They remember it as a wrong, and so does anyone against the caste who hears of it. Some pass for northerners, and can be found out.
 
-**The old rites.** When somebody dies, or a harvest fails, those who hold to the old ways keep a rite over it°: openly while the town's old shrine stands open, and behind closed doors once it is shut. Family, and whoever was let in, know of the hidden ones. This gives the Church something a person *did* to charge as heresy. Being born Einhir is never a charge°.
+**The old rites.** When somebody dies, or a storm, a sickness or a hunger falls on a town, those there who hold to the old ways keep a rite over it together°: openly while the town's old shrine stands open, and behind closed doors once it is shut. Family, and whoever was let in, know of the hidden ones. This gives the Church something a person *did* to charge as heresy. Being born Einhir is never a charge°.
 
 **Burial.** A family asks the priest to bury their dead among the faithful°. The priest may refuse someone known for the old rites, and the family may then use them. This will be rare in peace.
 
@@ -57,10 +57,11 @@ Every named person also needs a birth and a side on caste.
 
 Three worlds of four seasons, with and without a rough build of part of this.
 
-- **Caste showed.** In each world 69 to 78 refusals were decided by southern birth, about a quarter of all that southerners met. In one, the King's two children turned the Duke away 22 times. But two people made more than half of them, and they were mostly refusals to talk or to plot. One in all three worlds was about a post and none about a hearing, so asking for a post is on the list.
+- **Caste showed.** In each world 52 to 62 refusals were decided by southern birth, about a fifth of all that southerners met, by 8 to 11 people. In one, the King's two children turned the Duke away 14 times. But most were refusals to talk, to plot or to take a gift. No southerner was refused a post or a hearing, because none asked; so asking for a post is on the list.
 - **Births alone went wrong.** The game now judges a southerner by what one thinks of the *old faith*, and the King, who doubts the caste, refused southerners most. That is mended first.
-- **The rites were kept** 19 or 20 times a world, 4 or 5 of them hidden. Most came at once, in the first season, which needs mending. **Nobody was charged:** no churchman had seen one, and most parishes have no priest yet.
-- **Altonia came alive from mending the road.** Before, the three Altonians dealt with one person in the realm, Princess Elske, the wife of one of them (16 to 37 times). After, they dealt with many (114 to 623). Whether it matters that Doukas lives at the pass was not tried by itself.
+- **The rites were kept** for 8 to 11 causes in each world: storms, sickness, tears in the world, one hunger. One season in twelve had none. A first version had everyone at it in the first season; that is mended. **Nobody was charged:** no churchman had seen one, and most parishes have no priest yet. Until the priests are there, heresy will stay quiet.
+- **One churchman in each world kept the old rite himself.** It is most likely a fault already known, and comes first.
+- **Altonia came alive from mending the road.** Before, the three Altonians dealt with one person in the realm, Princess Elske, the wife of one of them (16 to 37 times). After, they dealt with many (114 to 623).
 
 ## For you
 
