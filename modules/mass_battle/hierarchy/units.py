@@ -1706,7 +1706,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         # the outermost man can walk; Discipline enters once, through the cohesion below, by which the cells close on the turned slots.
         # An exact reversal turns one fixed way.
         ordered, turn = self._facing, 0.0
-        if face_to is not None or target_centroid:
+        if (face_to is not None or target_centroid) and not (self._astray and self.halted_cells):   # while its ends go round the enemy the rest holds its front
             to = face_to if face_to is not None else target_centroid
             me = self.centroid()
             left = _turn_between(ordered, (to[0] - me[0], to[1] - me[1]))
