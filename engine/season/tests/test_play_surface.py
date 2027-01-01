@@ -556,7 +556,7 @@ def test_reveal_returns_what_the_line_believed_beside_what_was_so():
     before_rows = PS.reveal(w, who, ending).held_against_true
     assert row.agrees and all(h.agrees for h in before_rows), [h for h in before_rows if not h.agrees]
     for s in seen:
-        s.value = dataclasses.replace(s.value, who=wrong)
+        ledger[ledger.index(s)] = dataclasses.replace(s, value=dataclasses.replace(s.value, who=wrong))      # a held claim is never edited (`person_q._filed`): another takes its place
     # a wrong holder: a hold opener's claim about a seat he has heard nothing of and one naming `wrong` at the same key
     heard = {c.subject for c in ledger}
     seat = next(o for o in sorted(w.offices) if o not in heard and world_q.hold_force(w, o) is not None and world_q.hold_force(w, o).subject != wrong)

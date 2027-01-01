@@ -1306,9 +1306,8 @@ def _scar_witnesses(w: "World", token: Token, a: Act, events: list, tally: set) 
 
     ⚠ DECLARED DIVERGENCE (`ED-IN-0261`): RESOLVE's call can differ from WITNESS's on `co_located`,
     since a later act can move someone. The presence cache is a barrier cache, so it is DISCARDED
-    before the call -- the scar reflects who stood there when THIS act happened, not when the
-    first act of the lap was folded. (`presence` is the one barrier-cache key in the tree, and
-    nothing else at RESOLVE reads it.)
+    before the call wherever a tie has been added, removed or edited since (`World.discard_caches`) -- the
+    scar reflects who stood there when THIS act happened, not when the first act of the lap was folded.
 
     ⚠ THE VIOLATION PREDICATE IS A CANDIDATE READING, NOT A RULING: `person_q.elements_violated_by`
     (a sign test of the pursuit's projection against the verb's alignment, asked once per act and
@@ -1363,12 +1362,12 @@ def _scar_witnesses(w: "World", token: Token, a: Act, events: list, tally: set) 
     broken_of = {pid: broken_by(w.persons[pid], violated, hold, mass, reading) for pid in everyone}
     # A person can be vindicated only on a primary pursuit the act honours that he already holds a count on.
     healable_of = {pid: tuple(e for e in upheld_by(w.persons[pid], upheld, hold, mass) if w.persons[pid].scar.get(e, 0) > 0)
-                   for pid in everyone} if upheld else {}
+                   for pid in everyone if any(n > 0 for n in w.persons[pid].scar.values())} if upheld else {}
     if not any(broken_of.values()) and not any(healable_of.values()):
         return
     mode = w.fixtures.get("fan_out_mode")
     exclude_actor = bool(w.fixtures.get("scar_excludes_actor"))
-    w.discard_caches()
+    w.discard_caches(unless_ties_stand=True)
     # Only a person with something broken (or something to heal) can be scarred, so only they are asked whether they saw
     # it: `observers_for` judges each person alone and answers in the order it is given, so the
     # filtered list yields the same persons, in `everyone`'s order, as WITNESS's call would.
