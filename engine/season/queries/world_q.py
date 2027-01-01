@@ -35,7 +35,7 @@ from ..data.rosters import REALM_HOUSES, SAFE_HOUSES             # ED-FA-0129: `
 from ..data.matrix import Step
 from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of, deck
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
-from ..data.rosters import AMENDS_KEY, ARMY_UNPAID, BESIEGED_KINDS, BEYOND_BORDER, FOREIGN_CAST, HEAD_SEATS, JOURNEY_VERBS, PLANNABLE, SHOWN_KEY, WORKS_NEEDS, church_faction
+from ..data.rosters import ANSWERING_SKILL, AMENDS_KEY, ARMY_UNPAID, BESIEGED_KINDS, BEYOND_BORDER, FOREIGN_CAST, HEAD_SEATS, JOURNEY_VERBS, PLANNABLE, SHOWN_KEY, WORKS_NEEDS, church_faction
 from ..data.rosters import PARISH, SHRINE_KIND, TITHE_PROP, TORN_PROP, church_creed, church_faction, old_faith   # v19 HOLY PLACES, PARISH
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WORK, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import CONDEMNED_KIND, CONDEMNS_KEY, LIE_VERBS, SITS, aimed_at, reach_of
@@ -148,7 +148,7 @@ from ..data import goals as _goals
 from .person_q import _KIND_STRATA, _filed, _named_deeds, _touched, deed_doers, once_as_they_stand, stance_toward   # `stance_toward`: B43.09, a faction id's own stance row in `opinion_of`'s regard
 # v9 IN-70: a person's opinion of a faction -- the formula person-side, membership and the faction's
 # expectations here; the doer of a paired deed is the pairing rule's (IN-58).
-from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, PASSING_VERBS, VERDICT_VERBS, VOCATION_SOURCED
+from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, counterparty_of, PASSING_VERBS, VERDICT_VERBS, VOCATION_SOURCED
 from .person_q import COUNTERPARTY_KINDS, PAIRED_KINDS, is_dearth_claim, opinion
 from ..state.containment import edge_named
 from ..state.attribution import (  # noqa: F401 -- re-exported
@@ -15246,6 +15246,18 @@ def done_well(verb: str, degree) -> bool:
     return verb not in PASSING_VERBS and (degree in DEGREE_STEP if verb in VERDICT_VERBS else DEGREE_STEP.get(degree, 0) >= DEGREE_STEP["Success"])
 
 
+def practised(a, degree) -> tuple:
+    """WHO PRACTISED WHAT AT AN ACT THAT ENDED AT `degree` (ED-FA-0158), `((person, skill), ...)`: its doer the skill its row names, where it was done well; and, where somebody was argued with to their face and gave no ground, they the
+    skill of answering, which is what they stood against it with (`data/rosters.py::ANSWERING_SKILL`)."""
+    skill = VERB_CAPABILITY.get(a.verb)
+    if not skill or (a.payload or {}).get("quiet"):      # v19 ARREST: nothing was contested, so nothing was practised
+        return ()
+    if done_well(a.verb, degree):
+        return ((a.actor, skill),)
+    other = counterparty_of(a.verb, a.payload or {}) if a.verb not in PASSING_VERBS and VERB_TABLE[a.verb].proceeds and DEGREE_STEP.get(degree) == DEGREE_STEP["Failure"] else None
+    return ((other, ANSWERING_SKILL),) if other else ()
+
+
 def _practice_credits(w: World) -> dict:
     """`{(person, capability key): the ids of the acts `practice` credits him}`, over the closed seasons of the window: `practice`'s one reading of the log, taken once a barrier
     instead of once a question. It reads only seasons before `w.tick`, so nothing a barrier does can change it."""
@@ -15262,8 +15274,8 @@ def _practice_credits(w: World) -> dict:
                 out.setdefault(((a.payload or {}).get("subject"), key), set()).add(a.id)
             continue
         a = causing_act(w, e)
-        if a is not None and done_well(a.verb, e.degree) and VERB_CAPABILITY.get(a.verb) and not (a.payload or {}).get("quiet"):      # v19 ARREST: nothing was contested, so nothing was practised
-            out.setdefault((a.actor, VERB_CAPABILITY[a.verb]), set()).add(a.id)
+        for who in practised(a, e.degree) if a is not None else ():
+            out.setdefault(who, set()).add(a.id)
     return out
 
 

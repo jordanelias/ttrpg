@@ -152,10 +152,10 @@ post_kinds:
   ruler:      {main: argue, also: [management, law, command], posts: [King, Duke, Duchess, Confessor]}
   keeper:     {main: management, also: [law], posts: [Lord Treasurer, Lord Steward, Guild Comptroller, Kommerkiarios, Cardinal of Prudence]}
   commander:  {main: command, also: [management], posts: [Royal Marshal, Grand Master, Military Jarl, Military Commander, Cardinal of Fortitude, Katepano]}
-  judge:      {main: law, also: [copying], posts: [Cardinal of Justice, Chief Parliamentary Clerk, Legal Advisor to Baralta, Senior Jarl of the Western Highlands, Skald-Chief, Knight of the Peace]}
+  judge:      {main: law, also: [copying, rebut], posts: [Cardinal of Justice, Chief Parliamentary Clerk, Legal Advisor to Baralta, Senior Jarl of the Western Highlands, Skald-Chief, Knight of the Peace]}
   finder:     {main: inquiry, also: [deceit, law], posts: ["Crown's Spymaster", Senior Inquisitor, Royal Investigator]}
   agent:      {main: deceit, also: [arms, inquiry], posts: [Riskbreaker, Riskbreaker Commander]}
-  spokesman:  {main: argue, also: [], posts: ["Archbishop's Representative", Guild Leader, Commune Representative (Banneret), Leader]}
+  spokesman:  {main: argue, also: [rebut], posts: ["Archbishop's Representative", Guild Leader, Commune Representative (Banneret), Leader]}
   priest:     {main: argue, also: [healing], posts: [Parish Priest]}
   guard:      {main: arms, also: [command], posts: [Royal Guard Captain]}
   archivist:  {main: copying, also: [law], posts: [Cardinal of Temperance]}
