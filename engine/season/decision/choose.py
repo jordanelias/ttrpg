@@ -1580,17 +1580,39 @@ def felt_for(p: Person, c: "Candidate", fx: "Fixtures", memo: Optional[dict] = N
     return own_by(p, who)[0] if parts.own > max(rest) else ""
 
 
-def cared_for(p: Person, c: "Candidate", fx: "Fixtures") -> str:
-    """v19 WORDS: WHICH OF HIS PURSUITS SPOKE LOUDEST FOR `c`: the one whose weight AS THE SCORE READS IT (`person_q.crisis_weights`, the swept scar arms), projected to the
-    axes, leans furthest toward the act (`score_terms`' `pursuit` term, a pursuit at a time, without the odds that scale every pursuit alike); `""` where none leans toward it."""
+def pursuit_leans(p: Person, c: "Candidate", fx: "Fixtures") -> dict:
+    """`{pursuit: how far it leans toward `c`}`: each of his pursuits' weight AS THE SCORE READS IT (`person_q.crisis_weights`, the swept scar arms), projected to the
+    axes (`score_terms`' `pursuit` term, a pursuit at a time, without the odds that scale every pursuit alike)."""
     weights = crisis_weights(p, fx.get("scar_weight_shift"), fx.get("scar_hold"), fx.get("scar_primary_mass"))
     leans = {}
     for name, w in weights.items():
         if w > 0:
             axes = to_axes({name: w})
             leans[name] = ltr_sum(axes[ax] * (align(leans_as(c.verb, c.operands), ax) + ltr_sum(choice_lean(k, x, ax) for k, x in chosen_values(c))) for ax in _AXES)
+    return leans
+
+
+def cared_for(p: Person, c: "Candidate", fx: "Fixtures") -> str:
+    """v19 WORDS: WHICH OF HIS PURSUITS SPOKE LOUDEST FOR `c` (`pursuit_leans`); `""` where none leans toward it."""
+    leans = pursuit_leans(p, c, fx)
     best = max(sorted(leans), key=leans.get, default="")
     return best if best and leans[best] > 0 else ""
+
+
+def reasons_for(p: Person, c: "Candidate", terms: tuple, q: Optional[Question], fx: "Fixtures", memo: Optional[dict] = None) -> dict:
+    """EVERYTHING THAT SPOKE FOR `c`, `{label: how much}`, by `spoken_for`'s own labels: each term above 0, and the `pursuit` term split among the pursuits that lean toward it by how far each leans.
+    `spoken_for` names the largest; a reader of a whole offer (`harness/play_surface.py::Pages`) asks which of these set one choice apart from the rest."""
+    out: dict = {}
+    for k, (name, v) in enumerate(zip(TERM_NAMES, terms)):
+        if v <= ATTRIBUTION_EPS:
+            continue
+        leans = {x: n for x, n in pursuit_leans(p, c, fx).items() if n > 0} if name == "pursuit" else {}
+        if leans:
+            whole = ltr_sum(leans.values())
+            out.update({f"pursuit:{x}": v * n / whole for x, n in leans.items()})
+        else:
+            out.update(dict.fromkeys(spoken_for(p, c, tuple(x if i == k else 0.0 for i, x in enumerate(terms)), q, fx, memo), v))
+    return out
 
 
 def spoken_for(p: Person, c: "Candidate", terms: tuple, q: Optional[Question], fx: "Fixtures", memo: Optional[dict] = None) -> list:
