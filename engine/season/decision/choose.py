@@ -1449,6 +1449,22 @@ def cared_for(p: Person, c: "Candidate", fx: "Fixtures") -> str:
     return best if best and leans[best] > 0 else ""
 
 
+def spoken_for(p: Person, c: "Candidate", terms: tuple, q: Optional[Question], fx: "Fixtures", memo: Optional[dict] = None) -> list:
+    """WHAT SPOKE FOR `c`, each term of `spoke` by its own name where it has one (`pursuit:justice`, `stance:harmed`, `occasion:vacancy`, `house`): the labels `Act.decided` is
+    stamped with, and the hint a player is shown beside a choice (`harness/play_surface.py::Pages`). `terms` is `c`'s own `score_terms` tuple on the question `q`."""
+    memo = {} if memo is None else memo
+    said = spoke(terms)
+    if "pursuit" in said and (name := cared_for(p, c, fx)):
+        said[said.index("pursuit")] = f"pursuit:{name}"
+    if "stance" in said and (name := felt_for(p, c, fx, memo)):
+        said[said.index("stance")] = f"stance:{name}"
+    if "aim" in said and house_term(p, c, fx, memo, None) > 0:
+        said[said.index("aim")] = "house"
+    if "occasion" in said:
+        said[said.index("occasion")] = "occasion:" + occasion_of(p, c, q, fx, memo)[1]
+    return said
+
+
 def deciding_term(cands: list, terms: list, actual: Optional[Candidate], tau: float) -> dict:
     """WHICH TERM DECIDED A TOP: THE ONE OWNER OF THE ATTRIBUTION RULE (B09.13; it was `harness/decision_spread.py::attribute_top`'s,
     moved here beside `score_order` so a reader of what the chooser saw -- the `watch` hook -- and the one that re-scores a
@@ -1663,16 +1679,7 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
             held = next((x for x in order if x is c), None) or next((x for x in order if (x.verb, x.subject) == (c.verb, c.subject)), None)
             if held is None:
                 return ""
-            said = spoke(_terms[id(held)])
-            if "pursuit" in said and (name := cared_for(p, held, fx)):
-                said[said.index("pursuit")] = f"pursuit:{name}"
-            if "stance" in said and (name := felt_for(p, held, fx, memo)):
-                said[said.index("stance")] = f"stance:{name}"
-            if "aim" in said and house_term(p, held, fx, memo, None) > 0:
-                said[said.index("aim")] = "house"
-            if "occasion" in said:
-                said[said.index("occasion")] = "occasion:" + occasion_of(p, held, q, fx, memo)[1]
-            return "+".join(said)
+            return "+".join(spoken_for(p, held, _terms[id(held)], q, fx, memo))
 
         def forgone_of(lead: Candidate, chunk: list) -> tuple:
             # B10.24: a STRUCK candidate that out-scored the Scene's lead (what he gave up for what he did), and any marked one that
