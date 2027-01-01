@@ -12,9 +12,9 @@ from ..gaps import Forbidden, InstrumentDefect
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.effects import EFFECTS
-from ..queries.world_q import garrison_sites
 from ..seam.contest import Resolution
 from ..state.carriers import Act
+from ..state.gate import NO_CHANGE
 from .test_in12_raze import ACTOR, SEAT, TOWN, _occupy
 from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 
@@ -74,18 +74,14 @@ def test_a_drawn_task_with_nothing_to_do_is_refused_on_a_lost_draw(verb, kind):
     assert _fold(w, Act(id="f", actor=army.subject, verb=verb, payload={"subject": army.object}), "Failure") == [kind]
 
 
-def test_an_act_a_lesser_success_could_have_carried_is_lost_and_not_refused():
-    """`seize_place` by a man sworn to no faction: he can take no title, so Success declines, but Partial breaks the garrison's works, so a Failure is a loss
-    (`seize.resisted`). CONTROL, one change: the place has no works standing either, no band could carry it, and the same Failure is refused."""
-    for standing, kind in ((True, "seize.resisted"), (False, "seize.refused")):
+def test_an_act_a_lesser_success_could_have_carried_is_lost_and_not_refused(monkeypatch):
+    """An act no Success could have carried and a Partial could is LOST at Failure, not refused. Asked of `raze` with its effect planted so (v19 A TOWN CAN FALL: `seize_place`, whose own Partial was the case, is no
+    longer rolled). CONTROL, one change: no band could carry it, and the same Failure is refused."""
+    real, act = EFFECTS["raze"], Act(id="rz", actor=ACTOR, verb="raze", payload={"subject": TOWN}, via=SEAT)
+    lost, refused = VERB_TABLE["raze"].emits_at("Failure")[0], VERB_TABLE["raze"].emits_on_refusal[0]
+    assert lost != refused
+    for partial, kind in ((True, lost), (False, refused)):
         w = _occupy(build_realm(0))
-        for t in w.persons[ACTOR].tenures:
-            if t.kind == "commit" and t.live:
-                t.until = w.tick
-        if not standing:
-            for s in garrison_sites(w, TOWN):
-                s.condition = 0
-        act = Act(id="sp", actor=ACTOR, verb="seize_place", payload={"subject": TOWN}, via=SEAT)
-        assert not EFFECTS["seize_place"](w, act, Resolution("Success", {})).subjects
-        w.frozen = False
+        assert real(w, act, Resolution("Partial", {})).subjects
+        monkeypatch.setitem(EFFECTS, "raze", lambda w_, a, res=None, partial=partial: real(w_, a, res) if partial and res is not None and res.degree == "Partial" else NO_CHANGE)
         assert _fold(w, act, "Failure") == [kind]

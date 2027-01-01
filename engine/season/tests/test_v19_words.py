@@ -371,7 +371,7 @@ def _one_charged():
     _hears(w, lord, other)
     _word(w, lord, _holder(w, "off_cardinal_justice"), "open_case", "case.opened", {"subject": a})
     # they hold a seat the lord knows of and may take from them: with no errand there is no order to send for them by, so this is the card's second answer
-    w.persons[lord].ledger += [Claim("c_oc_seat", lord, "off_lord_terr_T11", "tenure.opened", True, 0, "firsthand", 100, "own"),
+    w.persons[lord].ledger += [Claim("c_oc_seat", lord, "off_lord_terr_T13", "tenure.opened", True, 0, "firsthand", 100, "own"),
                                Claim("c_oc_who", lord, a, "tenure.opened", True, 0, "firsthand", 100, "own")]
     return w, lord, other, lambda: _leave(w, lord, seat)
 

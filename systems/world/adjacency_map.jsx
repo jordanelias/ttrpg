@@ -10,15 +10,15 @@ export default function App() {
     T6:  { id: 'T6',  name: 'Stillhelm',    sub: 'S. Farmland', control: 'Crown', color: '#3b82f6', x: 410, y: 475 },
     T14: { id: 'T14', name: 'Ehrenfeld',    sub: 'Military Hinge', control: 'Crown', color: '#3b82f6', x: 373, y: 285 },
 
-    // Hafenmark (4)
+    // Hafenmark (5; Halvardshelm is claimed by Varfell)
     T7:  { id: 'T7',  name: 'Rendstad',     sub: 'Highland Timber', control: 'Hafenmark', color: '#f59e0b', x: 230, y: 210 },
     T8:  { id: 'T8',  name: 'Gransol',      sub: 'Hafenmark Capital', control: 'Hafenmark', color: '#f59e0b', x: 250, y: 118 },
     T10: { id: 'T10', name: 'Spartfell',    sub: 'Border Castle', control: 'Hafenmark', color: '#f59e0b', x: 155, y: 130 },
     T17: { id: 'T17', name: 'Halvarshelm',  sub: 'Northern Mines', control: 'Hafenmark', color: '#f59e0b', x: 340, y: 60 },
+    T11: { id: 'T11', name: 'Halvardshelm', sub: 'Central Fjords', control: 'Hafenmark', color: '#f59e0b', x: 125, y: 278 },
 
-    // Varfell (4)
+    // Varfell (3)
     T4:  { id: 'T4',  name: 'Grauwald',     sub: 'Highland Timber', control: 'Varfell', color: '#22c55e', x: 230, y: 315 },
-    T11: { id: 'T11', name: 'Halvardshelm', sub: 'Central Fjords', control: 'Varfell', color: '#22c55e', x: 125, y: 278 },
     T12: { id: 'T12', name: 'Sigurdshelm',  sub: 'Varfell Seat', control: 'Varfell', color: '#22c55e', x: 128, y: 400 },
     T13: { id: 'T13', name: 'Oastad',       sub: 'Southern Fjords', control: 'Varfell', color: '#22c55e', x: 252, y: 468 },
 
@@ -46,7 +46,7 @@ export default function App() {
     ['T8', 'T10'],  // Gransol (Hafenmark) — Spartfell (Hafenmark)
     ['T8', 'T7'],   // Gransol (Hafenmark) — Rendstad (Hafenmark)
 
-    ['T10', 'T11'], // Spartfell (Hafenmark) — Halvardshelm (Varfell)
+    ['T10', 'T11'], // Spartfell (Hafenmark) — Halvardshelm (Hafenmark)
 
     // === MIDDLE BAND ===
     ['T2', 'T1'],   // Kronmark (Crown) — Valorsplatz (Crown)
@@ -64,7 +64,7 @@ export default function App() {
     // === WESTERN-CENTRAL ===
     ['T4', 'T12'],  // Grauwald (Varfell) — Sigurdshelm (Varfell)
 
-    ['T11', 'T12'], // Halvardshelm (Varfell) — Sigurdshelm (Varfell)
+    ['T11', 'T12'], // Halvardshelm (Hafenmark) — Sigurdshelm (Varfell)
 
     // === SOUTHERN ZONE ===
     ['T5', 'T6'],   // Feldmark (Crown) — Stillhelm (Crown)
@@ -113,8 +113,8 @@ export default function App() {
       <div style={{ display: 'flex', gap: '12px', marginBottom: '10px', flexWrap: 'wrap', justifyContent: 'center' }}>
         {[
           { label: 'Crown (6)', color: '#3b82f6' },
-          { label: 'Varfell (4)', color: '#22c55e' },
-          { label: 'Hafenmark (4)', color: '#f59e0b' },
+          { label: 'Varfell (3)', color: '#22c55e' },
+          { label: 'Hafenmark (5)', color: '#f59e0b' },
           { label: 'Church (1)', color: '#a855f7' },
           { label: 'Uncontrolled', color: '#6b7280' },
           { label: 'Schoenland', color: '#e5e7eb' },
