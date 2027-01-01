@@ -525,9 +525,11 @@ entries:
   event.confer.bad_term: {canonical: "appointment term invalid", category: event_kind, enforce: warn}
   event.confer.banned: {canonical: "conferral refused: the post is barred to him", category: event_kind, enforce: warn}
   event.confer.displacement_unauthorized: {canonical: "unseating the holder not authorised", category: event_kind, enforce: warn}
+  event.confer.declined: {canonical: "post declined", category: event_kind, enforce: warn}
   event.confer.held: {canonical: "office already held", category: event_kind, enforce: warn}
   event.confer.no_basis: {canonical: "no grounds for appointment", category: event_kind, enforce: warn}
   event.confer.no_office: {canonical: "no such office to fill", category: event_kind, enforce: warn}
+  event.confer.put_off: {canonical: "post not yet answered for", category: event_kind, enforce: warn}
   event.confer.refused: {canonical: "appointment refused", category: event_kind, enforce: warn}
   event.confer.unauthorized: {canonical: "appointment outside authority", category: event_kind, enforce: warn}
   event.confession.full: {canonical: "full confession", category: event_kind, enforce: warn}

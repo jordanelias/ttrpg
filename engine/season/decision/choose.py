@@ -63,12 +63,13 @@ from ..queries.person_q import (faith_in, cause_against, crisis_weights, wrong_s
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
     SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, opening_kinds, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, giver_named, giver_seen,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
+    declined_post, known_persons, present_persons,                                             # ED-FA-0141: whom there is to put in a post
     DEED_TOUCHES, DONE_FOR_SELF, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
     content_said, offer_weighed, promise_cost, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, REFUSING_ANSWERS, WRIT_ANSWERED_KINDS,       # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
 from ..data.states import state_line
-from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number, CAUSE_FACTIONS, NEWCOMER_PREFIX, SEAT_ROW_BY_ID, THEIRS_WORTH, factions_compatible, is_faction_proposition, AMBITION_KINDS, DONE_TO_HOLDER, SUCCESSIONS
+from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number, CAUSE_FACTIONS, COHORT_PREFIX, NEWCOMER_PREFIX, STAND_IN_PREFIX, SEAT_ROW_BY_ID, THEIRS_WORTH, factions_compatible, is_faction_proposition, AMBITION_KINDS, DONE_TO_HOLDER, SUCCESSIONS
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
 from ..data.requires import SHORTFALL_PREDICATE                                # B48.03: the shortfall claim `occasion_of`'s `needs: shortfall` row reads
 from ..state.carriers import EFFORT, PUT_OFF, Act, Candidate, Person, Question, Scene, Sensation, View, effort_of, fade_of, put_off
@@ -544,6 +545,8 @@ def fit_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = Non
     # Standing ranks the names he would himself put forward; on another's request `to` is the one asking him (`answer_request`), and no house is weighed.
     # v19 JOINING: whoever is raised for the seat will be the raiser's own, so is weighed as no stranger to their house.
     standing = 0.0 if (memo is not None and memo.get(_ANSWERING)) or _raised_for(to, c.subject) else house_standing(p, to, memo)
+    if standing == STRANGER_STANDING and to.startswith(NEWCOMER_PREFIX) and not _holds_a_post(p, to, c.subject, memo):
+        standing = 0.0      # ED-FA-0141: nor is somebody sent for before, for whatever post, who still has none
     value = weight * (fit + (0 if skill is None else float(skill))) + standing
     # v19 JOINING: WHO ALREADY HOLDS A POST DOES NOT BEAT A STRANGER FOR A SECOND (the coordinator, 2026-12-30): ranked below one; somebody known and without a post may still beat one.
     answering = memo is not None and memo.get(_ANSWERING)     # asked to accept a post, the one asking is nobody's candidate
@@ -559,6 +562,16 @@ _BEHIND_A_STRANGER = 0.001     # [JUSTIFIED: an ordering step, smaller than any 
 def _raised_for(to: str, seat: str) -> bool:
     """IS `to` SOMEBODY OF THE PLACE BEING RAISED FOR `seat` (the id `decision/options.py` forms)."""
     return to.split("#")[0] == f"{NEWCOMER_PREFIX}{seat}"
+
+
+def _somebody_for(p: Person, seat: str, memo: dict) -> bool:
+    """DOES `p` KNOW OF ANYBODY TO PUT IN `seat`: one of their own house, or somebody they have raised, who holds no post, has not turned this one down and is not its holder? Their own ledger and tenures only (AX-2).
+    Somebody could always be sent for, so that is not counted: it is the not knowing whom that makes one think twice."""
+    said = believed_holder_claim(p, seat)
+    sitting = {*_holders_of(p, seat, memo), *(() if said is None else (said.value,))}
+    noes = declined_post(p, seat)
+    return any(who not in sitting and who not in noes and not who.startswith((COHORT_PREFIX, STAND_IN_PREFIX)) and not _holds_a_post(p, who, seat, memo)
+               and (who.startswith(NEWCOMER_PREFIX) or house_standing(p, who, memo) == 0.0) for who in known_persons(p.ledger, p.id))
 
 
 def _holds_a_post(p: Person, who: str, besides: str, memo: Optional[dict]) -> bool:
@@ -921,6 +934,9 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
         if against := 0.0 if joins else memo["cause", c.subject]:      # and nobody puts their name to the other side's cause as readily as to their own
             g, share = stance_scalers(fx)
             stance -= (1.0 + g) * share * VALENCE_STEP * against
+    if row is not None and row.weighs_gap and not _somebody_for(p, c.subject, memo):      # ED-FA-0141: a post they would empty and have nobody for
+        g, share = stance_scalers(fx)
+        stance -= (1.0 + g) * share * VALENCE_STEP * fx.get("gap_cost_steps")
     fit = fit_term(p, c, fx, memo)
     aim = aim_term(p, c, fx, memo, ask, q)
     duty = duty_term(p, c, fx, memo, ask, q)
@@ -1957,12 +1973,26 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         return act(Candidate(verb, paper, {"subject": paper, "to": to}), SMALL if drafting else form, None)
 
     # v19 JOINING: SOMEBODY IS RAISED FOR A SEAT OR IT IS OFFERED TO THOSE KNOWN, not both in one stretch, or whoever is here takes it before the one raised for it has arrived.
-    # Which it is, the first offer they have not already made or been refused says; a player's own picks are all theirs.
+    # Which it is, the first offer they have not already made or been refused says, of those they can make at all (ED-FA-0141: one who may not take it, or is beyond the letters they have left,
+    # had kept anybody from being sent for); a player's own picks are all theirs.
     if leans is not None:
         raising = lambda c: _raised_for(str((c.operands or {}).get("to")), c.subject)
+
+        def open_to(c: "Candidate") -> bool:
+            how = (c.verb, _payload_of(c), seat_of(p, c))
+            r = allow.reach(*how)
+            return not r.shut and allow.left().get(spends_form(r.form, c.verb), 1) > 0 and not allow.done(*how)
+        # ED-FA-0141: nobody who has turned a post down this year is offered it again; a player may still ask
+        no_to = functools.cache(lambda seat: declined_post(p, seat))
+        ranked = [c for c in ranked if c.verb != "confer" or (c.operands or {}).get("to") not in no_to(c.subject)]
+        # ED-FA-0141: WHO IS AT HAND IS ASKED BEFORE ANYBODY IS SENT FOR: somebody sent for before, or here with them now, who has no post and whom they do not dislike
+        here, posts = set(present_persons(p.ledger, p.id)), {}
+        at_hand = functools.cache(lambda who, seat: (who.startswith(NEWCOMER_PREFIX) or who in here) and who != p.id and not _holds_a_post(p, who, seat, posts) and regard(p, who, fx) >= 0)
+        served = {c.subject for c in ranked if c.verb == "confer" and not raising(c) and at_hand(c.operands["to"], c.subject) and leans(c) and open_to(c)}
+        ranked = [c for c in ranked if c.verb != "confer" or not raising(c) or c.subject not in served]
         first: dict = {}
         for c in ranked:
-            if c.verb == "confer" and not allow.done(c.verb, _payload_of(c), seat_of(p, c)):
+            if c.verb == "confer" and c.subject not in first and open_to(c):
                 first.setdefault(c.subject, raising(c))
         ranked = [c for c in ranked if c.verb != "confer" or raising(c) == first.get(c.subject, raising(c))]
 
