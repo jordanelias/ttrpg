@@ -39,7 +39,7 @@ from ..data.verbs import (VERB_CAPABILITY, CHOSEN_ANSWERS, COUNTERPARTY_CLAUSE, 
                           PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, counterparty_of, _OPENERS_FROM_EFFECTS, leans_as, social_roll_verbs, NOTHING_TO_GIVE)
 from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
 from ..state.carriers import interior_of
-from ..decision.choose import REFUSED as WILL_NOT_SAY, UNKNOWN as KNOWS_NOTHING, _payload_of as payload_of, occasion_of, what_they_answer
+from ..decision.choose import REFUSED as WILL_NOT_SAY, UNKNOWN as KNOWS_NOTHING, _payload_of as payload_of, occasion_of, what_they_answer, FollowUp, named_in, patience_for
 from ..data.verbs import ASKED_KIND, KIND_VERB, TOPIC_OPERAND, refusal_key
 from ..loop.effects import EFFECTS
 from ..loop.predicates import REQUIRES_PREDICATES, office_named_by
@@ -55,11 +55,12 @@ from ..seam.wrappers.pool import faculty, pool_pair
 from ..seam.wrappers.edge import site_net_sigma
 from ..seam.wrappers.sigma import arranged_by, precedence_net, reads_the_lie, topic_of
 from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
-from ..queries.person_q import (LIE_CALLED, LIE_CALLED_BY, shown_false, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, addressed_to, conviction_after_crisis,
+from ..data.instruments import PROMISES, UNLESS_KEY
+from ..queries.person_q import (known_persons, LIE_CALLED, LIE_CALLED_BY, shown_false, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, addressed_to, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries import world_q
-from ..queries.world_q import calls_on, CITES_CLAUSE, PASSED_PLEA, PETITION_FILED, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, PLEA_WHY, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, issuer_of, accepts_offer, declines_offer, grant_failed, pleas_held, plea_town, road_enemies, pleas_answered, besiegers, ROSE_PREDICATE, TOWN_REFUSED, grievance_unmet, _may_yet_grant, spoken_to, AT_STEM, settlement_at, whereabouts_told
+from ..queries.world_q import calls_on, CITES_CLAUSE, PASSED_PLEA, PETITION_FILED, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, PLEA_WHY, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, issuer_of, accepts_offer, declines_offer, grant_failed, pleas_held, plea_town, road_enemies, pleas_answered, questions_open, besiegers, ROSE_PREDICATE, TOWN_REFUSED, grievance_unmet, _may_yet_grant, spoken_to, AT_STEM, settlement_at, whereabouts_told
 from ..state.containment import ground_of, home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
@@ -469,6 +470,8 @@ def _opening_of(w: "World", a: Act, occ, thing: str, name: Optional[str] = None)
             kinds = STANDING_OCCASION_OPENED_BY["Worn"]
         eids = [e for e in (_last_written_about(w, kinds, x) for x in about) if e is not None]
         return [max(eids, key=w.log.positions.get)] if eids else []
+    if name == "canvass":                                   # ED-FA-0144: word said for a vote is prompted by the question's being brought
+        return [e for did, _d, between in questions_open(w) if thing in between and a.actor in between and (e := w.last_emission_of("date.scheduled", did, written=True)) is not None][:1]
     carried = [c for r, c in occ.classes if r == thing]
     row = VERB_TABLE.get(a.verb)
     forms = (row.referent_class, collection_class(row.referent_class)) if row is not None and row.referent_class else ()
@@ -1131,6 +1134,8 @@ def _answers_a_plea(self, w: "World", a: Act, out: list, changed: list, degree, 
     """v19 PLEA: AN ANSWER TO A PETITION IS OBSERVED ON ITS OWN EVENT, `(petition, "plea", ask id or "refused")`, the one reading of what a lord answered (`world_q.pleas_answered`). A written no is the
     refusing answer's own `terms.declined`; a grant is the named act (`payload`'s `plea` and `ask`) by the man addressed, unless it was tried and lost and wrote nothing, and is a `plea.granted` beside it."""
     d = a.payload if isinstance(a.payload, dict) else {}
+    if d.get(UNLESS_KEY) in PROMISES and declines_offer(w, a):      # ED-FA-0144: a no that says what would make it a yes is told to whoever made the offer
+        out = [replace(e, observed=tuple(e.observed) + (Observation(d.get("subject"), UNLESS_KEY, d[UNLESS_KEY]),)) if e.kind == TERMS_DECLINED else e for e in out]
     rid = d.get("plea")
     rec = w.records.get(rid) if isinstance(rid, str) else None
     if rec is None or rec.kind != PETITION_RECORD_KIND or not addressed_to(rec.subject_matter, a.actor):
@@ -1767,6 +1772,60 @@ def _replies(self, w: "World", token: Token, a: Act) -> list:
     return out
 
 
+def _follow_ups(self, w: "World", token: Token, a: Act, done: list, sc: Any = None) -> list:
+    """FIELDWORK, THE SAME DAY'S FOLLOW-UP: A PLAYED PERSON WHO HAS JUST BEEN ANSWERED MAY ASK AGAIN, until they stop or nobody has the patience. In an ordinary meeting, whoever they are with, on what
+    the answers have named. Going round a town (`sc`, a visit), anybody about it, on that and on the matters of their own. `a` is the act it follows, `done` each question already put and what came
+    of it, `[(act, its Events)]`. Each is an `interview` of its own, part of the meeting it follows: it takes no day and none of their five.
+    `self._follow` gives the player's hand, `(person, the last question or None, heard, options) -> one of them or None`: `heard` is the `Said`, or the kind of Event that came instead, and never whether it was a lie.
+    ONLY WHERE A PLAYER ASKS (the design, section 10): between two people nobody plays, one question and its answer is the whole of it."""
+    hand = None if self._follow is None else self._follow(a.actor)
+    if hand is None or a.actor not in w.persons or held_in_place(w, a.actor):
+        return []
+    fx, me = w.fixtures, lambda pid: interior_of(w.persons[pid], w.tick, w.fixtures.claim_decay())
+    known = frozenset(known_persons(w.persons[a.actor].ledger, a.actor))
+    own = world_q.matters(w, self._minds.get(a.actor, ()), known) if sc is not None else ()
+    turned_away = set(sc.noes) if sc is not None else set()
+    met, asked, worn, named, more = {}, set(), {}, {}, []
+    last, heard = None, None
+
+    def note(q: Act, events: list) -> None:
+        nonlocal last, heard
+        who, on = q.payload["subject"], q.payload.get(TOPIC_OPERAND) or q.payload["subject"]
+        said = next((x.payload["said"] for e in events if e.degree is not None and (x := self.act_of.get(e.id)) is not None and x.prompt == q.id and x.actor == who), None)
+        last, heard = q, said if said is not None else events[-1].kind
+        asked.add((who, on))
+        named.setdefault(on)
+        named.update(dict.fromkeys(x for x in (() if said is None else named_in(said))
+                                   if x != a.actor and (x in known or x in said.chain or w.class_of(x) is not None)))       # somebody who has died unheard of is asked about like anybody
+        if events[0].kind == ASKED_KIND:
+            met.setdefault(who)
+            worn[who] = worn.get(who, 0) + (2 if heard == ASKED_ANSWERS[WILL_NOT_SAY] else 1)
+        else:
+            turned_away.add(who)
+    for q, events in done:
+        note(q, events)
+    while True:
+        topics = dict.fromkeys((*reversed(named), *own))             # what was heard last, first
+        options = tuple(FollowUp(x, t) for x in dict.fromkeys((*reversed(met), *(world_q.about_town(w, a.actor, reversed(named)) if sc is not None else ()))) if x not in turned_away and x in w.persons
+                        and worn.get(x, 0) < patience_for(w.persons[x], a.actor, fx) for t in ((x, *(t for t in topics if t != x)) if sc is not None else topics) if (t != x or sc is not None) and (x, t) not in asked)
+        taken = hand(me(a.actor), deepcopy(last), heard, options) if options else None
+        if taken is None:
+            return more
+        if taken not in options:
+            raise Forbidden(f"{a.actor} asked {taken!r} next, which is none offered", "loop/resolve.py::_follow_ups", needs="one of `options`, or `None`", law="FIELDWORK")
+        q = Act(H(w.world_seed, w.tick, a.actor, f"asks:{a.id}:{len(asked)}"), a.actor, KIND_VERB[ASKED_KIND], payload={"subject": taken.who, TOPIC_OPERAND: taken.on}, day=a.day, form=SMALL, prompt=a.id, scene=None if sc is None else sc.id)
+        w.acts.append(q)
+        if sc is not None:
+            sc.acts.append(q)            # what they ask is what the visit's scene is spent on, whatever became of what it was begun for (`driver._give_back`)
+        ok, kinds, _ = self._admits(w, q, VERB_TABLE[q.verb])
+        events = self._fold(w, token, q, Resolution(_HANDED_BAND, {}), formed=a.id) if ok else _act_events(self, w, q, kinds, formed_by=a.id)
+        events += _replies(self, w, token, q) if ok else []
+        for e in events:
+            self.act_of.setdefault(e.id, q)
+        note(q, events)
+        more += events
+
+
 ASKED_ANSWERS = {WILL_NOT_SAY: "interview.declined", KNOWS_NOTHING: "interview.unknown"}
 
 
@@ -1809,7 +1868,12 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
             return self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
     if KIND_VERB[ASKED_KIND] == a.verb:      # FIELDWORK, ED-IN-0615: a question is asked, and what the one asked does about it is their own choice, made there and then
         out = self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
-        return out + _replies(self, w, token, a) if any(e.kind == ASKED_KIND for e in out) else out
+        if any(e.kind == ASKED_KIND for e in out):
+            out += _replies(self, w, token, a)
+            sc = w.acts.scene_of(a.id)
+            if sc is None or not sc.visit:          # of a visit, once the day's business is done (`resolve`)
+                out += _follow_ups(self, w, token, a, [(a, list(out))])
+        return out
     if hands_own_terms(w, a):      # the paper passes; refusing it is the answer (their word, tearing it up, or silence), not the hand-over
         return self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
     if contest_max_depth is None:
@@ -2264,6 +2328,12 @@ def resolve(self, token: Token, acts: list[Act],
         # v17 M.D8: A WATCH IS FOLDED ON ITS FIRST DAY (how well he watches decides what he sees) and then holds him; one the rules turned away holds nobody.
         if a.form == WORK and a.verb == WATCH_CHANNEL and any(_e.degree is not None for _e in produced):
             _hold_to(self, w, token, a)
+
+    # FIELDWORK: AND A PLAYER GOING ROUND A TOWN GOES ON ASKING, once what they had set out to do there is done
+    for sc in (w.acts.scene(sid) for sid in dict.fromkeys(a.scene for a in acts if a.scene is not None)):
+        if sc is not None and sc.visit and self._follow is not None and self._follow(sc.actor) is not None:
+            put = [q for q in sc.acts if q.verb == KIND_VERB[ASKED_KIND]]
+            out.extend(_follow_ups(self, w, token, sc.acts[0], [(q, got) for q in put if (got := [e for e in out if (x := self.act_of.get(e.id)) is not None and q.id in (x.id, x.prompt)])], sc))
 
     # B08.05 (`RIVAL` 3): THE REASON AN ACT FOLDED WHERE IT DID RIDES ITS EVENTS -- the net of the precedence draw that placed it, as a read
     # (`Observation(actor, "precedence", net)`; `PRECEDENCE_STEM` is world-only, so WITNESS deposits no claim of it). Set once here, after the fold,

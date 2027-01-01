@@ -1255,7 +1255,7 @@ characters:
         - {conviction: family, weight: 0.02}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.04}
-    goals: ["Take the Crown by right of deed", "Subject the Church's jurisdiction to the sovereign's"]  # PEO-1: canon/03_canonical_timeline.md:143; npc_behavior_v30 §2.3; baralta_v30 §21; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
+    goals: ["Take the Crown by right of deed", "Have the Church serve my claim and not judge it"]  # PEO-1: canon/03_canonical_timeline.md:143; npc_behavior_v30 §2.3; baralta_v30 §21; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
     # the last belief: ED-FA-0137, 0140. What she holds on Cardinal Olafsson is a thing known, not believed: `engine/season/claims/histories.yaml`
     beliefs: ["Constitutional procedure is justice and justice follows when it is followed", "Anyone may commune with Solmund without the Church's mediation", "God chose me to rule"]  # PEO-1: canon/03_canonical_timeline.md:143; npc_behavior_v30 §2.3; baralta_v30 §21; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
     resonant_style: Evidence  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]
