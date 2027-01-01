@@ -356,7 +356,7 @@ arrangements:
   # `03_PARAMETERS.md` §E.2, transcribed in full.
   - id:               parliamentary_debate
     rite:               default
-    settings:           {answer_level: major, press_ob: 0, rattle_gain: 6, contempt_step: 3}      # ED-FA-0168, H-2437: in open debate whoever answers well leads, since to be caught out there, or to leave a point unanswered, costs more; in set speeches whoever speaks well does [ASSUMPTION; Jordan to correct: all four]
+    settings:           {answer_level: major, press_ob: 0, rattle_gain: 6, contempt_step: 3}      # ED-FA-0169, H-2437: in open debate whoever answers well leads, since to be caught out there, or to leave a point unanswered, costs more; in set speeches whoever speaks well does [ASSUMPTION; Jordan to correct: all four]
     turns:              [2, 4]
     authority:          polity
     reason_lean:        -0.1    # [ASSUMPTION; Jordan to correct; revert: 0] the model's `debate` rite (`sc2/host.py::RITES`)
@@ -374,7 +374,7 @@ arrangements:
   # inventing one for two rows would be apparatus this position does not need.
   - id:               council_of_state
     rite:               default
-    settings:           {answer_level: major, press_ob: 0, rattle_gain: 6, contempt_step: 3}      # ED-FA-0168, H-2437: in open debate whoever answers well leads, since to be caught out there, or to leave a point unanswered, costs more; in set speeches whoever speaks well does [ASSUMPTION; Jordan to correct: all four]
+    settings:           {answer_level: major, press_ob: 0, rattle_gain: 6, contempt_step: 3}      # ED-FA-0169, H-2437: in open debate whoever answers well leads, since to be caught out there, or to leave a point unanswered, costs more; in set speeches whoever speaks well does [ASSUMPTION; Jordan to correct: all four]
     turns:              [2, 4]
     authority:          polity
     reason_lean:        -0.1    # [ASSUMPTION; Jordan to correct; revert: 0] the model's `debate` rite (`sc2/host.py::RITES`)
