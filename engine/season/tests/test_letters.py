@@ -14,7 +14,6 @@ from ..epistemic import Seen
 from ..harness.flat_fold import flat_fold
 from ..harness.probes import apparatus_receipt
 from ..loop import resolve as R
-from ..loop.resolve import _HANDED_BAND
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.witness import LETTER_LAPSED
 from ..queries import person_q, world_q
@@ -312,9 +311,11 @@ def _receipt(edge):
     return StateChange(edge, "until", "Act")
 
 
-def test_one_who_has_read_a_paper_is_still_told_what_is_since_done_with_it():
+def test_one_who_has_read_a_paper_is_still_told_what_is_since_done_with_it(monkeypatch):
     """NEWS (v19): a judge who read a petition hears by rider that it was docketed; that he holds its words is no word of that."""
     from ..loop.post import deliver, send
+    from .. import epistemic
+    monkeypatch.setitem(epistemic.EVENT_REACH, "matter.docketed", "realm")      # since ED-IN-0637 a docketing is served on its judge by name; what is read here is the riders' rule for any news of the realm
     w = _world()
     d = SeasonDriver(w)
     w.records["rec_pet"] = Record("rec_pet", HOME, kind="petition", subject_matter={"terms": STAYS, "to": [WHO], "from": DUKE})
@@ -603,7 +604,7 @@ def test_a_letter_finds_a_reader_who_has_just_come_and_a_prisoner_sends_none():
     w = _world(**{STAYS: HOME, WHO: HOME})
     d = SeasonDriver(w)
     act = w.acts.append(Act("word", DUKE, "tell", payload={"subject": HOME, "to": WHO}, day=10, form=WROTE, sent_to=WHO))
-    told = Event("ev", "news.told", [], ["word"], 0, degree=_HANDED_BAND, day=10)
+    told = Event("ev", "news.told", [], ["word"], 0, degree=DEGREE_LABEL[Degree.SUCCESS], day=10)
     d.act_of["ev"] = act
     w.step, token = Step.WITNESS, mint_token(w, WriteClass.INTERIOR)
     fan = send(d, token, [(DUKE, told, "co_located"), (STAYS, told, "co_located")], {}, "document_key")

@@ -65,6 +65,7 @@ from ..loop.driver import SeasonDriver, mint_token
 from ..queries.world_q import event_place, hold_force, questions_for
 from ..state.attribution import anchor_of, live_cover, matured_terms
 from ..state.carriers import Act, Question, Tenure
+from .. import epistemic
 from ..epistemic import _ch_witness_key
 from ._dispatch_realm import mend_order
 from .test_in10_record_operands import _resolve
@@ -156,7 +157,8 @@ def _falsifier_reading(w, d):
     return anchor_of(w, e), _about(w, FAR, e), _seen_who(w, WATCHER, e), e
 
 
-def test_a_covered_act_anchors_on_the_cover_its_chronicle_deposit_names_the_alias_and_seen_names_the_actor():
+def test_a_covered_act_anchors_on_the_cover_its_chronicle_deposit_names_the_alias_and_seen_names_the_actor(monkeypatch):
+    monkeypatch.setitem(epistemic.EVENT_REACH, "date.scheduled", "realm")      # a court called is its town's news since ED-IN-0637; what is read here is what ANY news of the realm says of a covered deed
     w, d = _world()
     anchor, far, seen, e = _falsifier_reading(w, d)
     assert anchor == COVER, f"the convening anchored on {anchor!r}, not the cover"
@@ -169,7 +171,8 @@ def test_a_covered_act_anchors_on_the_cover_its_chronicle_deposit_names_the_alia
     assert DUKE in seen, f"`seen.who` no longer names the actor for one present: {seen}"
 
 
-def test_control_the_same_convening_without_a_cover_anchors_on_the_actor_and_names_him():
+def test_control_the_same_convening_without_a_cover_anchors_on_the_actor_and_names_him(monkeypatch):
+    monkeypatch.setitem(epistemic.EVENT_REACH, "date.scheduled", "realm")      # a court called is its town's news since ED-IN-0637; what is read here is what ANY news of the realm says of a covered deed
     w, d = _world()
     out, e = _convene(w, d)
     _witness(w, d, out)
