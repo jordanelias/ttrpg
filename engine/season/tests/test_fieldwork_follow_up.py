@@ -213,9 +213,9 @@ def test_one_of_theirs_hears_whoever_set_out_to_see_them():
 
 
 @pytest.mark.stretches(5)
-@pytest.mark.parametrize("says, sees", [("no", False), ("", True)])
+@pytest.mark.parametrize("says, sees", [("no", False), ("yes", True), ("", False)])
 def test_whoever_is_played_says_whether_a_caller_is_seen(monkeypatch, capsys, says, sees):
-    """`--play`: who has come and for what, in words; what is no answer is asked again; a blank leaves it to them, who would see this one."""
+    """`--play`: who has come and for what, in words; what is no answer is asked again; a blank leaves it to them, who would not see this one."""
     from ..harness import scenarios as SC
     built, run = [], SC.run
     monkeypatch.setattr(SC, "run", lambda *a, **k: built.append(run(*a, **k)) or built[0])
