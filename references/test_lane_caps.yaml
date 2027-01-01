@@ -9,8 +9,13 @@ lanes:
   season_loop:
     base: 4197
     warrants:
+      - batch: DENIAL, AND LIES THAT WIN SOMETHING (workplan v19 part 4, 2027-01-01)
+        added: 7
+        behaviour: >-
+          whoever a letter names is told of it, denies it, and a reader who credits them may look into the letter; the guilty deny by a lie, which who saw the deed does not credit; who has no post claims a skill they
+          lack to whoever stands over an empty one, and credit for another's help is claimed of the house that had it
       - batch: FORGERIES (workplan v19 part 4, 2027-01-01)
-        added: 10
+        added: 11
         behaviour: >-
           a forged letter says what turns its reader, is believed or seen through as the work and the reader are good, and is given up with its giver blamed when found out; an honest teller may be called a liar by one who
           believes otherwise, which who saw it so makes nothing of; no word of a secret deed goes to the head of a house

@@ -7,7 +7,7 @@ import re
 
 from ..data.geography import place_names
 from ..data.instruments import ALSO_KEY, UNLESS_KEY
-from ..data.verbs import counterparty_of
+from ..data.verbs import DEED_KINDS, counterparty_of
 from engine.substrate.names import CANONICAL
 
 from ..boot.realm import venues
@@ -418,6 +418,8 @@ class Words:
 
     def claim(self, subject, predicate, value, doer: str = "", touched=None) -> str:
         """What a claim says, as a sentence: `subject` is what it is about, `predicate` an Event kind or a stem, `doer` the person the holder saw do it."""
+        if value is False and predicate in DEED_KINDS:      # DENIAL: word that somebody did not do a thing
+            return f"it is not true that {self.claim(subject, predicate, True, doer, touched)}"
         stem, _, rest = str(predicate).partition(":")
         whom = self.name(subject)
         who = self.name(doer) if doer else ""

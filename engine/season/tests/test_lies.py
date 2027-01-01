@@ -5,12 +5,13 @@ from __future__ import annotations
 
 import pytest
 
+from .. import decision
 from ..epistemic import Seen
 from ..harness import probes as P
 from ..loop import resolve
 from ..queries import person_q as PQ, world_q
 from ..seam.wrappers import sigma
-from ..state.carriers import Act, Claim, Said
+from ..state.carriers import Act, Claim, Said, View
 from .test_cr27_lie import CELL, HOLDER as KNOWS, KNOWNOT as HEARS, T, _cands, _season, _world
 
 ALIVE = PQ.KNOWN_PERSON_CLAIM["predicate"]
@@ -247,3 +248,78 @@ def test_an_honest_teller_is_called_a_liar_by_one_who_believes_otherwise_and_is_
     assert PQ.distrusts(hears, T, fx), "one who thinks no less of the accuser gives T no credit"
     hears.stance = [*hears.stance, (T, 2.0, 2.0)]
     assert not PQ.distrusts(hears, T, fx), "and one who thinks better of T takes T's part"
+
+
+# ---- to win something -----------------------------------------------------------------------------
+
+def _before_the_king():
+    """`HEARS` has no post; the King heads the Crown, and two of its people are known to them."""
+    w = P.tiny_world()
+    p = w.persons[HEARS]
+    for day, (seat, who) in enumerate((("off_king", KING), ("off_lord_terr_T1", "p_high"), ("off_lord_treasurer", "p_mid"))):
+        for x in (seat, who):
+            _claim(p, x, "tenure.opened", True, day)
+    return w, p
+
+
+def _boasts(w, p, knows=lambda c: False):
+    return [(s.predicate, s.value, s.touched) for s, gain, against in PQ.lies_worth_telling(p, p.id, KING, w.fixtures, knows, lambda x: 0.0) if gain == PQ.WINS and against is None]
+
+
+def test_who_has_no_post_claims_the_skill_an_empty_one_asks_for_to_whoever_stands_over_it():
+    w, p = _before_the_king()
+    assert not _boasts(w, p), "control: no post stands empty"
+    _claim(p, "off_lord_treasurer", "tenure.closed", True, 5)
+    skill, best = PQ.CAPABILITY_CLAIM + "management", w.fixtures.get("lesson_ceiling") + 1
+    assert _boasts(w, p) == [(skill, best, None)]
+    king = w.persons[KING]
+    said = Said(p.id, skill, best, 100, as_of=(0, 5))
+    assert not PQ.believes_otherwise(king, said, None, w.fixtures, w.tick)
+    _claim(king, p.id, skill, 1, 2)
+    assert PQ.believes_otherwise(king, said, None, w.fixtures, w.tick), "who has seen their work knows better"
+    p.capability = {"management": best}
+    assert not _boasts(w, p), "nor is it a lie where they are as good as that"
+
+
+def test_credit_is_claimed_for_another_s_help_to_the_hearer_s_house_and_not_before_who_knows():
+    w, p = _before_the_king()
+    for x in (TOWN, "p_high"):      # the town a lord of the Crown's holds
+        _claim(p, x, "tenure.opened", True, 3)
+    _claim(p, T, "transfer.made", True, 5, touched=TOWN)
+    assert _boasts(w, p) == [("transfer.made", True, TOWN)]
+    assert not _boasts(w, p, knows=lambda c: True)
+    king = w.persons[KING]
+    _claim(king, T, "transfer.made", True, 5, touched=TOWN)
+    _claim(king, T, ALIVE, 1, 5)
+    assert PQ.believes_otherwise(king, Said(p.id, "transfer.made", True, 100, touched=TOWN, as_of=(0, 5)), None, w.fixtures, w.tick), "who saw another do it knows better"
+    for x in (TOWN, KING):
+        _claim(p, x, "tenure.opened", True, 9)
+    assert not _boasts(w, p), "nor to whoever holds the town that was helped"
+
+
+def test_a_boast_is_offered_in_play_to_whoever_could_give_the_post():
+    w, p = _before_the_king()
+    _claim(p, KING, ALIVE, 1, 4)
+    _saw(p, KING, 4)
+    before = [c for c in _offers(w, p) if c.operands.get("gain") == PQ.WINS]
+    _claim(p, "off_lord_treasurer", "tenure.closed", True, 5)
+    after = [c for c in _offers(w, p) if c.operands.get("gain") == PQ.WINS]
+    assert not before and {(c.subject, c.operands["to"], c.operands["said"].predicate) for c in after} == {(p.id, KING, PQ.CAPABILITY_CLAIM + "management")}
+
+
+def test_people_may_differ_on_how_good_somebody_is_and_only_a_boast_of_ones_own_is_a_lie(monkeypatch):
+    monkeypatch.setattr(resolve, "reads_as_lying", lambda *a: True)
+    w = P.tiny_world()
+    skill = PQ.CAPABILITY_CLAIM + "management"
+    for about, called in ((T, KNOWS), ("p_high", None)):
+        _claim(w.persons[KNOWS], about, skill, 1, 2)
+        act = Act(f"a_{about}", T, "lie", payload={"subject": about, "to": KNOWS, "said": Said(about, skill, 4, 100, as_of=(0, 5))})
+        assert resolve._lie_called_by(w, act) == called
+
+
+def _offers(w, p):
+    w.discard_caches()
+    return [c for q in world_q.questions_for(w, p) for c in decision.opening_set(p, View(p.id, [], w.fixtures.get("view_k")), q, w.fixtures) if c.verb == "lie"]
+
+
+TOWN = "S"

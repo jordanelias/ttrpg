@@ -33,6 +33,7 @@ from ..data.rosters import (HARM_GRADES,
 from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
 from ..data.rosters import CONVICTION_MOVED, COVERT_KINDS
 from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
+from ..data.verbs import LIE_VERBS
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE, WISH_STEM)
 from engine.substrate.descriptors import capability
@@ -61,7 +62,7 @@ from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, trouble_q, world_q
 from ..data.instruments import UNLESS_KEY
 from ..data.verbs import CONDEMNED_KIND
-from ..queries.person_q import _filed, known_persons, FORGED_KIND, LIE_CALLED, distrusts, doubted, paper_word, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import credits_denial, is_denial, _filed, known_persons, FORGED_KIND, LIE_CALLED, distrusts, doubted, paper_word, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.containment import ancestry, edge_named
@@ -73,7 +74,7 @@ from ..trace_log import TRACE
 from .post import BY_NEWS, Post, deliver, road_of, send
 from .census import acquaintance
 from .resolve import _milli
-from ..seam.wrappers.sigma import bench_reading, sees_the_forgery, topic_of
+from ..seam.wrappers.sigma import bench_reading, reads_as_lying, sees_the_forgery, topic_of
 from .effects_migration import LATE_STEM
 from .effects_information import FORCE_KEY        # B28.06: a challenge's `force`, the writ's key (`_eff_issue`, `_eff_challenge`)
 _ORDINAL_OF = {label: DEGREE_ORDINAL[d] for d, label in DEGREE_LABEL.items()}   # B28.06: a band's label -> its ladder ordinal (the ladder owner's two maps, joined)
@@ -1703,6 +1704,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
             _held_stem = str(_held.predicate).partition(":")[0]
             # FORGERIES: nor does he take back by word of mouth what he knows a forged paper said
             if _held.chain and (_false := doubted(p.ledger)) and any(rests_on_paper(_held, paper_word(c)) for c in p.ledger if c.subject in _false):
+                continue
+            # DENIAL: word that somebody did not do a thing is taken up only from whoever may be believed, and is not taken for a liar
+            if is_denial(_held) and (not credits_denial(p, _held, _act.actor, w.fixtures) or reads_as_lying(w, pid, _act, _act.verb in LIE_VERBS)):
                 continue
             if _held_stem not in LEDGER_DERIVED_STEMS:
                 # PLAN POSITION `15b` (r2 `02` §A.10, `ED-IN-0222`). WHAT LANDS IN THE HEARER'S

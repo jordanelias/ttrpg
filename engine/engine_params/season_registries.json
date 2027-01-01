@@ -11681,6 +11681,11 @@
               "give"
             ]
           },
+          "letter_doubted": {
+            "answered_by": [
+              "research"
+            ]
+          },
           "own_hunger": {
             "answered_by": [
               "petition"
@@ -11721,6 +11726,24 @@
               "tell"
             ],
             "slot": "to"
+          },
+          "wronged_told": {
+            "answered_by": [
+              "tell"
+            ],
+            "to_named": [
+              "tell"
+            ]
+          },
+          "own_word": {
+            "answered_by": [
+              "tell",
+              "lie"
+            ],
+            "to_named": [
+              "tell",
+              "lie"
+            ]
           },
           "canvass": {
             "answered_by": [

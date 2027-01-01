@@ -81,7 +81,7 @@ from ...decision.decider import decides_for, make_decider
 from ...data.arrangements import ARRANGEMENTS, CONTEXT, DISPOSAL, RITES, abridged, in_form
 from ...data.rosters import COVERT_KINDS, deed_band_operands, GRADED_TASKS, STANCE_MAX
 from ...data.rosters import pressed        # B26.01: the one reader of a questioner's press
-from ...queries.person_q import holders_named
+from ...queries.person_q import holders_named, puts_it_to_them
 from ...queries.person_q import present_persons                          # B25.06: the hearers a speaker's own ledger places with him (`dissent`)
 from ...data.rosters import mints_what_it_says                            # B25.06: a row that mints what it says is opposed by the room
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
@@ -1833,7 +1833,7 @@ def _rolled_as(w: Any, act: Any, owner: str = _PROVIDER) -> Optional[tuple]:
     payload = act.payload if isinstance(act.payload, dict) else {}
     contests = _contests_of(act, row)
     if contests:
-        if hands_own_terms(w, act) or _world_q.fills_an_empty_post(w, act):      # the maker's own terms pass undrawn (D5), and so does a post nobody else holds (ED-FA-0141): no dice to weigh
+        if hands_own_terms(w, act) or _world_q.fills_an_empty_post(w, act) or puts_it_to_them(act):      # the maker's own terms pass undrawn (D5), and so does a post nobody else holds (ED-FA-0141): no dice to weigh
             return None
         prize = _prize_row("contest", contests[0])
         if prize is None or prize.get("provider") != owner:

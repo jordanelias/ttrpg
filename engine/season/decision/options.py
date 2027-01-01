@@ -59,7 +59,7 @@ from ..gaps import Forbidden, Unspecified
 # import `decision/`); re-bound here by name, as `opening_set` and `standing_of` call them and the tests reach them as `options.<name>`.
 from ..queries.person_q import HAND_PREDICATE, addressees_of, grievance_fade   # B51.08: the one fade tuple (`grievance_fade`); B28.02: the one reader of a document's addressee key (the delivery occasion)
 from ..state.containment import lives_in      # reads the person's own edges; `person_q` may not import `state/containment` (AX-2)
-from ..queries.person_q import paper_word, stores_said
+from ..queries.person_q import FACED, paper_word, said_to_their_face, stores_said
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, posted_claims, belief_contradicts, channel_remove,
@@ -1064,6 +1064,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             said_of_entity[plain] = said_set(heard, entity, fx, p, pick=said_of, tick=tick, weigh=weigh, choose=ranges)
                         said_of_entity[key] = _told_first(p, hearer, said_of_entity[plain], lambda pool: said_set(
                             pool, entity, fx, p, pick=said_of, tick=tick, weigh=weigh, choose=ranges), heard, entity, None if charges else fresh_to)
+                        if ranges and any(hearer in to for (name, x), to in q.told_to if x == entity and name in FACED) and (first := said_to_their_face(p, entity, hearer, tick)):      # DENIAL: a wrong is put to whoever did it, and denied, and nothing else said with it, while the occasion for it stands
+                            said_of_entity[key] = first
                     saids = said_of_entity[key]
                     if not saids and verb in CLASS_SOURCED and subject in q.referents_for(CLASS_SOURCED[verb]):
                         saids = (None,)      # v19 PARLIAMENT: a town they hold is known to them (`Held`'s rule), claim or none

@@ -75,7 +75,7 @@ from ..data.states import state_line      # the Chronicle: a line no setting var
 from ..data.verbs import KIND_VERB, PLEDGE_SOURCED
 from ..data.content import asks
 from ..data.verbs import _remit_acts_of      # the one reading of a row's `remit:` acts
-from .person_q import doubted, paper_read, peace_letters, posted_claims, REFUSING_ANSWERS, answered_writs      # v17 PROMPTS/8: the offers of peace he holds
+from .person_q import accused_by, doubted, letters_doubted, speaks_of_self, wronged_by_word, paper_read, peace_letters, posted_claims, REFUSING_ANSWERS, answered_writs      # v17 PROMPTS/8: the offers of peace he holds
 from ..data.instruments import PEACE_FORMS
 from .person_q import harms_known, instrument_ground, instrument_parties, kept
 from .person_q import stands_for       # v19 DIVIDED TOWNS: what a crowd stands for, `creed_divide`
@@ -2349,7 +2349,7 @@ def tithe_refusers(w: World, p: Person) -> tuple:
         return ()
     standing = tithe_withheld(w) & set(tithe_lords(w, p.id))
     declined = {c.subject for c in p.ledger if c.predicate == TERMS_DECLINED}
-    ended = {c.subject for c in p.ledger if c.predicate == "commitment.ended"}
+    ended = {c.subject for c in p.ledger if c.value and c.predicate == "commitment.ended"}
     out = {t: seat_over(w, p, t) for rid, said in papers for t in addressees_of(said) if t in standing and (rid in declined or t in ended)}
     return tuple(sorted((t, over) for t, over in out.items() if over is not None))
 
@@ -11811,6 +11811,25 @@ def questions_open(w: World) -> list:
             if for_parliament(w, d) and "votes" not in d and (d["due_at"], due_day(d)) >= opening(w)]
 
 
+def _gone_to(w: World, p: Person, verbs: tuple) -> set:
+    """`{(whom it was about, whom it was said to)}` of what `p` has told, or gone to tell, by one of `verbs` this season."""
+    return {(act.payload.get("subject"), act.payload.get("to")) for c in p.ledger if c.doer == p.id and c.when == w.tick
+            and (act := _act_behind(w, c)) is not None and act.verb in verbs and isinstance(act.payload, dict)}
+
+
+def faced(w: World, p: Person) -> tuple:
+    """DENIAL, LIES: `((occasion, whom it is about, those it is to be said to), ...)`: whoever `p` has heard wronged them or their house, to be told so to their face; and `p`, where they have something to say of themself: to whoever
+    told them of a wrong of their own, that they did not do it. Nobody is gone to twice in a season over it. `()` for a cohort."""
+    if p.is_cohort:
+        return ()
+    wronged, speaks = [x for x in wronged_by_word(p, w.tick) if x in w.persons], speaks_of_self(p, w.tick)
+    if not wronged and not speaks:
+        return ()
+    gone = _gone_to(w, p, ("tell", "lie"))
+    out = [("wronged_told", x, (x,)) for x in wronged if (x, x) not in gone]
+    return (*out, ("own_word", p.id, tuple(x for x in accused_by(p, w.tick) if x in w.persons and (p.id, x) not in gone))) if speaks else tuple(out)
+
+
 def canvassing(w: World, p: Person) -> tuple:
     """ED-FA-0144: WHAT `p` WOULD SAY TO THOSE WHO VOTE, BEFORE THE DAY: `((person the question is between, members to be told of them), ...)` for each question still to be counted that `p` has brought, or whose land or
     post it is about and who has heard of it. A vote turns on what the member holds of those people (`motion_side`), so word of them is what counts. Who sits is public; how each would vote is theirs, and is not read.
@@ -11818,8 +11837,7 @@ def canvassing(w: World, p: Person) -> tuple:
     asked = [(d, between) for did, d, between in questions_open(w) if p.id == d["caller"] or p.id in between and any(tells_of_sitting(w, c, did) for c in p.ledger)] if not p.is_cohort else []
     if not asked:
         return ()
-    told = {(act.payload.get("subject"), act.payload.get("to")) for c in p.ledger if c.doer == p.id and c.when == w.tick
-            and (act := _act_behind(w, c)) is not None and act.verb == "tell" and isinstance(act.payload, dict)}
+    told = _gone_to(w, p, ("tell",))
     out: dict = {}
     for _d, between in asked:
         for x in between:
@@ -13123,7 +13141,7 @@ def _plots(w, p, k, asked: bool):
     heard holds no word of the target, so his card rests on the plotter alone."""
     put_to_him = {a.actor: a.payload.get("subject") for _c, a in _heard_acts(w, p, VERB_TABLE["conspire"].deeds) if a.verb == "conspire" and a.payload.get("to") == p.id}
     out = []
-    for plotter in dict.fromkeys(c.subject for c in p.ledger if c.predicate in VERB_TABLE["conspire"].deeds):
+    for plotter in dict.fromkeys(c.subject for c in p.ledger if c.value and c.predicate in VERB_TABLE["conspire"].deeds):      # and not one who was heard to deny it
         plot = plot_held(w, w.persons[plotter]) if plotter in w.persons else None
         if plot is None or plotter == p.id or (plotter in put_to_him) is not asked:
             continue
@@ -13503,7 +13521,7 @@ OCCASION_TERMS = (
     "grievance_creed", "war_field", "claim_creed", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "settlement", "haven",
-    "complaint", "governor", "supplanted", "petition_held", "petition_refused", "plea_about", "plea_ask", "pardon_at", "war_foe", "terms_held", "terms_to_hand", "field", "camp", "way_home", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
+    "complaint", "governor", "supplanted", "petition_held", "petition_refused", "plea_about", "plea_ask", "pardon_at", "war_foe", "terms_held", "terms_to_hand", "letter_doubted", "field", "camp", "way_home", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
     "paper", "damning", "warranted", "consulted", "site", "here",   # v12 B26.09-B26.15: the classed terms the material and physical verbs added (each name its producer's noun)
     "carried", "ripe",
     "lead",                                        # v12 B26.18: a deed whose doer he does not know, named only (`leads_named`)
@@ -13528,6 +13546,7 @@ OCCASION_TERMS = (
     "suit",                                        # v19 COURT: a matter he brought, or that is about him, at a court of this stretch (`suits_before`)
     "breach", "due", "errand_at", "case_at", "mend_at", "duty_at", "muster_at", "hold_at", "drill_at", "see_at", "sent", "report",        # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
     *(name for name, _read in (*_PRIVATE_CARDS, *_OFFICE_CARDS)),      # v19 PRIVATE CARDS, OFFICE CARDS (`private_card`)
+    "wronged_told", "own_word",                    # DENIAL: whoever they have heard wronged them (`wronged_by_word`), and themself (`speaks_of_self`)
     "spoken_of", "spoken_answer",                  # v19 STRAWS: the teller of talk against him (`talked_of`)
     "deed_to_judge", "deed_to_judge_by", "canvass", "might_promise", "asked_back", "asked_back_with",                                     # ED-FA-0144: the people a question of Parliament's is between, for one it is theirs to win or lose (`canvassing`)
     "last_straw",                                  # v19 STRAWS: a lord or town he already holds something against, after fresh word touching it (`strawed`)
@@ -14313,6 +14332,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              ("petition_held", pleas_held(w, p)),     # v19 PLEA: each petition by its paper, the occasion its answers name
              ("petition_refused", petitions_unmet(w, p)),     # v19 RISING: a petition of their own that was refused or left unanswered
              ("terms_held", terms_asking),     # v19 AGREEMENTS: a paper of terms in his hand, unanswered
+             ("letter_doubted", tuple(rid for rid in letters_doubted(p, w.tick) if rid in held_record_ids(w, p))),     # DENIAL: a letter they hold, whose word was denied to them
              ("terms_to_hand", terms_to_hand(w, p)),     # v19 AGREEMENTS: a paper of terms he drew, its addressee now in his town
              # B37p.03 (CP-T10-07, AM-F-02; [ASSUMPTION; medium; Jordan to correct; revert: drop the term]), APPENDED LAST: THE ESTATE OBJECTS OF A DEAD
              # KINSMAN HE IS HEIR TO AND HAS HEARD DEAD (`estates_named`), as the class `World.class_of` gives each. `()` while nobody's estate names him.
@@ -14573,6 +14593,12 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
             out.append(Question(f"q:need:{people[0]}", "need", (), people[0]))
         out[0] = _stamped(replace(out[0], card=tuple(dict.fromkeys(out[0].card + people)), told_to=out[0].told_to + tuple((("canvass", x), ms) for x, ms in canvass)),
                           (), w, named=tuple((x, "canvass") for x in people))
+    # DENIAL, LIES: AND, THE SAME WAY, WHOEVER THEY HAVE HEARD WRONGED THEM, and themself (`faced`)
+    if rows := faced(w, p):
+        if not out:
+            out.append(Question(f"q:need:{rows[0][1]}", "need", (), rows[0][1]))
+        out[0] = _stamped(replace(out[0], card=tuple(dict.fromkeys((*out[0].card, *(x for _n, x, _to in rows)))), told_to=(*out[0].told_to, *(((n, x), to) for n, x, to in rows))),
+                          (), w, named=tuple((x, n) for n, x, _to in rows))
     # ED-FA-0144, A YES ON A CONDITION: what each maker of an offer before them could promise, for a no that says what would make it a yes; and, for a maker told so, the offer they may send again. Named only.
     if out and (could := might_promise(w, p, terms_asking)):
         out[0] = _stamped(out[0], (), w, named=tuple((ERRAND_SEP.join(row), "might_promise") for row in could))
