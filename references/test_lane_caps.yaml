@@ -18,6 +18,10 @@ lanes:
         added: 3
         behaviour: >-
           a lord who holds a complaint sends one of their own to ask about it, who writes back what they found there and nothing they knew before; any answer, a refusal to answer among them, is word; one who refused is not asked again
+      - batch: word of a leaving drops a kept house (2027-01-01)
+        added: 1
+        behaviour: >-
+          somebody asked which house another is of, who then hears that the other left it, no longer names that house
       - batch: FIELDWORK, who is to be met in a town (2027-01-01)
         added: 9
         behaviour: >-
