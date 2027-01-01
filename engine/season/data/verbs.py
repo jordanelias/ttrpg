@@ -326,6 +326,11 @@ class VerbRow:
         return (*self.emits_by_degree.get("Failure", ()), *self.emits_failed)
 
     @property
+    def false_word(self) -> bool:
+        """FIELDWORK: IS WHAT IT SAYS ONE OF THE SPEAKER'S OWN FALSE ITEMS (`proceeds`, `item: false`)?"""
+        return any(item == "false" for *_cells, item in self.proceeds)
+
+    @property
     def presses(self) -> bool:
         """FIELDWORK (ED-FI-0060): IS IT A POINT PRESSED ON SOMEBODY -- a conversation argued in full, and not a word said in passing?"""
         return any(row == "conversation" and form == "full" for _when, row, form, *_rest in self.proceeds)

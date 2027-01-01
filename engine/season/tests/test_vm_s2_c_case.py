@@ -248,57 +248,23 @@ def _interview_act(w, act_id, questioning="calm"):
     return Act(act_id, ASKER, "interview", payload=_payload_of(c))
 
 
-def _answers(w, seed):
-    """ASKED's next deliberation in the same tick, on the shipped chooser at draw seed `seed`: `(the question he answers, his `tell`/`lie` of the seam to ASKER)`."""
-    from .. import decision
-    from ..boot.chooser import chooser
-    from ..loop.driver import resolvable_verbs
-    from ..seam.wrappers.sigma import believed_odds_query
-    from ..state.carriers import interior_of
-    p = w.persons[ASKED]
-    qs = world_q.questions_for(w, p)
-    q = decision.aggregate_questions(qs, w.fixtures.get("question_aggregation_rule"))
-    me = interior_of(p, w.tick, w.fixtures.claim_decay())
-    v = decision.assemble(me, q, w.fixtures.get("view_k"), questions=qs, odds=believed_odds_query(w, p))
-    out = chooser(w, only=ASKED, verbs=resolvable_verbs(), draw_seed=seed)(
-        me, v, None, lambda: decision.budget(me, v, w.fixtures.get("scene_budget"), w.fixtures))
-    acts = [a for sc in out for a in getattr(sc, "acts", (sc,))]
-    return q, [a for a in acts if a.verb in ("tell", "lie") and (a.payload or {}).get("subject") == TOPIC and (a.payload or {}).get("to") == ASKER]
-
-
 def test_the_questioned_answer_or_decline():
-    """S2C Gate §3 on the hand-built world, act ids `iv0`-`iv39` (the seeds, as many as the test below reads; ten asked him once, v17 M.C: what spends neither five is done at a score above 0): the interview is formed on the topic of the asker's question (`on`, and no `said`:
-    he asks and tells him nothing, v17 NEWS/1); across the draws `interview.declined` occurs, and at some draw the man questioned is asked (his question is the `asked` one, on
-    the topic, carrying the asker) and in the same tick forms a `tell` or `lie` of the topic to the asker; folded, the asker holds the answer with him on its chain."""
+    """S2C Gate §3 on the hand-built world, act ids `iv0`-`iv39`, answered in the same sitting (ED-IN-0615, `loop/resolve.py::_replies`): he is asked every time, and either says something of
+    the topic, which the asker then holds from him, or declines, and nobody answers twice. Every other asker is one he cannot abide, and none of those is told the truth."""
     a = _interview_act(_asking_world()[0], "iv")
     assert a.payload["on"] == TOPIC and "said" not in a.payload, a.payload
-    declined = answered = held = 0
+    held, truths = 0, [0, 0]
     for i in range(40):
         w, d = _asking_world()
+        if i % 2:
+            w.persons[ASKED].stance.append((ASKER, -1, 25))       # he cannot abide him
         kinds = [e.kind for e in scenarios.step(w, d, _interview_act(w, f"iv{i}"))]
-        declined += kinds == ["interview.declined"]
-        if "interview.asked" not in kinds:
-            continue
-        q, answer = _answers(w, i)
-        assert q.source == "asked" and q.referents == (TOPIC,) and q.referents_for("Asker") == (ASKER,), q
-        answered += bool(answer)
-        for act in answer[:1]:
-            told = [e.kind for e in scenarios.step(w, d, act)]
-            held += any(c.subject == TOPIC and c.chain and c.chain[-1] == ASKED for c in w.persons[ASKER].ledger) and "news.told" in told
-    assert declined >= 1 and answered >= 4 and held >= 1, (declined, answered, held)        # one in ten answers, as when ten were asked (7 of 40 read, 33 declined)
-
-
-def test_the_questioned_answers_the_asker_at_some_draw():
-    """CP-T06-05's falsifier (B25.08): across 40 act-id draws, the man questioned forms `tell(topic, to=asker)` (or `lie`) at his later deliberation that tick at a
-    share above zero. CONTROL, read at the parent tree (9470bf1, `interview` emitting `finding.made`): 0 of 40 -- he never answers the asker on the topic; equal
-    shares would mean the item does nothing. Read at the build without the asking act's deposits superseded (`world_q.asked_questions`): 0 of 40 too, the `seen` of
-    his home rung outranking the asked question every time."""
-    share = 0
-    for i in range(40):
-        w, d = _asking_world()
-        scenarios.step(w, d, _interview_act(w, f"iv{i}"))
-        share += bool(_answers(w, i)[1])
-    assert share > 0, share
+        assert kinds in (["interview.asked", "interview.declined"], ["interview.asked", "news.told"]), kinds
+        got = [c for c in w.persons[ASKER].ledger if c.subject == TOPIC and c.chain and c.chain[-1] == ASKED]
+        assert bool(got) == (kinds[1] == "news.told"), (kinds, got)
+        held += bool(got)
+        truths[i % 2] += any(c.value == 12 for c in got)
+    assert held >= 4 and truths[0] >= 1 and truths[1] == 0, (held, truths)
 
 
 # ---- B25.27: a refusal NAMES ITS CLAUSE in `Event.observed`, the way a typed conjunct's own read does ----

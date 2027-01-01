@@ -29,7 +29,7 @@ from ..data.rosters import (BED_VERBS, CUSTODY_REFUSED_BY_ROW, CUSTODY_VERBS, DE
 
 from types import SimpleNamespace
 from typing import Any, Optional
-from ..data.days import LATER, NO, ROAD, YES
+from ..data.days import LATER, NO, ROAD, SMALL, YES
 from ..data.rosters import FORM_KEY
 from ..data.instruments import PEACE_FORMS
 from ..data.matrix import Step, matrix_row
@@ -37,7 +37,9 @@ from ..data.requires import CLAUSE_STEM, HEARING_KEY, PRECEDENCE_STEM, UNKNOWN, 
 from ..data.verbs import (CHOSEN_ANSWERS, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
                           PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, _OPENERS_FROM_EFFECTS, leans_as, social_roll_verbs, NOTHING_TO_GIVE)
 from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
-from ..decision.choose import occasion_of
+from ..state.carriers import interior_of
+from ..decision.choose import REFUSED as WILL_NOT_SAY, UNKNOWN as KNOWS_NOTHING, _payload_of as payload_of, occasion_of, what_they_answer
+from ..data.verbs import ASKED_KIND, KIND_VERB, TOPIC_OPERAND
 from ..loop.effects import EFFECTS
 from ..loop.predicates import REQUIRES_PREDICATES, office_named_by
 from ..loop.sides import _contests_of, seat_named_by, sides_of    # `_contests_of` lives in sides.py (B10-08 close)
@@ -1698,6 +1700,25 @@ def _sequence_refusal(self, w: "World", a: Act, *in_hand: list) -> list:
 _HANDED_BAND = DEGREE_LABEL[Degree.SUCCESS]
 
 
+def _replies(self, w: "World", token: Token, a: Act) -> list:
+    """FIELDWORK: THE ONE ASKED ANSWERS IN THE SAME SITTING (`decision/choose.py::what_they_answer`; a played person's own `reply`). What they say is an act of theirs like any telling or
+    lie, formed by the asking (`Act.prompt`, the fold's `formed`), and it is done once chosen: it takes no draw and none of their five. `interview.declined` where they will not say,
+    `interview.unknown` where they know nothing of it."""
+    who, topic = a.payload["subject"], a.payload.get(TOPIC_OPERAND) or a.payload["subject"]
+    me = interior_of(w.persons[who], w.tick, w.fixtures.claim_decay())
+    hand = self._reply
+    said = what_they_answer(me, a.actor, topic, w.fixtures, draw_factory(w.world_seed, lambda: w.tick), pick=None if hand is None else lambda options: hand(me, a, options))
+    if isinstance(said, str):
+        return _act_events(self, w, a, (ASKED_ANSWERS[said],))
+    reply = Act(H(w.world_seed, w.tick, who, f"answers:{a.id}"), who, said.verb, payload=payload_of(said), day=a.day, form=SMALL, prompt=a.id)
+    out = self._fold(w, token, reply, Resolution(_HANDED_BAND, {}), formed=a.id)
+    self.act_of.update({e.id: reply for e in out})
+    return out
+
+
+ASKED_ANSWERS = {WILL_NOT_SAY: "interview.declined", KNOWS_NOTHING: "interview.unknown"}
+
+
 def _contest(self, w: "World", token: Token, a: Act, contests: list,
              contest_max_depth: Optional[int], host: Optional[Any] = None) -> list:
     """S39.2, and M4's deferral fork (`ED-IN-0279` clause (a)). Extracted from `resolve()`'s own
@@ -1735,6 +1756,9 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
         if writ is not None and self._goes_quietly(a.actor, wanted, {**a.payload, "serving": a.payload.get("serving", writ), "issuer": issuer_of(w, writ)}):
             a.payload["quiet"] = True
             return self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
+    if KIND_VERB[ASKED_KIND] == a.verb:      # FIELDWORK, ED-IN-0615: a question is asked, and what the one asked does about it is their own choice, made there and then
+        out = self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
+        return out + _replies(self, w, token, a) if any(e.kind == ASKED_KIND for e in out) else out
     if hands_own_terms(w, a):      # the paper passes; refusing it is the answer (their word, tearing it up, or silence), not the hand-over
         return self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
     if contest_max_depth is None:
@@ -2164,7 +2188,7 @@ def resolve(self, token: Token, acts: list[Act],
         # season-local to tidy them blinds the propagation check silently — it would still
         # pass, on zero.
         for _e in produced:
-            self.act_of[_e.id] = a
+            self.act_of.setdefault(_e.id, a)        # an answer given in the sitting is its speaker's (`_replies`)
             # v9 FI-02 + FI-03 (`SM-3`, `ED-FI-0002`): WHAT THIS EVENT UNCOVERS, through the `inquiry`
             # role, dispatched by the Event's KIND (`seam.find_trail`; `rosters.yaml: inquiry_modules`)
             # for every Event THIS LOOP SEES (the fold's and `_contest`/`_grade`'s outputs; not an admit

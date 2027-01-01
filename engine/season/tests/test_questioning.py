@@ -19,7 +19,7 @@ from ..harness import scenarios as S
 from ..loop.driver import SeasonDriver
 from ..queries.person_q import stance_toward
 from ..seam.wrappers import sigma
-from ..state.carriers import Act, Tenure
+from ..state.carriers import Act, Tenure, Rung
 
 SEEDS = range(10)
 WHO, ASKER = "p_forger", "p_investigator"
@@ -75,8 +75,13 @@ def test_the_questioned_learn_they_were_asked():
         S.step(w0, d0, _interview(rid0, "calm"))
         assert not [c for c in w0.persons[WHO].ledger if c.predicate == "questioned_about"], seed
     assert checked >= len(SEEDS)
-    # a refused interview (he is at his own hearth, not with the investigator) asked nobody and deposits nothing
+    # a refused interview (he is in no town the investigator is in: in it, they would call on him) asked nobody and deposits nothing
     w, d, rid = _built(0, at_town=False)
+    for t in w.tenures:
+        if t.subject == WHO and t.kind == "contain" and t.until is None:
+            t.until = w.tick
+    w.rungs["elsewhere"] = Rung("elsewhere", "settlement")
+    w.add_tenure(Tenure("t_away", WHO, "elsewhere", "contain", w.tick))
     assert [e.kind for e in S.step(w, d, _interview(rid, "calm"))] == ["interview.refused"]
     assert not [c for c in w.persons[WHO].ledger if c.predicate == "questioned_about"]
     # a refused interview with the man CO-PRESENT (he witnesses the refusal; the asker is a cohort, refused at `individual`) still asked nobody: the deposit's refusal guard

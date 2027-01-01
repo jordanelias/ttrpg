@@ -75,6 +75,9 @@ from ..trace_log import TRACE
 # `make_chooser`'s score calls it; `options` never imports this module.
 # `seat_of` is `options.py`'s own G3 helper (`via=seat_of(...)`, below).
 from .budget import Allowance, days_taken, first_reply
+from .questions import assemble
+from ..data.verbs import CHOICE_SOURCED
+from ..data.verbs import ASKED_SOURCE, ASKER_CLASS
 from .options import VIOLENT_OPPONENT_VERBS, _opening_set, opening_set, project, seat_of, treasury_of
 # `options.py`'s one reader of a `judgement` row, under public names here: a call, not a copy (B10.28; CR-93 premise correction 2).
 from .options import _judgement_factor as judgement_factor, _judgement_rows as judgement_rows
@@ -1021,6 +1024,39 @@ def _answer_arrest(p: Person, act: Act, fx: "Fixtures") -> str:
     if stay <= go:
         return YES
     return YES if act.payload.get("outnumbered") and not (issuer is not None and regard(p, issuer, fx) < 0) else NO
+
+
+REFUSED, UNKNOWN = "refused", "unknown"      # what a person asked may do beside saying something: say they will not, or that they do not know
+
+
+def feeling_toward(p: Person, other: str, fx: "Fixtures", memo: dict) -> float:
+    """WHAT `p` FEELS ABOUT SOMEBODY THEY ARE FACE TO FACE WITH, in the units of a score: today their regard, as `answer_request` weighs it. The one place a conversation reads a feeling
+    (ED-FA-0147: fear and respect join here)."""
+    gain, share = stance_scalers(fx)
+    return (1.0 + gain) * share * _bounded(regard(p, other, fx), fx.get("stance_clamp"))
+
+
+def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick: Optional[Callable] = None) -> Any:
+    """FIELDWORK (`proposals/2027-01-01-fieldwork-visit/` section 5): WHAT `p` SAYS, THERE AND THEN, TO `asker` WHO ASKS ABOUT `on`: a Candidate that tells them something or lies to them,
+    `REFUSED`, or `UNKNOWN` where they remember nothing of it. Nobody rolls to answer (ED-IN-0615). The Candidates are the ones the question `asked` forms, scored and struck as any choice of
+    theirs is; what they feel about the asker counts toward telling them the truth, and liking them against a lie (dislike is no reason for one), and saying nothing is worth nothing. It leans and is not certain, at the temperature of every other choice.
+    `pick(options)`, a played person's own hand, is given the same options and takes one.
+    [ASSUMPTION; medium; Jordan to correct: a refusal stands at 0, as `answer_request`'s no does; "not here" and a part of the truth are not formed yet]"""
+    if not any(x.subject == on for x in p.ledger):
+        return UNKNOWN
+    q = Question(f"q:asked:{asker}:{on}", ASKED_SOURCE, (on,), None, classes=((asker, ASKER_CLASS),))
+    v = assemble(p, q, fx.get("view_k"), questions=(q,))
+    cands = [x for x in opening_set(p, v, q, fx) if "said" in CHOICE_SOURCED.get(x.verb, ()) and (x.operands or {}).get("to") == asker]
+    memo = deliberation_memo(p, fx)
+    feels = feeling_toward(p, asker, fx, memo)
+    worth = {id(x): score_total(score_terms(p, x, fx, memo, None, q)) + (-max(0.0, feels) if VERB_TABLE[x.verb].false_word else feels) for x in cands}
+    cands = strike_scruples(p, cands, fx, draw, lambda x: worth[id(x)])[0]
+    options = [*cands, REFUSED]
+    if pick is not None and (taken := pick(tuple(options))) is not None:
+        return taken
+    tau = fx.get("choice_temperature")
+    lean = lambda n: (worth[id(options[n])] if n < len(cands) else 0.0) + (tau * _gumbel(draw, p.id, f"answers:{asker}:{on}:{n}") if tau else 0.0)
+    return options[max(range(len(options)), key=lambda n: (lean(n), -n))]
 
 
 class Request(NamedTuple):

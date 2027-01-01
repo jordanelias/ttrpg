@@ -126,3 +126,50 @@ def test_one_who_will_not_see_a_visitor_does_not_end_the_visit():
     refused = {d.act_of[e.id].payload["subject"] for e in out if e.kind == "approach.refused"}
     assert refused == {"p_mid"}
     assert {d.act_of[e.id].payload["subject"] for e in out if e.kind != "approach.refused"} == {"p_other", "p_high"}
+
+
+# ---- THE ANSWER (ED-IN-0615): given there and then, and chosen.
+def _asked(asker="p_high", on="Hh", reply=None, stance=0):
+    """`asker`, elsewhere in the town, asks `p_low` about `on`; the sitting's Events, witnessed."""
+    w, d = _town()
+    w.persons["p_low"].stance.extend([(asker, 1 if stance > 0 else -1, abs(stance))] if stance else ())
+    d.day, d._reply = 1, reply
+    a = Act("a_ask", asker, "interview", payload={"subject": "p_low", "on": on}, day=1, form="met")
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [a], contest_max_depth=w.fixtures.get("contest_max_depth"))
+    w.log.extend(out)
+    w.step = Step.WITNESS
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    return w, d, out
+
+
+def _says(verb):
+    return lambda p, asked, options: next(o for o in options if getattr(o, "verb", o) == verb)
+
+
+@pytest.mark.parametrize("verb, true", [("tell", True), ("lie", False)])
+def test_one_who_is_asked_answers_in_the_same_sitting(verb, true):
+    """What they say is their own act, done once chosen; the asker holds it with its teller; it is heard where the question was put."""
+    w, d, out = _asked(reply=_says(verb))
+    assert [e.kind for e in out] == ["interview.asked", "news.told"]
+    said = d.act_of[out[1].id]
+    assert (said.actor, said.verb, said.prompt) == ("p_low", verb, "a_ask")
+    (told,) = _told(w, "p_high")
+    assert (told.value == 8) is true
+    assert {world_q.event_place(w, e) for e in out} == {"Hh"}
+    assert _told(w, "p_mid") and not _told(w, "p_a"), "those in the room hear it and those elsewhere do not"
+
+
+def test_one_who_will_not_say_or_does_not_know_says_so():
+    assert [e.kind for e in _asked(reply=_says("refused"))[2]] == ["interview.asked", "interview.declined"]
+    assert [e.kind for e in _asked(on="D")[2]] == ["interview.asked", "interview.unknown"]
+
+
+def test_who_is_liked_is_told_the_truth_and_who_is_not_never_is():
+    """Nobody rolls for it: what they feel about the asker decides, and a lie is no kindness."""
+    told = {}
+    for stance in (25, -25):
+        w, d, out = _asked(stance=stance)
+        told[stance] = (out[1].kind, d.act_of[out[1].id].verb)
+    assert told[25] == ("news.told", "tell")
+    assert told[-25] in (("news.told", "lie"), ("interview.declined", "interview"))
+    assert VERB_TABLE["lie"].false_word and not VERB_TABLE["tell"].false_word
