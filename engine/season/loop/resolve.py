@@ -776,7 +776,7 @@ def _no_band_carries(w: "World", a: Act, row: "VerbRow", resolution: "Resolution
     """REFUSE/1 (v17, `12_verbs.md` W1): ON A LOST ROLL, WHAT WOULD THE EFFECT HAVE DONE ON A BETTER ONE? Its decline (`NO_CHANGE` or `declined`: a `Change`
     naming no subject; Success's, for its reason) where it declines at every band that writes, or `None` where some band would have written, or where the
     question does not arise. An act that no roll could have carried is refused, never reported as lost: the fold already refuses it on a won roll, and this asks
-    the same judge. Every band is asked, not Success alone: `seize_place` may break a garrison's works at Partial where its seizer can take no title.
+    the same judge. Every band is asked, not Success alone: a lesser band may write what Success could not.
 
     A ROLL IS LOST where its band writes nothing and says what Failure says: the row's `draw` clause (a drawn task), or Failure's own kinds (`seize`'s Partial
     too). A band that writes (`petition_carried`'s lost draw among them) has its effect run by the fold, and it declines for itself."""
