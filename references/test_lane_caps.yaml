@@ -136,6 +136,10 @@ lanes:
         added: 19
         behaviour: >-
           a caller finds whoever they go to speak to in their town, is heard where that person is and comes back, and talk of somebody is not a call on them; a town's round of calls is one day and one scene, with one press in it, and who says another day is met then; whoever is asked a question answers, lies or refuses in the same sitting, and a played person gives their own answer; a matter two people argued out rests for both until there is news of it
+      - batch: being gained on (`ED-FA-0144`, 2027-01-01)
+        added: 4
+        behaviour: >-
+          a motion carried, a judgment found and a lord won away build the quarrel of a ruler who has heard, laid to whoever brought them, tip no war and move no feeling; war is open only to a head who has tried two soft means on that house, or whose ground it has attacked
   engine:
     base: 1017
     warrants: []
