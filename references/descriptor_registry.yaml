@@ -288,12 +288,13 @@ affiliation_roster:
 
 # HERITAGE (v10 CR-30, ED-IN-0301): DESCENT, the one member of the dropped `marks[]` no Tenure derives. `Person.heritage`
 # holds one of these names or is None (unauthored: never a default member); a cast row's `heritage:` is refused
-# unless it is a member. `engages:` files a member under the affiliation CONCERN it speaks to (a `concerns:` key
-# of `affiliation_roster` above) and is read by `queries/person_q.py::heritage_regard` (v11 CR-31, H-358); every member not named engages none.
+# unless it is a member. WHAT A DESCENT CAN COUNT AGAINST SOMEBODY FOR is read by `queries/person_q.py::heritage_regard` (H-358), and it is never a creed or a government:
+# `held_low:` the descents the caste holds down, which tell against somebody only with a house that keeps the caste; `people_of:` the power whose people a descent names, which tell
+# against somebody only where that people has done harm or is at war with one's house. A descent on neither counts for nothing.
 # CONFIRMED AS WRITTEN (ED-IN-0301), so unlike `attributes` this roster is NOT IN FLUX and a Godot resource field
 # may bind to it. Exported by `tools/export_descriptors.py`, read by `engine/substrate/descriptors.py`.
 heritage_roster:
-  source: "ED-IN-0301 (the five members and their `engages:` cells, confirmed as written); v10 CR-30"
+  source: "ED-IN-0301 (the five members, confirmed as written); v10 CR-30; ED-FA-0156, the coordinator, 2027-01-01 (`held_low`, `people_of`: birth is not faith, and a person is not their government)"
   count: 5
   names:
     - northern_einhir
@@ -301,10 +302,10 @@ heritage_roster:
     - southern_einhir
     - altonian
     - schoenlander
-  engages:
-    southern_einhir: einhir
-    altonian: altonia
-    schoenlander: altonia   # CR-107 (v11 part 16 head item 4, RATIFIED): the Schoenland heritage engages Altonian civics, as the altonian does
+  held_low: [southern_einhir]      # ED-IN-0611: the southern Einhir last, for the houses that keep the caste
+  people_of:
+    altonian: Altonia
+    schoenlander: Schoenland
 
 # ============================================================================
 # REGISTERED BY REFERENCE -- authoritative content stays in the source doc (no re-transcription).

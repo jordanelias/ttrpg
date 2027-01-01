@@ -294,8 +294,8 @@ rosters:
     # that is already the kind's, a kind that is no member, and `form` on any kind but `dispensation`. SYN_A's `amounts` and `recites` (and `resolution`'s `recites`) are NOT
     # here: no act writes either yet, and a key lands with its writer (B32.09 writes `recites`). [ASSUMPTION; medium; Jordan to correct; revert: delete this block.]
     optional:
-      # `by`: the person who gave an order, beside the seat it was given through; `touches`: whom the deed it asks is done to, persons or towns. An empty list says nobody, no key that the paper does not say.
-      dispensation: [form, warrant, order, amends, names_vote, by, touches, also]      # `order`: ORDERS, the kind a `dispatch` gives (`order_kinds.yaml`); `amends`: the order an upheld complaint gives, obeyed by being where it says
+      # `about`: whom one sent to see is to ask after. `by`: the person who gave an order, beside the seat it was given through; `touches`: whom the deed it asks is done to, persons or towns. An empty list says nobody, no key that the paper does not say.
+      dispensation: [form, warrant, order, amends, names_vote, by, touches, also, about]      # `order`: ORDERS, the kind a `dispatch` gives (`order_kinds.yaml`); `amends`: the order an upheld complaint gives, obeyed by being where it says
       # `names_vote` (v19 PARLIAMENT): the paper names who casts a town's vote and orders nothing; without it a paper about a town is an order
       case:         [offence, unheard] # v19 COURT NAMED: `unheard`, the sentence saying why no court can hear it, written only then. v17 CRT-1: the `offences.yaml` row the charge's deed is (`queries/person_q.py::charge_offence`), `None` for a charge that names none; `open_case` always writes it
       petition:     [cause, asks, said]     # v19 PLEA: why a town is hungry and what the paper asks (`asks.yaml` ids); `said`, the wrong the asker holds against a man complained of, as something told
@@ -5431,10 +5431,13 @@ rosters:
     values: [tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
              duel.yielded, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
              raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, men.levied, siege.pressed, person.captured,
-             army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called, matter.determined, arrest.made, date.scheduled]
+             confer.declined, approach.refused, army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called, matter.determined, arrest.made, date.scheduled]
     rows:
       # ED-IN-0606: these say whom they touched so that an ambition can be seen served or hurt (`goal_deeds`); what was no wrong before is none by it
       army.arrived:        {doer: actor, touched: subject, weigh: none, patient: false}
+      # ED-FA-0141: who said no to a post, so that somebody else is asked the next time (`person_q.declined_post`): said on the claim about the POST, or two refusals of one day could not be told apart
+      confer.declined:     {by: confer, doer: subject, touched: to, weigh: none, patient: false, wrong: false}
+      approach.refused:    {by: confer, doer: subject, touched: to, weigh: none, patient: false, wrong: false}
       transfer.made:       {by: transfer, doer: actor, touched: to, weigh: none, patient: false, wrong: false}
       site.built:          {doer: actor, touched: subject, weigh: none, patient: false, wrong: false}
       site.restored:       {doer: actor, touched: subject, weigh: none, patient: false, wrong: false}
@@ -6038,6 +6041,10 @@ rosters:
     muster:      {answered_by: [recruit], steps: 6}
     # `ED-IN-0627`: an army he commands with a unit not yet trained beside him, and an unfriendly power near, or an order to drill it (`world_q.armies_to_drill`); `order_unit` answers it, at `muster`'s worth. [ASSUMPTION; Jordan to correct]
     drill:       {answered_by: [order_unit], steps: 6}
+    # ORDERS, GO AND SEE: whom he was sent to ask after, in whatever town they meet (`world_q.sent_to_see`). At `drill`'s worth. [ASSUMPTION; Jordan to correct]
+    sent:        {answered_by: [interview], steps: 6}
+    # And the word he owes whoever sent him, said to them and nobody else (`world_q.sent_to_see`, `Question.words`).
+    report:      {answered_by: [tell, lie], steps: 6, to_named: [tell, lie]}
     # v19 PRIVATE CARDS (workplan v19 part 13): each a moment only the person can see is theirs (`world_q.private_card`, which gives a person one at a time). `tie` names what the card may rest on
     # (`card_ties`, nearest first): a card whose moment rests on none of its own is not told. At the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     two_oaths:       {answered_by: [release, tell, speak], tie: [sworn]}

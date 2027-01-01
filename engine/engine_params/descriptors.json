@@ -133,7 +133,7 @@
     }
   },
   "heritage_roster": {
-    "source": "ED-IN-0301 (the five members and their `engages:` cells, confirmed as written); v10 CR-30",
+    "source": "ED-IN-0301 (the five members, confirmed as written); v10 CR-30; ED-FA-0156, the coordinator, 2027-01-01 (`held_low`, `people_of`: birth is not faith, and a person is not their government)",
     "count": 5,
     "names": [
       "northern_einhir",
@@ -142,10 +142,12 @@
       "altonian",
       "schoenlander"
     ],
-    "engages": {
-      "southern_einhir": "einhir",
-      "altonian": "altonia",
-      "schoenlander": "altonia"
+    "held_low": [
+      "southern_einhir"
+    ],
+    "people_of": {
+      "altonian": "Altonia",
+      "schoenlander": "Schoenland"
     }
   },
   "capabilities": {

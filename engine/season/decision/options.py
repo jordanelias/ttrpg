@@ -25,7 +25,7 @@ from ..data.content import asks, order_kinds
 from ..data.verbs import DOCKET_PETITION, NO_DEFIANCE, NOTHING_TO_GIVE, PLEADER_KEY
 from ..data.rosters import AMOUNT_SHARE_KEY, BESIEGE, MARCH_POSTURE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
-from ..data.rosters import ADMIT_ACT, HEAD_SEATS, faction_prop_id
+from ..data.rosters import PLOT_PREDICATE, ADMIT_ACT, HEAD_SEATS, faction_prop_id
 from ..data.rosters import PARISH, TITHE_PROP              # v19 PARISH: the tithe's question and whose head may ask it
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
 from ..data.rosters import NAMES_VOTE_KEY
@@ -42,7 +42,7 @@ from ..data.requires import (
     NEED_PREDICATE, SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
-    STAND_IN_MOVES, is_stand_in, COHORT_PREFIX, AUTHORITY_BY_FACTION, CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT, NEWCOMER_PREFIX, PERSON_DEMANDED, FACTION_BY_PROP, require_member, CUSTODY_VERBS,
+    STAND_IN_MOVES, is_stand_in, COHORT_PREFIX, AUTHORITY_BY_FACTION, CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, WORD_KEY, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT, NEWCOMER_PREFIX, PERSON_DEMANDED, FACTION_BY_PROP, require_member, CUSTODY_VERBS,
 )
 from ..data.verbs import (
     PARTY_CLASS, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, PAPER_SOURCED, PAPER_KINDS, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, OFFER_NEEDS_BY_VERB, LIE_VERBS, MATTER_CLASS,
@@ -66,6 +66,7 @@ from ..queries.person_q import (
     _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, forgery_spent, SeatHolders, believed_gone, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lies_worth_telling, LIE_AGAINST_KEY, LIE_GAIN_KEY, listed_wrong, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
+    APPOINTMENT_LOST, declined_post,
     teller_weight, petition_addressee, vacant_named, charge_offence, _filed, _Filed, once_as_they_stand, believed_holder, peace_answered, present_persons, thought_to_hold, HELD_BY_PREDICATE,
     _judgement_factor, _judgement_rows, listed_wrong,
     BUILD_TIME_GRIEVANCE, grievance_against, serious_wrong, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
@@ -86,15 +87,18 @@ _HELD_WRIT_CLASS = Record.__name__
 _DISPOSAL_KINDS = frozenset(DISPOSAL_EVENTS.values())
 
 CITABLE_OCCASION = "citable"     # `world_q.OCCASION_TERMS`: the claims and papers a speech on the matter could file
+_ASKED_FOR = frozenset(OCCASION_ANSWERS.get("sent", {}).get("answered_by", ()))      # ORDERS: what one sent to see does there
+_REPORTS = frozenset(OCCASION_ANSWERS.get("report", {}).get("answered_by", ()))      # and how he sends word of it
 _ERRAND_VERBS = frozenset(OCCASION_ANSWERS.get("errand", {}).get("answered_by", ()))      # the verbs an errand is answered by (`rosters.yaml: occasion_answers`)
 _MUSTER_ORDER = "muster"            # ORDERS: a commander told to call men together (`muster_at` stamps); no place, no march
 _ATTEND_ORDER = "attend"            # ORDERS: a man called to a sitting (`duty_at` stamps)
 _HOLD_ORDER = "hold"               # ORDERS: a man in a besieged town told to stay there (`hold_at` stamps)
 _DRILL_ORDER = "drill"             # `ED-IN-0627`: a commander told to drill his men, where they are (`drill_at` stamps)
+_SEE_ORDER = "see"                 # ORDERS: one sent to another town to ask after somebody complained of (`see_at` stamps)
 _MEND_ORDER = "mend"               # v19 FIELDS: and for a place whose harbour he knows was damaged
-if not {_MEND_ORDER, _MUSTER_ORDER, _HOLD_ORDER, _ATTEND_ORDER, _DRILL_ORDER} <= {o.id for o in order_kinds()}:
-    raise Unspecified(f"`order_kinds.yaml` lacks one of {(_MEND_ORDER, _MUSTER_ORDER, _HOLD_ORDER, _ATTEND_ORDER, _DRILL_ORDER)}", "order_kinds.yaml", needs="the row, or the errand's order named for another", law="v17 OFFER/4 -- no second list of order kinds (F11)")
-_ORDER_STAMPS = frozenset({"errand_at", "muster_at", "hold_at", "drill_at"})      # each `(man, ..., seat)`
+if not {_MEND_ORDER, _MUSTER_ORDER, _HOLD_ORDER, _ATTEND_ORDER, _DRILL_ORDER, _SEE_ORDER} <= {o.id for o in order_kinds()}:
+    raise Unspecified(f"`order_kinds.yaml` lacks one of {(_MEND_ORDER, _MUSTER_ORDER, _HOLD_ORDER, _ATTEND_ORDER, _DRILL_ORDER, _SEE_ORDER)}", "order_kinds.yaml", needs="the row, or the errand's order named for another", law="v17 OFFER/4 -- no second list of order kinds (F11)")
+_ORDER_STAMPS = frozenset({"errand_at", "muster_at", "hold_at", "drill_at", "see_at"})      # each `(man, ..., seat)`
 CHARGE_CONJUNCT = "charge"       # the `requires_typed` conjunct name (`verb_table.yaml`) whose `said` is the wrong he holds, not the newest thing about the man
 
 
@@ -201,8 +205,8 @@ def _asked_again(p: Person, records: list) -> frozenset:
     return frozenset(out)
 
 
-def _errand_order(ops: dict, seat: "str | None", errand_at: Mapping, duties: set, worn: set, musters: set, holds: Mapping, drills: Mapping) -> dict:
-    """A `dispatch` bag with its order through `seat`: to hold, else to muster (no place), else to drill, else to attend at the errand's place, else to mend there; a bag none of these names keeps what it carried."""
+def _errand_order(ops: dict, seat: "str | None", errand_at: Mapping, duties: set, worn: set, musters: set, holds: Mapping, drills: Mapping, sees: Mapping) -> dict:
+    """A `dispatch` bag with its order through `seat`: to hold, else to muster (no place), else to drill, else to go and see, else to attend at the errand's place, else to mend there; a bag none of these names keeps what it carried."""
     man = ops.get("subject")
     place = errand_at.get((man, seat))
     if place is not None:
@@ -215,6 +219,8 @@ def _errand_order(ops: dict, seat: "str | None", errand_at: Mapping, duties: set
         return {**{k: v for k, v in ops.items() if k != "dest"}, "deed": _MUSTER_ORDER}
     if (man, seat) in drills:
         return {**ops, "deed": _DRILL_ORDER, "dest": drills[man, seat]}
+    if (man, seat) in sees:
+        return {**ops, "deed": _SEE_ORDER, "dest": sees[man, seat][0], "about": sees[man, seat][1]}
     return ops
 
 
@@ -374,6 +380,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     musters = {tuple(stamp.split(ERRAND_SEP)) for stamp, name in q.occasions if name == "muster_at"}      # ORDERS: (commander, seat)
     holds = {(man, seat): town for man, town, seat in (stamp.split(ERRAND_SEP) for stamp, name in q.occasions if name == "hold_at")}
     drills = {(man, seat): town for man, town, seat in (stamp.split(ERRAND_SEP) for stamp, name in q.occasions if name == "drill_at")}
+    sees = {(man, seat): (town, about) for man, town, about, seat in (stamp.split(ERRAND_SEP) for stamp, name in q.occasions if name == "see_at")}
+    words = {(x, giver): found for x, giver, found, _order in q.words}      # GO AND SEE: whom he owes word of whom, and what he has found
     stand_in = is_stand_in(p.id)      # ED-FA-0126: the post's ordinary work and nothing else
     for verb, row in sorted(VERB_TABLE.items()):
         if verb in withheld or (cohort_only and verb not in COHORT_MOVES) or (stand_in and verb not in STAND_IN_MOVES):
@@ -753,7 +761,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     hearers = present_persons(p.ledger, p.id)
                 if people is None:
                     people = known_persons(p.ledger, p.id)
-                if subject in people and subject not in hearers and not (q is not None and any(spoken and subject in whom for _q, whom, spoken in q.flock)):
+                if subject in people and subject not in hearers and not (verb in _ASKED_FOR and (subject, "sent") in q.occasions) and not (q is not None and any(spoken and subject in whom for _q, whom, spoken in q.flock)):
                     # OFFER/1: SAVE ONE HE LOOKED FOR BEFORE HE TRAVELLED AND HAS NEVER SEEN. The refusal taught him that they exist, so they would count as known and unseen and never be sought
                     # again; he may try once where he now is (a finding still fresh is `gone`, above).
                     if sought is None:
@@ -798,7 +806,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 bar = band
                 if binds and (head := fx.get("betrayal_band_head")) is not None and any(subject in holders_named(p.ledger, HEAD_SEAT[f]) for f in binds if f in HEAD_SEAT):
                     bar = max(band, head)
-                if binds and not (verb in FILING_VERBS and subject in brought) and not _betrays(p, subject, fx, bar, lifted):      # ED-SC-0105: whoever brought the case may speak for it, at that sitting
+                if binds and not (verb in FILING_VERBS and subject in brought) and not (verb in _ASKED_FOR and (subject, "sent") in q.occasions) and not _betrays(p, subject, fx, bar, lifted):      # ED-SC-0105: whoever brought the case may speak for it, at that sitting; GO AND SEE: and whoever was sent to ask an officer may ask them
                     if row.referent_class == PARTY_CLASS and subject in tried:      # ED-SC-0105: judging a case brought before them is the office's own duty, through a seat that may hear it
                         duty_seats, relied = tuple(st for st in seats if (subject, st) in hearings), True
                     else:
@@ -882,6 +890,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     continue
                 fanned = tuple(dict.fromkeys(tuple(fanned or ()) + to_of)) if subject in plain else to_of
             if fanned is not None:      # v19 HOLY PLACES, PARISH: at his pulpit the crowds, and for a tithe the lords, are whom he may address
+                if verb in _REPORTS:      # GO AND SEE: whoever sent him, by letter where they are not here (`world_q.word_for`)
+                    fanned = tuple(dict.fromkeys((*fanned, *(giver for x, giver, *_ in q.words if x == subject))))
                 for asked, whom, spoken in q.flock:
                     if subject == asked and spoken == _hears_by_presence(row):
                         fanned = tuple(dict.fromkeys((*fanned, *whom))) if spoken else whom      # a tithe is asked of who holds land and nobody else
@@ -891,19 +901,21 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             if subject in delivered and subject not in plain:
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") in to_of]
             if gone and _hears_by_presence(row):     # OFFER/1: nor an act asking its `to` to be with him, on a man he has found absent, whoever put him there (the question, a paper, the fan)
-                bagged = [(st, ops) for st, ops in bagged if ops.get("to") not in gone]
+                bagged = [(st, ops) for st, ops in bagged if ops.get("to") not in gone or (subject, ops.get("to")) in words]
             if q.backers and row.referent_class == TARGET_CLASS:     # v19 MOTION: a plot's invitation does not ask a man already in
                 bagged = [(st, ops) for st, ops in bagged if ops.get(row.counterparty) not in q.backers]
             if verb in _ERRAND_VERBS:       # v17 OFFER/4: an errand's order names the place it is for (the first by stamp order where the man has several)
                 # ORDERS: a duty before an errand -- the man told to muster is not also offered an errand's journey, which shares his one opportunity (`opportunity_key`) and would always be taken
                 # first. An order says what it orders; one with no deed is not drawn.
-                bagged = [(st, order) for st, ops in bagged if (order := _errand_order(ops, st, errand_at, duties, worn, musters, holds, drills)).get("deed")]
+                bagged = [(st, order) for st, ops in bagged if (order := _errand_order(ops, st, errand_at, duties, worn, musters, holds, drills, sees)).get("deed")]
             if hearings and row.referent_class == PARTY_CLASS:      # HEAR/2: only through a seat that may hear him, and on the paper before it (`world_q.hearings_before`)
                 bagged = [(st, {**ops, HEARING_KEY: hearings[(subject, st)], **({BROUGHT_KEY: True} if relied else {})}) for st, ops in bagged if (subject, st) in hearings]
             if verb == _WARRANT_ROW:        # ARREST: a warrant goes to someone who can arrest -- never the person wanted, the sovereign or the issuer (who is no `to` of his own bag)
                 if arresters is None:
                     arresters = _named_on(p, _ARREST_SEATS) - _named_on(p, HEAD_SEATS[:1]) - {p.id}
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") in arresters and ops.get("to") != subject]
+            if words and verb in _REPORTS:      # GO AND SEE: the telling says which order it answers, and no other telling is word of it
+                bagged = [(st, {**ops, WORD_KEY: order} if (order := next((o for x, g, _f, o in q.words if (x, g) == (subject, ops.get("to"))), None)) else ops) for st, ops in bagged]
             if vocations:                   # IN-12 step 9: one bag per vocation carried (above)
                 bagged = [(st, {**ops, voc_operand: k}) for st, ops in bagged for k in vocations]
             tested = None                   # the binding his own state and his ledger were last asked of: the forms and choices a bag fans into bind the same operands, and the answer is one
@@ -1034,7 +1046,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         # CR-27: every other row says the claim as held (`said_of`), of the actor's own ledger and nothing else.
                         # v12 B11.10 (`08_FI_02` edit 7): AND ONE CANDIDATE PER CLAIM -- the top `said_choices` the slant ranks (`said_set`).
                         # Only a row whose `choice_sourced` line names `said` ranges over several (`issue` shares the form and takes the one pick).
-                        heard = p.ledger
+                        heard = [c for c in p.ledger if c.id in words[entity, hearer]] if (entity, hearer) in words else p.ledger
                         if charges:      # the deeds `holds_dispute` counts as wrongs (`dispute_grounds`, at the decline's own fixtures), the newest of them; the `seen` claims stay, to pair a hand with a deed
                             grounds = dispute_grounds(p, entity, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"),
                                                       fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, fade_of(p)[0]))
@@ -2443,9 +2455,10 @@ def _to_lower_unsworn(o: "_Offer", subject, to) -> bool:
 FORM_REASONS = {
     "war_other_side": _war_other_side,
     "war_other_side_here": lambda o, s, to: _war_other_side(o, s, to) and to in present_persons(o.p.ledger, o.p.id),      # handed over at a meeting, or it stays with its maker
-    "head_accepting": lambda o, s, to: to in o.heads and s not in o.wars and s not in FACTION_BY_PROP,       # on no war and no creed (`_eff_covenant`)
+    "head_accepting": lambda o, s, to: to in o.heads and s not in o.wars and s not in FACTION_BY_PROP and not s.startswith(f"{PLOT_PREDICATE}:"),       # on no war, no creed and no plot (`_eff_covenant`)
     "to_lower_unsworn": _to_lower_unsworn,
     "holds_land": lambda o, s, to: any(x.startswith(territory_rung_id("")) for x in o.seats),
+    "leases": lambda o, s, to: FORM_REASONS["holds_land"](o, s, to) and s not in FACTION_BY_PROP and not str(s).startswith(f"{PLOT_PREDICATE}:"),      # ED-FA-0144: a yes to a lease on a house would join them to it
     "rules_a_place": lambda o, s, to: bool(o.seats),
     "commands_men": lambda o, s, to: "dispatch" in o.granted,
     "church_on_land": lambda o, s, to: s == TITHE_PROP and HEAD_SEAT.get(PARISH["faction"]) in o.seats and to not in o.ours,      # v19 PARISH: who holds land is the fan's (`q.flock`)
@@ -2667,12 +2680,15 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
         # nobody is raised to a seat whose holder is nominated first (`state/gate.py::CONFIRMED_BASES`): the resolution names somebody there already
         if subject is not None and (SEAT_ROW_BY_ID.get(subject) or {}).get("conferral") != "nominated":
             newcomer, n = f"{NEWCOMER_PREFIX}{subject}", 1
-            while heard_dead(p, newcomer, (0, 0), fx) or any(c.predicate == HELD_BY_PREDICATE and c.value == newcomer and c.subject != subject for c in p.ledger):   # one raised there and since dead, or moved on, makes way
+            noes = declined_post(p, subject)
+            while newcomer in noes or heard_dead(p, newcomer, (0, 0), fx) or any(c.predicate == HELD_BY_PREDICATE and c.value == newcomer and c.subject != subject for c in p.ledger):   # one raised there and since dead, or moved on, makes way
                 n += 1
                 newcomer = f"{NEWCOMER_PREFIX}{subject}#{n}"
             people, sitters = tuple(dict.fromkeys((*people, newcomer))), sitters | {newcomer}
             # THE APPOINTMENT FOLLOWS THE RAISING: their own ledger holds the asking that called somebody into being for this seat (a refusal deposits its claim about the seat).
-            if any(c.predicate == PERSON_DEMANDED and c.subject == subject and c.doer == p.id and c.when >= tick - 1 for c in p.ledger):
+            # ED-FA-0141: until it has been tried and come to nothing; then whoever else they know is thought of too.
+            sent = max(((c.when, c.lap) for c in p.ledger if c.predicate == PERSON_DEMANDED and c.subject == subject and c.doer == p.id and c.when >= tick - 1), default=None)
+            if sent is not None and not any(c.predicate in APPOINTMENT_LOST and c.subject == subject and c.doer == p.id and (c.when, c.lap) > sent for c in p.ledger):
                 people = (newcomer,)
     out = []
     for who in people:

@@ -23,7 +23,7 @@ from engine.substrate import composition
 from ..data.arrangements import ARRANGEMENTS, RITES, adjourns, kind_at, kinds_of
 from ..data.content import untried         # v19 SENTENCE: what the offence list gives a court
 from ..data.days import FIRST_DAY
-from ..data.instruments import ACCORD_FORM, ALSO_KEY, INSTRUMENTS, PEACE_FORMS, PROMISES     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
+from ..data.instruments import ACCORD_FORM, LEASE_FORM, ALSO_KEY, INSTRUMENTS, PEACE_FORMS, PROMISES     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
 from ..data.rosters import is_stand_in
@@ -71,7 +71,7 @@ from ..queries.world_q import (asker_of, works_under_way,
     charged_offence, excused_harms, sentenced_row,         # v19 SENTENCE
     HELD_OVER_KIND, earliest_sitting, first_court_day,      # v19 COURT: a matter held over, and the court's new day
     spoken_to,
-    commands, in_the_same_town, maker_of, residence_of, road_days, settlement_at,
+    commands, last_known, in_the_same_town, maker_of, residence_of, road_days, settlement_at,
     refused_this_season,
     petition_asks, pleads_for,                                          # v19 PLEA
     AT_STEM, held_in_place, realm_head_seat,               # v19 ARREST: the claim saying where a person is; who can go; who is sovereign
@@ -424,18 +424,6 @@ def _mint_dispensation(w: "World", a: "Act", force, marks: dict | None = None) -
     return _mint_document(w, a, "dispensation", content, _seat_rung(w, a))
 
 
-def last_known(w: "World", issuer: str, wanted: str) -> Optional[str]:
-    """WHERE `issuer` LAST KNEW `wanted` TO BE, never where they are: the town of the newest place their own ledger holds of them (an `at` claim, or `stands_at`, what a refusal for want of reach
-    leaves), else their home."""
-    p = w.persons.get(issuer)
-    held = [(c.when, c.lap, i, c.value) for i, c in enumerate(p.ledger if p is not None else ()) if c.predicate in (AT_STEM, WHERE_REFUSED) and c.subject == wanted and w.class_of(c.value) == "Rung"]
-    at = max(held, key=lambda h: h[:3])[3] if held else residence_of(w).get(wanted)
-    town = settlement_at(w, at) if at is not None else None
-    if town is None and (home := residence_of(w).get(wanted)) is not None:      # last heard of in no town (on a march, say): their home
-        town = settlement_at(w, home)
-    return town
-
-
 def _officer_for(w: "World", judge: str, seat: str, wanted: str, town: Optional[str]) -> Optional[str]:
     """WHO A BENCH'S OWN WARRANT IS ADDRESSED TO: one the judge's seat commands who can make the arrest there, at liberty and holding a seat that may arrest and whose purview reaches that town; never
     the judge, the wanted person or the sovereign. One already in the town is preferred, then the nearest by road. `None`: nobody, and the warrant names nobody."""
@@ -488,7 +476,7 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
         war, to = w.propositions[terms], next(iter(addressees_of(_addressed(_content_of(a, "dispensation")))), None)
         if not any(world_q.speaks_for(w, a.actor, x) and world_q.speaks_for(w, to, y) for x, y in ((war.subject, war.value), (war.value, war.subject))):
             return NO_CHANGE
-    if (form in PEACE_FORMS and not on_a_war) or (form == ACCORD_FORM and (on_a_war or creed)):
+    if (form in PEACE_FORMS and not on_a_war) or (form in (ACCORD_FORM, LEASE_FORM) and (on_a_war or creed or terms.startswith(f"{PLOT_PREDICATE}:"))):      # ED-FA-0144: nor is a lease: to take one would be to join that house, or that plot
         return NO_CHANGE
     made = _mint_dispensation(w, a, None)
     # His word opens only where it is a word of his own to give: not a war (`at_war` reads a live commit as waging it, so offering terms on a war would join him to it), and not a

@@ -27,6 +27,7 @@ from ..harness import probes as P
 from ..loop.driver import resolvable_verbs
 from ..queries import world_q
 from ..state.gate import held_by_name
+from ._gov_fixtures import see
 from ._seat_at_success import seat_at_success, writ_at_success  # noqa: F401  (the fixtures; their reason is in their module)
 from .test_fa_decree_binds import _issue_scene
 from .test_g3_not_yours import _gov_world
@@ -93,7 +94,7 @@ def test_wt1_control_at_zero_steps_the_vacancy_does_not_lift_confer():
     ranks = {}
     for steps in (0.0, STEPS):
         w, _ = _heard_world()
-        w.fixtures = w.fixtures.sweep("occasion_steps", steps)
+        w.fixtures = w.fixtures.sweep("occasion_steps", steps).sweep("gap_cost_steps", 0.0)      # a dismissal at its old price stands above it at 0.0
         ranks[steps] = _confer_rank(w, KING, SEAT)
     assert ranks[STEPS] == 0, ranks
     assert ranks[0.0] is not None and ranks[0.0] > ranks[STEPS], ranks
@@ -268,6 +269,7 @@ def test_a_warrant_addressed_to_an_officer_lifts_arrest_on_its_man_to_the_top_of
     ranks, sizes = {}, []
     for steps in (0.0, STEPS):
         w, _ = _warrant_world(OFFICER, monkeypatch)
+        see(w, OFFICER, PRISONER)           # he knows him as a neighbour (FIELDWORK), so he has to have seen him about
         w.fixtures = w.fixtures.sweep("occasion_steps", steps)
         assert "warrant" in {name for q in world_q.questions_for(w, w.persons[OFFICER]) for _, name in q.occasions}, "fixture: the heard warrant stamps its occasion"
         ranks[steps] = _arrest_rank(w, OFFICER, PRISONER, sizes)

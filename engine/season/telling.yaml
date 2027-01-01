@@ -145,6 +145,8 @@ sentences:
   confer.bad_conferee: "{who} chose someone who could not hold {whom}"
   confer.bad_term: "{who} set a term {whom} does not allow"
   confer.banned: "{who} tried to appoint a banned person to {whom}"
+  confer.put_off: "{who} offered {whom} to someone who has yet to answer"
+  confer.declined: "{who} offered {whom} to someone who would not have it"
   confer.displacement_unauthorized: "{who} had no right to unseat the holder of {whom}"
   confer.held: "{who} found {whom} already held"
   confer.no_basis: "{who} had no grounds to appoint to {whom}"
@@ -570,6 +572,8 @@ occasions:
   fallen: "a town of theirs had been taken"
   taker: "that one had wronged them by it"
   muster: "there were men still to raise for a war"
+  sent: "they had been sent to find out"
+  report: "someone was waiting for word of it"
   drill: "their men were not yet trained, and a power they feared was near"
   siege: "a town of theirs was shut in and hungry"
   two_oaths: "two they were sworn to had become enemies"
@@ -975,6 +979,9 @@ page:
   line: "it crosses a line of theirs"
   shut: "not now"
   court: "only at its court, on its day"
+  caller: "{who} has come to see them, wishing to {what}"       # asked of whoever is played, who may see them or not
+  caller@conspire: "{who} has come to see them on a private matter"
+  caller_word: "{who} has come to see them with something to say about {what}"       # what it is, they hear if they see them
   refused: "They were turned away when they went to {what}"
   gone: "They can no longer {what}"
   left: "They have {met}, {talk} and {wrote} left to begin this season"

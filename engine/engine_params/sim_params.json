@@ -16,8 +16,8 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 339,
-    "engine.season.realm": 11
+    "engine.season.settings": 340,
+    "engine.season.realm": 10
   },
   "params": [
     {
@@ -5210,11 +5210,11 @@
     {
       "key": "engine.season.settings.heritage_gain",
       "name": "heritage_gain",
-      "value": 0.5,
+      "value": 3.0,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-358`, swept 0 (control) / 0.5 (SHIPPED) / 1.0",
+      "note": "`H-358`, swept 0 (control) / 1.5 / 3.0 (SHIPPED)",
       "citation": null,
       "citation_grade": null
     },
@@ -6908,6 +6908,17 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.gap_cost_steps",
+      "name": "gap_cost_steps",
+      "value": 1.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2440`, swept 0 (control) / 0.5 / 1 (SHIPPED)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.backlog_step",
       "name": "backlog_step",
       "value": 0.5,
@@ -7296,17 +7307,6 @@
       "key": "engine.season.realm.seed",
       "name": "seed",
       "value": 0,
-      "kind": "scalar",
-      "module": "engine.season.realm",
-      "file": "engine/season/boot/realm.py",
-      "note": "",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.realm.from_roster",
-      "name": "from_roster",
-      "value": true,
       "kind": "scalar",
       "module": "engine.season.realm",
       "file": "engine/season/boot/realm.py",
