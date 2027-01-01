@@ -300,6 +300,8 @@ In /tmp/claude-0/s/128510413753/scratchpad: `ask_game.py` (the gate's answers), 
 
 ## 9. Not verified
 
+- **A fault in liking, found 1 January 2027:** whoever hears of a judgment from afar holds the judge to be sentenced too (`sentenced_deeds`, pq). The Chronicle session mends it. It touches 31 to 89 of 2,070 pairs in seasons 3 and 4, so the pair counts of section 8 and the tried sizes of 3.3 must be taken again. None of the worked choices has a sentence in it, and neither fear nor respect reads one.
+
 - **The price of a town went from 4 to 7 after the other tables were made.** Redone by it: the first day, 3.4, and `play/`. It moves only what rulers fear of one another; over the years the count of pairs in fear, the median and who is most feared stay as they were. Case 3's small fear (0.8) would be a little larger.
 
 - The worked choices and the tables are from worlds played before main's mend of the change of faith. `play/` holds the probes, what to run before landing 1, and the same readings on main at e620d18c5: the yearly shape holds, but of 18 real orders fear and respect change 1 as it stands, and case 1 (Stenskald) no longer occurs.
