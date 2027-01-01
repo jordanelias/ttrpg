@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: FIELDWORK, who is to be met in a town (2027-01-01)
+        added: 9
+        behaviour: >-
+          people of name who live in one town know one another, and whoever comes to live there later knows them and is known, at once with a post there; somebody above whoever goes round a town may be asked for, and sees them, or one of theirs hears the question, or nobody does, guards notwithstanding, and nobody who has been asked enough; whoever is played in the typed game says whether a caller is seen
       - batch: a lease joins nobody (ED-FA-0144)
         added: 1
         behaviour: >-
