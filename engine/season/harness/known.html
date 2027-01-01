@@ -23,7 +23,8 @@ const how = c => ({saw: c.by ? `from ${c.by}` : 'at first hand', inferred: 'work
 const last = e => e.came.at(-1), newest = (a, b) => last(b).season - last(a).season || (last(a).day < 0) - (last(b).day < 0) || b.size - a.size || last(b).day - last(a).day;
 const said = e => last(e).by ? `${cap(how(last(e)))}: ${e.text}` : e.text;
 const link = (part, id, text) => `<a href="#${part}/${encodeURIComponent(id)}">${esc(text)}</a>`;
-const entry = e => `<div class="entry">${esc(e.text)}${e.but ? `<small class="but">And yet: ${esc(e.but)}</small>` : ''}<small>${[...new Set(e.came.map(c => e.own && !c.by ? cap(when(c)) : `${cap(how(c))}, ${when(c)}`))].slice(0, 4).map(esc).join('; ')}</small></div>`;
+const other = o => o.by ? `${o.by} says: ${o.text}` : o.text;
+const entry = e => `<div class="entry">${esc(e.text)}${e.but ? `<small class="but">And yet: ${esc(other(e.but))}</small>` : ''}${e.since ? `<small>Since then: ${esc(other(e.since))}</small>` : ''}<small>${[...new Set(e.came.map(c => e.own && !c.by ? cap(when(c)) : `${cap(how(c))}, ${when(c)}`))].slice(0, 4).map(esc).join('; ')}</small></div>`;
 const bySeason = list => {
   const out = {};
   for (const e of [...list].sort(newest)) (out[cap(when(last(e)))] ??= []).push(e);
@@ -35,7 +36,6 @@ const index = (title, kind) => `<h2>${title}</h2>${topics(kind).map(([id, t]) =>
 const PARTS = {
   lately: ['Lately', () => `<h2>What they have heard and done</h2><input id="find" aria-label="Search what they know" placeholder="Search by person, place or deed"><div id="found"></div>`],
   doubts: ['Two accounts', () => `<h2>Where what they hold does not agree</h2>${bySeason(E.filter(e => e.but))}`, E.some(e => e.but)],
-  quarrels: ['Quarrels', () => `<h2>Quarrels they know of</h2>${D.quarrels.map(q => `<h3>${esc(E[q.moves[0]].text)}</h3>${q.moves.slice(1).map(i => entry(E[i])).join('') || entry(E[q.moves[0]])}${q.over ? '<p>As far as they know, it is over.</p>' : ''}`).join('')}`, D.quarrels.length],
   people: ['People', () => index('People they know something of', 'person'), topics('person').length],
   places: ['Places', () => index('Places they know something of', 'place'), topics('place').length],
   posts: ['Posts', () => index('Posts they know something of', 'post'), topics('post').length],

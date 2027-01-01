@@ -11,8 +11,8 @@ from ..harness.act_render import Words
 from ..state.carriers import Claim
 
 
-def _known(w, pid):
-    return K.known(w, pid, Words(w, K.CH.telling(), {}, w.persons[pid]))
+def _known(w, pid, names=None):
+    return K.known(w, pid, Words(w, K.CH.telling(), names or {}, w.persons[pid]))
 
 
 def test_a_person_knows_what_their_own_ledger_holds_and_nothing_else_moves_it():
@@ -29,6 +29,15 @@ def test_a_person_knows_what_their_own_ledger_holds_and_nothing_else_moves_it():
     other.discard_caches()
     assert _known(other, pid) == d
 
+    names = {p.id: p.name for p in w.persons.values() if p.name}
+    gone = next(x for x, t in d["topics"].items() if t["kind"] == "person" and not w.persons[x].is_cohort)
+    town = next(x for x, t in d["topics"].items() if t["kind"] == "place" and x in w.rungs)
+    del other.persons[gone], other.rungs[town]      # somebody they know of dies, and a town is razed, and no word of it comes
+    for p in other.persons.values():
+        p.tenures = [t for t in p.tenures if gone not in (t.subject, t.object)]
+    other.discard_caches()
+    assert _known(other, pid, names) == _known(w, pid, names), "what they have not heard shows"
+
 
 def test_what_they_were_told_stands_beside_what_they_have_seen_since():
     w = build_realm(0, 15)
@@ -42,5 +51,5 @@ def test_what_they_were_told_stands_beside_what_they_have_seen_since():
     assert told() == [[f"{name} is dead.", f"{name} lives.", False]], "once the world is given up, what was so stands beside it"
     w.persons[me].ledger.append(Claim("c_seen", me, dead, K.SEEN_PREDICATE, Seen(who=dead), 0, "firsthand", 100, "own", 9))
     w.discard_caches()
-    assert held()["but"] == f"They have seen {name} since."
+    assert held()["but"] == {"text": f"They have seen {name} since.", "by": None}
     assert told() == [], "they no longer hold it"
