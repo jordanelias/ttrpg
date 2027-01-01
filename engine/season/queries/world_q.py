@@ -7624,8 +7624,9 @@ def _quarrel_since(w: World, own: str, target: str) -> int:
 def settlement_answered(w: World, pid: str, demand: str) -> Optional[str]:
     """THE SETTLEMENT OF `demand` THAT A YES OF `pid`'S NOW ACCEPTS, or `None`: the newest drawn up by the head of one of its two powers for the head of the other, which has reached them, whose maker still keeps their word on it."""
     d = w.propositions[demand]
-    if d.mood != DEMAND_MOOD or pid not in (heads := {head(w, f) for f in _sides_of(d)}) or at_war(w, d.subject, d.scope):
+    if d.mood != DEMAND_MOOD or demand not in {u[0] for u in unsettled(w, w.persons[pid])}:   # settled, dropped or at war: a second yes settles nothing
         return None
+    heads = {head(w, f) for f in _sides_of(d)}
     return next((rid for rid in reversed(_covenants_on(w, demand)) if w.records[rid].subject_matter.get(FORM_KEY) == SETTLEMENT_FORM and addressees_of(w.records[rid].subject_matter) == (pid,)
                  and (maker := issuer_of(w, rid)) in heads - {pid} and any(t.subject == maker and t.live for t in edges_to(w, "commit", demand)) and _reached_and_unrefused(w, rid, (pid,))), None)
 

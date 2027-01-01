@@ -298,6 +298,8 @@ def test_a_demand_is_settled_by_the_two_heads_or_let_drop():
     w.add_tenure(Tenure("t_paper", DUKE, paper, "hold", w.tick))
     assert "commitment.made" in [e.kind for e in _fold(w, SeasonDriver(w), Act("a_yes", DUKE, "commit", payload={"subject": demand, "to": demand}))]
     assert Q.demand_standing(w, VAR, HAF) is None and Q.war_stage(w, duke, VAR, HAF) is None and Q.harms_between(w, duke, VAR, HAF) == () and Q.unsettled(w, duke) == ()
+    _fold(w, SeasonDriver(w), Act("a_unsay", DUKE, "release", payload={"subject": demand}))
+    assert "peace.accepted" not in [e.kind for e in _fold(w, SeasonDriver(w), Act("a_again", DUKE, "commit", payload={"subject": demand, "to": demand}))], "settled twice"
     _fold(w, SeasonDriver(w), Act("a_back", DUCHESS, "release", payload={"subject": demand}))
     w.discard_caches()
     assert Q.demand_standing(w, VAR, HAF) is None and Q.harms_between(w, duke, VAR, HAF) == (), "her word broken is a wrong of its own, and no demand again"
