@@ -56,6 +56,7 @@ from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, SUCCESSIONS, FOREIGN_CAST, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
 from ..data.rosters import BESIEGED_KINDS, CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, HINTS, OWN_WORTH, PLOT_PREDICATE, TAKEN_KINDS, TOWN_TAKEN, crowd_of, ERRAND_SEP
+from ..data.rosters import FAULT_SCALE, WORD_FAULTS
 from ..data.rosters import NEVER_NEWS                        # v17 NEWS/2: what `said_of` never passes on
 from ..data.rosters import PROCLAIMED                       # the verbs that proclaim an order (`ORDER_GIVEN_KINDS`)
 from ..data.rosters import FORM_KEY                          # v12 B32.03: the content key naming an instrument's form (`kept`)
@@ -241,8 +242,11 @@ def held_longer(p: Person, cited, tick: int, over=frozenset(), house=frozenset()
     served |= {id(c) for c in given.values()} | {id(c) for c in p.ledger if c.subject in given and c.predicate in (COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD)
                                                  or c.chain and (c.subject, c.chain[-1]) in sent and c.when >= sent[c.subject, c.chain[-1]].when}
 
+    faulted = _filed(p.ledger).faults
+    dealt = {(c.teller, c.when): id(c) for c in p.ledger if c.chain and c.teller in faulted}      # and one thing a season from each whose fault they know: how they have dealt since (`relied_on`)
+
     def rank(c) -> int:
-        if id(c) in served:
+        if id(c) in served or c.predicate in WORD_FAULTS or c.chain and dealt.get((c.teller, c.when)) == id(c):
             return 2
         if c.predicate in POST_DECLINED_KINDS and c.doer == p.id and c.when >= tick - len(SEASONS_OF_YEAR):      # who turned a post down, for as long as they are not asked again (`declined_post`)
             return 2
@@ -602,12 +606,12 @@ def _harms(p: Person, referent: str) -> tuple:
                 fellows = officers_named(p, _houses(p)) if fellows is None else fellows
                 if referent in fellows:
                     continue
-        cost = HARM_GRADES[kind] * how_dear(p, x, worth) * factor
+        cost = HARM_GRADES[kind] * how_dear(p, x, worth) * factor * relied_on(p, c.teller)
         if cost > worst.get((kind, x), (0.0, True))[0]:
             worst[kind, x] = (cost, bool(c.firsthand))
     marks = forgiven_since(p, referent)
     for c, grade in oaths_broken(p, referent):
-        cost = grade * OWN_WORTH["self"] * _mark_factor(c, marks)
+        cost = grade * OWN_WORTH["self"] * _mark_factor(c, marks) * relied_on(p, c.teller)
         if cost > worst.get((c.predicate, _done_to(c)), (0.0, True))[0]:
             worst[c.predicate, _done_to(c)] = (cost, bool(c.firsthand))
     judged = [HARM_GRADES[kind] * OWN_WORTH["friend"] * factor for kind, _to, factor in judged_wrongs(p, referent)]          # ED-FA-0144: each deed their own house has judged and that still stands weighs as if done to a friend
@@ -848,6 +852,7 @@ def _cause(p: Person, referent: str, fx) -> float:
         return 0.0
     done: dict = {}
     for c, factor in attributed_deeds(p.ledger, referent, forgiven_since(p, referent)):
+        factor *= relied_on(p, c.teller) if c.predicate in AMBITION_KINDS else 1.0
         if c.predicate in AMBITION_KINDS and (x := _touched_by(p, c)) is not None and factor > done.get((c.predicate, x), (0.0, None))[0]:
             done[c.predicate, x] = factor, (c.when, c.lap)
     houses = _member_of(p) if done else ()
@@ -884,7 +889,7 @@ def deeds_judged_steps(p: Person, referent: str, scar_shift: float = 0.0, sworn_
         key = c.predicate, _done_to(c)
         if key[1] == p.id and c.predicate in HARM_GRADES:
             continue                # a harm to `p` themself is weighed as the harm it was (`_harms`), and not again as the kind of deed it is
-        v = deed_steps(p, axis_w, c, sworn_bond, kin_bond=kin_bond, impeach_gain=impeach_gain, cosines=cosines) * factor
+        v = deed_steps(p, axis_w, c, sworn_bond, kin_bond=kin_bond, impeach_gain=impeach_gain, cosines=cosines) * factor * relied_on(p, c.teller)
         if key not in best or abs(v) > abs(best[key][0]):
             best[key] = v, bool(c.firsthand)
     judged, told = (ltr_sum(v for v, seen in best.values() if seen is half) for half in (True, False))
@@ -1810,13 +1815,10 @@ class _Filed:
         _add_alive(claims, out)
         return out
 
-    @_part(lambda c: c.predicate == LIE_CALLED and c.touched not in (None, c.subject))
-    def accusers(self, claims) -> dict:
-        """`{person: who has called them a liar}` (`lie.called`, the accuser's deed)."""
-        out: dict = {}
-        for c in claims:
-            out.setdefault(c.touched, []).append(c.subject)
-        return out
+    @_part(lambda c: c.predicate in WORD_FAULTS)
+    def faults(self, claims) -> dict:
+        """`{person: the claims of each thing that makes their word worth less}` (`faults_known`)."""
+        return _by(operator.attrgetter("subject"), claims)
 
     @_part(lambda c: c.predicate in COUNTERPARTY_KINDS and is_deed(c))
     def sentences(self, claims) -> dict:
@@ -2734,7 +2736,7 @@ def offer_weighed(p: Person, who: str, terms: str, offer: tuple, fx) -> float:
     """THE ONE PLACE AN OFFER IS WEIGHED: what `p` thinks of `who` makes it, of the `terms` it rests on, and what it gives and asks (`terms_worth`), in steps of feeling. `offer` is the candidate's `ISSUER_SEAT_KEY`.
     Read for the yes and the no (`decision/choose.py::_toward_arm`) and for what would turn the one to the other (`asks_back`)."""
     said = next((content_said(x) for x in reversed(p.ledger) if x.subject == offer[1] and content_said(x) is not None), None)
-    return regard(p, who, fx) + regard(p, terms, fx) + terms_worth(p, said, offer[2], offer[0], fx)
+    return regard(p, who, fx) + regard(p, terms, fx) + terms_worth(p, said, offer[2], offer[0], fx) - doubt_steps(p, who)
 
 
 def reasons_to_ask(p: Person, maker: str, fx) -> dict:
@@ -4502,18 +4504,89 @@ def lie_said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: in
 LIE_CALLED = "lie.called"
 #: The kind of the forging of a paper.
 FORGED_KIND = "record.forged"
-#: And what the liar learns by it: who called it.
-LIE_CALLED_BY = "called_by"
+#: And what everybody there learns of the one called a liar: who called it, over what kind of thing, said of whom, to whom (`lied_of`, the four joined by `ERRAND_SEP`).
+LIED_OF = "lied_of"
 #: What a lie gains its teller, carried on the act (`LIE_GAIN_KEY`), with whom it is told against (`LIE_AGAINST_KEY`).
 LIE_GAIN_KEY, LIE_AGAINST_KEY = "gain", "against"
 HIDES, HARMS, DELAYS = "hides", "harms", "delays"
 
 
 def distrusts(p: Person, teller: Optional[str], fx) -> bool:
-    """WHETHER `p` GIVES `teller`'S WORD NO CREDIT (LIES): they think ill of them by a whole step of regard (`MEMBER_BAND`), or remember them called a liar by somebody they think no less of,
-    themselves among them. An accusation says what the accuser believes, so it weighs as the accuser does. [ASSUMPTION; Jordan to correct: one step.]"""
-    felt = regard(p, teller, fx)
-    return felt <= MEMBER_BAND or any(x == p.id or regard(p, x, fx) >= felt for x in _filed(p.ledger).accusers.get(teller, ()))
+    """WHETHER `p` GIVES `teller`'S WORD NO CREDIT (LIES), where it can only be taken or left: they think ill of them by a whole step of regard (`MEMBER_BAND`), or rely on them too little
+    (`relied_on`; `rosters.yaml: word_faults`, `no_credit`). [ASSUMPTION; Jordan to correct: one step.]"""
+    return relied_on(p, teller) < FAULT_SCALE["no_credit"] or regard(p, teller, fx) <= MEMBER_BAND
+
+
+def stands_above(p: Person, high: str, low: str) -> tuple:
+    """`(how many ranks `high` stands above `low`, whether `low` owes them faith)`, as `p` knows it: 0 ranks for an equal or anyone beneath. Faith is owed to the King by everybody, to the head of one's own house or
+    Church, and to whoever one has sworn an oath to. Their own ledger and ties (AX-2)."""
+    if high == low:
+        return 0, False
+    stations = [own_station(p) if x == p.id else named_station(p.ledger, x) for x in (high, low)]
+    mine = {t.object for t in p.tenures if t.kind == "hold" and t.live}
+    heads = {HEAD_SEAT.get(f) for f in (SOVEREIGN_FACTION, *_houses_of(p, low))} | ({t.object for t in p.tenures if t.live and t.sworn} if low == p.id else set())
+    heads |= {c.touched for kind in DUTY_OATHS for c in _filed(p.ledger).cell(low, kind)}
+    return max(0, stations[0] - stations[1]), high in heads or any(seat in mine if high == p.id else high in _sat(p, seat) for seat in heads if seat in SEAT_ROW_BY_ID)
+
+
+def fault_weight(p: Person, act: str, about: Optional[str], by: str, kind: Optional[str] = None) -> float:
+    """HOW GRAVE, AS `p` SEES IT, IT IS OF `by` TO DO `act` (`rosters.yaml: word_faults`: a lie, a forged paper, a secret watch, a plot) ABOUT OR AGAINST `about`, from 0 to `most`: little among equals, more for each rank
+    `about` stands above them, and more again against somebody they owe faith (`stands_above`), or where what was said, `kind`, is a thing that costs a life, a liberty or a post."""
+    ranks, faith = (0, False) if about is None else stands_above(p, about, by)
+    weight = WORD_FAULTS[act] * (1.0 + FAULT_SCALE["a_rank"] * ranks) * (FAULT_SCALE["faith"] if faith else 1.0) * (FAULT_SCALE["deadly"] if HARM_GRADES.get(kind, 0) >= FAULT_SCALE["deadly_from"] else 1.0)
+    return min(weight, FAULT_SCALE["most"])
+
+
+def faults_known(p: Person, x: str, heard: bool = True) -> dict:
+    """`{fault: (the claim `p` first knew it by, how much it weighs with them)}`: each thing `p` knows of `x` that makes their word worth less, once however often it is told, twice as grave where it was done to `p`.
+    Not one they had a part in. Where `x` was called a liar, `p` takes the side of whichever of the two is the dearer to them, and the accuser's where neither is. What they were only told (`heard`) counts unless they saw a
+    fault of its teller's for themself. Their own ledger and ties, and never `regard`, which reads this."""
+    out: dict = {}
+    filed = _filed(p.ledger)
+    for c in filed.faults.get(x, ()) if x != p.id else ():
+        if c.chain and (not heard or c.teller == x or faults_known(p, c.teller, False)):
+            continue
+        about, to, kind = c.touched, None, None
+        if c.predicate == LIED_OF:
+            accuser, kind, about, to = str(c.value).split(ERRAND_SEP)
+            if accuser != p.id and stance_toward(p, accuser) + own_worth(p, accuser) < stance_toward(p, x) + own_worth(p, x):
+                continue
+        elif any(d.predicate in WORD_FAULTS and d.touched == about for d in filed.deeds.get(p.id, ())):
+            continue
+        key = c.predicate, c.value, about, c.seen_at[0]
+        if key not in out:
+            out[key] = c, fault_weight(p, c.predicate, about, x, kind) * (FAULT_SCALE["to_oneself"] if p.id in (about, to) else 1.0)
+    return out
+
+
+def relied_on(p: Person, x: Optional[str]) -> float:
+    """HOW FAR `p` RELIES ON `x`, 1 for anybody they know no fault of, towards 0 (ED-IN-0640, ED-IN-0648): `1 / (1 + F)`, `F` the weight of the faults they know of (`faults_known`). It wears off by `wear` for each later season in which
+    `x` told them something and nothing `p` has seen shows it false; never by time alone, and honest dealing before a fault buys nothing off it. One lie about an equal halves it; one about the King leaves a tenth."""
+    if x is None or x not in _filed(p.ledger).faults:
+        return 1.0
+
+    def work_out() -> float:
+        known = sorted((c.when, weight) for c, weight in faults_known(p, x).values())
+        if not known:
+            return 1.0
+        told = [c for c in p.ledger if c.chain and c.teller == x and c.chain[0] != p.id]
+        honest = sorted({c.when for c in told} - {c.when for c in told if shown_false(p, c)})
+        total, last = 0.0, None
+        for when, weight in (*known, (math.inf, 0.0)):
+            total = max(0.0, total - FAULT_SCALE["wear"] * sum(last is not None and last < s <= when for s in honest)) + weight
+            last = when
+        return 1.0 / (1.0 + total)
+    return once_as_they_stand(p, ("relied", x), work_out)
+
+
+def doubt_steps(p: Person, x: Optional[str]) -> float:
+    """What `p`'s want of reliance on `x` takes off trusting them with anything, in steps of feeling: a promise of theirs, a post, a secret, a part in a plot."""
+    return FAULT_SCALE["trust_steps"] * (1.0 - relied_on(p, x))
+
+
+def saw_it_so(p: Person, said) -> bool:
+    """Whether `p` saw for themself what `said` says."""
+    return said is not None and any(c.firsthand and (c.subject, c.predicate, c.value, c.touched) == (said.subject, said.predicate, said.value, said.touched) for c in p.ledger)
 
 
 def believes_otherwise(p: Person, said, hand: Optional[str], fx, tick: int) -> bool:
@@ -6126,7 +6199,7 @@ def teller_weight(p: Person, fx: "Fixtures", tick: int = 0) -> Callable[[Claim],
     ledger with no teller in it reads none of them. `weigh_confidence` and, when it is on, `confidence_default` and the
     decay rate are read once, at the closure's build.
     ⚠ AT THE CONTROL VALUES (`told_weight` 1.0, `rank_gain`, `regard_gain`, `rival_gain` and `record_gain` all
-    0) EVERY CLAIM WEIGHS EXACTLY 1.0, save one from a teller he gives no credit (`distrusts`, LIES), which weighs 0 at any setting and is not believed.
+    0) EVERY CLAIM WEIGHS EXACTLY 1.0, save one from a teller he gives no credit (`distrusts`, LIES), which weighs 0 at any setting and is not believed, or has known to lie, which weighs the less (`relied_on`).
     ⚠ THE ONE-HOP BOUND. `told_weight` x `relation` x `record` is clamped at 1.0, and a one-hop claim
     at the shipped 0.5 stays strictly below a firsthand claim's 1.0 only while `relation` x `record`
     stays below 2. At NEUTRAL regard a good record ALONE gives 0.5 x 1 x 1.5 = 0.75 (< 1); 1.0 needs
@@ -6185,8 +6258,8 @@ def teller_weight(p: Person, fx: "Fixtures", tick: int = 0) -> Callable[[Claim],
                 + regard_gain * _clamp(regard(then, teller, fx) / STANCE_MAX, -1.0, 1.0))
             if tie_gain:     # B25.20: at 0 (the control) `tied` is not read and `relation` is the sum above exactly
                 relation += tie_gain * tied(then, teller)
-            if distrusts(then, teller, fx):      # LIES: his word weighs nothing with somebody who does not trust him
-                relation = 0.0
+            # LIES: his word weighs nothing with somebody who gives it no credit, and the less with anybody the less they rely on him
+            relation = 0.0 if distrusts(then, teller, fx) else relation * relied_on(then, teller)
             relation_of[teller] = relation
         # H-180 (B10.63): a rival's report is discounted as interested. Read from `p`'s own ledger only; at gain 0 the factor is exactly 1.0.
         stake = 1.0
