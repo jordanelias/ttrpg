@@ -5,11 +5,12 @@ A faction's head accepts the holder of the realm's highest office and keeps thei
 from __future__ import annotations
 
 import random
+from dataclasses import replace
 
 import pytest
 
 from ..data.fixtures import DEFAULT_FIXTURES
-from ..data.instruments import ALSO_KEY, tie_of
+from ..data.instruments import ALSO_KEY, INSTRUMENTS, tie_of
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import HEAD_SEAT, faction_prop_id
 from ..data.verbs import VERB_TABLE
@@ -300,7 +301,7 @@ def test_the_leave_covers_the_acceptors_territories_and_only_what_they_hold_ther
 
 
 def _a_paper_is_offered_only_for_a_reason_and_a_duel_to_the_death_only_where_the_challenger_hates():
-    """FORMS (v19): a tribute, a ward and a lease are never offered, no decree is blank, and over no serious wrong a duel is fought only until one yields (ED-SC-0106)."""
+    """FORMS (v19): a tribute and a ward are never offered, no decree is blank, and over no serious wrong a duel is fought only until one yields (ED-SC-0106)."""
     w = build_realm(0)
     SeasonDriver(w)
     office = HEAD_SEAT["Valorsmark"]
@@ -309,23 +310,25 @@ def _a_paper_is_offered_only_for_a_reason_and_a_duel_to_the_death_only_where_the
         if t.kind == "hold" and t.object == office:
             t.payload = {**(t.payload or {}), "remit_acts": tuple(dict.fromkeys((*t.granted_acts, "issue")))}
     got = lambda verb, on="prop_x": {b.get("form") for b in options._form_fan(me, VERB_TABLE[verb], [{"subject": on, "to": "p_nobody"}], office)}
-    assert got("covenant", CROWN) and not (got("covenant", CROWN) | got("covenant")) & {"tribute", "farm", "capitulation", "wardship", "peace", "peace_letter"}
-    assert got("issue") and None not in got("issue"), "a blank decree was offered"
+    assert got("covenant", CROWN) and not (got("covenant", CROWN) | got("covenant")) & {"tribute", "tribute", "capitulation", "wardship", "peace", "peace_letter"}
+    officer = Q.hold_force(w, "off_lord_steward").subject
+    assert {b.get("form") for b in options._form_fan(me, VERB_TABLE["issue"], [{"subject": "prop_x", "to": officer}], office)} == {"commission"}, "a commission to an officer of his own"
+    assert got("issue") == set(), "an order naming nothing it gives was offered"          # a commission goes to an officer, and freedom from levies answers a petition (ED-FA-0144)
     bags = [{"subject": "p_nobody", "stakes": term} for term in ("yield", "blood", "death")]
     assert [b["stakes"] for b in options._form_fan(me, VERB_TABLE["challenge"], bags, fx=w.fixtures)] == ["yield"]
 
 
 def _the_way_of_a_thing_is_drawn_by_appeal_and_the_order_of_a_list_decides_nothing():
     me, fx = Person("p_a"), DEFAULT_FIXTURES
-    ways = [Candidate("covenant", "prop_x", {"to": "p_b", "form": f}) for f in ("homage", "farm")]
-    appeal = {"homage": 0.10, "farm": 0.08}
-    led = {"homage": 0, "farm": 0}
+    ways = [Candidate("covenant", "prop_x", {"to": "p_b", "form": f}) for f in ("homage", "tribute")]
+    appeal = {"homage": 0.10, "tribute": 0.08}
+    led = {"homage": 0, "tribute": 0}
     for seed in range(200):
         draw = lambda pid, purpose, seed=seed: random.Random(f"{seed}:{pid}:{purpose}")
         heads = [CH.lead_with_drawn_ways(order, lambda c: appeal[c.operands["form"]], me, fx, draw)[0].operands["form"] for order in (ways, ways[::-1])]
         assert heads[0] == heads[1], "the order of the list decided which way led"
         led[heads[0]] += 1
-    assert led["homage"] > led["farm"] > 20, f"the better way must lead more often and the other still sometimes: {led}"
+    assert led["homage"] > led["tribute"] > 20, f"the better way must lead more often and the other still sometimes: {led}"
 
 
 def test_a_promise_costs_what_it_commits_the_giver_to():
@@ -377,9 +380,10 @@ def test_letting_an_agreement_go_wrongs_the_one_it_was_made_with(leaver):
 
 
 @pytest.mark.parametrize("never", ["the term has run", "it was refused", "it never reached her"])
-def test_what_no_longer_binds_or_never_did_is_no_broken_promise(never):
+def test_what_no_longer_binds_or_never_did_is_no_broken_promise(monkeypatch, never):
     """ED-FA-0144. CONTROL: the test above, where the same letting go is one."""
-    w = _accord(form="farm" if never == "the term has run" else "accord", handed=never != "it never reached her")
+    monkeypatch.setitem(INSTRUMENTS, "tribute", replace(INSTRUMENTS["tribute"], term=4))
+    w = _accord(form="tribute" if never == "the term has run" else "accord", handed=never != "it never reached her")
     d = SeasonDriver(w)
     duchess = Q.hold_force(w, HEAD_SEAT["Hafenmark"]).subject
     if never == "the term has run":
@@ -387,3 +391,37 @@ def test_what_no_longer_binds_or_never_did_is_no_broken_promise(never):
     if never == "it was refused":
         w.persons[duchess].ledger.append(Claim("c_no", duchess, "rec:a_cov", "terms.declined", True, w.tick, "firsthand", 100, "own", doer=duchess))
     assert _let_go(w, d, duchess, 2)() is None
+
+
+def test_land_is_given_away_for_no_reason_but_an_occasion_and_not_tried_again_without_leave():
+    """ED-FA-0144. Being fond of a land was a reason to give it away. It costs a town now, less what is felt for whoever gets it and never less than nothing; and a duchess told she has no leave of Parliament's to give a land is not
+    offered it again until she has. CONTROLS: a paper given to the same friend is worth what she feels for them; and another land of hers, not refused, is still offered."""
+    from ..data.rosters import SEEN_PREDICATE, THEIRS_WORTH
+    from ..epistemic import Seen
+    from .test_sc_consent import _count
+    from ..decision.options import opening_set
+    from ..decision import assemble
+    from ..decision.questions import aggregate_questions
+    w = build_realm(0)
+    king, duchess = (Q.hold_force(w, HEAD_SEAT[h]).subject for h in ("Valorsmark", "Hafenmark"))
+    lady = w.persons[duchess]
+    land, other = sorted(t.object for t in lady.tenures if t.kind == "hold" and t.live and t.object.startswith("terr_"))[:2]
+    worth = lambda what, to: CH._stance_arm(lady, Candidate("give", what, {"subject": what, "to": to}), w.fixtures, None)
+    assert worth(land, king) == person_q.regard(lady, king, w.fixtures) - THEIRS_WORTH["town"] < 0
+    lady.stance.append((king, 9.0, 9.0))
+    w.discard_caches()
+    assert worth(land, king) == 0.0
+    lady.ledger += [Claim(f"c_saw_{x}", duchess, x, "men.levied", True, w.tick, "firsthand", 100, "own") for x in (land, other)]
+    lady.ledger.append(Claim("c_here", duchess, king, SEEN_PREDICATE, Seen(stratum="social", who=king), w.tick, "firsthand", 100, "own"))          # he is there to take it
+    w.discard_caches()
+
+    def offered():
+        q = replace(aggregate_questions(list(Q.questions_for(w, lady)), "first"), referents=(land, other))
+        return {c.subject for c in opening_set(lady, assemble(lady, q, 12), q, w.fixtures) if c.verb == "give"}
+    assert {land, other} <= offered(), "setup"
+    lady.ledger.append(Claim("c_no", duchess, land, "give.unlicensed", True, w.tick, "firsthand", 100, "own", doer=duchess))
+    w.discard_caches()
+    assert land not in offered() and other in offered()
+    _count(w, land, holder=duchess, via=HEAD_SEAT["Valorsmark"])          # Parliament gives it
+    w.discard_caches()
+    assert {land, other} <= offered()

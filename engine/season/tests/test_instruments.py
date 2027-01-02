@@ -98,13 +98,13 @@ def test_issue_offers_each_granted_form_and_no_blank_decree(monkeypatch):
     # THE MINT: the chosen form rides into the content; the bare decree's content is the four keys it always was (the control).
     acts = {(a.payload or {}).get("form"): a for a in _acts(w, DUKE, [c for c in _formed(w, DUKE, q) if c.verb == "issue"])}
     assert set(acts) == issue_made, sorted(map(str, acts))
-    first = acts["staple"]
+    first = acts["immunity"]
     acts[None] = Act(id="is_bare", actor=DUKE, verb="issue", via=SEAT, payload={k: v for k, v in first.payload.items() if k != "form"})     # hand-built: the fold still mints a formless writ
-    for form in (None, "staple"):
+    for form in (None, "immunity"):
         assert [e.kind for e in _resolve(w, d, acts[form])] == ["dispensation.issued"]
     by_form = {r.subject_matter.get("form"): r.subject_matter for r in w.records.values() if r.kind == "dispensation"}
-    assert set(by_form["staple"]) == {"terms", "to", "at", "force", "form"} and set(by_form[None]) == {"terms", "to", "at", "force"}, by_form
-    assert world_q.instrument_of(w, next(r.id for r in w.records.values() if r.subject_matter.get("form") == "staple")) is INSTRUMENTS["staple"]
+    assert set(by_form["immunity"]) == {"terms", "to", "at", "force", "form"} and set(by_form[None]) == {"terms", "to", "at", "force"}, by_form
+    assert world_q.instrument_of(w, next(r.id for r in w.records.values() if r.subject_matter.get("form") == "immunity")) is INSTRUMENTS["immunity"]
     # A hand-built writ naming a covenant's form is refused at the write: `issue` does not make a tribute.
     wrong = Act(id="is_wrong", actor=DUKE, verb="issue", via=SEAT, payload={**acts[None].payload, "form": "tribute"})
     assert [e.kind for e in _resolve(w, d, wrong)] == ["issue.refused"] and "rec:is_wrong" not in w.records
@@ -112,7 +112,7 @@ def test_issue_offers_each_granted_form_and_no_blank_decree(monkeypatch):
 
 # A form planted for the reading of a period: issue-made, so it binds while its term runs (the shipped `tribute` is covenant-made and yearly, so its in-force
 # reading is the parties' word, B28.09's `covenant_in_force`, and its period four seasons).
-RENT = load_form({"id": "rent", "made_by": "issue", "in_person": False, "grantor_act": "issue", "offered_when": "rules_a_place", "term": 4, "lapse": "reverts",
+RENT = load_form({"id": "rent", "made_by": "issue", "in_person": False, "grantor_act": "issue", "offered_when": "never", "term": 4, "lapse": "reverts",
                   "due": [{"by": "grantee", "kind": "transfer.made", "every": 1, "to": "grantor_rung"}],
                   "forbears": [{"by": "grantor", "kind": "requisition.taken", "over": "grantee"}],
                   "grade": "assumption", "source": "test"}, DEED_KINDS)

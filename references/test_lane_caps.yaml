@@ -341,6 +341,10 @@ lanes:
         added: 1
         behaviour: >-
           an army at the least it may hold is offered no discharge, and a great one over its target still is
+      - batch: papers that gave nothing, and land given away (ED-FA-0144)
+        added: 1
+        behaviour: >-
+          land is given away for no reason but an occasion, since it costs a town, and a land somebody was told they have no leave to give is not offered them again until they have it
       - batch: who offers to teach what (`ED-FA-0168`, 2027-01-01)
         added: 1
         behaviour: >-
