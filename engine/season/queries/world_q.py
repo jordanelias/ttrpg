@@ -51,7 +51,7 @@ from ..data.requires import (ARMY_STATE_STEMS, SPELL_STEM,
 from ..data.rosters import (CHANNEL_CLAIM_SOURCE, is_stand_in, FAITH_CREEDS, cohort_sides, cohort_weights, MATERIALS, FALSIFYING_KINDS,
     ABSENT_PREDICATE, SEEN_PREDICATE, WHERE_REFUSED, WRITTEN_TELLINGS, WORD_KEY, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
     CAUSE_FACTIONS, COMPATIBLE_WITH, known_by_its_people, FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
-    ARMY_PASSED, DECLARED, GROWN_KINDS, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
+    ARMY_PASSED, DECLARED, GROWN_KINDS, LOST, DRAWN, SEASONS_OF_YEAR, STANCE_VALENCE_SCALE, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     BODY_FACTION, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH, RESTRAINT_KINDS, RUNG_KINDS, SCRUPLE_OVERRIDDEN, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS, FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id, territory_rung_id, MOTION_QUORUM, NO_NAMED_VOTE_SEATS, PARLIAMENT_SITTING,
     CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS, REALM_RUNG,
@@ -172,7 +172,7 @@ from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in, t
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
 from ..state.gate import across_chains, is_parish
 from ..state.gate import NAMING, REGENT_FOR, SEAT_HEIR_ORDER, SUCCESSIONS, named_heir      # ED-FA-0186
-from ..state.gate import BENCH_BASIS, CONCURRED_BASES, CONFIRMED_BASES, PARLIAMENT_BASES, SEAT_DISPOSAL, ban_reaches, claim_titles, commands_within, claimable_seats, heir_of, may_determine, may_dismiss, may_elect, may_fill, holds_a_town, lord_seat, may_revoke, may_sit, may_warrant, post_army, purview_of, provide_land_holder, provide_quarrel_reader, purview_reaches, scope_reaches, seat_hold, sits_over, provide_shut_reader
+from ..state.gate import BENCH_BASIS, CONCURRED_BASES, CONFIRMED_BASES, PARLIAMENT_BASES, SEAT_DISPOSAL, ban_reaches, at_their_gates, claim_titles, commands_within, claimable_seats, heir_of, may_determine, may_dismiss, may_elect, may_fill, holds_a_town, lord_seat, may_revoke, may_sit, may_warrant, post_army, purview_of, provide_land_holder, provide_quarrel_reader, purview_reaches, scope_reaches, seat_hold, sits_over, provide_shut_reader
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
 from ..state.gate import MUSTER_ACT, held_ruler, keeps_for, may_keep, holdings_of, in_holdings, seat_faction, seat_on_parent_of, provide_occupier
 # ⚠ AND `sworn_to` BY THE SAME ROUTE (v9 IN-40, `H-101`): THE QUERY OF THE LIVE `oblige` EDGES SWORN
@@ -4832,6 +4832,58 @@ def levy_cohorts(w: World, person: str, raising: bool = True) -> tuple:
                  if p.is_cohort and p.weight > 1 and raisable_by(w, p.id, faction) and any(may_levy(w, person, s, p.id, faction, raising=raising) for s in seats))
 
 
+def men_kept(w: World, town: str, in_danger: frozenset) -> int:
+    """ED-SE-0130: HOW MANY MEN A LORD LEAVES IN `town` WHEN THEY RAISE AN ARMY THERE: never fewer than the smallest body that counts as one (`UNIT_ROUT_FLOOR`), and, where it lies in a land `in_danger` (`lands_in_danger`),
+    all but the share it gives in peace (`FOOTING_SHARE`). The one reading of it. [ASSUMPTION; Jordan to correct]"""
+    army = _module_of_role(ARMY_ORDER)
+    if enclosing_territory(w, town) not in in_danger:
+        return army.UNIT_ROUT_FLOOR
+    under_arms = sum(army.under_arms_cap(w.persons[c].weight) for c, home in residence_of(w).items() if c in w.persons and w.persons[c].is_cohort and settlement_at(w, home) == town)
+    return max(army.UNIT_ROUT_FLOOR, int(under_arms * (1 - army.FOOTING_SHARE["peace"])))
+
+
+def lands_in_danger(w: World, p: Person) -> frozenset:
+    """THE LANDS AT OR BESIDE WHICH `p` HAS WORD, this season or the last, OF SOLDIERS OF A POWER THEIR SIDE IS AT WAR WITH: marching on a place there, come to it, passing it or shutting it in. Their own ledger alone.
+    The news of a march comes as two things heard of one day, where it goes and who leads it (`rosters.yaml: epistemic`), so the two are read together by their day."""
+    side, heard = faction_holding(w, p.id), {}
+    for c in p.ledger if side is not None else ():
+        if c.predicate in ENEMY_STIR and w.tick - c.when <= 1:
+            places, whose = heard.setdefault((c.predicate, c.when, c.lap), (set(), set()))
+            places.update(x for x in (c.subject, c.touched) if x in w.rungs)
+            whose.add(house_then(w, c.doer or (c.subject if c.subject in w.persons else None), c.when))
+    lands = {enclosing_territory(w, x) for places, whose in heard.values() if any(at_war(w, side, x) for x in whose - {None, side}) for x in places} - {None}
+    return frozenset(lands.union(*(geo_data.adjacent_territories().get(land, ()) for land in lands)))
+
+
+def kept_on_the_walls(w: World, person: str, faction: str) -> tuple:
+    """ED-SE-0130: THE MEN `person` LEAVES IN THEIR TOWNS WHEN THEY RAISE AN ARMY FOR `faction`, as one more army that already has them (`other_army_records`' shape, `()` for none), so no man of it is raised twice. NO TOWN IS LEFT WITH
+    NOBODY BECAUSE ITS LORD RAISED AN ARMY IN IT. ITS GUARD STAYS ON ITS WALLS: a body sworn to a post gives no more than its share in peace (`FOOTING_SHARE`), war or no war; where the guard left and the
+    men there who are not theirs to raise are fewer than are to be kept (`men_kept`), the largest of the other bodies give fewer. Only who lives there and stands there free holds it. Nothing is kept by a lord at war who has neither
+    an army yet nor men anywhere else, unless the town's land is in danger. Read wherever men are raised, and by what offers it; never where they are sent home."""
+    army, enrolled, homes, in_danger = _module_of_role(ARMY_ORDER), enrolled_men(w), residence_of(w), lands_in_danger(w, w.persons[person])
+    free = {c: free_men(w, c, enrolled) for c in homes if c in w.persons and w.persons[c].is_cohort}
+    his = {c for c, *_ in levy_cohorts(w, person) if c in free and not barred_from_raising(w, faction, c)}
+    has_army = (rid := army_of(w, faction)) is not None and army_men(army_read(w, w.records[rid])[0]) >= army_floor()
+    desperate = not has_army and footing_wanted(w, person, faction) == "war"
+    towns: dict = {}
+    for c in free:
+        if (t := settlement_at(w, homes[c])) is not None and settlement_at(w, place_of(w, c)) == t and not held_in_place(w, c):
+            towns.setdefault(t, []).append(c)
+    off: dict = {}
+    for t, there in towns.items():
+        if his.isdisjoint(there) or (desperate and enclosing_territory(w, t) not in in_danger and not any(free[c] > army.UNIT_ROUT_FLOOR for c in his.difference(there))):
+            continue
+        for c in his.intersection(there):
+            if any(x.kind == "oblige" and x.live for x in w.persons[c].tenures):
+                cap = army.under_arms_cap(w.persons[c].weight)
+                off[c] = min(free[c], cap - int(cap * army.FOOTING_SHARE["peace"]))
+        keep = men_kept(w, t, in_danger) - sum(off.get(c, 0) if c in his else free[c] for c in there)
+        for c in sorted((c for c in there if c in his and c not in off), key=lambda c: (-free[c], c)):
+            off[c] = max(0, min(free[c], keep))
+            keep -= off[c]
+    return ({"trained": tuple((c, "levy", n) for c, n in sorted(off.items()) if n), "units": ()},) if any(off.values()) else ()
+
+
 def footing_wanted(w: World, person: Optional[str], faction: str) -> str:
     """THE FOOTING `person` WOULD KEEP `faction`'S ARMY ON: `war` where they have heard of a live war it is a side of (`wars_heard`, ED-WR-0124), else `peace`. The one reading, what they are offered and what their order does."""
     TRACE.query("footing_wanted", "resolver")
@@ -4849,7 +4901,7 @@ def army_state(w: World, rid: str, actor: str, record: Optional[dict] = None, ra
     cohorts = levy_cohorts(w, actor, raising)
     if raising:
         cohorts = tuple(c for c in cohorts if not barred_from_raising(w, rec.subject_matter["faction"], c[0]))
-    full, others = w.fixtures.get("condition_scale"), other_army_records(w, rid)
+    full, others = w.fixtures.get("condition_scale"), other_army_records(w, rid) + (kept_on_the_walls(w, actor, rec.subject_matter["faction"]) if raising else ())
     state = _entry(ARMY_OPTIONS)(ArmyOptionsQuery(read, cohorts, full, others, footing_wanted(w, actor, rec.subject_matter["faction"])))
     return {**state, "surplus": state["surplus"] and not cut_too_small(read, {"cohorts": cohorts, "full": full, "others": others})}
 
@@ -4902,6 +4954,8 @@ def unfriendly_near(w: World, p: Person, faction: str) -> bool:
 
 #: The deeds of a neighbour's people that say its men are gathering or on the move.
 STIR_KINDS = ("army.recruited", "march.declared", "army.arrived")
+#: ED-SE-0130: and those that say they are at a place, or coming to it (`lands_in_danger`).
+ENEMY_STIR = ("march.declared", "army.arrived", ARMY_PASSED, "siege.pressed")
 
 
 def _menaces(w: World, p: Person, faction: str, other: str) -> bool:
@@ -13490,7 +13544,9 @@ def failed_towns(w: World, p: Person) -> tuple:
 def towns_to_yield(w: World, p: Person) -> tuple:
     """THE BESIEGED TOWNS `p` MAY THINK OF SURRENDERING: a town a seat of his granting `dispatch` reaches, of that seat's own faction, under a siege, that is hungry now -- and either the siege has stood a season
     (no help came) or neither the town nor its common stores hold any grain. ED-SE-0123: or standing inside its walls with a seat of that faction's granting it. [ASSUMPTION; Jordan to correct: a town still fed holds out] Resolver-side and read-only; an occasion, never an admission: `surrender` is chosen or not.
-    ED-WR-0124: only of a siege they have heard of or stand inside (`sieges_known`)."""
+    ED-WR-0124: only of a siege they have heard of or stand inside (`sieges_known`). ED-SE-0126: and a town's own people, `gates_to_open`."""
+    if p.is_cohort:
+        return gates_to_open(w, p)
     seats = [o for o in (t.object for t in w.seat_holds(p.id) if "dispatch" in t.granted_acts) if o in w.offices]
     if not seats:
         return ()
@@ -13513,7 +13569,42 @@ def towns_to_yield(w: World, p: Person) -> tuple:
     return tuple(sorted(out))
 
 
-def reasons_to_yield(w: World, p: Person, town: str) -> int:
+def first_unfed_now(w: World, p: Person) -> bool:
+    """IS THIS THE FIRST SEASON `p` GOES WITHOUT, where they go without now: MATTER reports a store that fails its people in the season it first does and is silent while it goes on failing them (`loop/matter.py`, B12b.40)."""
+    over = set(ancestry(w, place_of(w, p.id) or p.id))
+    for e in reversed(w.log):
+        if e.emitted_at < w.tick:
+            return False
+        if any(o.subject in over and str(o.predicate).partition(":")[0] == SHORTFALL_PREDICATE and str(o.predicate).partition(":")[2] in GROWN_KINDS for o in e.observed or ()):
+            return True
+    return False
+
+
+def gates_to_open(w: World, p: Person) -> tuple:
+    """ED-SE-0126 (Jordan): THE TOWN WHOSE GATES THE TOWNSPEOPLE `p` MAY OPEN TO A BESIEGER AGAINST THEIR LORD'S WILL, or `()`: their own, which they stand in, held and shut in by another power, where they went without bread the
+    whole season past (`short_here`, `first_unfed_now`) and have none now, and nobody of rank is inside: no person of name, at large, with a seat of the holder's side (a stand-in is nobody). Asked only while what tells for it (`reasons_to_yield`, the dread of
+    the besieger taken off) outweighs how far they like their lord: a crowd has few things to do, and would otherwise come to it however little it wanted to."""
+    town = settlement_at(w, place_of(w, p.id) or "")
+    threat = siege_pressed_by(w, town) if town is not None else None
+    holder = holder_faction_of(w, town) if threat is not None else None
+    if holder is None or holder == seat_faction(w, threat.via) or not is_townspeople(w, p.id) or p.id not in townsfolk(w, town):
+        return ()
+    if settlement_at(w, short_here(w, p) or "") != town or hunger(w, town)[0] != HUNGER_STARVING or first_unfed_now(w, p):
+        return ()
+    if any(not q.is_cohort and not is_stand_in(q.id) and not held_in_place(w, q.id) and settlement_at(w, place_of(w, q.id) or "") == town and any(seat_faction(w, t.object) == holder for t in w.seat_holds(q.id))
+           for q in w.persons.values()):
+        return ()
+    lord = governing_hold(w, town)
+    return (town,) if reasons_to_yield(w, p, town) > (regard(p, lord.subject, w.fixtures) / STANCE_VALENCE_SCALE if lord is not None else 0) else ()
+
+
+def dread_of(w: World, p: Person, town: str) -> float:
+    """ED-SE-0126: WHAT THE TOWNSPEOPLE `p` FEAR FROM WHOEVER STANDS OUTSIDE `town`, in reasons not to let them in: 0 where they think no ill of the besieger, up to the whole scale of regard for the worst."""
+    threat = siege_pressed_by(w, town)
+    return 0.0 if threat is None else max(0.0, -regard(p, threat.actor, w.fixtures)) / STANCE_VALENCE_SCALE
+
+
+def reasons_to_yield(w: World, p: Person, town: str) -> float:
     """ED-SE-0123: HOW MANY REASONS `p` HAS TO YIELD `town`, each worth the occasion `siege` once (`Question.pressed`): every season it has gone without bread, this one's want counting as the first; one for its people
     dead since; one where a relief was beaten that they heard of or stood inside for, or their side has no army with men in it at large to send. A lord's order to hold it, read and not refused, takes one away: it weighs and does not bar.
     [ASSUMPTION; the coordinator's ruling, Jordan's to overturn]"""
@@ -13524,7 +13615,7 @@ def reasons_to_yield(w: World, p: Person, town: str) -> int:
     beaten = any(e.emitted_at >= shut and (a := causing_act(w, e)) is not None and march_place(w, subject_of(a)) == march_place(w, town) and seat_faction(w, a.via) == holder
                  and (town in here or told & {subject_of(a), a.actor, *(c.subject for c in e.changes)}) for _i, e in w.log.of_kinds(("field.lost",)))
     at_large = any(faction == holder and town not in ancestry(w, place_of(w, man) or man) and not held_in_place(w, man) and has_men(w, rid) for man, faction, rid in _armies_held(w))      # one on the road is coming
-    return max(1, w.tick - began if began is not None else 1) + dead + (beaten or not at_large) - told_to(w, p, "hold", town)
+    return max(1, w.tick - began if began is not None else 1) + dead + (beaten or not at_large) - told_to(w, p, "hold", town) - (dread_of(w, p, town) if p.is_cohort else 0)
 
 
 def petition_ignored_by(w: World, rid: str) -> Optional[str]:
@@ -15825,7 +15916,7 @@ class WorldReader:
                 return UNKNOWN
             return purview_reaches(w, seat, place_of(w, subject)) or place_seizable_by(w, arg, subject) is not None
         if stem == "purview_or_within":      # ED-SE-0123: `surrender`'s
-            return UNKNOWN if arg not in w.offices else commands_within(w, self._actor, w.offices[arg], place_of(w, subject))
+            return at_their_gates(w, self._actor, subject) if not arg else UNKNOWN if arg not in w.offices else commands_within(w, self._actor, w.offices[arg], place_of(w, subject))
         if stem == "scope":
             # B24a.04 (CR-60): `purview`'s sibling over the seat's SCOPE -- `sits_over`, the bench's ground (`Office.scope_rung`, which a church seat holds wider
             # than its `rung`), the one test `judging_set` and `may_determine` ask. `open_case` asks it; `arrest`, `seize` and `issue` keep `purview`.

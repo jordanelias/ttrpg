@@ -252,7 +252,7 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
         held = (thought_to_hold(p, subject),) if row.weighs_gap else _holders_of(p, subject, memo)
         subject = next((h for h in held if h not in (None, p.id)), subject)
     # ED-IN-0606: a crowd rises against whoever it believes holds the town, not the town, which is its home; where it has not heard who does, against nobody it can name.
-    if row.referent_class == "Restive" and subject == own:
+    if subject == own and (row.referent_class == "Restive" or p.is_cohort and row.referent_class == "Rung" and row.regard_sign < 0):      # ED-SE-0126: nor does it give its home away against its home
         lord = _sender_of(p, own, fx, memo)            # and where it has heard he is dead, or that the town changed hands, not against him
         subject = "" if lord == own else lord
     # v19 WAR AND PEACE, first part (ED-FA-0121): an act done against a POWER (a war on it) is regarded toward whoever HIS ledger names as holding its head seat, other than himself; a power with no head seat,

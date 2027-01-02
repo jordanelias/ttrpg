@@ -91,10 +91,16 @@ def _levied_through_seat(w: "World", a: "Act", faction: str, raising: bool = Fal
                  and not (raising and world_q.barred_from_raising(w, faction, c[0])))
 
 
+def _claimed(w: "World", a: "Act", rid: str, faction: str) -> tuple:
+    """The men an act that raises more may not have: those of every other army, and those the actor leaves in their towns (`world_q.kept_on_the_walls`, ED-SE-0130)."""
+    return world_q.other_army_records(w, rid) + world_q.kept_on_the_walls(w, a.actor, faction)
+
+
 def _step_facts(w: "World", a: "Act", rec, res: "Resolution | None", raising: bool = False) -> dict:
     """What the doctrine's step of `recruit` or `discharge_troops` reads of the world: the cohorts this seat may levy, the condition scale, the other armies, the band's share (`_share`, a Fraction)."""
-    return dict(cohorts=_levied_through_seat(w, a, rec.subject_matter["faction"], raising), full=w.fixtures.get("condition_scale"),
-                others=world_q.other_army_records(w, rec.id), share=_share(res))
+    faction = rec.subject_matter["faction"]
+    return dict(cohorts=_levied_through_seat(w, a, faction, raising), full=w.fixtures.get("condition_scale"),
+                others=_claimed(w, a, rec.id, faction) if raising else world_q.other_army_records(w, rec.id), share=_share(res))
 
 
 def _unit_of(w: "World", a: "Act", base: dict, faction: str, args: dict, res: "Resolution | None", rid: str) -> dict:
@@ -105,7 +111,7 @@ def _unit_of(w: "World", a: "Act", base: dict, faction: str, args: dict, res: "R
         raise ValueError("a unit is asked for a whole number of men")
     homes, full = world_q.residence_of(w), w.fixtures.get("condition_scale")
     cohorts = tuple(c for c in _levied_through_seat(w, a, faction, raising=True) if args["from"] in world_q.ancestry(w, homes.get(c[0])))
-    others = world_q.other_army_records(w, rid)
+    others = _claimed(w, a, rid, faction)
     rows = composition.require(world_q.ARMY_OPTIONS)(ArmyOptionsQuery(base, cohorts, full, others, "peace"))["raise"]
     room = {c: n for c, t, n in rows if t == kind}
     men = left = min(_scaled(count, res), sum(room.values()), world_q.unit_cap())      # a unit holds no more than the module's ceiling
@@ -194,7 +200,7 @@ def _eff_recruit(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     if isinstance(args["count"], int):
         args = dict(args, count=_scaled(args["count"], res))
     args = dict(args, weight=cohort.weight, sites=world_q.training_sites(w, cohort.id),
-                full=w.fixtures.get("condition_scale"), others=world_q.other_army_records(w, rec.id))
+                full=w.fixtures.get("condition_scale"), others=_claimed(w, a, rec.id, faction))
     return _apply(w, a, "recruit", args, "army.recruited", res)
 
 

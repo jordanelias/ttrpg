@@ -108,7 +108,7 @@ def menu(w, actor: str) -> MilitaryMenu:
     assign = tuple((sf["name"], c, min(n, places[sf["name"]])) for sf in sfs for c, t, n in rec["trained"] if t == sf["troop_type"] and places[sf["name"]])
     release = tuple((sf["name"], c, n) for sf in sfs for c, n in sf["assigned"])
     return MilitaryMenu(
-        actor, faction, rid, True, False, raise_=opts["raise"], assign=assign, release=release,
+        actor, faction, rid, True, False, raise_=world_q.army_state(w, rid, actor, raising=True)["raise"], assign=assign, release=release,
         discharge=tuple((c, t, n) for c, t, n in rec["trained"]), disband=tuple(sf["name"] for sf in sfs),
         orders=tuple((sf["name"], roles[sf["troop_type"]]) for sf in sfs),
         vocabulary={**{k: opts[k] for k in ("strategies", "postures", "targets", "troop_types")},

@@ -613,7 +613,7 @@ rosters:
     unsent: [plot.laid, record.forged, lie.called, confidence.broken, wrong.told, warning.given]      # FORGERIES [ASSUMPTION; Jordan to correct]: nobody writes to the head of the house of a secret bargain or a false paper, which are found out, nor of a quarrel of words or of somebody told on
     slights: [bond.refused, birth.refused, confidence.broken, wrong.told, warning.given]                  # a refusal, being given away by somebody (FIELDWORK), or a warning given (ED-IN-0634), that cools liking and is no wrong between two houses: it neither builds a quarrel nor carries a demand (`world_q.harms_between`; ED-FA-0127) [ASSUMPTION; Jordan to correct]
     broken_oath: {homage: 2}          # ED-FA-0144: what either side of a homage swore not to do to the other, done all the same: as grave as a post or land taken, and done to them themself (`person_q.oaths_broken`) [ASSUMPTION; Jordan to correct]
-    values: {person.died: 3, rung.razed: 3, person.captured: 2, arrest.made: 2, rung.seized: 2, tenure.revoked: 2, body.changed: 1, siege.pressed: 1, site.razed: 1, site.ravaged: 0.33, site.damaged: 0.33,
+    values: {person.died: 3, rung.razed: 3, person.captured: 2, arrest.made: 2, rung.seized: 2, place.surrendered: 2, tenure.revoked: 2, body.changed: 1, siege.pressed: 1, site.razed: 1, site.ravaged: 0.33, site.damaged: 0.33,
             requisition.taken: 0.33, commitment.ended: 0.33, bond.refused: 0.33, men.levied: 0.33,
             birth.refused: 0.33,      # ED-FA-0176 [ASSUMPTION; Jordan to correct]: to be refused for one's birth is as grave as a friendship refused, once for each who did it
             plot.laid: 1, record.forged: 1, lie.called: 0.33, confidence.broken: 0.33, wrong.told: 0.33, warning.given: 0.33}      # FORGERIES [ASSUMPTION; Jordan to correct]: a bargain struck against one, a paper made to mislead one, being called a liar; and being given away by somebody one trusted or one wronged (FIELDWORK)
@@ -4139,7 +4139,7 @@ rosters:
       behind `Fixtures cohort_moves_on`; B38.88 turned the switch on). A-56's "comply or refuse" is the two rows `comply` and `evade / defy` (the verb table has no `refuse` row; `evade / defy` is the
       refusal of a writ's terms). `riot` is A-56's seventh move; it joined with its verb row (B38.84).
       [ASSUMPTION; medium; Jordan to correct; revert: delete the roster, the `COHORT_MOVES` loader line and its `_check_resolution_classes` entry; `riot` alone: drop the member with its row.]
-    values: [petition, migrate, work, restore, tend, comply, "evade / defy", riot]
+    values: [petition, migrate, work, restore, tend, comply, "evade / defy", riot, surrender]      # ED-SE-0126: `surrender`, their own town's gates (`world_q.gates_to_open`)
 
   stand_in_moves:
     source: "ED-FA-0126 (Jordan, 30 December); the coordinator's reading of the post's ordinary work: hear what comes before it, answer petitions, carry out orders."
@@ -5533,7 +5533,7 @@ rosters:
     values: [deed.condemned, deed.cleared, tenure.opened, tenure.revoked, bond.formed, bond.refused, birth.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
              duel.yielded, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
              raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, men.levied, siege.pressed, person.captured,
-             confer.declined, approach.refused, army.arrived, army.passed, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called, confidence.broken, wrong.told, matter.determined, arrest.made, date.scheduled, heir.named, record.forged, warning.given]
+             confer.declined, approach.refused, army.arrived, army.passed, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called, confidence.broken, wrong.told, matter.determined, arrest.made, date.scheduled, heir.named, record.forged, warning.given, place.surrendered]
     rows:
       # ED-IN-0606: these say whom they touched so that an ambition can be seen served or hurt (`goal_deeds`); what was no wrong before is none by it
       army.arrived:        {doer: actor, touched: subject, weigh: none, patient: false}
@@ -5593,6 +5593,7 @@ rosters:
       person.captured:     {doer: actor, touched: subject, weigh: none}
       matter.determined:   {doer: actor, touched: subject, weigh: harm}       # ED-SC-0109: the news of a sentence says on whom it was passed, so nobody takes the judge for the one sentenced
       arrest.made:         {doer: actor, touched: subject, weigh: none}       # and of an arrest, whom it took
+      place.surrendered:   {by: surrender, doer: actor, touched: defied, weigh: none, patient: false}      # ED-SE-0126: a town's people who open its gates wrong its lord, as gravely as whoever seizes one (`harm_grades`); an officer's yielding touches nobody
 
   contest_marks:
     source: >-

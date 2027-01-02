@@ -33,6 +33,13 @@ import pytest
 from engine.season.tests._before_walls import before_the_walls, give_army  # noqa: F401 -- a march from before the town's people held its walls (v19 TOWN WALLS)
 from engine.season.tests._march_road import comes_up
 
+
+@pytest.fixture(autouse=True)
+def nobody_kept_at_home(monkeypatch):
+    """FIXTURE EDIT, NAMED (ED-SE-0130): these armies are a power's cohorts raised whole, to the last man, which a lord no longer does: here they leave nobody in their towns."""
+    monkeypatch.setattr(world_q, "kept_on_the_walls", lambda *_a: ())
+
+
 pytestmark = pytest.mark.flat_fold
 
 ACTOR, SEAT, ORIGIN = "p_npc_033", "off_spymaster", "set_s_014"

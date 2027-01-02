@@ -2046,9 +2046,11 @@ def _eff_surrender(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     if receiver not in w.persons or rfac is None or rfac == holder or receiver == a.actor:
         return NO_CHANGE
     land = hold_rung(w, rid)
+    held = hold_force(w, land)
+    if a.via is None and rid in world_q.gates_to_open(w, w.persons[a.actor]):      # ED-SE-0126: its people open the gates
+        return _take_hold(w, a, land, held, _SURRENDERED, to=receiver)
     if not may_cede(w, a.actor, a.via, land, to=receiver, holder_faction=holder):
         return NO_CHANGE
-    held = hold_force(w, land)
     if held is not None and held.subject != a.actor and not may_cede(
             w, a.actor, a.via, land, yielder=held.subject, holder_faction=holder):
         return NO_CHANGE

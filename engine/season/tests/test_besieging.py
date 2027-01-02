@@ -18,7 +18,9 @@ from engine.season.queries import world_q
 from engine.season.queries.world_q import WAR_MOOD
 from engine.season.state.carriers import Act, Claim, Event, Said, View, interior_of
 from engine.season.data.matrix import WriteClass
+from engine.season.data.requires import Observation
 from engine.season.loop.driver import mint_token
+from engine.season.state.gate import seat_faction
 from engine.season.state.ids import H
 
 KING, KING_SEAT, DUKE_SEAT, CROWN = "p_npc_020", "off_king", "off_duke_valorsmark", "fac_valorsmark"
@@ -437,3 +439,122 @@ def test_a_commander_marches_by_what_they_believe_of_the_enemys_numbers(monkeypa
     assert ask() == 0.95
     monkeypatch.setattr("engine.season.loop.sides.may_march", lambda *_a: False)
     assert ask() == 0.05, "through a seat with no men to send, a march is a hopeless one"
+
+
+def test_the_head_of_the_house_may_yield_a_town_it_won_on_anothers_land():
+    """ED-SE-0130, game-state. A town held on land no post of the house reaches is its head's to give up once they know of the siege, and no other lord's from afar; and the head of one house has no say over another's town."""
+    from ..state.gate import commands_within, purview_reaches
+    w, d = _world()
+    jarl, seat = "p_npc_052", "off_duke_varfell"
+    w.rungs[w.offices[DUKE_SEAT].rung].stores["grain"] = 100000
+    assert "siege.pressed" in _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
+    assert not purview_reaches(w, w.offices[seat], HAF_TOWN)
+    for r in (HAF_TOWN, *world_q.common_stores(w, world_q.home_of(w)).get(HAF_TOWN, ())):
+        w.rungs[r].stores = {"grain": 0, "salt": 0}
+    word = next(c for c in w.persons[DUCHESS].ledger if c.predicate == "siege.pressed")
+    for who in (jarl, "p_npc_082"):
+        w.persons[who].ledger.append(dataclasses.replace(word, id=f"c_word_{who}", holder=who))
+    asked = lambda who: world_q.towns_to_yield(w, w.persons[who])
+    assert asked(jarl) == (), "it is not his house's"
+    real = world_q.holder_faction_of
+    with mock.patch.object(world_q, "holder_faction_of", lambda w_, r, *a, **k: "fac_varfell" if r == HAF_TOWN else real(w_, r, *a, **k)):
+        assert asked(jarl) == (HAF_TOWN,) and asked("p_npc_082") == () == asked(DUCHESS)
+    assert commands_within(w, jarl, w.offices[seat], HAF_TOWN) and not commands_within(w, "p_npc_082", w.offices["off_military_jarl"], HAF_TOWN)
+
+
+def test_starved_townspeople_may_open_the_gates_and_their_lord_holds_it_against_them(monkeypatch):
+    """ED-SE-0126, game-state (Jordan). After a whole season without bread, with nobody of their lord's side and of rank inside, the town's own people may let the besieger in; hunger weighs for it and what they fear of whoever stands outside
+    against it, and it is done against their lord, who holds it against them. Falsifiers: asked when they ate last season, with a captain inside, of a guard or people of another town, or while they
+    dread the besieger or love their lord more than they hunger."""
+    from .test_dispatch_sends import _resolve, _witnessed
+    from .test_order_faults import _stand
+    from ..decision.choose import stance_referent
+    w, d = _world()
+    w.rungs[w.offices[DUKE_SEAT].rung].stores["grain"] = 100000
+    assert "siege.pressed" in _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
+    for r in (HAF_TOWN, *world_q.common_stores(w, world_q.home_of(w)).get(HAF_TOWN, ())):
+        w.rungs[r].stores = {"grain": 0, "salt": 0}
+    w.discard_caches()
+    folk = w.persons[next(p for p in world_q.townsfolk(w, HAF_TOWN) if w.persons[p].is_cohort)]
+    far = next(p for p in w.persons.values() if p.is_cohort and world_q.settlement_at(w, world_q.place_of(w, p.id)) != HAF_TOWN)
+    since = [w.tick]
+    monkeypatch.setattr(world_q, "hunger_since", lambda w_, t: since[0] if t == HAF_TOWN else None)
+    w._subsistence_shortfall.pop(folk.id, None)
+    assert world_q.towns_to_yield(w, folk) == (), "they ate last season"
+    since[0] = w.tick - 1
+    w._subsistence_shortfall[folk.id] = {"grain": 3}
+    w.discard_caches()
+    asked = lambda who: world_q.towns_to_yield(w, who)
+    assert asked(folk) == (HAF_TOWN,) and asked(far) == ()
+    new = copy.deepcopy(w)
+    new.log.append(Event("e_short", "stores.changed", [], ["ROOT"], new.tick, observed=(Observation(HAF_TOWN, "shortfall:grain", 40),)))
+    assert world_q.towns_to_yield(new, new.persons[folk.id]) == (), "the first season they go without is not over"
+    descent, folk.heritage = folk.heritage, None
+    assert asked(folk) == (), "the lord's guard is not the town"
+    folk.heritage = descent
+    for who, feels in ((KING, -25.0), (DUCHESS, 25.0)):
+        with monkeypatch.context() as m:
+            m.setattr(world_q, "regard", lambda p, x, fx=None, who=who, feels=feels: feels if x == who else 0.0)
+            assert asked(folk) == (), "hunger has not yet outweighed what they feel"
+    officer = next(p for p in w.persons.values() if not p.is_cohort and p.id != DUCHESS and any(seat_faction(w, t.object) == HAFENMARK for t in w.seat_holds(p.id)))
+    _stand(w, officer.id, HAF_TOWN)
+    assert asked(folk) == (), "who commands inside is asked instead"
+    _stand(w, officer.id, CROWN_TOWN)
+    weigh = lambda: world_q.reasons_to_yield(w, folk, HAF_TOWN)
+    calm = weigh()
+    since[0] = w.tick - 2
+    assert weigh() == calm + 1, "another season without bread"
+    with monkeypatch.context() as m:
+        m.setattr(world_q, "regard", lambda p, who, fx=None: -10.0 if who == KING else 0.0)
+        assert weigh() == calm - 1, "they fear him"
+    folk.ledger.append(Claim("c_lord", folk.id, HAF_TOWN, f"held_by:{DUCHESS}", True, w.tick, "firsthand", 90, "own"))
+    put = next(q for q in world_q.questions_for(w, folk) if (HAF_TOWN, "siege") in q.occasions)
+    give = next(c for c in O.opening_set(folk, View(folk.id, [], w.fixtures.get("view_k"), put), put, w.fixtures) if c.verb == "surrender" and c.subject == HAF_TOWN)
+    assert stance_referent(folk, give, w.fixtures) == DUCHESS
+    before = world_q.regard(w.persons[DUCHESS], folk.id, w.fixtures)
+    w.persons[DUCHESS].ledger[:] = [c for c in w.persons[DUCHESS].ledger if c.subject != folk.id]
+    events = _resolve(w, d, Act(id="gates", actor=folk.id, verb="surrender", payload={"subject": HAF_TOWN}))
+    assert "place.surrendered" in [e.kind for e in events] and world_q.holder_faction_of(w, HAF_TOWN) == CROWN
+    _witnessed(w, d, events)
+    held = [c for c in w.persons[DUCHESS].ledger if c.predicate == "place.surrendered" and c.subject == folk.id]
+    assert held and held[0].touched == DUCHESS, [(c.subject, c.predicate) for c in w.persons[DUCHESS].ledger if "surr" in c.predicate]
+    assert world_q.regard(w.persons[DUCHESS], folk.id, w.fixtures) < before
+
+
+def test_a_lord_who_raises_an_army_does_not_leave_his_town_with_nobody():
+    """ED-SE-0130, game-state. At war the Jarl may raise every man of his towns but those who hold them: a guard sworn to a post gives no more than in peace; a town whose guard cannot hold it (away, or in custody) keeps the smallest body
+    that counts as one; where he has word of an enemy on the move beside a town, its people too give no more than in peace. A lord with no army yet and no other men may take them all. What he is offered is what he may raise, and the men
+    raised are those left. Falsifier: a town of his with nobody in it."""
+    from ._before_walls import give_men
+    from .test_dispatch_sends import _resolve
+    jarl, hall, army = "p_npc_052", "off_duke_varfell", world_q._module_of_role(world_q.ARMY_ORDER)
+    w, d = _world()
+    town = next(t for t in sorted(w.rungs) if w.rungs[t].kind == "settlement" and world_q.holder_faction_of(w, t) == "fac_varfell" and t != world_q.settlement_at(w, world_q.place_of(w, jarl)))
+    give_men(w, jarl, "off_skald_chief", at=town)
+    guard, folk = "cohort_men_off_skald_chief", [c for c, home in world_q.residence_of(w).items() if world_q.is_townspeople(w, c) and world_q.settlement_at(w, home) == town]
+    free = lambda c: world_q.free_men(w, c, world_q.enrolled_men(w))
+    kept = lambda: {c: n for army_ in world_q.kept_on_the_walls(w, jarl, "fac_varfell") for c, _t, n in army_["trained"]}
+    whole = {c: army.under_arms_cap(w.persons[c].weight) for c in (guard, *folk)}
+    assert folk and kept()[guard] == whole[guard] - whole[guard] // 4 and not any(c in kept() for c in folk), "the people may be raised, their guard may not"
+    with mock.patch.object(world_q, "held_in_place", lambda _w, pid: pid == guard):
+        assert guard not in kept() and sum(kept()[c] for c in folk if c in kept()) == army.UNIT_ROUT_FLOOR
+    with mock.patch.object(world_q, "army_floor", lambda: 10 ** 9), mock.patch.object(world_q, "footing_wanted", lambda *_a: "war"), \
+            mock.patch.object(world_q, "levy_cohorts", lambda _w, _p, real=world_q.levy_cohorts(w, jarl): tuple(c for c in real if c[0] in whole)):
+        assert not kept(), "he has nobody else and a war to fight"
+    lands = lambda: world_q.lands_in_danger(w, w.persons[jarl])
+    with mock.patch.object(world_q, "at_war", lambda _w, a, b: {a, b} == {"fac_varfell", CROWN}):      # the two things heard of one march: where it goes, and who leads it against whom
+        w.persons[jarl].ledger.append(Claim("c_where", jarl, town, "march.declared", True, w.tick, "firsthand", 90, "own", lap=5))
+        assert not lands(), "a march on his town, and not whose"
+        w.persons[jarl].ledger.append(Claim("c_whose", jarl, KING, "march.declared", True, w.tick, "firsthand", 90, "own", lap=5, touched=jarl))
+        assert world_q.enclosing_territory(w, town) in lands() and sum(kept().get(c, 0) for c in (guard, *folk)) >= 0.75 * sum(whole.values()) - 1
+        del w.persons[jarl].ledger[-2:]
+        w.persons[jarl].ledger.append(Claim("c_seen", jarl, KING, "army.arrived", True, w.tick, "firsthand", 90, "own", lap=6, touched=town))
+        assert world_q.enclosing_territory(w, town) in lands()
+        w.persons[jarl].ledger.pop()
+    rid = world_q.army_of(w, "fac_varfell")
+    with mock.patch.object(world_q, "footing_wanted", lambda *_a: "war"):
+        w.records[rid].subject_matter["footing"] = "war"
+        from engine.season.harness import military_menu
+        assert max(n for c, _t, n in military_menu.menu(w, jarl).raise_ if c == guard) == whole[guard] // 4, "he is offered men he may not take"
+        assert "army.recruited" in [e.kind for e in _resolve(w, d, Act(id="raise", actor=jarl, verb="recruit", via=hall, payload={"subject": rid}))]
+    assert free(guard) == whole[guard] - whole[guard] // 4 and all(free(c) + free(guard) > 0 for c in folk), "his own town was left with nobody"

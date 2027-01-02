@@ -94,8 +94,9 @@ def test_an_army_is_minted_whole_one_per_faction_and_held_by_its_maker():
 # ------------------------------------------------------------------------------------------ recruit and refuse
 def test_recruit_raises_troops_up_to_the_limit_the_population_and_the_barracks_allow():
     w, d = _armed(*_world())
+    from modules.mass_battle.armyrecord import UNIT_ROUT_FLOOR
     from modules.mass_battle.troop_types.recruitment import under_arms_cap
-    cap = under_arms_cap(12)                         # the cohort's weight, at the ruled scale
+    cap = under_arms_cap(12) - UNIT_ROUT_FLOOR       # the cohort's weight, at the ruled scale, less the men kept in their town (ED-SE-0130)
     out = _do(w, d, "recruit", "r1", cohort=COHORT, troop_type="heavy_infantry", count=100)
     assert "army.recruited" in _kinds(out), _kinds(out)
     assert _army(w)["trained"] == ((COHORT, "heavy_infantry", 100),)
