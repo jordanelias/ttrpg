@@ -34,7 +34,8 @@ SEAT = "off_duke"                 # the tiny world's Duke: scope `D`, which cont
 #: granting `determine` on a seat with a `scope_rung` in build_realm 0, 1, 2). A test pin, read off `offices.yaml` at B05.99.
 BENCH_SEATS = frozenset({"off_king", "off_widow_regent", "off_confessor", "off_cardinal_justice", "off_senior_inquisitor",
                          "off_senior_jarl_west", "off_skald_chief",
-                         "off_cardinal_fortitude", "off_cardinal_prudence", "off_cardinal_temperance", "off_military_jarl", "off_jarl_southern_farms"}   # SEA-2: electors; ED-WR-0130: the fourth jarl
+                         "off_cardinal_fortitude", "off_cardinal_prudence", "off_cardinal_temperance", "off_military_jarl", "off_jarl_southern_farms",
+                         "off_justice_crown", "off_justice_varfell", "off_legal_advisor_hm"}   # SEA-2: electors; ED-WR-0130: the fourth jarl; ED-SC-0110: the three justices
                         | {f"off_lord_terr_T{n}" for n in (1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 17)})   # v19 OFFICIALS
 PRIZE = "a matter"
 
