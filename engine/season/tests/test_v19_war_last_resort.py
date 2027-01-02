@@ -246,15 +246,19 @@ def test_a_demand_may_be_refused_in_writing_and_the_waiting_is_over():
     how = Q.reach_query(w, duchess, {})(act.verb, act.payload, None)
     assert (how.form, how.days, how.other) == (WROTE, 0, DUKE)
     assert [e.kind for e in _fold(w, SeasonDriver(w), Act("a_kings_no", KING, "evade / defy", payload={"subject": demand.id}))] != ["terms.declined"]
+    straw = lambda: Q.last_straw(w, duke, Q.harms_between(w, duke, VAR, HAF), demand)
+    _harmed(w, DUKE, DUCHESS, "plot.laid", w.tick, DUKE)      # a grave wrong, heard in the demand's own season and before the no
+    assert straw() is None, "control: he has heard no no"
     harms = Q.harms_between(w, duke, VAR, HAF)
-    grave = lambda: Q.last_straw(w, (*harms, (w.tick, 1.0, "c_grave")), demand, Q.heard_refused(duke, demand.id))
-    assert grave() is None, "control: he has heard no no"
-    (said,) = _answers(w, SeasonDriver(w), replace(act, form=WROTE))
-    assert said.kind == "terms.declined" and Q.heard_refused(duke, demand.id), "whoever asked was not told"
+    (said,) = _answers(w, SeasonDriver(w), replace(act, form=WROTE, day=5))
+    assert said.kind == "terms.declined" and (heard := Q.heard_refused(duke, demand.id)) is not None, "whoever asked was not told"
     w.discard_caches()
     assert answers(duchess) == [] and Q.demand_standing(w, VAR, HAF) is demand, "said once, and the demand may still be met"
-    assert Q.harms_between(w, duke, VAR, HAF) == harms, "a no is no harm"
-    assert grave()[0] == "c_grave"
+    assert Q.harms_between(w, duke, VAR, HAF) == harms and straw() is None, "a no is no harm, and what he held against her before it is no straw"
+    _harmed(w, DUKE, DUCHESS, "plot.laid", w.tick, DUKE)
+    duke.ledger[-1] = replace(duke.ledger[-1], lap=heard[1] + 1)
+    w.discard_caches()
+    assert straw() is not None and straw()[0] == duke.ledger[-1].id, "a wrong heard after the no, in the same season"
 
 
 def test_a_demand_is_settled_by_the_two_heads_or_let_drop():
@@ -740,12 +744,12 @@ def test_wrongs_from_before_the_first_day_build_a_quarrel_and_tip_none():
             continue
         assert _declare(w, DUKE, VAR, HAF) == ["demand.made"]
         demand = Q.demand_standing(w, VAR, HAF)
-        assert Q.last_straw(w, Q.harms_between(w, duke, VAR, HAF), demand) is None
+        assert Q.last_straw(w, duke, Q.harms_between(w, duke, VAR, HAF), demand) is None
         _harmed(w, DUKE, DUCHESS, "tenure.revoked", w.tick)
-        assert Q.last_straw(w, Q.harms_between(w, duke, VAR, HAF), demand) is None, "a harm of the demand's own season tipped it"
+        assert Q.last_straw(w, duke, Q.harms_between(w, duke, VAR, HAF), demand) is None, "a harm of the demand's own season tipped it"
         w.tick += 1
         straw = _harmed(w, DUKE, DUCHESS, "tenure.revoked", w.tick)
-        assert Q.last_straw(w, Q.harms_between(w, duke, VAR, HAF), demand)[0] == straw
+        assert Q.last_straw(w, duke, Q.harms_between(w, duke, VAR, HAF), demand)[0] == straw
     w = build_realm(0)      # a town lost before the first day, which no seizure in the log records: the Duke's own word that it was taken says it was his
     duke, kept = w.persons[DUKE], len(Q.harms_between(w, w.persons[DUKE], VAR, HAF))
     assert Q.holder_faction_of(w, TOWN) == HAF and kept == 0

@@ -7879,9 +7879,9 @@ def demands_to_answer(w: World, p: Person) -> tuple:
                  if asker != own and (asked := demand_standing(w, asker, own)) is not None and asked.id not in refused and demand_maker(w, asked.id) in w.persons)
 
 
-def heard_refused(p: Person, did: str) -> bool:
-    """Has `p` heard that the demand `did` was refused?"""
-    return any(c.subject == did and c.predicate == TERMS_DECLINED for c in p.ledger)
+def heard_refused(p: Person, did: str) -> Optional[tuple]:
+    """When `p` first heard that the demand `did` was refused, `(season, lap)`; `None` where they have not."""
+    return min(((c.when, c.lap) for c in p.ledger if c.subject == did and c.predicate == TERMS_DECLINED), default=None)
 
 
 def _taken_from(w: World, own: str, target: str) -> Optional[str]:
@@ -8146,10 +8146,12 @@ def built_up(w: World, harms: tuple) -> bool:
     return bool(harms) and w.tick - harms[0][0] >= WAR_BUILD and len({when for when, _grade, _id in harms}) >= WAR_HARM_SEASONS
 
 
-def last_straw(w: World, harms: tuple, asked: Proposition, refused: bool = False) -> Optional[tuple]:
-    """`(the straw, the first harm it was piled on)`, claim ids: the newest harm as grave as `WAR_STRAW_GRADE`, heard this season or the last, and in a later season than the demand `asked`, or from that season on where they have heard it `refused`; or `None`, and a built-up quarrel opens no war.
-    A refusal is itself no harm, and so no straw."""
-    fresh = next((i for when, grade, i in reversed(harms) if grade >= WAR_STRAW_GRADE and when >= max(w.tick - 1, asked.when + (not refused))), None)
+def last_straw(w: World, p: Person, harms: tuple, asked: Proposition) -> Optional[tuple]:
+    """`(the straw, the first harm it was piled on)`, claim ids: the newest harm as grave as `WAR_STRAW_GRADE`, heard this season or the last, and in a later season than the demand `asked`, or since `p` heard it refused (`heard_refused`; ED-FA-0187); or `None`, and a built-up quarrel opens no war. What was
+    heard before the no, the wrong that led them to ask among it, is no straw, nor is the no itself."""
+    refused, moment = heard_refused(p, asked.id), {c.id: (c.when, c.lap) for c in p.ledger}
+    since = lambda when, i: when > asked.when or refused is not None and moment.get(i, (when, 0)) > refused
+    fresh = next((i for when, grade, i in reversed(harms) if grade >= WAR_STRAW_GRADE and when >= w.tick - 1 and since(when, i)), None)
     return None if fresh is None or fresh == harms[0][2] else (fresh, harms[0][2])
 
 
@@ -8197,8 +8199,7 @@ def war_stage(w: World, p: Person, own: str, target: str) -> Optional[str]:
         return WAR_ASK
     if _king_apart(w, own, target) not in (None, p.id) and not _king_asked(w, asked.id, w.tick):
         return None if _king_asked(w, asked.id, w.tick + 1) else WAR_APPEAL
-    refused = heard_refused(p, asked.id)      # ED-FA-0187: a no ends the waiting
-    if asked.when >= w.tick and not refused or last_straw(w, harms, asked, refused) is None:
+    if asked.when >= w.tick and heard_refused(p, asked.id) is None or last_straw(w, p, harms, asked) is None:      # ED-FA-0187: a no ends the waiting
         return None
     return WAR_OPEN if _struck_first(p, harms) or len(means_tried(w, p, target, harms[0][0])) >= WAR_MEANS else WAR_MEANS_OWED
 
@@ -8206,7 +8207,7 @@ def war_stage(w: World, p: Person, own: str, target: str) -> Optional[str]:
 def war_straws(w: World, p: Person, targets) -> tuple:
     """`((target, the last straw, the first harm), ...)` for each of `targets` that `p` may now declare war on: what the telling says tipped them (`Question.straws`)."""
     return tuple((t, *tipped) for own in declares_for(w, p) for t in targets if war_stage(w, p, own, t) == WAR_OPEN
-                 and (asked := demand_standing(w, own, t)) is not None and (tipped := last_straw(w, harms_between(w, p, own, t), asked, heard_refused(p, asked.id))) is not None)
+                 and (asked := demand_standing(w, own, t)) is not None and (tipped := last_straw(w, p, harms_between(w, p, own, t), asked)) is not None)
 
 
 def war_foes(w: World, p: Person) -> tuple:
