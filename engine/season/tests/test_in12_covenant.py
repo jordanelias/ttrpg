@@ -502,12 +502,22 @@ def test_homage_is_a_promise_and_a_broken_one_a_grave_wrong_either_way():
     third = next(x for x in sorted(w.persons) if x not in (DUKE, OTHER))
     march(DUKE, OTHER, 0)
     assert oaths_broken(lord, OTHER) == [], "before the yes"
-    assert _accepts(w, d, tie) == ["commitment.made"]
-    lord.ledger += [Claim("y1", DUKE, tie, "commitment.made", True, w.tick, "told_by", 100, "own", 60)]
+    w.tick += 1
+    act = Act(id="c2", actor=OTHER, verb="commit", payload={"subject": tie}, form=WROTE)
+    w.step, w.frozen = Step.RESOLVE, False
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))
+    w.log.extend(out)
+    d.act_of.update((e.id, act) for e in out)
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    w.tick += 3
+    d.witness(mint_token(w, WriteClass.INTERIOR), [])          # his letter arrives
+    stranger = w.persons[third]          # each of the two hears that it was sworn, by its own terms, or nobody could break it; a bystander is not told what was sworn
+    knows = lambda p: any(c.subject == tie and c.predicate == "commitment.made" for c in p.ledger)
+    assert knows(lord) and knows(man) and not knows(stranger)
     march(DUKE, third, 20)
     assert sum(_harms(lord, OTHER)) == sum(_harms(lord, third)) == 0.0
     march(DUKE, OTHER, 21)
     march(OTHER, DUKE, 22)
     assert sum(_harms(lord, OTHER)) == -10.0 and oaths_broken(man, DUKE) == [], "a lord swore not to strip him or levy on him, and not that he would not march"
-    man.ledger += [Claim("y3", OTHER, tie, "commitment.made", True, w.tick, "firsthand", 100, "own", 5), Claim("l", OTHER, DUKE, "requisition.taken", True, w.tick, "told_by", 100, "own", 70, touched=OTHER)]
+    man.ledger += [Claim("l", OTHER, DUKE, "requisition.taken", True, w.tick, "told_by", 100, "own", 70, touched=OTHER)]
     assert sum(_harms(man, DUKE)) == -10.0
