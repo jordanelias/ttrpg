@@ -157,8 +157,13 @@ def tied_to(p: Person) -> set:
 
 
 def orders_refused(p: Person, x: str) -> int:
-    """How many of the orders `p` gave `x` alone `x` refused, by the newest word `p` has of each; an order to bring men (`fear_and_respect.harm_of`) counts twice, for it is war that waits on it (ED-IN-0656)."""
-    return sum(2 if order_read(p.ledger, c.subject).get("order") in ORDER_HARMS else 1 for charged, c in _answers(p) if c.predicate == COMPLIANCE_WITHHELD and tuple(charged) == (x,))
+    """How many of the orders `p` gave `x` alone `x` refused, by the newest word `p` has of each (ED-IN-0656). None, of somebody `p` takes to be of another house, who was asked and not bound. An order to bring men
+    (`fear_and_respect.harm_of`) counts twice from an officer of `p`'s own house, for a war waits on it."""
+    refused, mine = [c for charged, c in _answers(p) if c.predicate == COMPLIANCE_WITHHELD and tuple(charged) == (x,)], _houses(p)
+    if not refused or (theirs := FACTION_BY_PROP.get(house_of(p, x))) is not None and theirs not in mine:
+        return 0
+    twice = x in officers_named(p, mine)
+    return sum(2 if twice and order_read(p.ledger, c.subject).get("order") in ORDER_HARMS else 1 for c in refused)
 
 
 def answers_had(p: Person) -> dict:

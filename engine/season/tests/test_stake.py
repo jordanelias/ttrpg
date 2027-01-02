@@ -25,8 +25,8 @@ def _wronged(p, by, kind, whom, when=0):
     p.ledger.append(Claim(f"c_{by}_{kind}_{whom}_{len(p.ledger)}", p.id, by, kind, True, when, "firsthand", 100, "own", doer=by, touched=whom))
 
 
-def _refused_order(lord, who, n):
-    lord.ledger.append(Claim(f"c_order_{n}", lord.id, f"rec:order{n}", "content:dispensation", (("terms", "set_s_014"), ("to", (who,)), ("by", lord.id)), 0, "firsthand", 100, "own", doer=lord.id))
+def _refused_order(lord, who, n, order=None):
+    lord.ledger.append(Claim(f"c_order_{n}", lord.id, f"rec:order{n}", "content:dispensation", (*((("order", order),) if order else ()), ("terms", "set_s_014"), ("to", (who,)), ("by", lord.id)), 0, "firsthand", 100, "own", doer=lord.id))
     lord.ledger.append(Claim(f"c_no_{n}", lord.id, f"rec:order{n}", "compliance.withheld", True, 0, "firsthand", 100, "own", doer=who))
 
 
@@ -266,3 +266,18 @@ def test_a_king_does_not_plot_against_a_duke_for_wanting_his_crown():
         p.lines = frozenset()
     assert S.stake(king, DUKE, fx).kind == "aim" and not CH.thought_of(king, Candidate("conspire", DUKE, {"to": friend}), fx), "he holds nothing of the King's"
     assert CH.thought_of(duke, Candidate("conspire", KING, {"to": friend}), fx), "and the King holds what he wants"
+
+
+def test_an_officer_who_will_not_bring_men_may_be_taken_at_once_and_nobody_elses_officer():
+    w = build_realm(0)
+    king, fx = w.persons[KING], w.fixtures
+    own, other = "p_npc_083", "p_npc_082"      # his governor at Ehrenfeld, and the Duke's captain
+    for who in (own, other):
+        king.ledger = [c for c in king.ledger if who not in (c.doer, c.subject, c.touched) or c.predicate in ("held_by", "tenure.opened")]
+        assert orders_refused(king, who) == 0
+        _refused_order(king, who, who, "muster")
+    assert (orders_refused(king, own), orders_refused(king, other)) == (2, 0)
+    take = lambda who: CH.thought_of(king, Candidate("warrant", who, {"to": "p_npc_070"}), fx)
+    for n in range(3):
+        _refused_order(king, other, n, "muster")
+    assert take(own) and not take(other), "one of another house, who was only asked, is jailed for saying no"
