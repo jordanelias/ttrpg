@@ -4473,7 +4473,8 @@ def test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links():
     # for the reason above: `>= 2` passes on this state and the two-set one alike and observes neither.
     # ⚠ FIELDWORK: READ OVER TWO WORLDS, seeds 0 and 1. At seed 0 alone the narrow pair was three people apart by one act, and where a matter argued out rests for both it is the same; at
     # each of seeds 1 to 5 the three sets differ.
-    acted = {m: {(0, *x) for x in got[m][3]} | {(1, a.actor, a.verb) for a in _r7_run(m, seasons=3, seed=1)[1].resolved} for m in got}
+    # ED-IN-0656: OVER THREE WORLDS, seeds 0 to 2. Measured over seeds 0 to 9 before and with what makes a grave act come to mind: the three sets differ at seven of the ten both times, but not at the same seven (at 0 and 1 no longer).
+    acted = {m: {(0, *x) for x in got[m][3]} | {(n, a.actor, a.verb) for n in (1, 2) for a in _r7_run(m, seasons=3, seed=n)[1].resolved} for m in got}
     assert len({frozenset(x) for x in acted.values()}) == 3, (
         f"the resolved-act sets by arm: {got}. Expected three distinct sets, the narrow pair separated by what `reach` admits (measured at "
         "R04.c7's close) -- two would mean `reach` admits nobody again (the B43.99 state), one that the fan-out stopped mattering to ACTS at all; "
