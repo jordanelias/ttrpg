@@ -875,7 +875,7 @@ unattributed:
   requisition.unlicensed@person: "goods were demanded without leave, and {whom} was in it"
   retain.accepted@person: "someone entered another's service, and {whom} was one of the two"
   retain.declined@person: "someone would not enter another's service, and {whom} was one of the two"
-  succession.claimed@person: "an inheritance that had to do with {whom} was claimed"
+  succession.claimed@person: "{whom} succeeded to something"
   transfer.sent@person: "{whom} sent goods on the road"
   warrant.ignored@person: "a warrant that had to do with {whom} was ignored"
   warrant.issued@person: "a warrant went out that had to do with {whom}"

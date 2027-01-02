@@ -1094,7 +1094,7 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
         harm = max(HARM_GRADES.get(k, 0) for k in row.emits_at("Success"))
         against = (0 if asked else harm + named_lately(p, c.subject)) + (not _somebody_for(p, c.subject, fx, memo))
         stance -= fx.get("gap_cost_steps") * (_steps(fx) * against + (able_at(p, who, c.subject) if who is not None else 0.0))
-    if row is not None and "succession.stood" in row.emits_at("Success") and chosen_by(c.subject):      # ED-FA-0182: nobody stands as readily against somebody they would sooner see in the seat than themself
+    if row is not None and c.subject and chosen_by(c.subject) and "Date.standing" in row.writes:      # ED-FA-0182: nobody stands as readily against somebody they would sooner see in the seat than themself
         mine = able_at(p, p.id, c.subject)
         sooner = [float(fx.get("confer_fit_weight")) * regard(p, x, fx) + able_at(p, x, c.subject) - mine for x in {x.doer or x.subject for x in p.ledger if x.predicate == "succession.stood"} - {p.id, c.subject}]
         stance -= fx.get("gap_cost_steps") * _steps(fx) * max(0.0, *sooner, 0.0)
