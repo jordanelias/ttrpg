@@ -1855,6 +1855,7 @@ FEAR_TAKES = roster_map("fear_and_respect", "takes")
 DEED_SHOWS = {what: frozenset(kinds) for what, kinds in roster_map("fear_and_respect", "shows").items()}      # what a deed shows of whoever did it
 FEELING_WORTH = roster_map("fear_and_respect", "worth")
 ORDERING_ACTS = frozenset(roster_list("fear_and_respect", "orders_by"))
+ORDER_HARMS = roster_map("fear_and_respect", "harm_of")
 OWED_FOR = roster_map("fear_and_respect", "owed_for")
 SEEN_OF = roster_map("seen_words", "of")
 SEEN_WORDS = {what: tuple(words) for what, words in roster_map("seen_words", "words").items()}      # what a presence and a grace look like, a word for each point of the scale

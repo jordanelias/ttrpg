@@ -55,13 +55,13 @@ from ..data.verbs import (
     LIE_VERBS, counterparty_of, leans_as, PLEADER_KEY, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
-from ..data.rosters import ERRAND_SEP, FEELING_WORTH, OWED_FOR, RELIEF_ACTS, SHOWN_KEY
+from ..data.rosters import ERRAND_SEP, FEELING_WORTH, HARM_GRADES, ORDER_HARMS, OWED_FOR, RELIEF_ACTS, SHOWN_KEY
 from ..data.rosters import FORM_KEY
 from ..gaps import Forbidden, Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
 # imports `person_q` and `data/`); and `_stance_arm` calls it.
-from ..queries.person_q import _houses, fear, is_order, own_place, place_due, respect, seats_thought_of      # ED-FA-0172: an order weighed
+from ..queries.person_q import _houses, fear, how_dear, is_order, own_place, place_due, respect, seats_thought_of      # ED-FA-0172: an order weighed
 from ..queries.person_q import (telling_costs, whose_hand, wrong_known, faith_in, cause_against, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
@@ -947,7 +947,7 @@ def order_weighed(p: Person, paper: str, sent_by: str, fx: "Fixtures", memo: dic
         owed = max(owings.values())
         place = held.place if max(map(place_due, seats), default=0.0) > own_place(p) else 0.0
         dread = fear(p, who, fx, over)
-        memo["order", paper] = {"deed": 0.0 - done_against(p, paper, who, fx, memo) / _in_steps(1.0, fx), "trouble": 0.0 - FEELING_WORTH["trouble"], "liking": max(-most, min(most, regard(p, who, fx))), "owed": owed if owed >= place else 0.0,
+        memo["order", paper] = {"deed": 0.0 - done_against(p, paper, who, fx, memo), "trouble": 0.0 - FEELING_WORTH["trouble"], "liking": max(-most, min(most, regard(p, who, fx))), "owed": owed if owed >= place else 0.0,
                                 "respect": held.shown + held.manner + (place if place > owed else 0.0), "fear": dread.worth,
                                 "why": {"fear": dread.of, "duty": max(owings, key=owings.get), "respect": "place" if place > owed and place >= abs(held.shown + held.manner) else "deeds" if abs(held.shown) >= abs(held.manner) else "manners"}}
     return memo["order", paper]
@@ -971,10 +971,10 @@ def order_terms(c: Candidate, weighed: dict, fx: "Fixtures", admitted: float, oc
 
 
 def may_put_off(p: Person, cands: list, fx: "Fixtures", memo: dict, q: Question) -> list:
-    """THE THIRD ANSWER TO AN ORDER (ED-FA-0172): word that it must wait, for each order in `cands` that somebody is against and is afraid to refuse, and has not put off before."""
+    """THE THIRD ANSWER TO AN ORDER (ED-FA-0172): word that it must wait, for each order in `cands` that somebody is against and is afraid to refuse, and has not put off before; never in the last season they could answer it (`Question.closing`)."""
     out = []
     for c in cands:
-        if c.verb in REFUSING_ANSWERS or not _orders(p, c) or COMPLIANCE_DEFERRED not in VERB_TABLE[c.verb].emits:
+        if c.verb in REFUSING_ANSWERS or c.subject in q.closing or not _orders(p, c) or COMPLIANCE_DEFERRED not in VERB_TABLE[c.verb].emits:
             continue
         weighed = order_weighed(p, c.subject, c.operands[ISSUER_SEAT_KEY], fx, memo, q.over)
         if weighed["fear"] > 0 and _against(weighed) <= 0.0 - FEELING_WORTH["half_step"] and not any(x.subject == c.subject and x.predicate == COMPLIANCE_DEFERRED and x.doer == p.id for x in p.ledger):
@@ -1052,18 +1052,24 @@ def rule_at_stake(p: Person, company: tuple) -> float:
 
 
 def done_against(p: Person, paper: str, giver: str, fx: "Fixtures", memo: dict) -> float:
-    """WHOM AN ORDER IS AGAINST: what `p` feels for each person its paper says the deed is done to (`touches`, as `p`'s own ledger has it), in score; a stranger is nothing. And where that person
+    """WHOM AN ORDER IS AGAINST, in steps of feeling: what `p` feels for each person its paper says the deed is done to (`touches`, as `p`'s own ledger has it), a stranger being nothing, and how dear each place it names is that is `p`'s own;
+    each as many times over as the deed is grave (`rosters.yaml: fear_and_respect`, `harm_of`), and men raised while an enemy is upon the place do it no harm. And where that person
     holds a post of `p`'s own side, and whoever gave the order (`giver`) does not lead it, `p`'s duty to them too (`duty_against`). [ASSUMPTION; Jordan to correct: the duty's weight]"""
     if (key := ("against", paper)) not in memo:
-        weight, done_to = 0.0, [x for x in order_read(p.ledger, paper).get("touches") or () if x != p.id]
+        said = order_read(p.ledger, paper)
+        weight, done_to = 0.0, [x for x in said.get("touches") or () if x != p.id]
+        grave = HARM_GRADES[ORDER_HARMS[deed]] if (deed := "warrant" if said.get("warrant") else said.get("order")) in ORDER_HARMS else 1.0
         ours = officers_named(p, office_factions(p)) if done_to else {}
         known = {*known_persons(p.ledger, p.id), *ours, *tied_to(p)} if done_to else ()      # an order's paper may name a town beside people
         for x in done_to:
+            if own_by(p, x)[0] in ("home", "charge"):
+                weight += 0.0 if beset(p, x, fx.get("estimate_window_seasons")) else grave * how_dear(p, x)
+                continue
             if x not in known or x == giver:
                 continue
-            weight += feeling_toward(p, x, fx)
+            weight += grave * _bounded(regard(p, x, fx), fx.get("stance_clamp"))
             if x in ours:
-                weight += _in_steps(duty_against(p, x, giver, ours[x], fx, memo), fx)
+                weight += duty_against(p, x, giver, ours[x], fx, memo)
         memo[key] = weight
     return memo[key]
 
@@ -1072,7 +1078,7 @@ def against_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> float:
     """`done_against` of a paper that is no order, against saying yes to it and for refusing: a weight beside the regard for whoever gave it, and never a bar. An order weighs it with everything else (`order_weighed`)."""
     if c.verb not in ANSWER_VERBS:
         return 0.0
-    weight = done_against(p, c.subject, stance_referent(p, c, fx, memo), fx, memo)
+    weight = _in_steps(done_against(p, c.subject, stance_referent(p, c, fx, memo), fx, memo), fx)
     return weight if c.verb in REFUSING_ANSWERS else -weight
 
 
@@ -1895,7 +1901,7 @@ def spoken_for(p: Person, c: "Candidate", terms: tuple, q: Optional[Question], f
         if not behind and any(v > ATTRIBUTION_EPS for name, v in said.items() if name != "stance"):      # a liking with nothing behind it is the last thing named
             said["stance"] = 0.0
         why = {**weighed["why"], "stance": behind}
-        return [f"{name}:{why[name]}" if why.get(name) else name for name in spoke(tuple(said.get(name, 0.0) for name in TERM_NAMES))] + ["occasion:" + hit[1] for hit in (occasion_of(p, c, q, fx, memo),) if hit]
+        return [f"{name}:{why[name]}" if why.get(name) else name for name in spoke(tuple(said.get(name, 0.0) for name in TERM_NAMES))] + ["occasion:" + hit[1] for hit in (occasion_of(p, c, q, fx, memo),) if hit and terms[5] > ATTRIBUTION_EPS]
     said = spoke(terms)
     if "pursuit" in said and (name := cared_for(p, c, fx)):
         said[said.index("pursuit")] = f"pursuit:{name}"
@@ -2035,6 +2041,11 @@ def road_to_court(ranked: list, court: Optional[str], p: Optional[Person] = None
         put_last = {id(c) for c in late}
         ranked[:] = [*(c for c in ranked if id(c) not in put_last), *late]
         ranked.leans = lambda c: id(c) not in put_last and leaned(c)
+    if getattr(allow, "away", False) and (waits := [c for c in ranked if (c.operands or {}).get(PUT_OFF) == GRUDGED]):      # ED-FA-0172: no word goes back from the road, so what they would put off is left until they are there
+        leaned, later = ranked.leans, {id(x) for c in waits for x in ranked[ranked.index(c):] if x.verb in ANSWER_VERBS and x.subject == c.subject}
+        gone = {id(c) for c in waits}
+        ranked[:] = [*(c for c in ranked if id(c) not in later), *(c for c in ranked if id(c) in later and id(c) not in gone)]
+        ranked.leans = lambda c: id(c) not in later and leaned(c)
     if court is not None:
         ranked.insert(0, Candidate("move", court, {"to": court}))
     return ranked

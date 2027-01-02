@@ -9077,9 +9077,10 @@ def _answered_already(w: World, pid: str, rid: str) -> bool:
 
 
 def _put_off_still(w: World, p: Person) -> frozenset:
-    """ED-FA-0172: THE ORDERS `p` PUT OFF THIS SEASON AGAINST THEIR WILL, which they are not asked again until the next: then they do it, late, or refuse."""
+    """ED-FA-0172: THE ORDERS `p` PUT OFF THIS SEASON AGAINST THEIR WILL, which they are not asked again until the next: then they do it, late, or refuse. A call to a sitting, which will not wait for the next season, they are asked again when they next choose."""
     grudged = {c.subject for c in p.ledger if c.predicate == COMPLIANCE_DEFERRED and c.doer == p.id and c.when >= w.tick}
-    return frozenset(subject_of(a) for _i, e in w.log.of_kinds((COMPLIANCE_DEFERRED,)) if e.emitted_at == w.tick and (a := causing_act(w, e)) is not None and a.actor == p.id and a.payload.get(PUT_OFF) == GRUDGED) if grudged else frozenset()
+    return frozenset(subject_of(a) for _i, e in w.log.of_kinds((COMPLIANCE_DEFERRED,)) if e.emitted_at == w.tick and (a := causing_act(w, e)) is not None and a.actor == p.id and a.payload.get(PUT_OFF) == GRUDGED
+                     and w.records[subject_of(a)].subject_matter.get("order") != "attend") if grudged else frozenset()
 
 
 def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
@@ -14928,7 +14929,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     makers = tuple((i, offer_named(w, rid, maker, p.id)) for rid in sorted((r for r in {*terms_asking, *(x for x in writs if x in w.records and w.records[x].subject_matter.get(FORM_KEY) not in PEACE_FORMS)} if r in w.records), key=lambda r: (made_at(w, r) or 0, _made_day(w, r), r))
                    if minting_verb(w, rid) in TERMS_DRAFTED and (maker := issuer_of(w, rid)) is not None for i in (rid, w.records[rid].subject_matter.get("terms")))
     if out and (issuers := tuple((rid, seat) for rid in writs if (seat := issuing_seat(w, rid)) is not None) + makers):
-        out[:1] = [replace(out[0], issuers=issuers, over=seats_over_person(w, p) if writs else ())]
+        out[:1] = [replace(out[0], issuers=issuers, over=seats_over_person(w, p) if writs else (), closing=tuple(r for r in writs if (due := [st[0] for st in w.records[r].stages or () if is_clock_stage(st)]) and max(due) <= w.tick + 1))]
     # v19 MOTION: AND WHO IS ALREADY IN HIS PLOT (`Question.backers`; he asked them, so he knows), so the same invitation is not made again to one of them.
     if out and (plot := plot_held(w, p)) is not None:
         out[:1] = [replace(out[0], backers=tuple(plot_members(w, plot.id)))]

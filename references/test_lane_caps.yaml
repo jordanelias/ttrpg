@@ -10,10 +10,12 @@ lanes:
     base: 4197
     warrants:
       - batch: LIKING, FEAR AND RESPECT, first part, orders (`ED-FA-0172`, 2027-01-01)
-        added: 10
+        added: 17
         behaviour: >-
           the same order from a lord liked, respected, feared or none of these is done, done, put off and then done, and refused; fear rises with a dismissal heard of and falls with one resisted, a strong will and a death believed in; one
-          dismissal is thought the better of by some and the worse of by others; a harm to oneself costs liking alone
+          dismissal is thought the better of by some and the worse of by others; a harm to oneself costs liking alone; the largest thing
+          owed counts alone; an arrest weighs twice what is felt for whoever is taken, and men raised from one's own town a third of it; an order put off is asked again the next season, and a call to a sitting the same one, and never put off in its last;
+          a refusal that was let go makes a lord feared less, a grant turned down does not; word that it waits is a player's pick of its own
       - batch: raising men is a light wrong to the town they are raised from (`ED-FA-0166`, 2027-01-01)
         added: 1
         behaviour: >-

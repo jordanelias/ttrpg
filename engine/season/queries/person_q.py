@@ -3014,7 +3014,7 @@ def place_due(seat: str) -> float:
         return 0.0
     above = (len(RUNG_KINDS) - 1 if seat in HEAD_SEATS and "realm" in (row.get("scope") or {}) else seat_rank(seat)) - RUNG_KINDS.index("settlement")
     if not ORDERING_ACTS & set(row["remit_acts"]):
-        above = max(1, above // 2)
+        above = above // 2 or above / 2
     return FEELING_WORTH["rung_step"] * max(0, above)
 
 
@@ -3041,8 +3041,8 @@ def _let_go(p: Person, x: str) -> int:
     filed = _filed(p.ledger)
     now = max((c.when for c in p.ledger), default=0)
     struck = [(_done_to(c), (c.when, c.lap)) for c in attributed_deeds(p.ledger, x) if any(c.predicate in row["done"] for row in FEAR_PROOFS.values())]
-    gone = {(c.subject, c.doer) for c in filed.refusals if c.when < now and c.doer not in (None, x) and x in (giver_seen(p.ledger, c.subject), giver_named(p.ledger, c.subject))
-            and not any(who == c.doer and at >= (c.when, c.lap) for who, at in struck)}
+    gone = {(c.subject, man) for c in filed.refusals if c.when < now and (man := order_refuser(c, filed)) not in (None, x) and is_order(p.ledger, c.subject) and x in (giver_seen(p.ledger, c.subject), giver_named(p.ledger, c.subject))
+            and not any(who == man and at >= (c.when, c.lap) for who, at in struck)}
     return len(gone)
 
 

@@ -9,9 +9,17 @@ import pytest
 
 from ..boot.realm import build_realm
 from ..data.requires import ISSUER_SEAT_KEY
+from ..data.matrix import WriteClass
 from ..decision import choose as CH
+from ..decision.budget import Allowance
+from ..data.days import OWN, Reach
+from ..harness.play_surface import plan_key
+from ..loop import predicates
+from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q
-from ..state.carriers import GRUDGED, PUT_OFF, Candidate, Claim, Question
+from ..state.carriers import GRUDGED, PUT_OFF, Act, Candidate, Claim, Question
+from ._dispatch_realm import undrawn
+from .test_in10_record_operands import _resolve
 
 DUKE_SEAT = "off_duke_varfell"
 
@@ -138,3 +146,128 @@ def _with(p, *claims):
     q = copy.deepcopy(p)
     q.ledger = [*q.ledger, *claims]
     return q
+
+
+ORDER = "rec:order"
+
+
+def _sent(p, when=0, **says):
+    """The paper of an order to `p`, as they read it."""
+    return Claim("c_paper", p.id, ORDER, "content:dispensation", {"to": [p.id], **says}, max(c.when for c in p.ledger) + when, "told_by", 90, "own")
+
+
+def test_the_largest_thing_owed_counts_alone_and_a_liking_only_so_far(realm):
+    """An officer of the Duke's, sent on an errand: what they owe is the largest of their reasons, place among them where it is above their own, and the best of friends counts for no more than five steps."""
+    w = realm
+    duke, p = _officer(w)
+    over = world_q.seats_over_person(w, p)
+    weigh = lambda q, o=over: CH.order_weighed(q, ORDER, DUKE_SEAT, w.fixtures, CH.deliberation_memo(q, w.fixtures), o)
+    q = _with(p, _sent(p, order="mend"))
+    place = person_q.respect(q, duke).place
+    free = copy.deepcopy(q)
+    free.tenures = [t for t in q.tenures if t.kind == "reside"]
+    assert place > CH.OWED_FOR["land"] and weigh(free, ())["owed"] == 0.0 and weigh(free, ())["respect"] >= place - 1e-9             # nothing but the Duke's place is owed
+    sworn = copy.deepcopy(free)
+    sworn.tenures = [*free.tenures, next(t for i in sorted(w.persons) for t in w.persons[i].tenures if t.live and t.sworn and t.object == DUKE_SEAT)]
+    held = weigh(sworn, over)
+    assert held["owed"] == max(CH.THEIRS_WORTH["sworn_lord"], CH.OWED_FOR["post"]) and held["why"]["duty"] == "oath" and held["respect"] == pytest.approx(weigh(free, ())["respect"] - place)
+    friend = copy.deepcopy(q)
+    friend.stance = [(duke, 9, 9)]
+    assert person_q.regard(friend, duke, w.fixtures) > weigh(friend)["liking"] == CH.FEELING_WORTH["liking_most"]
+    assert weigh(q)["deed"] == 0.0 > weigh(q)["trouble"]
+
+
+def test_what_an_order_does_weighs_as_gravely_as_the_deed(realm):
+    """To arrest a friend is twice what one feels for them; to raise men from one's own town is a third of what it is worth; from somebody else's, nothing."""
+    w = realm
+    _duke, p = _officer(w)
+    home = next(t.places[-1] if t.places else t.object for t in p.tenures if t.live and t.kind == "reside")
+    friend = next(i for i in sorted(w.persons) if i not in (p.id, _duke, *person_q.officers_named(p, person_q.office_factions(p))) and person_q.regard(p, i, w.fixtures) == 0 and not w.persons[i].is_cohort)
+    q = copy.deepcopy(p)
+    q.stance = [*q.stance, (friend, 4, 4)]
+    q.ledger.append(Claim("c_met", p.id, friend, "exists:Person", True, max(c.when for c in p.ledger), "firsthand", 90, "own"))
+    against = lambda **says: CH.done_against(_with(q, _sent(q, **says)), ORDER, _duke, w.fixtures, {})
+    assert against(warrant=True, touches=[friend]) == pytest.approx(2 * person_q.regard(q, friend, w.fixtures)) != 0
+    assert against(order="muster", touches=[home]) == pytest.approx(0.33 * person_q.how_dear(q, home)) != 0
+    assert against(order="muster", touches=["set_nowhere"]) == 0.0
+
+
+def test_a_refusal_let_go_is_somebody_elses_known_refusal_of_an_order(realm):
+    """An officer hears that another refused the Duke and nothing came of it: the Duke is feared less. CONTROLS: the one who refused was dismissed since; what was turned down was a grant; it was this season's."""
+    w = realm
+    duke, p = _officer(w)
+    over = world_q.seats_over_person(w, p)
+    when = max(c.when for c in p.ledger)
+
+    def feared(ago=1, struck=False, **says):
+        q = copy.deepcopy(p)
+        paper = Claim("c_theirs", p.id, "rec:theirs", "content:dispensation", {"to": ["p_other"], "by": duke, **says}, when, "told_by", 90, "own")
+        no = Claim("c_no", p.id, "rec:theirs", "compliance.withheld", True, when, "told_by", 90, "own", chain=("p_teller",))
+        since = [Claim("c_struck", p.id, duke, "tenure.revoked", True, when + 1, "told_by", 90, "own", chain=("p_teller",), touched="p_other")] if struck else []
+        q.ledger = [*q.ledger, paper, no, *since, Claim("c_now", p.id, "p_elsewhere", "news.told", True, when + ago, "told_by", 90, "own")]
+        return person_q.fear(q, duke, w.fixtures, over).worth
+    before = person_q.fear(p, duke, w.fixtures, over).worth
+    assert feared(order="mend") < before
+    assert feared() == feared(ago=0, order="mend") == before < feared(struck=True, order="mend")
+
+
+def _ordered(monkeypatch, **payload):
+    """The King has ordered the Duke, who has heard; `(world, driver, the Duke, the order)`."""
+    w = build_realm(0)
+    king, duke = _sitter(w, "off_king"), w.persons[_sitter(w, DUKE_SEAT)]
+    d = SeasonDriver(w)
+    monkeypatch.setattr(predicates, "order_stands", lambda *_a: True)
+    _acts(w, d, Act(id="o1", actor=king, verb="dispatch", via="off_king", payload={"subject": duke.id, **payload}))
+    if not person_q.order_read(duke.ledger, "rec:o1"):
+        duke.ledger.append(Claim("c_o1", duke.id, "rec:o1", "content:dispensation", dict(w.records["rec:o1"].subject_matter), w.tick, "told_by", 90, "own"))
+    assert "rec:o1" in world_q.writs_addressed(w, duke)
+    return w, d, duke, w.records["rec:o1"]
+
+
+def _acts(w, d, act):
+    with undrawn(w):
+        out = _resolve(w, d, act)
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    return [e.kind for e in out]
+
+
+@pytest.mark.notice_off
+@pytest.mark.parametrize("deed, same_season", [("drill", False), ("attend", True)])
+def test_an_order_put_off_is_asked_again_the_next_season_and_never_in_its_last(monkeypatch, deed, same_season):
+    """Put off out of fear, it is asked again when the next season opens, and a call to a sitting in the same season; the question says who may take what from them; and in the last season it can be answered there is no putting it off."""
+    w, d, duke, rec = _ordered(monkeypatch, deed=deed, dest="set_s_026")
+    asked = lambda: next(q for q in world_q.questions_for(w, duke) if rec.id in q.referents or rec.id in {i for i, _ in q.classes})
+    assert ("off_king", "post") in asked().over or ("off_king", "freedom") in asked().over
+    assert asked().closing == ()
+    answer = [Candidate(CH.OBEYING, rec.id, {ISSUER_SEAT_KEY: "off_king"})]
+    memo = {("order", rec.id): {"deed": 0.0, "trouble": -1.0, "liking": 0.0, "owed": 0.0, "respect": 0.0, "fear": 3.0, "why": {}}}
+    assert len(CH.may_put_off(duke, answer, w.fixtures, memo, asked())) == 1
+    now, due = w.tick, max(st[0] for st in rec.stages)
+    w.tick = due - 1
+    assert rec.id in asked().closing and CH.may_put_off(duke, answer, w.fixtures, memo, asked()) == []
+    w.tick = now
+    assert _acts(w, d, Act(id="u1", actor=duke.id, verb=CH.OBEYING, payload={"subject": rec.id, PUT_OFF: GRUDGED})) == [person_q.COMPLIANCE_DEFERRED]
+    assert (rec.id in world_q.writs_addressed(w, duke)) is same_season
+    w.tick = now + 1
+    assert rec.id in world_q.writs_addressed(w, duke)
+
+
+def test_sending_word_is_an_answer_of_its_own(realm):
+    """Chosen, it goes as word and nothing else of that order is done; it is not the same pick as obeying; and from the road nothing is sent and nothing refused in its place."""
+    w = realm
+    _duke, p = _officer(w)
+    off, yes, no = (Candidate(v, ORDER, {ISSUER_SEAT_KEY: DUKE_SEAT, **more}) for v, more in ((CH.OBEYING, {PUT_OFF: GRUDGED}), (CH.OBEYING, {}), (next(iter(person_q.REFUSING_ANSWERS)), {})))
+    assert len({plan_key(c.verb, c.subject, c.operands) for c in (off, yes, no)}) == 3
+    allow = lambda **kw: Allowance(5, wrote=5, day=1, last=18, end=90, reach=lambda *_a: Reach(OWN, 1, None, True), **kw)
+
+    def does(**kw):
+        ranked = CH.Ranked([off, yes, no])
+        ranked.leans, ranked.decide, ranked.score = lambda c: True, lambda c: "", lambda c: 1.0
+        ranked = CH.road_to_court(ranked, None, p, allow(**kw), w.fixtures)
+        return [(c.verb, bool(c.operands.get(PUT_OFF)), ranked.leans(c)) for c in ranked], [a.payload.get(PUT_OFF) for sc in CH.pack_scenes(p, CH.settle_answers(ranked), allow(**kw), w.fixtures, lambda *a: ":".join(a)) for a in sc.acts]
+    assert does() == ([(off.verb, True, True), (yes.verb, False, True), (no.verb, False, True)], [GRUDGED])
+    assert does(away=True)[0] == [(yes.verb, False, False), (no.verb, False, False)]
+
+
+def test_a_priest_of_a_parish_is_due_less_than_a_lord():
+    assert 0 < person_q.place_due("off_priest_terr_T2") < person_q.place_due("off_lord_terr_T2") < person_q.place_due(DUKE_SEAT) < person_q.place_due("off_king")

@@ -639,6 +639,7 @@ class Question:
     occasions: tuple = ()
     issuers: tuple = ()      # ED-FA-0059, v19 REGARD: `((writ id, seat id) or (paper or terms, (maker, paper, predicate[, True where the maker could order him])), ...)`, the seat that sent each writ he may answer; never hashed
     over: tuple = field(default=(), metadata={"unhashed": True})      # ED-FA-0172: `((seat, "post" | "freedom"), ...)`, what each seat over him may take (`world_q.seats_over_person`), where he has an order to answer
+    closing: tuple = field(default=(), metadata={"unhashed": True})      # ED-FA-0172: the orders he may answer this season and never after, which can be put off no longer
     card: tuple = ()         # v19 PRIVATE CARDS: the ids the person's one private card rests on, and the people a vote in Parliament is between (`world_q.canvassing`); a row declaring no class forms on them too, and `attention_key` never reads them; never hashed
     told_to: tuple = field(default=(), metadata={"unhashed": True})      # `(((occasion, id), persons), ...)`: whom a `to_named` verb must be said to, to answer that occasion on that id; what may be written is offered to them wherever they are
     card_done: tuple = field(default=(), metadata={"unhashed": True})      # and `(verb, id)` of what they have already done about it this season: a `once` row asks none of them again

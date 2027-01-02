@@ -6860,6 +6860,10 @@
             "land": 1,
             "house": 3
           },
+          "harm_of": {
+            "warrant": "arrest.made",
+            "muster": "men.levied"
+          },
           "orders_by": [
             "issue",
             "dispatch"

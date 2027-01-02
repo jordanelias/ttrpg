@@ -102,7 +102,7 @@ from ..queries.person_q import BESTED, known_persons, COMPLIANCE_WITHHELD, HELD_
 from ..queries.trouble_q import OVER, STRIFE_TOLD, card_named, in_common
 from ..queries.world_q import continuations, offer_at_death, playable
 from ..state.attribution import actor_of
-from ..state.carriers import EFFORT, interior_of, put_off, subject_of
+from ..state.carriers import EFFORT, GRUDGED, PUT_OFF, interior_of, put_off, subject_of
 from ..state.containment import lives_in
 from ..state.ids import H, draw_factory
 from ..state.world import canonical, digest128
@@ -466,6 +466,7 @@ def plan_key(verb: str, subject: Any, operands: Any) -> tuple:
     ops = operands if isinstance(operands, dict) else {}
     said = ops.get(SAID_KEY)
     what = (*((said.subject, said.predicate, str(said.value)) if said is not None else ()), *((str(ops[CONCLUDED_KEY]),) if ops.get(CONCLUDED_KEY) is not None else ()))
+    what = (*what, *(("put off",) if ops.get(PUT_OFF) == GRUDGED else ()))      # ED-FA-0172: to send word that an order waits is not to obey it
     key = act_key(verb, subject, {k: v for k, v in ops.items() if k not in (SAID_RANK_KEY, CONCLUDED_RANK_KEY)})
     return verb, "=".join((key, *what)), tuple(x for x in (subject, ops.get("to")) if isinstance(x, str) and x)
 

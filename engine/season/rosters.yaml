@@ -608,6 +608,7 @@ rosters:
       owed: [commitment.ended]
     worth: {guess_done: 1, guess_of: 4, marks_of: 2, shown_most: 4, rung_step: 0.75, manner_step: 1, bearing_gain: 0.75, equal_gain: 2, results_gain: 4, liking_most: 5, half_step: 0.5, trouble: 1}
     owed_for: {post: 2, land: 1, house: 3}
+    harm_of: {warrant: arrest.made, muster: men.levied}      # the harm that carrying out an order does to those it touches, priced by `harm_grades`; any other order's weighs once
     orders_by: [issue, dispatch]          # a seat that may do neither gives no orders, and is due half its rungs
 
   seen_words:
