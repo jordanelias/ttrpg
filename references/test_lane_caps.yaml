@@ -9,6 +9,13 @@ lanes:
   season_loop:
     base: 4197
     warrants:
+      - batch: why people act, its first part (`proposals/2027-01-02-why-people-act/`)
+        added: 39
+        behaviour: >-
+          each person wants things: they ask whoever can give them, go on to whoever stands above when refused, are granted or refused at a price, win, lose and give them up, are after two at once, and live on while any is left to win;
+          wrongs done before the game began weigh on those they touched, and on nobody who does not know whose they were; a plot, a forgery, a killing, a grave lie, a dismissal or an arrest comes to mind only with as much at stake as
+          it is grave, more against a principle, after the honest way, and begun against a ruler only from above; a plot is opened to nobody they have no cause to trust; who somebody is turns what moves them; a lie gains nothing in
+          itself; and the reasons of a choice add up to it
       - batch: written orders to people named in play, and posts neither stripped for nothing nor heaped (`ED-FA-0141`, 2027-01-01)
         added: 7
         behaviour: >-

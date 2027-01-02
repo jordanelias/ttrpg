@@ -1856,6 +1856,7 @@ BESIEGED_KINDS = roster("besieged_kinds")
 PLACE_NEWS_KINDS = frozenset(TAKEN_KINDS) | frozenset(BESIEGED_KINDS)      # told by name, with the place
 OFFERED_ONCE = frozenset(roster("offered_once"))            # v19 WANTS: the verbs whose offer is not made twice
 CHALLENGE_WRONGS = frozenset(roster("challenge_wrongs"))     # v19 DUELS: the deeds that harm as done
+RIGHT_PAPERS = frozenset(roster_list("own_worth", "papers"))      # ED-IN-0656: the forms of paper that give a right in the place they are over
 OWN_WORTH = roster_map("own_worth", "values")      # ED-IN-0606: how much a person is one's own, by what makes them so
 PROMISE_SIGNS = {kind: frozenset(signs) for kind, signs in roster_map("promise_signs", "values").items()}      # ED-FA-0144: the news that makes each promise worth asking for
 QUARREL_GAINS = roster_map("quarrel_gains", "values")      # ED-FA-0144: how far each quiet gain on a house builds a quarrel
@@ -2828,6 +2829,9 @@ for _name in OPENLY_LED_BY:
                    law="a house somebody leads openly is a faction the roster names", needs="key it by a `token_class: faction` name")
 CAUSE_FACTIONS = frozenset(f for f, t in ROLE_TEMPLATE_OF.items() if t in roster("cause_templates"))
 #: v19 JOINING: what a tie is worth against an offer (`rosters.yaml: theirs_worth`).
+GRAVE_ACTS = roster_map("grave_acts", "acts")          # ED-IN-0656: what comes to mind only with a stake to match it
+GRAVE_DUTIES = frozenset(roster_list("grave_acts", "duties"))
+GRAVE_WEIGHS = roster_map("grave_acts", "weighs")       # and how they are weighed
 THEIRS_WORTH = roster_map("theirs_worth", "worth")
 if set(THEIRS_WORTH) != roster("theirs_worth"):
     raise Unspecified("`rosters.yaml: theirs_worth` names a member with no worth, or a worth for no member", "rosters.yaml", needs="`worth:` keyed by `values:`", law="v19 JOINING")
@@ -3444,7 +3448,7 @@ STRAWS = {k: frozenset(v) for k, v in roster_map("straws", "kinds").items()}
 #: under one of those names (`decision/options.py::opening_set`). A verb one of whose rows does not narrow is absent: that row's ids are not the narrowed ones, so the verb stays as formed.
 OCCASION_NARROWS = {v: frozenset(o for o, r in OCCASION_ANSWERS.items() if v in r["answered_by"])
                     for v in {v for r in OCCASION_ANSWERS.values() if r["narrows"] for v in r["answered_by"]}
-                    if all(r["narrows"] for r in OCCASION_ANSWERS.values() if v in r["answered_by"])}
+                    if all(r["narrows"] for r in OCCASION_ANSWERS.values() if v in r["answered_by"] and r["slot"] != "plea")}      # an answer to a petition is formed for it, by its own road (`options._plea_answers`)
 #: (Jordan, 2026-12-24) `{verb: frozenset(occasion names)}` for each verb EVERY row answering it gates for the common people (`cohorts_only: true`): a cohort
 #: (`Person.is_cohort`) forms it only on a question that names one of those (`decision/options.py::_opening_set`); a named person forms it as before.
 OCCASION_COHORT_NARROWS = {v: frozenset(o for o, r in OCCASION_ANSWERS.items() if v in r["answered_by"])

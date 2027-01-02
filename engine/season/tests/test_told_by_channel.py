@@ -1668,6 +1668,7 @@ def _g2_ranked(arm, cands, stance, monkeypatch):
         seen["ranked"] = [(c.verb, c.subject) for c in ranked]
         return []
     monkeypatch.setattr(CH, "pack_scenes", spy)
+    monkeypatch.setattr(CH, "thought_of", lambda *a: True)      # which way a grudge turns an act, and not whether it comes to mind (`test_stake.py`)
     fx = DEFAULT_FIXTURES.sweep("choice_temperature", 0).sweep("stance_polarity", arm)
     CH.make_chooser(fx, lambda *a: "act")(p, SimpleNamespace(question=SimpleNamespace(occasions=(), source=None, demand_adds=())),
                                          SimpleNamespace(), lambda: 1)

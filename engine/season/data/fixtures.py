@@ -661,10 +661,6 @@ DEFAULT_FIXTURES = Fixtures(
     # WANTS: what already made an aim met when the world was made (`world_q.seed_met`), so it is never "won". Read by the life scenario's ending.
     # [ASSUMPTION; Jordan to correct: per the card, an aim counts only if it became true in play]
     met_at_build=frozenset(),
-    # WANTS: WHAT A PERSON'S OWN WANT IS WORTH to an act toward whom or what it is about, on the occasion ladder (`decision/choose.py::want_term`): above the
-    # call of office, below a wrong just done to them. No document gives the number. Swept 0 (control) / 1.5 (SHIPPED) / 4.5.
-    # [ASSUMPTION; Jordan to correct: the card `### WANTS` gives the order alone]
-    want_steps=1.5,                   # `H-2421` # [CALIBRATED-DEBT: H-2421, no document gives the number; Jordan to correct]
     # ⚠ `W8` / `H-11`. #353 §10.4 makes `MatterKind` open and V2 gives the draw's SHAPE -- *from
     # the containing rung's stores, scaled by weight* -- and no weights. Registry row, not literal.
     subsistence_weight=SUBSISTENCE_WEIGHTS,
@@ -1124,7 +1120,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-224 -- R7 rules the estimate a windowed read over the person's own ledger and gives no window; 20 is derived from the H-09 / H-40 constants, swept 1 / 4 / 20; read by the STORY-BAR instrument only]
     estimate_window_seasons=20,        # `H-224`, swept 1 / 4 / 20 (SHIPPED)
     # `H-2423` (ED-IN-0606). WHAT A HOUSE'S AMBITION IS WORTH to a deed that serves it or hurts it, in stance steps: to a holder of one of its posts, and to anybody else in it (`person_q.ambition_pull`); and what
-    # a deed for or against a side one's body takes makes of whoever did it, where the side is strong and where it is mild (`person_q._cause`). A person's own want is worth `want_steps`.
+    # a deed for or against a side one's body takes makes of whoever did it, where the side is strong and where it is mild (`person_q._cause`).
     ambition_steps=1.0,                # `H-2423` # [CALIBRATED-DEBT: H-2423, ASSUMPTION; Jordan to correct: no document gives the number]
     ambition_steps_member=0.5,         # `H-2423` # [CALIBRATED-DEBT: H-2423, ASSUMPTION; Jordan to correct: half a post-holder's]
     side_strong=1.0,                   # `H-2423` # [CALIBRATED-DEBT: H-2423, ASSUMPTION; Jordan to correct: no document gives the number]
@@ -1133,6 +1129,9 @@ DEFAULT_FIXTURES = Fixtures(
     # (`npcs.yaml`) where their own draw falls under this; else they cross it, and the fold says so (`scruple.overridden`). Below 1, so no act is ever impossible.
     # [JUSTIFIED: engine/season/hole_register.yaml H-475 -- Jordan, 2026-12-30: a line holds about nine times in ten]
     line_holds=0.9,                    # `H-475`, ruled
+    # ED-IN-0656. HOW MUCH MORE MUST BE AT STAKE BEFORE SOMEBODY THINKS OF A GRAVE ACT THEY HOLD TO BE WRONG, in steps of feeling: a wound's worth. [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2445 -- site: Fixtures principle_steps, graded `assumption`; no document gives a value, swept 0 / 5 (SHIPPED) / 10]
+    principle_steps=5.0,               # `H-2445`, swept 0 / 5 (SHIPPED) / 10
     # `H-155` (r2 `02_THE_WRIT_AND_THE_WORD.md` §A.10.2, `ED-IN-0222`). HOW
     # FAR A RUMOUR MAY DRIFT A BARE NUMBER at `Partial`. r2's own words give the fixture its
     # licence on `default_transfer_amount`'s precedent (`:432-436` above): "direction ruled,

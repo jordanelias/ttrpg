@@ -34,6 +34,7 @@ from ..data.days import stretch_days
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_FIXTURES
 from ..data.pursuits import to_axes
 from ..data.rosters import PURSUIT_AXES
+from ..data.rosters import GRAVE_ACTS
 from ..data.verbs import VERB_TABLE
 from ..decision import choose as CH
 from ..harness import decision_spread as DS
@@ -198,7 +199,7 @@ def test_in62_the_pair_that_differs_only_in_pursuits_ties_under_control():
 def test_in62_the_harness_top_is_the_real_choosers_top(monkeypatch):
     """`attribute_top` repeats the chooser's ORDERING; this pins its top to `make_chooser`'s own, at the
     shipped temperature and a real draw, over persons whose pursuits differ."""
-    verbs = sorted(VERB_TABLE)[:8]
+    verbs = [v for v in sorted(VERB_TABLE) if v not in GRAVE_ACTS][:8]      # a grave act needs something at stake to come to mind (ED-IN-0656)
     cands = _cands(*verbs)
     seen: dict = {}
     monkeypatch.setattr(CH, "opening_set", lambda person, view, q, fx: list(cands))

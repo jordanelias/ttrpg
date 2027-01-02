@@ -31,7 +31,8 @@ from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
 from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
-from ..data.rosters import OFFERED_ONCE
+from ..data.rosters import OFFERED_ONCE, RIGHT_PAPERS
+from ..queries import want_q
 from ..queries.person_q import asks_back, offers_made, turned_down
 from ..data.rosters import CHALLENGE_TERM_WHEN, STAKES_KEY
 from ..data.rosters import is_warrant                        # v17 NOTICE/2: the one reading of which paper is a warrant
@@ -444,7 +445,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 # addressee stamp, so for a dispensation this narrows nothing.
                 said = (_content_answer(c, "subject") for c in records
                         if c.subject in writs and content_kind(c) in terms_kinds
-                        and addressed_to(content_said(c), p.id))
+                        and addressed_to(content_said(c), p.id)
+                        and not (row.referent_class == "Proposition" and content_said(c).get(FORM_KEY) in RIGHT_PAPERS))      # ED-IN-0656: a right in a place asks nobody's word
                 said = tuple(t for t in dict.fromkeys(said) if t is not None and t not in refs)
                 if said and row.referent_class == "Proposition":      # FORGERY: a forged paper's `terms` name a person (`forged_key`): no word is given to a person
                     # v19 OFFICIALS: nor on anything the question classes as something else (a petition's matter is often a town)
@@ -1204,6 +1206,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     if not cohort_only and "covenant" not in withheld and person_side_eligible(p, VERB_TABLE["covenant"]):
         out.extend(Candidate("covenant", terms, {"subject": terms, "to": to, FORM_KEY: form, ALSO_KEY: kind, ANSWERS_KEY: rid, VIA: seat})
                    for rid, terms, to, form, kind, seat in (i.split(ERRAND_SEP) for i, name in q.occasions if name == "asked_back_with"))
+    if not cohort_only and "petition" not in withheld and (here := containing_rung_of(p)) is not None:      # ED-IN-0656: to ask whoever can give it for what one wants
+        for want, giver in want_q.to_ask(p, fx):
+            (about, paper), whose = want_q.matter(want), want.whose if want.how == "get" and want.whose != p.id else None
+            if not any(c.verb == "petition" and c.subject == about and (c.operands or {}).get("to") == giver for c in out):
+                out.append(Candidate("petition", about, {"subject": about, "to": giver, "from": here, **({} if paper is None else {"paper": paper}), **({} if whose is None else {"whose": whose})}))
     pleas = [tuple(stamp.split(ERRAND_SEP)) for stamp, name in q.occasions if name == "plea_ask"]
     if pleas and not cohort_only:
         out.extend(_plea_answers(p, pleas, out, withheld))
@@ -1240,7 +1247,11 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
         for verb in ask.acts:
             if not may(verb):
                 continue
-            if verb == "issue" and petitioner and seat:
+            if ask.id == want_q.NAME_ASK and seat:      # ED-IN-0656: the post asked for, to whoever it was asked for
+                out.append(Candidate(verb, ground, {"subject": ground, "to": targets[0], VIA: seat, **mark}))
+            elif ask.id == want_q.PAPER_ASK and seat:
+                out.append(Candidate(verb, ground, {"subject": ground, "to": targets[0], "at": ground, FORM_KEY: targets[1], VIA: seat, **mark}))
+            elif verb == "issue" and petitioner and seat:
                 out.append(Candidate(verb, rid, {"subject": rid, "to": petitioner, "at": ground, FORM_KEY: ask.form, VIA: seat, **mark}))
             elif verb == "dispatch" and seat:
                 out.extend(Candidate(verb, man, {"subject": man, "dest": dest, "deed": ask.deed, VIA: seat, **mark}) for man in sorted(commanded_read(p, seat) - {p.id, *shut.split(",")}) for dest in targets or (ground,))

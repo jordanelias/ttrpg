@@ -20,6 +20,7 @@ from types import SimpleNamespace
 from engine.substrate.descriptors import PURSUITS
 
 from ..boot.realm import build_realm
+from ..data.rosters import GRAVE_ACTS
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.verbs import VERB_TABLE
 from ..decision import choose as CH
@@ -27,7 +28,7 @@ from ..decision import opening_set
 from ..harness import decision_spread as DS
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, resolvable_verbs
-from ..state.carriers import Candidate, Person
+from ..state.carriers import Candidate, Person, Question
 from ..state.ids import draw_factory
 
 import pytest
@@ -86,7 +87,7 @@ def test_a_recording_watcher_leaves_the_hash_equal():
 def _hand_built(monkeypatch, n=8):
     """One person, one question, `n` candidates and a `pack_scenes` spy keeping what it was handed: the deliberation
     reduced to the hook's own seam. Returns `(chooser factory, seen)`."""
-    cands = [Candidate(v, "p_watch_x") for v in sorted(VERB_TABLE)[:n]]
+    cands = [Candidate(v, "p_watch_x") for v in [v for v in sorted(VERB_TABLE) if v not in GRAVE_ACTS][:n]]      # a grave act needs something at stake to come to mind at all (ED-IN-0656)
     monkeypatch.setattr(CH, "opening_set", lambda person, view, q, fx: list(cands))
     seen: dict = {}
 
@@ -100,7 +101,7 @@ def _hand_built(monkeypatch, n=8):
 def _deliberate(chooser, i: int):
     p = Person(id=f"p_watch_{i}", name=f"p_watch_{i}")
     p.pursuits = {PURSUITS[i % len(PURSUITS)]: 1.0, PURSUITS[(i + 3) % len(PURSUITS)]: 0.5}
-    chooser(p, SimpleNamespace(question=SimpleNamespace(occasions=(), source=None, demand_adds=())), SimpleNamespace(), lambda: 1)
+    chooser(p, SimpleNamespace(question=Question("q:watch", "claim_landed", (), None)), SimpleNamespace(), lambda: 1)
     return p
 
 
@@ -175,8 +176,8 @@ def test_decision_spread_counts_equal_through_hook_and_wrapper():
             if q is not None:
                 # THE CHOOSER'S OWN CHAIN: the strike here, and the rest by `attribute_top`, which calls `choose.settle_and_order` as `make_ranker` does.
                 odds, fx = getattr(v, "odds", None), w.fixtures
-                cands = [c for c in opening_set(p, v, q, fx) if c.verb in foldable]
                 memo = CH.deliberation_memo(p, fx)
+                cands = [c for c in opening_set(p, v, q, fx) if c.verb in foldable and CH.thought_of(p, c, fx, q, memo)]
                 # `q` handed as the chooser hands it (B10.30): B21d.05's `duty` term reads the question at its shipped weight
                 sc = lambda c: CH.score_total(CH.score_terms(p, c, fx, memo, odds, q))
                 by = {id(c): sc(c) for c in cands}

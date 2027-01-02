@@ -9,22 +9,26 @@ from ..boot.chooser import chooser
 from ..boot.realm import _authored_lines, build_realm
 from ..data import verbs as data_verbs
 from ..data.fixtures import DEFAULT_FIXTURES
+from ..data.rosters import GRAVE_ACTS
 from ..decision import choose as _choose
 from ..decision.sheet import development_space, offer, take_ranked
 from ..gaps import Forbidden, Unspecified
 from ..harness import probes as P
 from ..harness.play_surface import deliberation_lines
 from ..loop.driver import SeasonDriver, resolvable_verbs
-from ..state.carriers import Act, Candidate, Person, Question, Record, Tenure, View, interior_of, subject_of
+from ..state.carriers import Act, Candidate, Claim, Person, Question, Record, Tenure, View, interior_of, subject_of
+from ..queries.person_q import KIN_OF
 from ..state.ids import draw_factory
 
 
 def test_yrsa_vossen_mostly_will_not_fight_and_someone_else_will():
-    """Over 400 worlds' draws she takes up a fight, or a march, about one time in ten and never none; a person with no line always may. No draw refuses."""
+    """Over 400 worlds' draws she takes up a march, or setting a fire, about one time in ten and never none; a person with no line always may. No draw refuses. A fight is a grave act done to somebody: that one is not drawn for, but asks for
+    more at stake (ED-IN-0656, `test_stake.py`)."""
     yrsa = build_realm(0).persons["p_npc_003"]
+    yrsa.lines = (*yrsa.lines, "sabotage", "lie")
     other = Person("p_other", "one with no line")
-    ways = [Candidate("fight", "p_x", {"to": "a"}), Candidate("fight", "p_x", {"to": "b"})]      # two ways of one act get one answer
-    for cands in (ways, [Candidate("march", "set_s_001")]):
+    ways = [Candidate("sabotage", "b_x", {"to": "a"}), Candidate("sabotage", "b_x", {"to": "b"})]      # two ways of one act get one answer
+    for cands in (ways, [Candidate("march", "set_s_001")], [Candidate("lie", "set_s_001", {"to": "a"})]):      # a lie that blames nobody is weighed by no stake, so it is drawn for
         crossed = 0
         for seed in range(400):
             draw = draw_factory(seed, lambda: 0)
@@ -98,17 +102,21 @@ def test_a_player_may_cross_the_only_act_there_is():
     assert took(seed, lambda sheet: [0])[1] == [("release", (("release", "rec_writ", 1.0),))]
 
 
-def test_one_who_will_not_plot_is_mostly_not_drawn_into_anothers():
-    """Asked into a plot against somebody they are glad to see fall, by one they like, the Duchess says no about nine times in ten for her line's sake; without it she says yes."""
+def test_one_who_will_not_plot_is_drawn_into_anothers_only_when_enough_is_at_stake():
+    """Asked by one they like into a plot for the crown they want: for her principle's sake the Duchess says no, however the draw falls; without it she says yes; and with it, where the King has killed one of her own
+    as well, she may say yes too (ED-IN-0656: a principle is weighed in the sum, and is no longer a draw)."""
     w = build_realm(0)
     duchess, asker, target = w.persons["p_npc_050"], "p_npc_080", "p_npc_020"
     duchess.stance = [r for r in duchess.stance if r[0] not in (asker, target)] + [(asker, 1, 5), (target, -1, 5)]
     act = Act("a_ask", asker, "conspire", payload={"subject": target, "to": duchess.id})
     said = lambda s: _choose.answer_request(duchess, View(duchess.id, [], 1, None), act, w.fixtures, draw_factory(s, lambda: 0))
-    noes = sum(said(s) == _choose.NO for s in range(200))
-    assert 165 <= noes <= 195, noes
-    duchess.lines = ()
+    assert "conspire" in duchess.lines and {said(s) for s in range(40)} == {_choose.NO}
+    lines, duchess.lines = duchess.lines, ()
     assert {said(s) for s in range(20)} == {_choose.YES}
+    duchess.lines = lines
+    for n, kind in enumerate(("person.died", "person.captured")):
+        duchess.ledger.append(Claim(f"c_wrong_{n}", duchess.id, target, kind, True, 0, "firsthand", 100, "own", doer=target, touched=f"{KIN_OF}{duchess.id}"))
+    assert _choose.YES in {said(s) for s in range(40)}, "no wrong however great can break it"
 
 
 @pytest.mark.stretches(2)
@@ -138,7 +146,7 @@ def test_a_season_keeps_what_a_line_cost_and_tells_what_crossed_it(monkeypatch):
         assert len(leads) == len(scenes)
         for sc, lead in zip(scenes, leads):
             did = {(a.verb, subject_of(a) or "") for a in sc.acts if data_verbs.leans_as(a.verb, a.payload) in lines}      # a no to one who could not have ordered it is no defiance
-            assert all(stands(p, v, s) for v, s in did), (p.id, did)
+            assert all(v in GRAVE_ACTS or stands(p, v, s) for v, s in did), (p.id, did)      # a grave act is weighed against the principle and not drawn for (ED-IN-0656)
             if id(lead) in score:           # not the road to a promised court, which is packed before anything is weighed
                 forgone = {(v, s) for v, s, _ in sc.forgone}
                 assert did <= forgone and all(score[id(lead)] < max(x for c, x in scored if (c.verb, c.subject or "") == (v, s)) and not stands(p, v, s)
@@ -149,7 +157,11 @@ def test_a_season_keeps_what_a_line_cost_and_tells_what_crossed_it(monkeypatch):
 
     monkeypatch.setattr(_choose, "score_terms", spy_terms)
     monkeypatch.setattr(_choose, "release", spy_release)
-    SeasonDriver(w).season(chooser(w, verbs=resolvable_verbs()), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+    driver, choose = SeasonDriver(w), chooser(w, verbs=resolvable_verbs())
+    for _ in range(3):      # until somebody has crossed one: with every such act a principle of everybody's, some seasons none is
+        driver.season(choose, question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+        if any(e.kind == "scruple.overridden" for e in w.log):
+            break
     assert seen["scenes"] >= 10 and seen["cost"] >= 1 and seen["crossed"] >= 1, seen
     assert any(e.kind == "scruple.overridden" for e in w.log)
 

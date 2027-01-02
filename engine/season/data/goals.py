@@ -622,42 +622,55 @@ def _tension_rows(fx) -> tuple:
 
 @dataclass(frozen=True)
 class Want:
-    """ONE PERSON'S OWN WANT (`npcs.yaml`): `prop` its Proposition's id, `about` the person or rung, `sign` +1 for / -1 against, `after` the
-    id of the want it waits behind (a second want), `met` the seat or rung whose holding by `holder` is the want won, or `None`."""
+    """ONE THING SOMEBODY WANTS FOR THEMSELF (`npcs.yaml: wants`; ED-IN-0656): `prop` its Proposition's id, `about` whom or what its question is asked of, `text` the sentence. Read by `queries/want_q.py`."""
     prop: str
     holder: str
     about: str
-    sign: int
     text: str
-    after: Optional[str] = None
-    met: Optional[str] = None
+    how: str                               # `get` it, `keep` it, have something `done`, or `avoid` it
+    thing: Optional[str] = None            # the seat, place, house or person, or the form of the paper (`instruments.yaml`), and `place` what that paper is over
+    place: Optional[str] = None
+    whose: Optional[str] = None            # who is to have it: the holder of the want, or whoever the row names `for:`
+    gives: tuple = ()                      # who could grant it, the nearest first and then whoever stands above them: whom the row names (`from:`), and whom the world says (`boot/realm.py::who_could_grant`)
+    against: tuple = ()                    # who stands in the way, or wants it too, beside whoever holds it now
+    worth: Optional[float] = None          # in steps, where the row says; else the scale's
+    done: Optional[tuple] = None           # `(event kind, by, to)`: what has to happen, or must not, at or to `place` where the row says one; `None` where nothing in the game could be it
+    once_empty: bool = False               # a post wanted after whoever holds it, and not against them
+    leaves: bool = False                   # the `place` is the one to be out of
 
 
-_WANT_SIGNS = {"for": 1, "against": -1}
+_HOWS = ("get", "keep", "done", "avoid")
+_WANT_KEYS = frozenset({"text", "how", "thing", "place", "for", "from", "against", "worth", "done", "leave", "when"})
+
+
+def a_want(row: dict, n: int, pid: str, id_of) -> "Want":
+    """One row of `wants:` (`npcs.yaml`), the `n`th of `pid`'s. Ids are read by `id_of`; whom or what the want is ABOUT, which its question is asked of, is who can grant it, else who stands in the way, else the thing itself."""
+    def no(said, needs):
+        _refuse(Unspecified, pid, f"want {n} says {said!r}", needs, "ED-IN-0656 -- a want is for a thing, and says how it is got", "npcs.yaml")
+    if not isinstance(row, dict) or set(row) - _WANT_KEYS or not str(row.get("text") or "").strip() or row.get("how") not in _HOWS or row.get("when", "empty") != "empty":
+        no(row, f"`text:`, a `how:` of {_HOWS}, a `when:` of `empty` if any, and only {sorted(_WANT_KEYS)}")
+    done, how = row.get("done"), row["how"]
+    if not ("done" in row or how != "done" and row.get("thing")) or how in ("get", "keep") and not row.get("thing"):
+        no(row, "a `thing:` to get or keep, a `done:` to have done, either to avoid")
+    from .instruments import INSTRUMENTS          # inside: both are built from `rosters`, which this module is read beside
+    from .verbs import EVENT_KINDS
+    if done is not None and (set(done) - {"kind", "by", "to", "about"} or done.get("kind") not in EVENT_KINDS):
+        no(done, "`{kind: <an Event kind>, by: <who>, to: <whom>}`")
+    ids = lambda x: None if x is None else id_of(x)          # what an order or a letter is to SAY (`about:`) nothing can tell yet, so such a want is never taken for won
+    thing = row.get("thing")
+    paper = thing in INSTRUMENTS
+    if paper and not row.get("place"):
+        no(row, "the `place:` a paper is over")
+    against, gives, place = tuple(ids(x) for x in row.get("against") or ()), (id_of(row["from"]),) if row.get("from") else (), ids(row.get("place"))
+    to = None if done is None or done.get("about") is not None else (done["kind"], ids(done.get("by")), ids(done.get("to")))
+    thing = thing if thing is None or paper else id_of(thing)
+    about = (gives[0] if gives else None) or next(iter(against), None) or (to and next((x for x in (to[2], to[1]) if x not in (None, pid)), None)) or place or thing or pid
+    return Want(f"prop_{pid[2:]}" + (f"_{n}" if n > 1 else ""), pid, about, row["text"], how, thing, place, ids(row.get("for")) or pid, gives, against, row.get("worth"), to, row.get("when") == "empty", bool(row.get("leave")))
 
 
 def wants_of_rows(rows: dict, id_of) -> list:
-    """EVERY WRITTEN WANT of `{person id: (npcs.yaml row | None, registry row)}`, first then second, in that order. `id_of` turns a `concerns`
-    cell into a world id. A row with no `concerns` or a person with no written sentence holds none; a `stance` off `for`/`against` refuses."""
-    from .cast import beliefs_of, goals_of          # inside: `cast` is lazy (its module docstring)
-
-    def side(cell, pid):
-        sign = _WANT_SIGNS.get(cell.get("stance"))
-        if sign is None:
-            _refuse(Unspecified, pid, f"`stance:` is {cell.get('stance')!r}", "`for` or `against`", "WANTS -- a want is for or against", "npcs.yaml")
-        return sign
-
-    out = []
-    for pid, (row, entry) in rows.items():
-        aims = goals_of(entry) or beliefs_of(entry)
-        if not row or not row.get("concerns") or not aims:
-            continue
-        first = f"prop_{pid[2:]}"
-        out.append(Want(first, pid, id_of(row["concerns"]), side(row, pid), aims[0], None, row.get("met")))
-        second = row.get("second")
-        if second and len(aims) > 1:
-            out.append(Want(f"{first}_2", pid, id_of(second["concerns"]), side(second, pid), aims[1], first))
-    return out
+    """EVERY WRITTEN WANT of `{person id: npcs.yaml row or None}`, in the order each row gives them. `id_of` turns a cell into a world id."""
+    return [a_want(cell, n, pid, id_of) for pid, row in rows.items() for n, cell in enumerate((row or {}).get("wants") or (), 1)]
 
 
 def want(prop_id: str, fx) -> Optional["Want"]:

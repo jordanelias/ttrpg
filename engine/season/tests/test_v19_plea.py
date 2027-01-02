@@ -339,7 +339,7 @@ def test_an_answer_to_a_plea_is_weighed_by_the_asker(monkeypatch, felt):
     lord = _plead(w, d, pid, "pet0")
     got = _answers(w, lord, "pet0")
     q = next(q for q in W.questions_for(w, w.persons[lord]))
-    monkeypatch.setattr(C, "regard", lambda p, s, fx: felt if s == pid else 0.0)
+    monkeypatch.setattr(C.stake_q, "turned_regard", lambda p, s, fx, turn: felt if s == pid else 0.0)
     p = w.persons[lord]
     stance = {v: dict(zip(TERM_NAMES, score_terms(p, got[v], w.fixtures, deliberation_memo(p, w.fixtures), None, q)))["stance"] for v in ("issue", "evade / defy")}
     assert stance["issue"] == -stance["evade / defy"] and stance["issue"] * felt > 0, stance

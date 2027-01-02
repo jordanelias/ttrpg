@@ -31,6 +31,8 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, MARGIN_
 from engine.dice_engine import sigma_leverage as _sigma_leverage     # B15.06: `mortal_terms`' pool rule, one owner
 from engine.dice_engine.fmath import ltr_sum
 
+from . import want_q
+from .want_q import NAME_ASK, PAPER_ASK      # ED-IN-0656: what somebody asks for because they want it
 from ..data.rosters import REALM_HOUSES, SAFE_HOUSES             # ED-FA-0129: `ruler_spared`
 from ..data.matrix import Step
 from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of, deck
@@ -3200,10 +3202,30 @@ JUDGE_ASK = next(a.id for a in asks() if "open_case" in a.acts)
 ROAD_ASK = next(a.id for a in asks() if "covenant" in a.acts)
 
 
-def petition_asks(w: World, terms, to, filer: Person, carried: bool = False, sent: Optional[str] = None) -> tuple:
+def given_on_asking(act) -> bool:
+    """ED-IN-0656: is `act` the giving of a paper to whoever petitioned for it? It is a gift they wanted, and no order."""
+    return act is not None and isinstance(act.payload, dict) and act.payload.get("ask") == PAPER_ASK
+
+
+def given_already(w: World, form: str, place: str) -> bool:
+    """ED-IN-0656: HAS SOMEBODY A PAPER OF THIS FORM OVER THIS PLACE: what has been given to one cannot be given to another."""
+    return any(r.kind == "dispensation" and (r.subject_matter or {}).get(FORM_KEY) == form and r.subject_matter.get("terms") == place for r in w.records.values())
+
+
+def paper_seat(w: World, lord: str, place: str) -> Optional[str]:
+    """ED-IN-0656: THE SEAT BY WHICH `lord` COULD GIVE SOMEBODY A PAPER OVER `place`: one of theirs that may issue, with the place in its ground."""
+    return next((t.object for t in w.seat_holds(lord) if t.object in w.offices and _remit_acts_of(VERB_TABLE["issue"]) & set(t.granted_acts) and purview_reaches(w, w.offices[t.object], place)), None)
+
+
+def petition_asks(w: World, terms, to, filer: Person, carried: bool = False, sent: Optional[str] = None, form: Optional[str] = None) -> tuple:
     """WHAT A PETITION SAYS AND ASKS (v19 PLEA), `(cause, ask ids)`: the cause of the hunger in the town `terms` lies in (the one standing on the log, else read now, else for a crowd
     that went short itself more mouths than food), or for a man complained of no cause; the asks of that matter (`asks.yaml`) whose act the addressee `to`'s seats are granted, in the file's
     order. `(None, ())` for a matter nothing can be asked about. Resolver-side and read-only."""
+    if terms in w.offices:      # ED-IN-0656: a post asked for, of somebody who may fill it
+        free = (sits := hold_force(w, terms)) is None or sits.subject == to or is_stand_in(sits.subject)      # nobody is turned out of a post to make room for whoever asks
+        return None, (NAME_ASK,) if free and any(t.object in w.offices and may_fill(w, to, t.object, w.offices[terms]) for t in w.seat_holds(to)) else ()
+    if form is not None:      # a paper asked for, over the place it is about
+        return None, (PAPER_ASK,) if paper_seat(w, to, terms) and not given_already(w, form, terms) else ()
     person = terms in w.persons
     cause = None
     if not person:
@@ -3217,8 +3239,8 @@ def petition_asks(w: World, terms, to, filer: Person, carried: bool = False, sen
     freed = pleading and to in w.persons and terms in restrained_on_seats(w, w.persons[to])
     if pleading and not freed:
         return None, ()
-    return cause, tuple(a.id for a in asks()
-                        if (not a.causes if person else cause in a.causes) and ("pardon" in a.acts) == bool(freed)
+    return cause, tuple(a.id for a in asks() if a.id not in (NAME_ASK, PAPER_ASK)
+                        and (not a.causes if person else cause in a.causes) and ("pardon" in a.acts) == bool(freed)
                         and ("pardon" in a.acts or any(granting_seat(w, to, v, filer.id, terms) for v in a.acts))      # a pardon is the custody seat's, which `restrained_on_seats` has asked
                         and ("open_case" not in a.acts or carried)      # a case is opened on a wrong, and the paper carries the asker's; what the judge secretly holds writes nothing on it
                         and ("discharge_troops" not in a.acts or papers_held(w, w.persons[to], {"army"}))
@@ -6553,6 +6575,8 @@ def commands(w: World, actor: Optional[str], via: Optional[str], person_id: str,
     if via not in w.offices:
         return False
     seat = w.offices[via]
+    if (asked := w.records.get(plea)) is not None and asked.kind == PETITION_RECORD_KIND and asked.subject_matter.get("paper") and addressed_to(asked.subject_matter, actor) and person_id == (asked.subject_matter.get("whose") or issuer_of(w, plea)):
+        return purview_reaches(w, seat, asked.subject_matter["terms"])      # ED-IN-0656: a paper somebody asked for is a gift and no order: the lord of the place may give it to anybody
     if not (commands_a_seated(w, actor, via, person_id)         # (i) and (ii): B21.59 moved their one body to the gate (`may_levy` asks it too)
             or any(t.subject == person_id and t.imposed for t in sworn_to(w, via))      # v19 SENTENCE (CRT-030): whom this seat's bench sentenced to serve it, it may order
             or not w.seat_holds(person_id) and purview_reaches(w, seat, place_of(w, person_id))):
@@ -7372,8 +7396,8 @@ def ambitions(w: World, p: Person, at: Optional[int] = None) -> list:
 
 def _aim_stands(w: World, p: Person, aim: str, held: list, at: Optional[int]) -> bool:
     """WHETHER A LIVE `commit` IS AN AIM `p` HAS NOW. A goal of a SEAT or a BODY came with an office: it is theirs only while they hold that
-    seat (or a seat of that body). Of the two wants of their own, the second waits while the first is open, and the first gives way to it once
-    met or lost. A first want released is not among `held`, so the second stands. Stored nowhere. [ASSUMPTION; Jordan to correct]"""
+    seat (or a seat of that body). Of the wants of their own they are after two at once, and a later one waits until one of those is won, lost
+    or given up (`want_q.live`). Stored nowhere. [ASSUMPTION; Jordan to correct]"""
     goal = _goals.goal(aim, w.fixtures)
     if goal is not None:
         if goal.org_kind not in ("seat", "body"):
@@ -7383,21 +7407,7 @@ def _aim_stands(w: World, p: Person, aim: str, held: list, at: Optional[int]) ->
     want = _goals.want(aim, w.fixtures)
     if want is None or at is not None:       # a past season: the edges as they stood, never judged on today's ledger
         return True
-    if want.after is not None:
-        first = _goals.want(want.after, w.fixtures)
-        return want.after not in held or want_state(p, first, w.fixtures) != "open"
-    return not any(getattr(_goals.want(o, w.fixtures), "after", None) == aim for o in held) or want_state(p, want, w.fixtures) == "open"
-
-
-def want_state(p: Person, want, fx) -> str:
-    """`"open"`, `"met"` or `"lost"` for a want of `p`'s own (`data/goals.py::Want`), ON WHAT `p` BELIEVES (their own ledger, AX-2). A want with a
-    `met:` seat or rung is met only when `p` believes its holder is whoever the want was written for; no death settles it. Any other is settled by
-    a death: whom they are against is dead -- met; whom they are for is dead -- lost."""
-    if want.met is not None:
-        return "met" if believed_holder(p, want.met) == want.holder else "open"
-    if believed_dead(p, want.about, fx):
-        return "met" if want.sign < 0 else "lost"
-    return "open"
+    return want_q.state(p, want) != "open" or any(want == way.want for way in want_q.live(p, w.fixtures))
 
 
 def goal_referents(w: World, p: Person, prop) -> tuple:
@@ -7428,7 +7438,9 @@ def goal_referents(w: World, p: Person, prop) -> tuple:
     No TRACE row is written (`ambitions`' reason): Q4 calls this once per ambition per person."""
     goal = _goals.goal(prop.id, w.fixtures)
     if goal is None:
-        return (prop.subject,)
+        want = _goals.want(prop.id, w.fixtures)
+        about = want_q.concerned(p, want) if want is not None and want.holder == p.id else ()
+        return tuple(x for x in about if w.class_of(x) is not None) or (prop.subject,)      # a small world may hold no such place
     return _goal_referents(w, p, goal, prop, frozenset())
 
 
@@ -7583,7 +7595,7 @@ def aim_state(w: World, p: Person, prop) -> str:
     """CP-T02-03 (B10-09; v10 AM-B-09, which narrowed the home to rung goals): `"met"` or `"open"` for the ambition
     `prop` (a Proposition, as `questions_for` reads it) -- whether it still has work. `"met"` only where the goal's
     object kind has a row in `rosters.yaml: goal_object_kinds.aim` (`rung` alone) and that kind's rule holds; EVERY
-    OTHER KIND, and every Proposition no goal names (a creed, a tie), is `"open"`; a person's own want reads `want_state`. There is no `"breached"`:
+    OTHER KIND, and every Proposition no goal names (a creed, a tie), is `"open"`; a person's own want reads `want_q.state`. There is no `"breached"`:
     a vacated seat reaches a person as `tenure.closed` (CP-T02-01), not as a state of the aim.
 
     `p` is the asker; the shipped rule reads the world, AND (v12 B11.08, `08_FI_01` edit 4) `"met"` ALSO NEEDS THE ASKER TO HAVE HEARD: the
@@ -7594,7 +7606,7 @@ def aim_state(w: World, p: Person, prop) -> str:
     goal = _goals.goal(prop.id, w.fixtures)
     if goal is None:
         want = _goals.want(prop.id, w.fixtures)
-        return "open" if want is None else want_state(p, want, w.fixtures)
+        return "open" if want is None else want_q.state(p, want)
     rule = roster_map("goal_object_kinds", "aim").get(goal.object["kind"])
     if rule is None or goal.deeds is not None and not GOAL_DEEDS[goal.deeds].get("ends") or not _aim_rule(rule)(w, goal):      # ED-IN-0606: a place to be KEPT is never finished with
         return "open"
@@ -12691,10 +12703,10 @@ def governors_named(w: World, p: Person) -> tuple:
     here = containing_rung_of(p)
     if here is None:
         return ()
-    named = [(s, h) for s in seats_over(w, here) for h in holders_named(p.ledger, s) if h in w.persons and h != p.id]
+    named = [(s, h) for s in seats_over(w, here) for h in holders_named(p.ledger, s) if h != p.id and (h in w.persons or h in known_persons(p.ledger, p.id))]
     # v19 PLEA: a lord heard of in a taking AND held is passed over for the lord above, while there is one. A NAMED DEPARTURE from AX-2: the news names the taker too, so the World says which is held
     named = [x for x in named if not (restrained(w, x[1], DETAIN_KIND) and heard_captive(p.ledger, x[1]))] or named
-    named = [x for x in named if any(t.object == x[0] and t.granted_acts for t in w.seat_holds(x[1]))] or named       # v19 PLEA: a seat granted no act at all can grant nothing
+    named = [x for x in named if x[1] not in w.persons or any(t.object == x[0] and t.granted_acts for t in w.seat_holds(x[1]))] or named       # v19 PLEA: a seat granted no act at all can grant nothing
     # ⚠ A DEPARTURE FROM AX-2, NAMED (`04` §A.1): the two filters below read what a seat may truly do, not what the petitioner believes, because the card sends a plea to a lord who CAN grant it
     if p.is_cohort and short_here(w, p) is not None:     # and a short crowd asks first a lord who can grant what its town's hunger calls for
         cause = _recorded_cause(w, settlement_at(w, here)) or TOO_MANY_MOUTHS
@@ -12936,6 +12948,10 @@ def open_asks(w: World, p: Person) -> tuple:
                 acts_of = next((a.acts for a in asks() if a.id == ask_id), ())
                 if "pardon" in acts_of:      # v19 STRAWS: the custody seat of his that holds the man, not any seat of his that judges
                     seat = next((t.object for t in w.persons[terms].tenures if t.live and t.kind in RESTRAINT_KINDS and any(h.object == t.object for h in w.seat_holds(p.id))), "") if terms in w.persons else ""
+                elif ask_id == NAME_ASK:
+                    seat = next((t.object for t in w.seat_holds(p.id) if t.object in w.offices and may_fill(w, p.id, t.object, w.offices[terms])), "")
+                elif ask_id == PAPER_ASK:
+                    seat = paper_seat(w, p.id, terms) or ""
                 else:
                     seat = next((x for x in (granting_seat(w, p.id, v, filer, terms, rid) for v in acts_of) if x), "")
                 targets = ()      # what an ask's act may be aimed at: the ground a march would open, the armies a discharge would send home
@@ -12947,13 +12963,17 @@ def open_asks(w: World, p: Person) -> tuple:
                     targets = tuple(sorted(s.rung for s in w.sites.values() if s.kind == _HARBOUR_KIND and s.condition < w.fixtures.get("condition_scale") and settlement_at(w, s.rung) in fed_by))
                 elif "discharge_troops" in acts_of:
                     targets = papers_held(w, p, {"army"})
+                elif ask_id in (NAME_ASK, PAPER_ASK):      # whom it is for, and the form of the paper
+                    targets = (w.records[rid].subject_matter.get("whose") or filer, w.records[rid].subject_matter.get("paper") or "")
+                    if ask_id == PAPER_ASK and given_already(w, targets[1], terms):
+                        continue
                 shut: list = []
                 if "dispatch" in acts_of and seat:
                     against = _against_of(w, p, seat)
                     shut = [m for m in sorted(commanded_read(p, seat)) if against(m)]
                 if not ask_id and (above := above_who_could(w, p.id, rid)):      # the no row carries whom it may be sent up to, and what the paper is about
                     targets = (above, terms)
-                out.append((rid, ask_id, ground, filer, seat, ",".join(targets), "1" if could_order(w, filer, p.id) else "", ",".join(shut)))
+                out.append((rid, ask_id, terms if ask_id in (NAME_ASK, PAPER_ASK) else ground, filer, seat, ",".join(targets), "1" if could_order(w, filer, p.id) else "", ",".join(shut)))
     return tuple(out)
 
 
@@ -12972,6 +12992,8 @@ _ORDER_ANSWER_KINDS = frozenset(k for v in WRIT_ANSWERS for k in (VERB_TABLE[v].
 
 def _answers_a_petition(w: World, rec) -> bool:
     """IS THE WRIT `rec` AN EXEMPTION GRANTED ON A PETITION (v19 PLEA): its `terms` is the petition's own paper. It asks nothing of the town it names, so it is no order to obey or defy."""
+    if given_on_asking(_creating_act(w, rec.id)):
+        return True
     terms = (rec.subject_matter or {}).get("terms")
     paper = w.records.get(terms) if isinstance(terms, str) else None
     return paper is not None and paper.kind == PETITION_RECORD_KIND
