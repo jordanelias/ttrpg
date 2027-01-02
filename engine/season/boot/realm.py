@@ -26,7 +26,7 @@ from ..data import cast, claims_seed, files
 from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
-from ..queries.person_q import stands_for, BOND_STEM, DUTY_TAKEN, CAPABILITY_CLAIM, HELD_BY_PREDICATE, JOINED_KIND, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
+from ..queries.person_q import stands_for, BOND_STEM, DUTY_TAKEN, CAPABILITY_CLAIM, skill_as_known, HELD_BY_PREDICATE, JOINED_KIND, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
 from ..queries.world_q import (neighbours, HUNGER_KIND, settlement_at as town_of_rung, townspeople, SITE_WORN_PREDICATE, worn_news, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, rulers_known, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
@@ -1203,7 +1203,7 @@ def seed_skill_knowledge(w: World) -> None:
                 if capability(skill).secret or not near and rank < famed:
                     continue
                 roll = draw(p.id, f"skill_known:{other.id}:{skill}").random() if near and rank < famed else 1.0
-                said = rank if roll >= chance else max(1, rank - 1) if roll < chance / 2 else rank + 1
+                said = skill_as_known(roll, rank, chance)
                 p.ledger.append(Claim(f"c_skill_{p.id}_{other.id}_{skill}", p.id, other.id, CAPABILITY_CLAIM + skill, said, when, source, conf, "own", -1))
 
 

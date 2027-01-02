@@ -13,6 +13,46 @@ lanes:
         added: 4
         behaviour: >-
           everybody of name has a birth, and a side on the caste that is theirs before their house's; a no that somebody's birth decided says so, and no other no does; whoever was refused and whoever was there remember it (one of the three is the new harm's own case of a test over every harm)
+      - batch: THE LOSS OF THEIR RULE (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          the head of a house an officer comes to take weighs the loss of their rule against going, most among their own people; whoever would far sooner obey still goes
+      - batch: ONE AT A TIME (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          a lord with an officer out after somebody sends no second one until they hear how it went or a season has gone by
+      - batch: WHOM AN ORDER IS AGAINST (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          whoever is ordered to do something to somebody weighs what that person is to them beside what they feel for the giver; their own lord weighs most
+      - batch: WHAT WAS PUT OFF COMES FIRST (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          whoever put an order off answers it, one way or the other, before any new business when they next choose
+      - batch: NO RIDING TO AND FRO (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          an officer who looked for somebody and found nobody does not ride there again until they hear more
+      - batch: THE COURT'S REACH (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          the King's officers hold the wanted person in any duchy, and a duke's in the duke's land alone
+      - batch: NOT ALONE (after `ED-IN-0622`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          nobody is offered the emptying of a post that is not theirs to empty, nor a case against whoever they know is before a court already
+      - batch: WHOM TO CHARGE (after `ED-IN-0622`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          of those who could be charged with the same, a lord prefers one who has obeyed to one who has refused, and one they like to a rival, and bars nobody; they remember for a year how their orders were answered
+      - batch: WHAT A NEWCOMER IS GOOD AT (ED-FA-0177, 2027-01-01)
+        added: 1
+        behaviour: >-
+          whoever comes forward for an emptied post is good at one or two of the skills it asks for, and whoever sent for them knows about how good, except of a secret skill
+      - batch: v19 soldiers seen on the road (`ED-SE-0129`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          those in a town between the ends of an army's road see it go by on the day it gets there, who led it and about how many; nobody off the road does, and once a town
       - batch: the cardinals name parish priests (`ED-FA-0141`, the PARISH card, 2027-01-01)
         added: 1
         behaviour: >-
@@ -74,6 +114,10 @@ lanes:
         added: 1
         behaviour: >-
           of the deeds whose doer they do not know, people look into the harms and not the gossip, save what touches an aim of theirs
+      - batch: FIELDWORK, a refused offer had out (workplan v19 part 11, 2027-01-01)
+        added: 9
+        behaviour: >-
+          somebody who turned down an offer and is argued round gives their word, and the paper then binds both; argued with and not brought round, they turn it down again; what it gives and asks still counts, the word can be broken and wrongs its maker, and a paper sent again since is the one that stands
       - batch: FIELDWORK, a part of the truth (`ED-FI-0061`, 2027-01-01)
         added: 6
         behaviour: >-
@@ -326,6 +370,10 @@ lanes:
   mass_battle:
     base: 433
     warrants:
+      - batch: getting round an enemy, and broken men (`ED-MB-0194`, 2027-01-01)
+        added: 7
+        behaviour: >-
+          men past an enemy's end come round behind him, the near files first and the furthest never, on either side of the field and on no forest or narrow pass; a broken unit with the enemy round it loses far more as it runs than one with its rear open, and each man is counted once
       - batch: a storm is no open field (`ED-MB-0193`, 2027-01-01)
         added: 2
         behaviour: >-
