@@ -258,6 +258,7 @@ class Telling(NamedTuple):
     occasions: dict
     pursuits: dict
     demands: dict              # v19 WAR AND PEACE: what a power asked of another, by its reason
+    quarrels: dict             # ED-SE-0128: the quarrel a march is made in, by the reason of the demand before its war; `over` where none was made, `war` for a war for nothing named, `theirs` and `theirs_over` for the side it was declared on
     promises: dict             # ED-FA-0144: what an answer to an offer may ask for besides
     choices: dict              # the player's page: a phrase a verb (`play_surface.Pages`)
     page: dict
@@ -269,7 +270,7 @@ class Telling(NamedTuple):
 
 
 #: The sections of `telling.yaml` beyond `meta`, `era_names` and `story_names`, each a mapping, and the keys each must hold.
-SENTENCE_SECTIONS = ("sentences", "unattributed", "stems", "forms", "papers", "stakes", "reasons", "feelings", "occasions", "pursuits", "demands", "promises", "choices", "page", "sitting", "endings", "weights", "with_the")
+SENTENCE_SECTIONS = ("sentences", "unattributed", "stems", "forms", "papers", "stakes", "reasons", "feelings", "occasions", "pursuits", "demands", "quarrels", "promises", "choices", "page", "sitting", "endings", "weights", "with_the")
 
 
 def era_template(t: Telling, standing: str, condition: str, regard: str) -> Optional[str]:
@@ -341,17 +342,17 @@ def load_telling(text: Optional[str] = None) -> Telling:
                         "sentences", "one sentence for each Event kind (`data/verbs.py::EVENT_KINDS`)")
     if len(set(told.values())) != len(told):
         _refuse_telling("two Event kinds share a sentence", "sentences", "a sentence of its own for each kind")
-    for name, fields in (("sentences", SENTENCE_FIELDS), ("unattributed", SENTENCE_FIELDS), ("stems", ("whom", "value")), ("forms", ("to", "about")), ("papers", ("about",)), ("demands", ("whom", "what")),
+    for name, fields in (("sentences", SENTENCE_FIELDS), ("unattributed", SENTENCE_FIELDS), ("stems", ("whom", "value")), ("forms", ("to", "about")), ("papers", ("about",)), ("demands", ("whom", "what")), ("quarrels", ("whom", "what")),
                          ("choices", ("whom", "to", "said", "how")), ("page", ("what", "who", "whom", "met", "talk", "wrote")), ("sitting", ("ground", "item", "frame", "who", "what")), ("promises", ()), ("endings", ())):
         for key, text in doc[name].items():
             if not isinstance(text, str) or not text or set(_field_names(text)) - set(fields):
                 _refuse_telling(f"`{name}` row {key!r} is {text!r}", name, f"a sentence over {list(fields)}")
     strays = sorted({*(k.partition("@")[0] for k in doc["unattributed"]), *(k for k in doc["weights"] if k != "capital")} - set(EVENT_KINDS))
     strays += sorted(set(doc["feelings"]) ^ (set(OWN_WORTH) - {"self"} | {"harmed", "faith"}))
-    strays += sorted(set(doc["reasons"]) ^ {"house", *CHOOSE.TERM_NAMES} - {"occasion"}) + sorted(set(doc["occasions"]) ^ set(OCCASION_ANSWERS)) + sorted(set(doc["pursuits"]) ^ set(PURSUITS)) + sorted(set(doc["demands"]) ^ set(world_q.DEMAND_REASONS)) + sorted(set(doc["promises"]) ^ PROMISES)
+    strays += sorted(set(doc["reasons"]) ^ {"house", *CHOOSE.TERM_NAMES} - {"occasion"}) + sorted(set(doc["occasions"]) ^ set(OCCASION_ANSWERS)) + sorted(set(doc["pursuits"]) ^ set(PURSUITS)) + sorted(set(doc["demands"]) ^ set(world_q.DEMAND_REASONS)) + sorted(set(doc["quarrels"]) ^ {*world_q.DEMAND_REASONS, "war", "over", "theirs", "theirs_over"}) + sorted(set(doc["promises"]) ^ PROMISES)
     strays += sorted({k.partition("@")[0] for k in doc["choices"]} - set(VERB_TABLE)) + sorted(set(VERB_TABLE) - set(doc["choices"]))
     if strays:
-        _refuse_telling(f"`unattributed`, `weights`, `reasons`, `occasions`, `pursuits`, `demands`, `promises` or `choices` miss or hold {strays}", "tables", "an Event kind, a term of the score, an occasion, a pursuit or a verb")
+        _refuse_telling(f"`unattributed`, `weights`, `reasons`, `occasions`, `pursuits`, `demands`, `quarrels`, `promises` or `choices` miss or hold {strays}", "tables", "an Event kind, a term of the score, an occasion, a pursuit or a verb")
     for name in ("stems", "forms", "stakes"):
         if "*" not in doc[name]:
             _refuse_telling(f"`{name}` has no `*` row", name, "a row for what no other row names")
@@ -1105,7 +1106,7 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
             term, _, name = label.partition(":")
             if term == "occasion":
                 if not led:                         # said only where no line above has said what led to it
-                    said.append(t.occasions[name])
+                    said.append(t.occasions[name] + (words.quarrel(a, head[k].emitted_at) if name == "field" else ""))
             elif term == "pursuit" and name:
                 said.append(t.pursuits[name])
             elif term == "stance" and name:

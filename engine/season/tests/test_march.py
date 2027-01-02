@@ -1192,6 +1192,11 @@ def test_a_seat_holder_is_offered_the_uncontrolled_territory_his_faction_stands_
         return ("set_s_001", "Rung") in q.classes, {c.verb for c in cands if c.subject == "set_s_001"}
     stamped, verbs = formed()
     assert stamped and "march" in verbs, (stamped, verbs)
+    assert world_q.march_reasons(w, p).get("set_s_001") == "ungoverned"
+    with monkeypatch.context() as lord:      # ED-IN-0640: where a lord of no one house holds it, be it the marcher themself, it is not nobody's, and nobody marches on it
+        lord.setattr(world_q, "governing_hold", lambda w_, r: Tenure("t_lord", p.id, r, "hold", since=0))
+        lord.setattr(world_q, "holder_faction_of", lambda w_, r: None)
+        assert "terr_T1" in world_q.uncontrolled(w, "r_valoria") and "set_s_001" not in world_q.march_reasons(w, p)
     monkeypatch.setattr(world_q, "uncontrolled_in_purview", lambda w_, p_: ())
     assert formed() == (False, set())
 
@@ -1562,7 +1567,7 @@ def test_no_claim_no_estimate():
     assert sigma.believed_chance(told, told.persons[_BELIEVER], other, ("Won",)) is None          # another's act
     assert _chance(_told(_small_field(0, 2), strength=0.9), ("Unopposed",)) == 0 and _chance(_told(_small_field(0, 2), strength=0), ("Unopposed",)) == 1      # nine hundred men are not nobody
     assert sigma.believed_chance(told, told.persons[_BELIEVER], _march_act(_BELIEVER, _TARGET, _SEAT), ()) is None
-    assert _chance(told, ("Won", "Invested")) is None                                               # `march`'s own `Invested` is not the field's band
+    assert _chance(told, ("Won", "Invested")) in (0.95, 0.5, 0.05)                                 # asked of a whole march, the three grades (ED-SE-0128)
 
 
 def test_an_unchosen_estimate_leaves_the_hash():
@@ -1588,8 +1593,8 @@ def test_a_commander_told_a_false_strength_marches_where_a_truthful_one_does_not
     is above, and the false-told commander is the surer one in at least five seeds for every one that shows him less sure: the false-told commander has the field he marches
     on, the truthful one does not. (Pooled and counted, because a field this small is swingy: one seed's four fields are not a verdict, and the float `sum`s of
     the sampled bouts differ by Python version (3.12 compensates), moving seed 7 under CI's 3.11 from 0.0/0.0 to 0.0/0.25.) WHAT IS OBSERVED IS
-    THE BELIEVED CHANCE, not a march chosen: `march` writes in every band, so the chooser's own odds query asks the sum of all of them (`Invested`
-    is not the field's, `test_no_claim_no_estimate`) and prices every march alike. FALSIFIER: an estimate built from a strength no claim of his names --
+    THE BELIEVED CHANCE, not a march chosen: `march` writes in every band, so the chooser's own odds query is asked of the whole march and answers in three grades
+    (`world_q.march_hope`). FALSIFIER: an estimate built from a strength no claim of his names --
     with no claim there is no figure (`test_no_claim_no_estimate`), and one that read the world's would give both claims the same."""
     falses, trues = [], []
     for seed in range(30):

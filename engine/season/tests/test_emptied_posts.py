@@ -15,11 +15,13 @@ from ..loop.deliberate import _settle_approaches
 from ..loop.census import _individuate
 from ..loop.driver import SeasonDriver
 from ..loop.predicates import _req_confer
-from ..data.rosters import APPROACH_REFUSED, church_creed
-from ..queries import world_q
+from ..data.rosters import APPROACH_REFUSED, church_creed, HEAD_SEAT, HARM_GRADES, one_bench, REGENT_FOR, SERVES
+from ..queries import person_q, world_q
 from ..queries.person_q import declined_post, held_longer, holders_named, stands_for, vacant_named
+from ..state.gate import may_dismiss, may_fill
 from ..state.carriers import Act, Candidate, Claim, Scene
 from ..decision import assemble
+from ..decision.options import opening_set
 from .test_fa_office_capabilities import _OFFICE, _vacancy_world
 
 
@@ -84,7 +86,11 @@ def test_emptying_a_post_weighs_more_where_nobody_is_known_for_it():
     p.pursuits = {"honour": 1.0}      # whose nature leans to such an act
     assert CH.align("revoke", "hierarchical_equal") and CH.score_terms(p, Candidate("revoke", _OFFICE, {}), w.fixtures, CH.deliberation_memo(p, w.fixtures))[0] <= 0.0, "emptied for its own sake"
     _hears(p, f"p_of_{_OFFICE}", "exists:Person", 0)
-    assert stance(w.fixtures) == stance(none), "somebody is known for it, and it still cost"
+    step = stance(none) - stance(w.fixtures)
+    assert step > 0, "taking a post from somebody cost nothing"
+    _hears(p, _OFFICE, "tenure.opened", 0)
+    p.ledger[-1] = replace(p.ledger[-1], doer=p.id)      # whom they named themselves this year
+    assert stance(none) - stance(w.fixtures) == step + CH._steps(w.fixtures)
 
 
 def test_whoever_comes_forward_is_a_whole_person():
@@ -157,6 +163,115 @@ def test_somebody_sent_for_before_is_asked_before_anybody_new_is_sent_for(monkey
     assert asked() == [f"p_of_{_OFFICE}"], "somebody of another house, in the room, kept anybody from being sent for"
     p.stance = [*p.stance, ("p_low", 5, 5)]
     assert asked() == ["p_low"], "somebody of another house whom they like well was not asked first"
+
+
+def test_each_post_somebody_has_counts_against_naming_them_to_another():
+    w = build_realm(0)
+    king = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_king")
+    p, free = w.persons[king], sorted(x for x in w.persons if x.startswith("p_npc_") and not w.seat_holds(x))[0]
+    p.stance = []
+
+    def fit(*had):
+        kept, p.ledger = p.ledger, [c for c in p.ledger if c.value != free] + [Claim(f"c_{s}", p.id, s, "held_by", free, 1, "told_by", 75, "own") for s in had]
+        got = CH.fit_term(p, Candidate("confer", "off_spymaster", {"subject": "off_spymaster", "to": free}), w.fixtures, CH.deliberation_memo(p, w.fixtures))
+        p.ledger = kept
+        return got
+    lords = ("off_lord_terr_T2", "off_lord_terr_T3", "off_lord_terr_T5")
+    none, one, two, three = (fit(*lords[:n]) for n in range(4))
+    assert none > one and round(one - two, 6) == 2 * round(CH._steps(w.fixtures), 6) and round(two - three, 6) == 3 * round(CH._steps(w.fixtures), 6), (none, one, two, three)
+    assert fit("off_duke_varfell") > one, "a seat held by right counted"
+
+
+def test_nobody_is_named_to_a_second_seat_on_one_bench():
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    seats = {t.object: t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices}
+    head, sits = seats["off_confessor"], seats["off_cardinal_prudence"]
+    assert one_bench("off_cardinal_prudence", "off_cardinal_justice") and not one_bench("off_lord_terr_T2", "off_lord_terr_T3")
+    assert not [(a, b, x) for a, x in seats.items() for b, y in seats.items() if x == y and one_bench(a, b)], "somebody starts twice on one bench"
+    for t in [t for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_cardinal_justice"]:
+        t.until = w.tick
+    other = next(x for x in sorted(w.persons) if x.startswith("p_npc_") and not w.seat_holds(x))
+    for to, ok in ((sits, False), (other, True)):
+        answer = _req_confer(w, Act(f"a_{to}", head, "confer", payload={"subject": "off_cardinal_justice", "to": to}, via="off_confessor"))
+        assert answer.ok is ok, (to, answer)
+
+
+def test_a_petition_that_names_a_believed_wrong_is_not_dearer_for_being_about_somebody_they_named():
+    """And nobody is dismissed by one who has not heard who they are."""
+    w = _vacancy_world()
+    p = w.persons["p_king"]
+    p.ledger = [c for c in p.ledger if c.subject not in (_OFFICE, "p_low")]
+    p.ledger.append(Claim("c_sits", p.id, _OFFICE, "held_by", "p_mid", 0, "told_by", 75, "own"))
+    _hears(p, f"p_of_{_OFFICE}", "exists:Person", 0)
+    none = w.fixtures.sweep("gap_cost_steps", 0.0)
+
+    def cost(**more):
+        def at(fx):
+            return CH.score_terms(p, Candidate("revoke", _OFFICE, more), fx, CH.deliberation_memo(p, fx))[1]
+        return at(none) - at(w.fixtures)
+    assert cost(plea="rec:x") == cost() > 0
+    _hears(p, "p_mid", "record.forged", 0)
+    assert cost(plea="rec:x") == 0 < cost(), "a wrong they believe did not answer the cost of a petition"
+
+
+def test_nobody_is_dismissed_by_one_who_has_not_heard_who_they_are():
+    w = build_realm(0)
+    duke = w.persons[next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_duke_valorsmark")]
+    post = "off_lord_terr_T2"
+
+    def offered():
+        question = world_q.questions_for(w, duke)[0]
+        return {c.subject for c in opening_set(duke, assemble(duke, question, 12), question, w.fixtures) if c.verb == "revoke"}
+    assert post in offered()
+    duke.ledger = [c for c in duke.ledger if c.subject != post]
+    assert post not in offered()
+
+
+def test_a_houses_posts_are_filled_and_emptied_by_that_house_while_somebody_heads_it():
+    """ED-SC-0107: dukes keep their own officers. FALSIFIERS: the King names or dismisses a duke's officer or a cardinal, or cannot name one of the order that serves the Crown, or of a house with no head left."""
+    w = build_realm(0)
+    sits = {t.object: t for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices}
+    seated = [(t.subject, o) for o, t in sits.items()]
+    faction = lambda o: w.offices[o].faction
+    headed = {h for h, s in HEAD_SEAT.items() if s in sits}
+    outside = lambda rule: {(via, o) for who, via in seated for o in w.offices if faction(o) in headed and faction(via) != faction(o) and rule(w, who, via, w.offices[o])}
+    filled = outside(may_fill)
+    assert filled and {(faction(via), faction(o)) for via, o in filled} == set((b, a) for a, b in SERVES.items()), filled
+    assert not outside(may_dismiss)
+    given = [o for o, off in w.offices.items() if faction(o) in headed and off.conferral == "appointed" and o not in (*HEAD_SEAT.values(), *REGENT_FOR)]
+    beyond = [o for o in given if not may_fill(w, sits[HEAD_SEAT[faction(o)]].subject, HEAD_SEAT[faction(o)], w.offices[o])]
+    assert len(given) > 20 and not beyond, ("a house's own head cannot fill its post", beyond)
+    king, duchess = sits["off_king"].subject, sits["off_duchess_hafenmark"]
+    post = w.offices["off_military_commander_hm"]
+    assert may_fill(w, duchess.subject, duchess.object, post) and not may_fill(w, king, "off_king", post)
+    duchess.until = w.tick
+    assert may_fill(w, king, "off_king", post), "nobody heads the house, and its post stays empty"
+
+
+def test_a_dismissal_weighs_the_enemy_it_makes_and_the_officer_it_loses():
+    """FALSIFIERS: an able officer is as cheap to dismiss as one good for nothing; a slight dislike outweighs the enemy made; the lord weighs whoever named the holder in place of the holder."""
+    w = build_realm(0)
+    duke = w.persons[next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_duke_valorsmark")]
+    post, fx = "off_lord_terr_T2", w.fixtures
+    holder = person_q.thought_to_hold(duke, post)
+    other = next(x for x in sorted(w.persons) if x.startswith("p_npc_") and x < holder and x != duke.id)
+    for who in (other, holder):      # news of the appointment: who made it, and who was named
+        _hears(duke, who, "tenure.opened", 1)
+    _hears(duke, post, "tenure.opened", 1)
+    duke.ledger.append(Claim("c_now", duke.id, post, "held_by", holder, 1, "firsthand", 100, "own"))
+    assert person_q.holders_named(duke.ledger, post)[0] == other, "fixture"
+    act = Candidate("revoke", post, {})
+    assert CH.stance_referent(duke, act, fx) == holder
+
+    def worth(liked):
+        duke.stance = [row for row in duke.stance if row[0] != holder] + [(holder, liked, 1)]
+        return CH.score_terms(duke, act, fx, CH.deliberation_memo(duke, fx))[1]
+    free = fx.sweep("gap_cost_steps", 0.0)
+    cost = CH.score_terms(duke, act, free, CH.deliberation_memo(duke, free))[1] - CH.score_terms(duke, act, fx, CH.deliberation_memo(duke, fx))[1]
+    able = CH.able_at(duke, holder, post)
+    assert able > 0 and cost >= CH._steps(fx) * HARM_GRADES["tenure.revoked"] + able - 1e-9, (cost, able)
+    assert worth(-1) < 0, "a slight dislike is enough to make an enemy and lose an officer"
 
 
 def test_whoever_comes_forward_is_good_at_a_part_of_the_post_and_whoever_sent_for_them_knows_about_how_good():

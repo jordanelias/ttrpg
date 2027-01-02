@@ -723,7 +723,7 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     marked += tuple(Subject.entity("dates", did, earns=kind) for kind, side in said if side in votes.values())      # each side's Event names everyone on it (`epistemic.claim_subjects`)
     if any(g not in (w.persons[holder].stance or ()) for g in grudged):      # the holder's new grudge is a write of this act, and receipted
         marked += (Subject.entity("persons", holder, earns=failed, fields=("stance",)),)
-    return Change((*(mint.subjects if mint is not None else ()), *marked, *(Subject.edge(t, emptied) for t in freed), *(Subject.edge(t, emptied) for t in bans), *(Subject.edge(t, carried if passed else failed) for t in words)), close)
+    return Change((*(mint.subjects if mint is not None else ()), *marked, *(Subject.edge(t, emptied) for t in freed), *(Subject.edge(t, _UNTOLD) for t in bans), *(Subject.edge(t, carried if passed else failed) for t in words)), close)
 
 
 @effect_for("oblige")
