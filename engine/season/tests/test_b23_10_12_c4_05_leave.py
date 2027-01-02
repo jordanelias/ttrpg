@@ -155,7 +155,7 @@ def test_a_march_forms_on_a_held_claim_proposition(monkeypatch):
     w.add_tenure(Tenure("commit:mine", MARCHER, mine, "commit", since=w.tick))
     assert FIELD not in world_q.field_occasions(w, w.persons[MARCHER]) and FIELD not in _formed(w, MARCHER, "march"), "a lord went to war over a claim, and nobody had declared one"
     _from_outside(monkeypatch)
-    assert world_q.field_occasions(w, w.persons[MARCHER]).get(FIELD) == "claim"
+    assert world_q.field_occasions(w, w.persons[MARCHER]).get(FIELD) == "claim" and world_q.march_reasons(w, w.persons[MARCHER])[FIELD] == "foreign_hold"
     assert FIELD in _formed(w, MARCHER, "march")
 
 

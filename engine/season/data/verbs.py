@@ -2276,7 +2276,7 @@ def _derive_kind_verb() -> tuple:
 
 KIND_VERB, EMITTED_KINDS = _derive_kind_verb()
 SEAT_CONTESTS = frozenset(v for v, row in VERB_TABLE.items() if row.contests == VERB_TABLE["confer"].contests)      # the acts contested for a seat (`pack_scenes`: one a seat a stretch)
-(_, _, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_AGAINST_KIND, GRANT_KIND, DENY_KIND, _, _) = VERB_TABLE["motion"].emits      # v19 MOTION: the Event whose ended words are read as their makers' (`epistemic.py::claim_subjects`)
+(_, _, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_AGAINST_KIND, GRANT_KIND, DENY_KIND, _, _, HEIR_NAMED_KIND) = VERB_TABLE["motion"].emits      # v19 MOTION: the Event whose ended words are read as their makers' (`epistemic.py::claim_subjects`)
 VOTE_KINDS = frozenset({VOTE_FOR_KIND, VOTE_AGAINST_KIND, GRANT_KIND, DENY_KIND, "voice.for", "voice.against"})      # v19 MOTION: a vote is owed to the one it is against (`epistemic.py::told_of`)
 check_clock_kinds(EMITTED_KINDS)     # B21d.02: a clock feeder of a kind no verb row emits is refused here, where the kinds are known (`rosters` may not import this module)
 
@@ -3496,6 +3496,7 @@ if MATTER_CLASS not in REFERENT_CLASSES:
 # `requires_operands` member: `decision/options.py::_derive_operand`); the man who asked rides that question as `ASKER_CLASS` (`Governor`'s shape, no collection),
 # over which a row whose `to` must be with him fans (`decision/options.py::operand_bags`). Each is refused at import if the table or a roster lacks it.
 ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND = "interview.asked", "asked", "Asker", "on"
+ASKED_NO, PRESSED_KIND = "interview.declined", "interview.pressed"      # FIELDWORK: they would not answer; and were had it out with
 if ASKER_CLASS not in REFERENT_CLASSES or ASKED_SOURCE not in roster("question_sources") or KIND_VERB.get(ASKED_KIND) is None:
     raise Forbidden(f"{ASKER_CLASS!r}, {ASKED_SOURCE!r} or {ASKED_KIND!r} is not a `referent_classes` value, a `question_sources` member or a kind a row emits",
                     "rosters.yaml", needs="the asker class, the asked source and the asking kind, each where its owner declares it",

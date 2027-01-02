@@ -45,7 +45,7 @@ from ..data.instruments import ALSO_KEY
 from ..data.verbs import CLEARED_KIND, CLEARS_KEY, CONDEMNED_KIND, CONDEMNS_KEY
 from ..data.requires import ISSUER_SEAT_KEY
 from ..data.verbs import NO_DEFIANCE
-from ..data.rosters import AMOUNT_SHARE_KEY, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, HEAD_SEAT, RUNG_KINDS, STANCE_MAX, collection_class, faction_prop_id
+from ..data.rosters import INVESTED, AMOUNT_SHARE_KEY, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, HEAD_SEAT, RUNG_KINDS, STANCE_MAX, collection_class, faction_prop_id
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data.rosters import chosen_by, SCENE_PACKING_RULES, SEAT_ROW_BY_ID, require_member, require_use_site, roster
 from ..data.verbs import (
@@ -54,7 +54,7 @@ from ..data.verbs import (
     LIE_VERBS, counterparty_of, leans_as, PLEADER_KEY, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
-from ..data.rosters import ERRAND_SEP, RELIEF_ACTS, SHOWN_KEY, held_by_right, one_bench
+from ..data.rosters import ERRAND_SEP, RELIEF_ACTS, SHOWN_KEY, UNKNOWN_HAND, held_by_right, one_bench
 from ..data.rosters import FORM_KEY, HARM_GRADES
 from ..gaps import Forbidden, Unspecified
 from ..data.matrix import Step
@@ -340,6 +340,9 @@ def _toward_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
     # ED-IN-0606: war done to a place one knows another power took or besieges is done to save it; and a place one governs is governed from where one lives: that it is one's own is no reason to settle there.
     if c.verb in RELIEF_ACTS and r > 0 and beset(p, subject, fx.get("estimate_window_seasons")):
         return r
+    # ED-FA-0144: LAND GIVEN AWAY IS A TOWN LOST (`theirs_worth`), and the more they feel for it the more so; whoever they give it to only makes up for that. Never above nothing, as `peace_term`: to like somebody is no reason to give them a town; only what somebody lives for, or an aim of their house, can outweigh it.
+    if gives_land(p, c):
+        return min(0.0, _bounded(regard(p, (c.operands or {}).get("to") or "", fx), clamp) - THEIRS_WORTH["town"] - max(0.0, r - own_worth(p, subject)))
     if HOME_CHANGED in row.emits:
         r -= own_worth(p, subject)
     return row.regard_sign * r
@@ -692,13 +695,25 @@ def peace_term(c: Candidate, fx: "Fixtures", q: Optional[Question]) -> float:
 
 
 def settling_term(c: Candidate, fx: "Fixtures", q: Optional[Question]) -> float:
-    """ED-FA-0127: WHAT IT COSTS WHOEVER MADE A DEMAND TO SETTLE IT (`covenant`, `commit`) OR LET IT DROP (`release`), on stance's ladder: what they asked for, a town's worth (`theirs_worth`) as at a peace, less a step for each
+    """ED-FA-0127: WHAT IT COSTS WHOEVER MADE A DEMAND TO SETTLE IT (`covenant`, `commit`) OR LET IT DROP (`release`), on stance's ladder: what they asked for (`world_q.ASKED_WORTH`), less a step for each
     season it has stood unmet. Never above `0.0`, and no bar. Who was asked gives up nothing by it but what they promise. [ASSUMPTION; Jordan to correct]"""
-    stood = dict(q.settles).get(c.subject) if q is not None and c.verb in ("covenant", "commit", "release") else None
-    if stood is None:
+    worth = dict(q.settles).get(c.subject) if q is not None and c.verb in ("covenant", "commit", "release") else None
+    if worth is None:
         return 0.0
     g, share = stance_scalers(fx)
-    return (1.0 + g) * share * VALENCE_STEP * min(0.0, stood - THEIRS_WORTH["town"])
+    return (1.0 + g) * share * VALENCE_STEP * min(0.0, -worth)
+
+
+def haste_term(p: Person, c: Candidate, fx: "Fixtures", q: Optional[Question]) -> float:
+    """ED-FA-0174 (Jordan, 2027-01-01): WHAT WEIGHS AGAINST A WAR ON A HOUSE ON WHICH TWO SOFT MEANS HAVE NOT BEEN TRIED (`world_q.means_untried`): as much as the quarrel itself is a reason for it (`occasion_answers: war_aim`), so that what
+    else drives them must carry it: their feeling, their ambitions, and a demand long refused (`world_q.presses`). `0.0` once two have been, and no bar. Somebody who heads two powers weighs it on the war of the one through whose seat they would declare. [ASSUMPTION; Jordan to correct: how much]"""
+    if q is None or c.verb not in OCCASION_ANSWERS["war_aim"]["answered_by"]:
+        return 0.0
+    hasty = [own for i, name in q.occasions if name == "untried" for own, _, target in (i.partition(ERRAND_SEP),) if target == c.subject]
+    if not hasty or not any(seat_of(p, c) in SEATS_OF_FACTION.get(FACTION_BY_PROP[own], ()) for own in hasty):
+        return 0.0
+    steps = OCCASION_ANSWERS["war_aim"]["steps"]
+    return -occasion_worth(fx, fx.get("occasion_steps") if steps is None else steps)
 
 
 def aim_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable], q: Optional[Question]) -> float:
@@ -721,6 +736,11 @@ def aim_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional
 LAND_GIVEN = "rung.ceded"
 
 
+def gives_land(p: Person, c: Candidate) -> bool:
+    """Whether `c` hands over a place in `p`'s charge: `give` gives papers as well, and a paper is no land."""
+    return LAND_GIVEN in _ambition_kinds(c.verb) and any(t.kind == "hold" and t.live and c.subject in t.places for t in p.tenures)
+
+
 @functools.cache
 def _ambition_kinds(verb: str) -> frozenset:
     """The deeds of `verb` that can serve or hurt an ambition and are its doer's own (`rosters.yaml: goal_deeds`, `deed_touches`)."""
@@ -734,7 +754,7 @@ def house_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Option
     kinds = _ambition_kinds(c.verb)
     if kinds & DONE_FOR_SELF and c.subject not in SUCCESSIONS:          # a claim on a dead kinsman's book, or on a post of one's own house, is no bid for the throne
         return 0.0
-    if LAND_GIVEN in kinds and not any(t.kind == "hold" and t.live and c.subject in t.places for t in p.tenures):          # `give` gives papers as well, and a paper is no land
+    if LAND_GIVEN in kinds and not gives_land(p, c):
         kinds -= {LAND_GIVEN}
     if (c.operands or {}).get(CONDEMNS_KEY) is None:          # to speak of somebody is no judgment on them (`loop/resolve.py` emits it for a judgment alone)
         kinds -= {CONDEMNED_KIND}
@@ -847,9 +867,9 @@ def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures", 
     `rosters.yaml: rosters.occasion_answers` row lists `c.verb` and whose id sits in the candidate's `slot` (`c.subject` for `subject`, else the operand of that name)
     and, for a row with `needs: shortfall`, about whose id his OWN ledger holds a live shortfall claim (`data/requires.py::SHORTFALL_PREDICATE`, over the window
     `Fixtures.estimate_window_seasons` that `stability`'s callers read: the claim about the candidate's own referent, never the question's). Returns `(id, name, steps)`,
-    `steps` the row's own `steps:` or else `Fixtures.occasion_steps`, as many times over as there are reasons (`Question.pressed`); `None` where nothing matches or `q` is `None`. `fx` is a fourth parameter because the window and the
+    `steps` the row's own `steps:` or else `Fixtures.occasion_steps`, as many times over as there are reasons (`Question.pressed`), and what a refused demand adds to it (`_demand_adds`), which is an occasion by itself where no other is met; `None` where nothing matches or `q` is `None`. `fx` is a fourth parameter because the window and the
     common worth are fixtures. Reads the person's own ledger only (AX-2)."""
-    if q is None or not q.occasions:
+    if q is None or not (q.occasions or q.demand_adds):
         return None
     memo = {} if memo is None else memo
     asked = memo.get(("occasions", c.verb))         # the question's occasions this verb answers, read once a deliberation: `(q, them)`
@@ -869,8 +889,13 @@ def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures", 
                 cl.subject == oid and str(cl.predicate).partition(":")[0] == SHORTFALL_PREDICATE
                 for cl in recent_claims(p.ledger, fx.get("estimate_window_seasons"))):
             continue
-        return oid, name, (fx.get("occasion_steps") if row["steps"] is None else row["steps"]) * max(0, dict(q.pressed).get((name, oid), 1))
-    return None
+        return oid, name, (fx.get("occasion_steps") if row["steps"] is None else row["steps"]) * max(0, dict(q.pressed).get((name, oid), 1)) + _demand_adds(c, q)
+    return (c.subject, "demand_refused", steps) if (steps := _demand_adds(c, q)) else None
+
+
+def _demand_adds(c: Candidate, q: Question) -> float:
+    """What a demand refused adds to `c` (`world_q.demand_adds`), in occasion steps."""
+    return next((steps for verb, x, steps in q.demand_adds if verb == c.verb and x == c.subject), 0.0)
 
 
 def occasion_worth(fx: "Fixtures", steps: float) -> float:
@@ -1059,6 +1084,10 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
             chance.append(odds(act, bands))
         return chance[0]
     ask = None if odds is None else once
+    # ED-SE-0128: A MARCH IS WEIGHED BY WHAT ITS COMMANDER BELIEVES OF THE ENEMY'S NUMBERS, in every reason FOR it, hatred included, and in none against it: a hopeless march is no more to be wanted by who is loth to march
+    field = None
+    if ask is not None and INVESTED in (_writing_bands(c) or ()):
+        field, ask = ask, None
     leaning = leans_as(c.verb, c.operands)
     pursuit = ltr_sum(axis_w[ax] * align(leaning, ax) for ax in _AXES)
     # B10.56: the candidate's CHOICE VALUES (`choice_sourced` keys its operands carry), scored by their own alignment cells through the same
@@ -1073,7 +1102,7 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
     # by that lean (what the obstacle of the old draw read). Positive leans add nothing.
     if c.verb == "comply" and (made := first_deed_on(p.ledger, c.subject)) is not None:
         pursuit += min(0.0, _lean(axis_w, made))
-    stance = stance_term(p, c, fx, memo) + leaving_term(p, c, fx, memo) + peace_term(c, fx, q) + settling_term(c, fx, q) + charge_term(c, memo) + against_term(p, c, fx, memo)      # v19 JOINING: what they would give up is how they feel about going
+    stance = stance_term(p, c, fx, memo) + leaving_term(p, c, fx, memo) + peace_term(c, fx, q) + settling_term(c, fx, q) + haste_term(p, c, fx, q) + charge_term(c, memo) + against_term(p, c, fx, memo)      # v19 JOINING: what they would give up is how they feel about going
     row = VERB_TABLE.get(c.verb)
     if row is not None and row.weighs_wrong and c.subject:      # v19 ROLLS: a bigger wrong is chosen to be let go the less often
         stance -= fx.get("wrong_cost_step") * wrong_size(p, c.subject, fx, fade_of(p)[0])
@@ -1114,7 +1143,11 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
     fit *= admitted
     aim *= admitted
     duty *= admitted
-    return (pursuit, stance, fit, aim, duty, occasion_term(p, c, fx, memo, ask, q))
+    terms = (pursuit, stance, fit, aim, duty, occasion_term(p, c, fx, memo, ask, q))
+    if field is None or not any(t > 0 for t in terms):
+        return terms
+    hope = odds_weight(p, c, fx, field)
+    return tuple(t * hope if t > 0 else t for t in terms)
 
 
 def _npc_effort_arm(fx: "Fixtures") -> str:
@@ -1252,6 +1285,13 @@ def refused_for_birth(p: Person, act: Act, fx: "Fixtures", draw=None) -> bool:
     return heritage_regard(p, act.actor, fx) < 0 and answer_request(p, None, act, _birth_aside(fx), draw) == YES
 
 
+def lets_in(p: Person, rider: str, fx: "Fixtures") -> str:
+    """FIELDWORK, TRAVELLING TO SOMEBODY: WHAT `p` SAYS TO ONE WHO HAS RIDDEN FROM ANOTHER TOWN TO SPEAK TO THEM: `NO` where they think ill of `rider` by a whole step of regard, as they would give their word no credit (`distrusts`), else `YES`, if only
+    to hear what it is. A passing coolness does not shut the door on somebody who has come days for it, nor does whether `p` likes asking questions, which `answer_request` weighs of anybody's call. What they then say is another matter
+    (`what_they_answer`). [ASSUMPTION; Jordan to correct: one step]"""
+    return NO if regard(p, rider, fx) <= MEMBER_BAND else YES
+
+
 def _answer_arrest(p: Person, act: Act, fx: "Fixtures") -> str:
     """v19 ARREST: WHAT `p` SAYS TO AN OFFICER COME TO TAKE THEM: `YES` goes with them, `NO` resists. It is the ranking of obeying: resisting only where they would rather defy the warrant
     than obey it, with their regard for the officer and for whoever issued it on the side of going; and where more stand with the officer than with them, only against an issuer they
@@ -1303,7 +1343,7 @@ def patience_for(p: Person, asker: str, fx: "Fixtures") -> int:
 def named_in(said: Any) -> tuple:
     """WHAT AN ANSWER NAMES BESIDE WHAT WAS ASKED ABOUT, in the order heard: whose hand it was, who or what it touched, what it was said to be, and whom the speaker had it from."""
     hand = getattr(said.pairing, "who", None)
-    return tuple(dict.fromkeys(x for x in (hand, said.touched, said.value, *reversed(said.chain)) if isinstance(x, str) and x != said.subject))
+    return tuple(dict.fromkeys(x for x in (hand, said.touched, said.value, *reversed(said.chain)) if isinstance(x, str) and x not in (said.subject, UNKNOWN_HAND)))
 
 
 def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick: Optional[Callable] = None, landed: Optional[float] = None) -> Any:

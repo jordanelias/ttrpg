@@ -8,7 +8,7 @@ from copy import copy
 from dataclasses import replace
 from types import SimpleNamespace
 
-from ..data.rosters import NEWCOMER_PREFIX, SEEN_PREDICATE, is_stand_in
+from ..data.rosters import one_bench, NEWCOMER_PREFIX, SEEN_PREDICATE, is_stand_in
 from ..boot.realm import build_realm
 from ..data.days import MET, WROTE
 from ..data.matrix import Step, WriteClass
@@ -221,7 +221,7 @@ def test_a_post_empty_a_season_is_kept_by_a_stand_in_who_gives_way():
     assert is_stand_in(standing) and w.persons[standing].name.startswith("the acting "), w.persons[standing].name
     assert "tenure.opened" not in [e.kind for e in w.log]      # nobody is told the post is filled
     named = next(p for p in sorted(world_q.members(w, "fac_valorsmark")) if p != king and not world_q.holds_a_town(w, p) and not w.persons[p].is_cohort
-                 and not world_q.sits_for_a_rival(w, p, w.offices[seat]))
+                 and not world_q.sits_for_a_rival(w, p, w.offices[seat]) and not any(one_bench(t.object, seat) for t in w.seat_holds(p)))      # nor whoever judges there already
     w.step, w.frozen = Step.RESOLVE, False
     for n in range(12):
         kinds = [e.kind for e in d.resolve(mint_token(w, WriteClass.ACTS), [Act(id=f"give{n}", actor=king, verb="confer", via="off_king", payload={"subject": seat, "to": named})],
@@ -278,7 +278,7 @@ def test_a_letter_of_homage_asks_for_a_yes_that_leaves_them_in_their_own_house()
     """ED-FA-0144. A Cardinal's offer of homage, put in the hand of a leader of the Restoration: he may say yes or no whatever he thinks of the Church, and a yes leaves him in the Restoration. CONTROL: nothing in the letter asks him to
     join the Church."""
     from .test_in10_record_operands import _resolve
-    from ..data.instruments import homage_to
+    from ..data.instruments import tie_of
     church, who, cardinal = "fac_church_of_solmund", "p_npc_041", "p_npc_013"
     w = build_realm(1)
     w.step, w.frozen = Step.RESOLVE, False
@@ -290,7 +290,7 @@ def test_a_letter_of_homage_asks_for_a_yes_that_leaves_them_in_their_own_house()
     w.add_tenure(type(held)("t_letter", who, "rec:letter", "hold", w.tick))
     w.discard_caches()
     d.witness(mint_token(w, WriteClass.INTERIOR), [e for e in w.log if e.kind == "covenant.offered"])
-    tie = homage_to(cardinal, who)
+    tie = tie_of("homage", cardinal, who)
     assert set(world_q.terms_in_hand(w, p)) == {tie, "rec:letter"}
     house = world_q.faction_of(w, who)
     assert "commitment.made" in [e.kind for e in _resolve(w, d, Act(id="yes", actor=who, verb="commit", payload={"subject": tie}))]

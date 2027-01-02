@@ -1991,7 +1991,7 @@ def believed_chance(w: Any, believer: Any, act: Any, bands: Any, pools: Optional
     believer's ledger gives them, the world's where he has seen him, the default kit where he knows nothing), summed over the bands asked. No closed
     form and no table; the seam names the ROLE, never the wrapper. `None` for another's act, for a band that provider's ladder does not carry, and for a
     refusal. MASS BATTLE'S IS A FIELD ESTIMATE ON HIS OWN CLAIMS (B20.13: `mass_battle.believed_estimate`, the defenders' strength and walls he holds claims of; `None`
-    where he holds none). A provider with no such role falls through to `odds_of`, as before.
+    where he holds none; of a whole march, which may end in a siege, `world_q.march_hope`'s three grades). A provider with no such role falls through to `odds_of`, as before.
 
     A QUERY, NOT A STORE (`04` §A.2: the chooser asks, the host answers): `loop/deliberate.py` closes it over
     the frozen store and hands the chooser `View.odds`, so `decision/` holds a callable and never the store
@@ -2006,7 +2006,7 @@ def believed_chance(w: Any, believer: Any, act: Any, bands: Any, pools: Optional
         return _believed_proceeding_chance(w, believer, act, bands)
     believed, claimants, target = _estimating(w, act, BELIEVED_ESTIMATE_ROLE)
     if believed is not None:                # a fight or a field: the believer's own estimate, the resolver sampled over the bands asked (B14.24, B20.13)
-        return believed(w, believer, act, claimants, tuple(bands), target) if claimants and believer.id == act.actor else None
+        return believed(w, believer, act, claimants, tuple(bands), target) if believer.id == act.actor else None
     odds = odds_of(w, act, believer=believer, pools=pools)
     if odds is None:
         return None

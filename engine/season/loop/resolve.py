@@ -41,7 +41,7 @@ from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
 from ..state.carriers import in_custody, interior_of
 from ..decision.questions import assemble
 from ..decision.choose import REFUSED as WILL_NOT_SAY, UNKNOWN as KNOWS_NOTHING, _payload_of as payload_of, occasion_of, what_they_answer, on_second_thoughts, answer_request, FollowUp, named_in, patience_for, presses
-from ..data.verbs import ASKED_KIND, KIND_VERB, TOPIC_OPERAND, refusal_key
+from ..data.verbs import ASKED_KIND, ASKED_NO, KIND_VERB, TOPIC_OPERAND, refusal_key
 from ..loop.effects import EFFECTS
 from ..loop.predicates import REQUIRES_PREDICATES, office_named_by
 from ..loop.sides import _contests_of, seat_named_by, sides_of    # `_contests_of` lives in sides.py (B10-08 close)
@@ -1086,6 +1086,8 @@ def _fold(self, w: "World", token: Token, a: Act,
     _caller = _lie_called_by(w, a) if LIE_CALLED in kinds else None
     kinds = tuple(k for k in kinds if k != LIE_CALLED or _caller is not None)
     _against = (warns(w.persons[a.actor], a.payload.get("said"), a.payload.get("to")) or (None, None))[1] if WARNING_GIVEN in kinds else None      # ED-IN-0634: a warning against nobody known crosses nobody
+    if CONFIDENCE_BROKEN in kinds and (a.payload.get(GAVE_AWAY_KEY) or {}).get("confidence") == _against:      # told them in confidence by whoever it is against: the breach of it is the wrong
+        _against = None
     kinds = tuple(k for k in kinds if k != WARNING_GIVEN or _against is not None)
     kinds = tuple(k for k in kinds if k != WRONG_TOLD or _against is None or a.payload[GAVE_AWAY_KEY]["wrong"] != _against)      # one deed, held once: to warn of their plot is to tell of it
     kinds = (*kinds, IMPEACHMENT_FAILED) if _impeached else kinds
@@ -1306,6 +1308,7 @@ def _learns_by_doing(w: "World", token: Token, a: Act, degree) -> None:
     """A RANK COMES OF THE WORK (ED-FA-0158): an act that was practice in a skill for somebody (`world_q.practised`) raises their rank in it by one, where the good results `practice` credits them in that
     skill (the closed year's) and this one are as many as the rank being reached (`Fixtures rise_by_use` for each), or, where lessons would serve, as the first rank
     past them (to learn alone is slow), and nothing has raised them within the year (`rose_lately`).
+    Whoever was argued with and gave no ground gets better at answering where they know something of it, and never their first step: not to be moved is no lesson in it (ED-FA-0180).
     Written by the act, through the gate, and told to nobody, as a scar is."""
     each = w.fixtures.get("rise_by_use")
     for who, key in world_q.practised(a, degree) if each else ():
@@ -1313,6 +1316,8 @@ def _learns_by_doing(w: "World", token: Token, a: Act, degree) -> None:
         if p is None or p.is_cohort:
             continue
         reached = ((p.capability or {}).get(key) or 0) + 1
+        if reached == 1 and who != a.actor:
+            continue
         if len(world_q.practice_index(w).get((p.id, key), ())) + 1 < max(reached, w.fixtures.get("lesson_ceiling") + 1) * each or rose_lately(w, p.id):
             continue
         raised = raised_capability(p, key)
@@ -1984,7 +1989,7 @@ def _at_the_door(self, w: "World", token: Token, a: Act, who: str, sc: Any, spen
     return q, _put(self, w, token, q, a, seen_in=True)
 
 
-ASKED_ANSWERS = {WILL_NOT_SAY: "interview.declined", KNOWS_NOTHING: "interview.unknown"}
+ASKED_ANSWERS = {WILL_NOT_SAY: ASKED_NO, KNOWS_NOTHING: "interview.unknown"}
 
 
 def _contest(self, w: "World", token: Token, a: Act, contests: list,

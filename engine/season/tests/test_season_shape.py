@@ -10804,7 +10804,7 @@ def test_a_telling_is_formed_toward_each_known_hearer_and_only_with_something_to
     try:
         with monkeypatch.context() as m:
             from ..decision import options as O
-            m.setattr(O, "forms_made_by", lambda verb, granted: ("charter",))     # v19 FORMS: one form, so a writ is one bag per person as this case reads; no decree is blank
+            m.setattr(O, "forms_made_by", lambda verb, granted: ("immunity",))     # v19 FORMS: one form, so a writ is one bag per person as this case reads; no decree is blank
             _case_t4_petition_and_issue_bind_to_and_contest_exactly_as_before()
     except (AssertionError, pytest.fail.Exception) as e:
         failures.append(("t4_petition_and_issue_bind_to_and_contest_exactly_as_before", str(e)))

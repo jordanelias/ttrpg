@@ -321,6 +321,13 @@ rows:
     by:      "ED-FA-0144, ED-FA-0175: the side the person takes themself in the quarrels of the realm (`rosters.yaml: political_axes`), or null where they have decided on none, seated at world build from their `npcs.yaml` row's `sides:` (`boot/realm.py::_authored_sides`) and written NOWHERE in play, as `lines` is. Empty where they take their house's. Read by `person_q.side_on`."
     emits:   "—"
   - kind:    "Person"
+    field:   "tongues"
+    steps:   []
+    class:   "—"
+    social:  "n/a"
+    by:      "LITERATURE (ED-IN-0657): the tongues beside the common speech that the person reads (`rosters.yaml: tongues`), seated at world build from their `npcs.yaml` row's `tongues:` (`boot/realm.py::_authored_tongues`) and written NOWHERE in play, as `lines` is. Empty where unauthored. Read by `person_q.as_read`."
+    emits:   "—"
+  - kind:    "Person"
     field:   "conviction"
     steps:   [RES, ENC]
     class:   "ACTS"

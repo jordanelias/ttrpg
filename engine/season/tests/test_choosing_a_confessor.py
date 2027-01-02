@@ -157,6 +157,16 @@ def test_one_chosen_on_the_road_takes_the_seat_when_they_come_in_and_one_who_can
     assert not scenes and {e.kind for e in events} == {"motion.lapsed"} and q.choosings_owed(w), "a seat nobody could take was left with nobody called"
 
 
+def test_a_confessor_held_prisoner_is_stood_in_for_and_not_chosen_over():
+    w = build_realm(0)
+    w.add_tenure(Tenure("t_held", CONFESSOR, "off_king", "detain", w.tick))
+    for x in (*COLLEGE, LINDER):
+        w.persons[x].ledger.append(Claim(f"c_{x}", x, SEAT, "tenure.closed", 1, 0, "firsthand", 1.0, "own"))
+    keeper = G.stands_next(w, SEAT)
+    assert not q.choosings_owed(w) and keeper is not None and G.may_claim(w, keeper, w.offices[SEAT], G.titles_held(w, keeper))
+    assert not q.by_voices(w, Act("a", keeper, "succeed", payload={"subject": SEAT})), "to keep a prisoner's seat for them was taken for standing against them"
+
+
 def test_through_whole_seasons_the_seat_is_filled_and_a_priest_made_cardinal_leaves_the_parish():
     w, d, day = _called((LINDER,))
     nobody_acts = lambda me, view, scenes, budget: []

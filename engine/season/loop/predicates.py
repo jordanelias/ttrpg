@@ -35,7 +35,7 @@ from ..queries.world_q import inherited_from      # B37p.03: the estate claim's 
 from ..queries.world_q import WorldReader         # v17 COURTS/2: the one reading of `with`, asked by `_req_interrogate`
 from ..queries.world_q import waiting_matters     # v19 COURT: what `_req_convene` asks
 from ..queries.world_q import sits_for_a_rival, stands_over, order_stands      # ED-FA-0117 on an appointment; no oath downward
-from ..data.rosters import one_bench
+from ..data.rosters import chosen_by, one_bench
 from ..data.rosters import CASUS_GROUNDS     # the trace's list of the grounds asked; which holds is `casus_ground`'s
 from ..state.carriers import Office, operand_of, subject_of
 from ..trace_log import TRACE
@@ -46,7 +46,7 @@ from ..trace_log import TRACE
 # here and the gate there cannot disagree (`CLAUDE.md` §8) -- and a `monkeypatch` of this module's
 # `has_conferral_basis` still reaches both preconditions that call it by that name.
 from ..state.gate import (  # noqa: F401 -- `REVOCATION_RULES`, `in_holdings`, `seated_on_the_rung_above` re-exported
-    CONCURRED_BASES, CONFIRMED_BASES, REVOCATION_RULES, across_chains, has_conferral_basis, has_filler, has_revocation_disposal, in_holdings,
+    CONCURRED_BASES, CONFIRMED_BASES, titles_held, REVOCATION_RULES, across_chains, has_conferral_basis, has_filler, has_revocation_disposal, in_holdings,
     may_claim, is_parish, may_fill, may_revoke, waits_on_claim, holds_a_town, lord_seat, may_sit, may_wage, purview_reaches, seat_hold, seated_on_the_rung_above, scope_reaches)
 
 
@@ -244,7 +244,7 @@ def _req_confer(w: "World", a: "Act") -> Answer:
 
 @requires_predicate("motion")
 def _req_motion(w: "World", a: "Act") -> bool:
-    """v19 MOTION: TO BRING ONE, `world_q.motion_open` admits the actor against the man named, or `leave_open` on the land named. TO COUNT ONE (`MOTION_KEY`, the act `loop/calendar.py::fall_due` mints on
+    """v19 MOTION: TO BRING ONE, `world_q.motion_open` admits the actor against the man named, `heir_to_name` on the seat of theirs whose next holder is to be named, or `leave_open` on the land named. TO COUNT ONE (`MOTION_KEY`, the act `loop/calendar.py::fall_due` mints on
     the day), the Date is about that man or land and falls today, and the actor is its mover, or for Parliament's whoever presides."""
     p, subject = w.persons.get(a.actor), subject_of(a)
     if p is None:
@@ -259,10 +259,12 @@ def _req_motion(w: "World", a: "Act") -> bool:
         else:
             counts = d.get("caller") == a.actor and world_q.motion_record(w, d["seat"], subject) is not None
         return counts or _refuse("motion", f"{did} is no motion for {a.actor} to count today")
-    if subject in w.offices:      # ED-FA-0178: the electors of an empty seat called together
+    if chosen_by(subject):      # ED-FA-0178: the electors of an empty seat called together
         return (subject, a.actor) in world_q.choosings_owed(w) or _refuse("motion", f"{a.actor} may call nobody together to fill {subject!r}")
     if world_q.needs_count(w, subject):
         return world_q.leave_open(w, p, subject, now) is not None or _refuse("motion", f"{a.actor} may ask no leave on {subject!r}")
+    if subject in w.offices:
+        return world_q.heir_to_name(w, p, subject, now) is not None or _refuse("motion", f"{a.actor} may have nobody named to follow them in {subject!r}")
     if subject not in w.persons or world_q.motion_open(w, p, subject, now) is None:
         return _refuse("motion", f"{a.actor} may bring no motion against {subject!r}")
     return True
@@ -292,7 +294,7 @@ def _req_succeed(w: "World", a: "Act") -> Answer:
     if restrained(w, a.actor, BAN_KIND, at=w.offices[seat].rung):
         # a banned man is seated by no route within the banning seat's reach (`confer` declines him, `_req_oblige` 5)
         return _refuse_at("banned", f"{a.actor} on {seat!r}")
-    titles = {t.object for t in w.seat_holds(a.actor)}
+    titles = titles_held(w, a.actor)
     if world_q.by_voices(w, a):      # ED-FA-0178: they say they stand for it, or are the one chosen today
         did = a.payload.get(world_q.MOTION_KEY)
         if (world_q.may_stand(w, a.actor, seat) if did is None else w.dates.get(did, {}).get("chosen") == a.actor and not w.dates[did].get("closed") and world_q.electable(w, a.actor, seat)):

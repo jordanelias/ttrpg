@@ -42,6 +42,7 @@ from dataclasses import dataclass, fields as _dc_fields
 from typing import Optional
 
 
+from .data.instruments import is_tie
 from .data.matrix import MATRIX
 from .data.rosters import ARMY_PASSED, HARM_GRADES, SHOWN_KEY, UNSENT_HARMS, GAVE_AWAY_KEY, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
 from .state.gate import TENURE_CLOSED
@@ -51,17 +52,17 @@ from .data.rosters import (
     WITNESS_CHANNELS, require_member, roster, shown_post)
 
 AIM_TOLD_KINDS = frozenset(roster("aim_told_kinds"))
-from .data.verbs import DOCKET_PETITION, WISH_STEM, SCHEDULED_KIND, GRANT_KIND, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_KINDS, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
+from .data.verbs import DOCKET_PETITION, WISH_STEM, SCHEDULED_KIND, GRANT_KIND, HEIR_NAMED_KIND, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_KINDS, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, covers_on, live_cover
 from .state.containment import ancestry, edge_named, kept_of_event
-from .state.gate import BENCH_BASIS, claim_titles, purview_reaches, is_plot
+from .state.gate import BENCH_BASIS, claim_titles, held_ruler, purview_reaches, is_plot, stands_next
 from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .state.gate import TENURE_CLOSED
 from .queries import cache, trouble_q, world_q
 from .queries.person_q import LIE_CALLED_BY, WARNED_AGAINST
-from .queries.person_q import DEED_TOUCHES, DUEL_FOUGHT, GIVEN_UP_KINDS, RELEASE_KIND, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts, claims_by_id, DUTY_OATHS, addressees_of, denial_sent   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
+from .queries.person_q import DEED_TOUCHES, DUEL_FOUGHT, GIVEN_UP_KINDS, JOINED_KIND, RELEASE_KIND, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts, claims_by_id, DUTY_OATHS, addressees_of, denial_sent   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
 from .state.carriers import OBEYED_WRIT, Event, Person, subject_of
 from .state.world import World, register_snapshot_type
 
@@ -180,6 +181,8 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
     if e.kind in VOTE_KINDS:      # v19 MOTION: a side's Event is about everyone who took that side, read off the motion's own Date
         side = "for" if e.kind in (VOTE_FOR_KIND, GRANT_KIND, "voice.for") else "against"
         return [x for c in e.changes for x, s in w.dates.get(c.subject, {}).get("votes", {}).items() if s == side]
+    if e.kind == HEIR_NAMED_KIND:      # ED-FA-0186: about the ruler who asked, and not whoever counted
+        return [w.dates[c.subject]["caller"] for c in e.changes if c.subject in w.dates]
     if anchor is None:
         anchor = anchor_of(w, e)
     out = [] if rule == "per_change" else [anchor]
@@ -347,6 +350,8 @@ def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
         return held(subject)
     if role == "asked":                           # whom the act was put to
         return world_q.other_party(w, act.verb, act.payload)
+    if role in ("caller", "heir"):                # of a motion an act counted: who brought it, and whom it would have follow them
+        return w.dates.get(pay.get(world_q.MOTION_KEY), {}).get(role)
     if role == "unseated":                        # who lost the seat
         return next((t.subject for t in edges("hold") if t.until is not None), None)
     if role == "house":                           # the faction a released `commit` was to; a private pledge to a cause names nobody
@@ -415,11 +420,12 @@ def contest_mark(w: "World", e: "Event", act, actor: Optional[str]) -> Optional[
 
 def released_as_heard(w: "World", p: "Person", e: "Event", subjects: list) -> list:
     """NEWS (v19): the subjects of a release as `p` hears it. What was let go is named only to one it touches -- it is `p`, or `p` is committed, sworn, seated or tied to it, so it is nothing they did not know
-    (`person_q._released_touching`); to anyone else the edge stays its own opaque id (`H-71`: nobody has ruled an oath witnessable). Whom it was promised to they do learn (`deed_touch`), not on what terms."""
-    if e.kind != RELEASE_KIND:
+    (`person_q._released_touching`); to anyone else the edge stays its own opaque id (`H-71`: nobody has ruled an oath witnessable). Whom it was promised to they do learn (`deed_touch`), not on what terms.
+    ED-FA-0144: so too a word given to a homage or an accord, to the two it is between: else neither would know it was sworn, and nobody could break it (`person_q.oaths_broken`)."""
+    if e.kind not in (RELEASE_KIND, JOINED_KIND):
         return subjects
     mine = {p.id} | {t.object for t in p.tenures if t.live and t.kind in GIVEN_UP_KINDS}
-    return list(dict.fromkeys(t.object if (t := edge_named(w, s)) is not None and t.kind in GIVEN_UP_KINDS and t.object in mine else s for s in subjects))
+    return list(dict.fromkeys(t.object if (t := edge_named(w, s)) is not None and t.kind in GIVEN_UP_KINDS and t.object in mine and (e.kind == RELEASE_KIND or is_tie(t.object)) else s for s in subjects))
 
 
 def non_anchor_subjects(subj, anchor) -> list:
@@ -997,7 +1003,7 @@ def _heads_hurt(w: "World", e, lords: set) -> set:
 def told_of(w: "World", e) -> frozenset:
     """AFTERMATH (v19): the living persons an Event is owed to by name, whatever channel reaches them (A-33: a death is told, not announced): for `person.died`, whoever is tied, knotted or
     in line to the dead, and whoever is sworn to them or to a seat their death emptied; for a post left empty (by a death, or a hold that closed) or filled, whoever may fill it; for a town taken, razed, entered or
-    besieged, whoever holds it and who judges there (`_lords_of`); for a person taken, whom a death of theirs would be owed to; and for a harm, the head of the house it was done to (`_heads_hurt`). Empty for every other Event."""
+    besieged, whoever holds it and who judges there (`_lords_of`); for a person taken, whom a death of theirs would be owed to; and for a harm, the head of the house it was done to (`_heads_hurt`); and for what may meet a demand, whoever made it (`world_q.demanders_answered`). Empty for every other Event."""
     lords: set = set()
     if e.kind == DUEL_FOUGHT:           # v19 DUELS: whoever a death would be owed to hears it was a duel accepted, so it is no wrong to them
         out = _close_to(w, e, {c.subject for c in e.changes if c.subject})
@@ -1017,6 +1023,7 @@ def told_of(w: "World", e) -> frozenset:
         taken = {t.subject for t in w.tenures if t.kind == DETAIN_KIND and t.id in edges}
         act = causing_act(w, e)
         out = _close_to(w, e, taken) - taken - ({act.actor} if act is not None else set())      # v19 PRIVATE CARDS: the captive's own, as a death's; never the taker
+        out |= {stands_next(w, s) for s in HEAD_SEAT.values() if held_ruler(w, s) in taken}      # and whoever may rule in a captive ruler's place
     elif (place := taken_place(w, e)) is not None:
         act = causing_act(w, e)
         if e.kind in ("field.unopposed", "army.arrived", "field.won") and act.via is not None and world_q.field_defender(w, act.via, place) is None:
@@ -1034,12 +1041,16 @@ def told_of(w: "World", e) -> frozenset:
     elif e.kind in VOTE_KINDS:      # v19 MOTION: each vote is told to the one it was against, wherever they are
         act = causing_act(w, e)
         about, did = act.payload.get("subject"), act.payload.get(world_q.MOTION_KEY)
-        out = {*w.dates[did]["standing"], *w.dates[did]["voices"]} if w.dates[did].get("choosing") else {about if about in w.persons else w.dates[did]["caller"]}      # v19 PARLIAMENT: on leave about land, to whoever asked it
+        out = {about} & set(w.persons)
+        if w.dates[did].get("choosing"):      # ED-FA-0182: to those who stood and those who chose
+            out = {*w.dates[did]["standing"], *w.dates[did]["voices"]}
+        elif w.dates[did]["leave"] is not None:      # v19 PARLIAMENT: where something was asked of it, to whoever asked
+            out.add(w.dates[did]["caller"])
     elif e.kind == "news.told" and (reader := denial_sent(causing_act(w, e))) is not None:      # ED-FA-0144: a denial sent by letter
         out = {reader}
     else:
         out = _served(w, e)
-    out = out | _heads_hurt(w, e, lords)
+    out = out | _heads_hurt(w, e, lords) | world_q.demanders_answered(w, e)
     return frozenset(p for p in out if p in w.persons and not w.persons[p].is_cohort)
 
 

@@ -39,7 +39,7 @@ import dataclasses
 
 import pytest
 
-from ..data.instruments import homage_to
+from ..data.instruments import tie_of
 
 from ..data import verbs as VERBS
 from ..data.matrix import Step, WriteClass
@@ -267,7 +267,7 @@ def _said(w, pid, rec="rec:cv_c"):
     return [c.value for c in w.persons[pid].ledger if c.subject == rec and c.predicate == "content:dispensation"]
 
 
-def _draw(w, d, pid, form="farm", key="cv_c"):
+def _draw(w, d, pid, form="tribute", key="cv_c"):
     events = _resolve(w, d, Act(id=key, actor=DUKE, verb="covenant", via=SEAT, payload={"subject": pid, "to": OTHER, "form": form},
                                 form=MET if stand_together(w, DUKE, OTHER) else WROTE))     # drawn apart it is written, and what is written takes its road
     if stand_together(w, DUKE, OTHER):      # the maker's own `give`, as `pack_scenes` packs it behind the drawing (section 5's last test)
@@ -340,7 +340,7 @@ def test_drawn_up_apart_it_goes_by_post_and_his_word_on_what_he_read_binds():
 
 
 def test_homage_travels_and_a_word_on_a_posted_paper_travels_back():
-    """game-state (v19 DELIVERED). Homage goes by post like the rest. A farm lease's answer reaches the maker. CONTROL: before the answer's road is run the maker has not heard it."""
+    """game-state (v19 DELIVERED). Homage goes by post like the rest. A tribute's answer reaches the maker. CONTROL: before the answer's road is run the maker has not heard it."""
     w, d = _world()
     _move(w, OTHER, "R")
     pid = _utter(w, d)
@@ -366,7 +366,7 @@ def test_homage_travels_and_a_word_on_a_posted_paper_travels_back():
 
 
 def test_a_missed_due_and_a_forbidden_deed_are_each_seen_by_the_other_side():
-    """game-state. After the hand-over each side reads the other's breach: the grantee a grantor who seized what a homage forbears, the maker a grantee's unpaid farm rent."""
+    """game-state. After the hand-over each side reads the other's breach: the grantee a grantor who seized what a homage forbears, the maker a grantee's unpaid tribute."""
     w, d = _world()
     pid = _utter(w, d)
     events = _resolve(w, d, Act(id="cv_c", actor=DUKE, verb="covenant", via=SEAT, payload={"subject": pid, "to": OTHER, "form": "homage"}))
@@ -383,14 +383,14 @@ def test_a_missed_due_and_a_forbidden_deed_are_each_seen_by_the_other_side():
     pid = _utter(w2, d2)
     assert _draw(w2, d2, pid) == ["covenant.offered"]
     assert _accepts(w2, d2, pid) == ["commitment.made"]
-    w2.tick += 2
+    w2.tick += 5          # a year and a season
     assert breaches(w2, w2.persons[DUKE]) == (OTHER,), "the maker reads the rent unpaid, which he can only do knowing the terms"
 
 
 @pytest.mark.parametrize("post", [False, True])
 def test_homage_ties_one_to_another_and_moves_nobody_from_their_house(post):
     """ED-FA-0144. The head of a house swears homage to a lord of another, by a paper in hand or by post: both keep their word to it, it binds, and they are of their own house as before. CONTROLS: a second word with no second
-    paper is refused; no lease and no accord is made on a house, a yes to which would be to join it."""
+    paper is refused."""
     w, d = _world()
     if post:
         _move(w, OTHER, "R")
@@ -401,12 +401,14 @@ def test_homage_ties_one_to_another_and_moves_nobody_from_their_house(post):
     w.add_tenure(Tenure("sworn", OTHER, "prop:own", "commit", since=0))
     w.add_tenure(Tenure("sworn_maker", DUKE, house, "commit", since=0))
     w.tick += 1
-    for form in ("farm", "accord") if post else ():
-        assert "covenant.offered" not in _draw(w, d, house, form=form, key=f"cv_{form}")
     assert _draw(w, d, house, form="homage") == ["covenant.offered"]
-    tie = homage_to(DUKE, OTHER)
+    tie = tie_of("homage", DUKE, OTHER)
     assert w.records["rec:cv_c"].subject_matter["terms"] == tie and w.propositions[tie].subject == DUKE
     assert not covenant_in_force(w, "rec:cv_c") and _commits_formed(w, tie) and _commits_formed(w, house) == []
+    stranger = w.persons[next(x for x in sorted(w.persons) if x not in (DUKE, OTHER))]          # who has heard of it is not offered to swear somebody else's oath
+    stranger.ledger.append(Claim("c_tie", stranger.id, tie, "commitment.made", True, w.tick, "told_by", 100, "own"))
+    offered = lambda p: {c.verb for q in questions_for(w, w.persons[OTHER]) for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.subject == tie}
+    assert "commit" in offered(w.persons[OTHER]) and "commit" not in offered(stranger)
     assert _accepts(w, d, tie) == ["commitment.made"]
     assert covenant_in_force(w, "rec:cv_c")
     assert _live(w, OTHER, "prop:own").count("commit") == 1 and "commit" not in _live(w, OTHER, house)
@@ -416,7 +418,7 @@ def test_homage_ties_one_to_another_and_moves_nobody_from_their_house(post):
     w.discard_caches()
     assert not covenant_in_force(w, "rec:cv_c")
     _resolve(w, d, Act(id="cv_t", actor=DUKE, verb="covenant", via=SEAT, payload={"subject": house, "to": third, "form": "homage"}))
-    assert w.records["rec:cv_t"].subject_matter["terms"] == homage_to(DUKE, third) and not covenant_in_force(w, "rec:cv_c")
+    assert w.records["rec:cv_t"].subject_matter["terms"] == tie_of("homage", DUKE, third) and not covenant_in_force(w, "rec:cv_c")
 
 
 def test_homage_is_offered_to_people_of_any_house_by_one_of_the_house_they_speak_for():
@@ -495,17 +497,27 @@ def test_homage_is_a_promise_and_a_broken_one_a_grave_wrong_either_way():
     w.add_tenure(Tenure("sworn_maker", DUKE, house, "commit", since=0))
     w.tick += 1
     _draw(w, d, house, form="homage")
-    tie, lord, man = homage_to(DUKE, OTHER), w.persons[DUKE], w.persons[OTHER]
+    tie, lord, man = tie_of("homage", DUKE, OTHER), w.persons[DUKE], w.persons[OTHER]
     march = lambda who, by, n: w.persons[who].ledger.append(Claim(f"m{n}", who, by, "march.declared", True, w.tick, "told_by", 100, "own", 50 + n, touched=who))
     third = next(x for x in sorted(w.persons) if x not in (DUKE, OTHER))
     march(DUKE, OTHER, 0)
     assert oaths_broken(lord, OTHER) == [], "before the yes"
-    assert _accepts(w, d, tie) == ["commitment.made"]
-    lord.ledger += [Claim("y1", DUKE, tie, "commitment.made", True, w.tick, "told_by", 100, "own", 60)]
+    w.tick += 1
+    act = Act(id="c2", actor=OTHER, verb="commit", payload={"subject": tie}, form=WROTE)
+    w.step, w.frozen = Step.RESOLVE, False
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))
+    w.log.extend(out)
+    d.act_of.update((e.id, act) for e in out)
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    w.tick += 3
+    d.witness(mint_token(w, WriteClass.INTERIOR), [])          # his letter arrives
+    stranger = w.persons[third]          # each of the two hears that it was sworn, by its own terms, or nobody could break it; a bystander is not told what was sworn
+    knows = lambda p: any(c.subject == tie and c.predicate == "commitment.made" for c in p.ledger)
+    assert knows(lord) and knows(man) and not knows(stranger)
     march(DUKE, third, 20)
     assert sum(_harms(lord, OTHER)) == sum(_harms(lord, third)) == 0.0
     march(DUKE, OTHER, 21)
     march(OTHER, DUKE, 22)
     assert sum(_harms(lord, OTHER)) == -10.0 and oaths_broken(man, DUKE) == [], "a lord swore not to strip him or levy on him, and not that he would not march"
-    man.ledger += [Claim("y3", OTHER, tie, "commitment.made", True, w.tick, "firsthand", 100, "own", 5), Claim("l", OTHER, DUKE, "requisition.taken", True, w.tick, "told_by", 100, "own", 70, touched=OTHER)]
+    man.ledger += [Claim("l", OTHER, DUKE, "requisition.taken", True, w.tick, "told_by", 100, "own", 70, touched=OTHER)]
     assert sum(_harms(man, DUKE)) == -10.0
