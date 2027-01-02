@@ -230,7 +230,7 @@ def test_a_march_on_the_others_town_breaks_the_peace_for_whoever_saw_it():
         assert Q.breaches(w, me) == broken, (town, after, again)
 
 
-def test_a_demand_may_be_refused_in_writing_and_the_waiting_is_over():
+def test_a_demand_may_be_refused_in_writing_and_the_waiting_is_over(monkeypatch):
     """ED-FA-0187. Whoever heads the house asked may say no, once, by the act that turns down a paper: a written piece that goes back to whoever asked. The demand stands and may still be met; heard, the no ends the season of waiting, so a grave harm
     of that same season tips it; of itself it is no harm. CONTROLS: nobody else may refuse it, nor answer it as an order; unrefused, the same harm tips nothing."""
     w = build_realm(0)
@@ -242,6 +242,9 @@ def test_a_demand_may_be_refused_in_writing_and_the_waiting_is_over():
     answers = lambda who: [c for q in Q.questions_for(w, who) for c in _formed(w, who.id, q) if c.subject == demand.id and c.verb in ("evade / defy", "comply", "construe", "destroy_record", "give")]
     (no,) = answers(duchess)
     assert no.verb == "evade / defy" and answers(duke) == [] == answers(w.persons[KING])
+    with monkeypatch.context() as m:
+        m.setattr(Q, "at_war", lambda *_: True)
+        assert Q.demands_to_answer(w, duchess) == (), "what is already being fought over is past refusing"
     act = Act("a_no", DUCHESS, "evade / defy", payload={"subject": demand.id})
     how = Q.reach_query(w, duchess, {})(act.verb, act.payload, None)
     assert (how.form, how.days, how.other) == (WROTE, 0, DUKE)

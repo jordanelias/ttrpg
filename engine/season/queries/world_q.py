@@ -7876,7 +7876,7 @@ def demands_to_answer(w: World, p: Person) -> tuple:
     """ED-FA-0187: THE DEMANDS PUT TO A POWER `p` HEADS, STANDING, THAT THEY HAVE NOT SAID NO TO. They may refuse one in writing (`evade / defy`), meet it, settle it, or not answer: a no is honest, and silence past a season is the discourtesy."""
     refused = answered_writs(p)
     return tuple(asked.id for own in (f for f in FACTION_BY_PROP if head(w, f) == p.id) for asker in FACTION_BY_PROP
-                 if asker != own and (asked := demand_standing(w, asker, own)) is not None and asked.id not in refused and demand_maker(w, asked.id) in w.persons)
+                 if asker != own and (asked := demand_standing(w, asker, own)) is not None and asked.id not in refused and not at_war(w, own, asker) and (maker := demand_maker(w, asked.id)) in w.persons and maker != p.id)
 
 
 def heard_refused(p: Person, did: str) -> Optional[tuple]:
@@ -15024,7 +15024,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # (`decision/choose.py::pack_scenes`); of several offers on the same terms the newest speaks. A forged paper names nobody.
     makers = tuple((i, offer_named(w, rid, maker, p.id)) for rid in sorted((r for r in {*terms_asking, *(x for x in writs if x in w.records and w.records[x].subject_matter.get(FORM_KEY) not in PEACE_FORMS)} if r in w.records), key=lambda r: (made_at(w, r) or 0, _made_day(w, r), r))
                    if minting_verb(w, rid) in TERMS_DRAFTED and (maker := issuer_of(w, rid)) is not None for i in (rid, w.records[rid].subject_matter.get("terms")))
-    if out and (issuers := tuple((rid, seat) for rid in writs if (seat := issuing_seat(w, rid)) is not None) + makers + tuple((d, (demand_maker(w, d), d, None)) for d in to_answer)):
+    if out and (issuers := tuple((rid, seat) for rid in writs if (seat := issuing_seat(w, rid)) is not None) + tuple((d, (demand_maker(w, d), d, None)) for d in to_answer) + makers):      # ED-FA-0187: a settlement offered on a demand speaks for it, after the demand itself
         out[:1] = [replace(out[0], issuers=issuers)]
     # v19 MOTION: AND WHO IS ALREADY IN HIS PLOT (`Question.backers`; he asked them, so he knows), so the same invitation is not made again to one of them.
     if out and (plot := plot_held(w, p)) is not None:
