@@ -8200,10 +8200,10 @@ def _demand_behind_met(w: World, war: Proposition) -> bool:
     return asked is not None and demand_met(w, w.persons.get(head(w, war.subject)), war.value, asked.value, asked.predicate, (war.when, -1))
 
 
-def war_scope(w: World, own: str, target: str, what: str) -> Optional[str]:
-    """WHAT A WAR FOR `what` MARCHES ON: the thing itself where it is a place or a person `target` has; else, for a wrong to be made good, the town of theirs nearest to where the head of `own` sits. [ASSUMPTION; Jordan to correct: a wrong refused all redress is pressed
+def war_scope(w: World, own: str, target: str, what: Optional[str]) -> Optional[str]:
+    """WHAT A WAR FOR `what` MARCHES ON: the thing itself where it is a place or a person `target` has; nothing in particular (`None`), where nothing is asked; else, for a wrong to be made good, the town of theirs nearest to where the head of `own` sits. [ASSUMPTION; Jordan to correct: a wrong refused all redress is pressed
     by taking the nearest town, to be given back or kept at the peace]"""
-    if _still_theirs(w, what, target):
+    if what is None or _still_theirs(w, what, target):
         return what
     towns = _borders(w, own, target)
     seat = w.offices[HEAD_SEAT[FACTION_BY_PROP[own]]].rung if FACTION_BY_PROP[own] in HEAD_SEAT else place_of(w, head(w, own))
@@ -11666,12 +11666,14 @@ def fabric_resented(w: World, p: Person) -> tuple:
     return ()
 
 
-def places_wanting(w: World, p: Person) -> frozenset:
-    """`places_in_need`'s clause (a) alone: the rungs `p` has heard are going without -- short of a kind, or holding none of it -- newest claim per (rung, kind)."""
+def places_wanting(w: World, p: Person, hungry: bool = False) -> frozenset:
+    """`places_in_need`'s clause (a) alone: the rungs `p` has heard are going without -- short of a kind, or holding none of it -- newest claim per (rung, kind). `hungry`: of bread alone (ED-SE-0122)."""
     newest: dict = {}
     for i, c in enumerate(p.ledger):
         stem, sep, kind = str(c.predicate).partition(":")
         if stem == STOCK_PREDICATE and kind != w.fixtures.get("default_store_kind"):      # v19 TRADE: salt is reported too, and a store empty of it is news of salt, not of a place going without
+            continue
+        if hungry and kind not in GROWN_KINDS:
             continue
         if sep and kind and stem in (SHORTFALL_PREDICATE, STOCK_PREDICATE) and c.subject in w.rungs:     # `f"{scalar}:{key}"` of the `stores` form (`decision/options.py::store_kind_of`'s stem)
             key = (c.when, c.lap, i)
