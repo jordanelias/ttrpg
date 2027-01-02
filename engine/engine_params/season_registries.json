@@ -19184,7 +19184,7 @@
           "stratum": "binding_decision",
           "eligibility": [
             "remit:dispatch",
-            "own"
+            "own:<crowd>"
           ],
           "beneficiary": "none",
           "brute": "seat",

@@ -350,8 +350,11 @@ def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
     if role == "defied":                          # ED-SE-0126: whose town its own people gave away, through no seat of his
         if act.via is not None:
             return None
+        if len(e.changes) > 1:                    # the hold that opened is written first, and the one it closed after: gone with a lord who has died since, and then nobody is named
+            lost = edge_named(w, e.changes[1].subject)
+            return lost and lost.subject
         above = world_q.governing_hold(w, world_q.parent_of(w, subject))      # a town held through its land closes no hold: its lord is who still holds the land
-        return next((t.subject for t in edges("hold") if t.until is not None), None) or (above and above.subject)
+        return above and above.subject
     if role == "house":                           # the faction a released `commit` was to; a private pledge to a cause names nobody
         return next((t.object for t in edges("commit") if is_faction_proposition(t.object)), None)
     if role == "promised":                        # ED-FA-0144: whom a released `commit` was a promise to: that faction, else the other side of the agreement it made binding

@@ -18,6 +18,7 @@ from engine.season.queries import world_q
 from engine.season.queries.world_q import WAR_MOOD
 from engine.season.state.carriers import Act, Claim, Event, Said, View, interior_of
 from engine.season.data.matrix import WriteClass
+from engine.season.data.requires import Observation
 from engine.season.loop.driver import mint_token
 from engine.season.state.gate import seat_faction
 from engine.season.state.ids import H
@@ -463,7 +464,8 @@ def test_the_head_of_the_house_may_yield_a_town_it_won_on_anothers_land():
 
 def test_starved_townspeople_may_open_the_gates_and_their_lord_holds_it_against_them(monkeypatch):
     """ED-SE-0126, game-state (Jordan). After a whole season without bread, with nobody of their lord's side and of rank inside, the town's own people may let the besieger in; hunger weighs for it and what they fear of whoever stands outside
-    against it, and it is done against their lord, who holds it against them. Falsifiers: asked in the first season of hunger, with a captain inside, or of people of another town."""
+    against it, and it is done against their lord, who holds it against them. Falsifiers: asked when they ate last season, with a captain inside, of a guard or people of another town, or while they
+    dread the besieger or love their lord more than they hunger."""
     from .test_dispatch_sends import _resolve, _witnessed
     from .test_order_faults import _stand
     from ..decision.choose import stance_referent
@@ -477,12 +479,26 @@ def test_starved_townspeople_may_open_the_gates_and_their_lord_holds_it_against_
     far = next(p for p in w.persons.values() if p.is_cohort and world_q.settlement_at(w, world_q.place_of(w, p.id)) != HAF_TOWN)
     since = [w.tick]
     monkeypatch.setattr(world_q, "hunger_since", lambda w_, t: since[0] if t == HAF_TOWN else None)
-    assert world_q.towns_to_yield(w, folk) == (), "a season has not passed"
+    w._subsistence_shortfall.pop(folk.id, None)
+    assert world_q.towns_to_yield(w, folk) == (), "they ate last season"
     since[0] = w.tick - 1
-    assert world_q.towns_to_yield(w, folk) == (HAF_TOWN,) and world_q.towns_to_yield(w, far) == ()
+    w._subsistence_shortfall[folk.id] = {"grain": 3}
+    w.discard_caches()
+    asked = lambda who: world_q.towns_to_yield(w, who)
+    assert asked(folk) == (HAF_TOWN,) and asked(far) == ()
+    new = copy.deepcopy(w)
+    new.log.append(Event("e_short", "stores.changed", [], ["ROOT"], new.tick, observed=(Observation(HAF_TOWN, "shortfall:grain", 40),)))
+    assert world_q.towns_to_yield(new, new.persons[folk.id]) == (), "the first season they go without is not over"
+    descent, folk.heritage = folk.heritage, None
+    assert asked(folk) == (), "the lord's guard is not the town"
+    folk.heritage = descent
+    for who, feels in ((KING, -25.0), (DUCHESS, 25.0)):
+        with monkeypatch.context() as m:
+            m.setattr(world_q, "regard", lambda p, x, fx=None, who=who, feels=feels: feels if x == who else 0.0)
+            assert asked(folk) == (), "hunger has not yet outweighed what they feel"
     officer = next(p for p in w.persons.values() if not p.is_cohort and p.id != DUCHESS and any(seat_faction(w, t.object) == HAFENMARK for t in w.seat_holds(p.id)))
     _stand(w, officer.id, HAF_TOWN)
-    assert world_q.towns_to_yield(w, folk) == (), "who commands inside is asked instead"
+    assert asked(folk) == (), "who commands inside is asked instead"
     _stand(w, officer.id, CROWN_TOWN)
     weigh = lambda: world_q.reasons_to_yield(w, folk, HAF_TOWN)
     calm = weigh()
@@ -492,8 +508,8 @@ def test_starved_townspeople_may_open_the_gates_and_their_lord_holds_it_against_
         m.setattr(world_q, "regard", lambda p, who, fx=None: -10.0 if who == KING else 0.0)
         assert weigh() == calm - 1, "they fear him"
     folk.ledger.append(Claim("c_lord", folk.id, HAF_TOWN, f"held_by:{DUCHESS}", True, w.tick, "firsthand", 90, "own"))
-    asked = next(q for q in world_q.questions_for(w, folk) if (HAF_TOWN, "siege") in q.occasions)
-    give = next(c for c in O.opening_set(folk, View(folk.id, [], w.fixtures.get("view_k"), asked), asked, w.fixtures) if c.verb == "surrender" and c.subject == HAF_TOWN)
+    put = next(q for q in world_q.questions_for(w, folk) if (HAF_TOWN, "siege") in q.occasions)
+    give = next(c for c in O.opening_set(folk, View(folk.id, [], w.fixtures.get("view_k"), put), put, w.fixtures) if c.verb == "surrender" and c.subject == HAF_TOWN)
     assert stance_referent(folk, give, w.fixtures) == DUCHESS
     before = world_q.regard(w.persons[DUCHESS], folk.id, w.fixtures)
     w.persons[DUCHESS].ledger[:] = [c for c in w.persons[DUCHESS].ledger if c.subject != folk.id]

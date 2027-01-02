@@ -343,8 +343,8 @@ def _eligible(self, w: "World", a: Act, row: "VerbRow") -> bool:
         kind, raw = kind.strip(), raw.strip()
         placeholder = raw.startswith("<") and raw.endswith(">")
         arg = raw.strip("<>")
-        if kind == "own":
-            return True                       # every person may attempt their own acts
+        if kind == "own" and (not arg or a.actor in w.persons and w.persons[a.actor].is_cohort):
+            return True                       # every person may attempt their own acts; `own:<crowd>` (ED-SE-0126), a body of people its own
         if kind == "remit":
             # ⚠ ADMITS ON THE TENURE'S SNAPSHOT, NOT THE LIVE OFFICE (position `13e`).
             # `t.granted_acts` is the grant the holder actually has, the same fact

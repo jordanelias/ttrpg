@@ -12964,20 +12964,33 @@ def towns_to_yield(w: World, p: Person) -> tuple:
     return tuple(sorted(out))
 
 
+def first_unfed_now(w: World, p: Person) -> bool:
+    """IS THIS THE FIRST SEASON `p` GOES WITHOUT, where they go without now: MATTER reports a store that fails its people in the season it first does and is silent while it goes on failing them (`loop/matter.py`, B12b.40)."""
+    over = set(ancestry(w, place_of(w, p.id) or p.id))
+    for e in reversed(w.log):
+        if e.emitted_at < w.tick:
+            return False
+        if any(o.subject in over and str(o.predicate).partition(":")[0] == SHORTFALL_PREDICATE and str(o.predicate).partition(":")[2] in GROWN_KINDS for o in e.observed or ()):
+            return True
+    return False
+
+
 def gates_to_open(w: World, p: Person) -> tuple:
-    """ED-SE-0126 (Jordan): THE TOWN WHOSE GATES THE TOWNSPEOPLE `p` MAY OPEN TO A BESIEGER AGAINST THEIR LORD'S WILL, or `()`: the one they stand in, held and shut in by another power, hungry now and since before this season
-    began, where nobody of rank is inside: no person of name, at large, with a seat of the holder's side."""
+    """ED-SE-0126 (Jordan): THE TOWN WHOSE GATES THE TOWNSPEOPLE `p` MAY OPEN TO A BESIEGER AGAINST THEIR LORD'S WILL, or `()`: their own, which they stand in, held and shut in by another power, where they went without bread the
+    whole season past (`short_here`, `first_unfed_now`) and have none now, and nobody of rank is inside: no person of name, at large, with a seat of the holder's side (a stand-in is nobody). Asked only while what tells for it (`reasons_to_yield`, the dread of
+    the besieger taken off) outweighs how far they like their lord: a crowd has few things to do, and would otherwise come to it however little it wanted to."""
     town = settlement_at(w, place_of(w, p.id) or "")
     threat = siege_pressed_by(w, town) if town is not None else None
     holder = holder_faction_of(w, town) if threat is not None else None
-    if holder is None or holder == seat_faction(w, threat.via):
+    if holder is None or holder == seat_faction(w, threat.via) or not is_townspeople(w, p.id) or p.id not in townsfolk(w, town):
         return ()
-    began = hunger_since(w, town)
-    if began is None or began >= w.tick or hunger(w, town)[0] != HUNGER_STARVING:
+    if settlement_at(w, short_here(w, p) or "") != town or hunger(w, town)[0] != HUNGER_STARVING or first_unfed_now(w, p):
         return ()
-    if any(not q.is_cohort and not held_in_place(w, q.id) and settlement_at(w, place_of(w, q.id) or "") == town and any(seat_faction(w, t.object) == holder for t in w.seat_holds(q.id)) for q in w.persons.values()):
+    if any(not q.is_cohort and not is_stand_in(q.id) and not held_in_place(w, q.id) and settlement_at(w, place_of(w, q.id) or "") == town and any(seat_faction(w, t.object) == holder for t in w.seat_holds(q.id))
+           for q in w.persons.values()):
         return ()
-    return (town,)
+    lord = governing_hold(w, town)
+    return (town,) if reasons_to_yield(w, p, town) > (regard(p, lord.subject, w.fixtures) / STANCE_VALENCE_SCALE if lord is not None else 0) else ()
 
 
 def dread_of(w: World, p: Person, town: str) -> float:

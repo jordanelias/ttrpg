@@ -1710,7 +1710,7 @@ verbs:
     regard_sign: -1
     regard_sign_note: "ED-IN-0606: it gives the place away."
     stratum:     "binding_decision"
-    eligibility: ["remit:dispatch", "own"]      # `own`: a town's people open its gates (ED-SE-0126); it forms only where `towns_to_yield` names a town
+    eligibility: ["remit:dispatch", "own:<crowd>"]      # `own`: a town's people open its gates (ED-SE-0126); it forms only where `towns_to_yield` names a town
     beneficiary: "none"
     brute:       "seat"
     brute_note:  "the seat's purview (`requires`)"

@@ -1696,6 +1696,8 @@ def _admitted_through(p: Person, row: "VerbRow", trace: bool) -> tuple:
                 law="#353 §9.2 -- 'capability supplies dice and GATES NOTHING'. A fifth kind is a "
                     "new way to make a verb unavailable and needs a ruling, not a table edit")
         if kind == "own":
+            if raw and not p.is_cohort:       # `own:<crowd>` (ED-SE-0126): the act of a body of people, and of no one person
+                continue
             return (True, ())
         if kind == "hold":
             # ⚠ THE ARGUMENT IS COMPARED. It was parsed and thrown away, so `transfer`'s
