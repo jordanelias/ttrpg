@@ -1123,7 +1123,7 @@ def check_logged_kinds(mapping: dict) -> dict:
     logged_kinds`): the keys are a closed set (the ones `loop/matter.py` reads) and
     each value a `<noun>.<verb>` kind, or the load refuses naming the row. A function, so a test can plant
     a drifted mapping."""
-    wanted = frozenset(("standing_crossed", "hunger_began", "hunger_ended", "dearth_began", "dearth_ended", "army_unpaid", "kept_well", "kept_badly"))
+    wanted = frozenset(("standing_crossed", "hunger_began", "hunger_ended", "dearth_began", "dearth_ended", "army_unpaid", "kept_well", "kept_badly", "army_passed"))
     bad = sorted(k for k, v in mapping.items() if not is_event_kind(v))
     if set(mapping) != wanted or bad:
         raise SystemExit(
@@ -1139,6 +1139,7 @@ STANDING_CROSSED = LOGGED_KINDS["standing_crossed"]
 HUNGER_BEGAN, HUNGER_ENDED, DEARTH_BEGAN, DEARTH_ENDED = (LOGGED_KINDS[_k] for _k in ("hunger_began", "hunger_ended", "dearth_began", "dearth_ended"))
 ARMY_UNPAID = LOGGED_KINDS["army_unpaid"]
 KEPT_WELL, KEPT_BADLY = LOGGED_KINDS["kept_well"], LOGGED_KINDS["kept_badly"]      # ED-FA-0158
+ARMY_PASSED = LOGGED_KINDS["army_passed"]      # v19 A TOWN CAN FALL
 KEPT_KINDS = frozenset({KEPT_WELL, KEPT_BADLY})
 RUNG_KINDS = roster("rung_kinds", ordered=True)
 # v12 B24a.01 (CR-58): THE RUNG KINDS WHOSE CESSION OR REQUISITION NEEDS A COUNCIL'S COUNT (`rosters.yaml: consent_acts`), read by the one stem
