@@ -10,6 +10,7 @@ import pytest
 from ..boot.realm import build_realm
 from ..data.requires import ISSUER_SEAT_KEY
 from ..data.matrix import WriteClass
+from ..data.verbs import PURSUIT_PROJECTION
 from ..decision import choose as CH
 from ..decision.budget import Allowance
 from ..data.days import OWN, Reach
@@ -72,7 +73,8 @@ def test_one_deed_is_thought_the_better_of_by_some_and_the_worse_of_by_others(re
     w = realm
     duke, p = _officer(w)
     moved = {}
-    for name in ("justice", "wealth"):
+    leans = lambda name: PURSUIT_PROJECTION[name]["deontological_instrumental"]
+    for name in (min(sorted(PURSUIT_PROJECTION), key=leans), max(sorted(PURSUIT_PROJECTION), key=leans)):      # the two who differ most on rule against results
         q = copy.deepcopy(p)
         q.pursuits = {name: 0.3}
         moved[name] = person_q.respect(_hears(q, ("riot.put_down", duke, "p_other")), duke).shown - person_q.respect(q, duke).shown, person_q.projected_axes(q)["deontological_instrumental"]
