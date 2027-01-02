@@ -2475,13 +2475,13 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
             if ends:
                 w.records[paper].stages = [*w.records[paper].stages, (w.tick, ACCEPTED_STAGE, prop_id, a.id)]
         return Change((*(Subject.edge(t, "peace.accepted") for t in older), *((Subject.entity("records", paper, earns="peace.accepted", fields=("stages",)),) if ends else ())), give_up)
-    if refused_this_season(w, a.actor, prop_id):      # v19 DECLINE: no yes to what he has just said no to (`commitment.refused`)
+    had_out = world_q.given_when_pressed(w, a) is not None      # FIELDWORK: their word on the very paper they had turned down, which renews an older word as a new paper does
+    if not had_out and refused_this_season(w, a.actor, prop_id):      # v19 DECLINE: no yes to what he has just said no to (`commitment.refused`)
         return NO_CHANGE
-    if older and not (covenant_asks(w, a.actor, prop_id) or _paper_unanswered(w, a.actor, prop_id, older)):     # BONDS/2: a second live word to one thing changes nothing (`commitment.refused`)
+    if older and not (had_out or covenant_asks(w, a.actor, prop_id) or _paper_unanswered(w, a.actor, prop_id, older)):     # BONDS/2: a second live word to one thing changes nothing (`commitment.refused`)
         return NO_CHANGE
     # v19 JOINING: A PLEDGE TO THE LORD YOUR HOUSE SERVES IS NO JOINING: you serve them already, and keep your house (`factions.serves`).
-    mine = [*headed_houses(w, a.actor), *(t.object for t in w.persons[a.actor].tenures if t.kind == "commit" and t.live)]
-    if not older and prop_id in FACTION_BY_PROP and any(SERVES.get(FACTION_BY_PROP.get(h)) == FACTION_BY_PROP[prop_id] for h in mine):
+    if not older and world_q.serves_already(w, a.actor, prop_id):
         return NO_CHANGE
     # v19 JOINING: THE ADMITTER THE ACT NAMES MUST BE ONE (the precondition reads no payload), and joining ends a pledge to any house this one is not compatible with.
     to = a.payload.get("to")

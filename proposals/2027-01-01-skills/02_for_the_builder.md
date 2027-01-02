@@ -161,7 +161,9 @@ By main skill, of 61: `argue` 25, `management` 19, `command` 6, `law` 5, `inquir
 
 Examples, for a town's lord: Strand as a stranger, 2.9 - 2 = 0.9; a housemate with no skill and no particular regard, 0; a friend with none (regard 5), 2.5. So ability beats indifference, friendship beats most strangers, and somebody in arms is never lifted above nobody.
 
-**One rule stays and blunts this.** Whoever already holds a post ranks below a stranger for a second (`_holds_a_post`, v19 JOINING). Most able people written today hold one, so ability shows mostly among spare people and after a dismissal.
+**One rule stays and blunts this.** Whoever already holds a post ranks below a stranger for a second (`_holds_a_post`, v19 JOINING), and holders rank among themselves as anybody does. Most able people written today hold one, so ability shows mostly among spare people and after a dismissal.
+
+**Who keeps anybody from being sent for.** Only somebody at hand whom the chooser rates no lower than a newcomer nobody knows. Sending for somebody is a letter and spends no meeting (`ED-IN-0600`).
 
 **Where the belief comes from.** One claim a person and skill, `capability:<skill>`, its value the believed rank, 0 to 7; no claim is unknown, never 0. Read only through `believed_capability`. Session_01Ub36iMc3JfTGmMputamewY will read it for respect and builds none of it; ability must not enter `fit_term` a second time through respect.
 1. **At the start:** the people of one house about one another, off by one either way one time in three; any rank of 5, across the realm. So the three rulers know what the others are good at on the first day.
