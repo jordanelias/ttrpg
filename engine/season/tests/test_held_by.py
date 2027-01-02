@@ -13,6 +13,7 @@ from ..data.matrix import WriteClass
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries.person_q import believed_holder
+from ..queries.world_q import in_on_post
 from ..state.carriers import Act, Claim, Event, Said, StateChange, Tenure
 from ..state.gate import is_sworn_to, purview_reaches
 from ..state.ids import H
@@ -34,7 +35,7 @@ def _held_by(p, x):
 
 def test_build_seeds_one_claim_per_seat_under_purview():
     """GATE 2. At `build_realm(s)` each person holds exactly one `(seat, held_by, holder)` for each held seat his home is within the
-    purview of or that he is sworn to, at a `when` before the first deliberation's floor, and none for any other seat. The share of
+    purview of or that he is sworn to (a secret post's only where he is in on it, ED-IN-0655), at a `when` before the first deliberation's floor, and none for any other seat. The share of
     persons holding any `held_by` claim is above H-195's 5 % trigger, at seeds 0 to 2. Red before the build: no ledger held one."""
     shares = {}
     for seed in (0, 1, 2):
@@ -47,7 +48,7 @@ def test_build_seeds_one_claim_per_seat_under_purview():
                 continue
             for pid, p in w.persons.items():
                 mine = _held_by(p, office.id)
-                if purview_reaches(w, office, homes.get(pid)) or is_sworn_to(w, pid, office.id):
+                if (purview_reaches(w, office, homes.get(pid)) or is_sworn_to(w, pid, office.id)) and in_on_post(w, pid, office.id):
                     assert len(mine) == 1 and mine[0].value == holder and mine[0].when < 0, (seed, pid, office.id, mine)
                     checked += 1
                 else:

@@ -285,6 +285,7 @@ settlements:
     name: Valorsplatz
     territory: T1
     type: Seat
+    capital: true
     controller: Crown
     coords: [1380, 1150]
     stats: [4, 3, 4]
@@ -430,6 +431,7 @@ settlements:
     name: Gransol
     territory: T8
     type: City
+    capital: true
     controller: Hafenmark
     coords: [700, 470]
     stats: [4, 2, 4]
@@ -541,6 +543,7 @@ settlements:
     name: Sigurdshelm
     territory: T12
     type: Seat
+    capital: true
     controller: Varfell
     coords: [540, 1850]
     stats: [3, 2, 3]

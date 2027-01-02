@@ -256,7 +256,7 @@ def test_go07_one_field_of_one_entity_moves_the_digest():
         object.__setattr__(alt, name, "changed")
         assert _entity_digest(alt) != _entity_digest(rung), f"`Rung.{name}` did not move the digest"
         checked += 1
-    assert checked == 9 + 7
+    assert checked == 9 + 8
     w1, w2 = _tiny_world(), _tiny_world()
     assert w1.content_hash() == w2.content_hash()
     w2.sites["s_fix"].condition = 3

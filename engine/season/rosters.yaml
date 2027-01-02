@@ -486,6 +486,7 @@ rosters:
       town.refused: realm
       riot.made: realm
       riot.put_down: realm
+      commitment.made: realm     # ED-IN-0655: a house JOINED openly, as one left is; any other word given is no news (`epistemic.py::joins_openly`)
       site.built: settlement     # SITES: a new building is town news, measured from where it stands (`town_news`), however far off its builder was
       duty.lapsed: settlement    # S-R01.motion.04: the matured oblige term's close carried `tenure.closed`'s reach (realm, by `from_stratum`) before it changed kind; the town's since ED-IN-0637
       # v14 B51.12 (R-23 part 3; J-4, J-5): A STRIFE OPENER IS KNOWN IN THE SETTLEMENT WHERE IT HAPPENED. `from_strife` carries the kinds of `strife_kinds.opens` (`compliance.withheld`, `site.damaged`
@@ -597,6 +598,44 @@ rosters:
       argue: [to]
       transfer: [to]
 
+  fear_and_respect:
+    source: "ED-FA-0144 to 0149, 0172 (Jordan: people like, fear and respect one another, and fear gets less, and later); `proposals/2027-01-01-liking-fear-respect/01_FOR_THE_BUILDER.md` section 1"
+    note: >-
+      WHAT FEAR AND RESPECT ARE READ FROM (`person_q.fear`, `person_q.respect`), beside liking; nothing of either is stored. Steps of feeling throughout. [ASSUMPTION; Jordan to correct: every number and every kind; revert: delete the kind.]
+      `proofs`: for each thing somebody can take from one (a post, one's freedom, a town one rules, one's own body), the deeds that show they do take it and the ones that show it came to nothing.
+      `shows`: what a deed shows of whoever did it: `good`, `bad`, or `bold`, which those who look to results think the better of and those who look to the rule think the worse of. `owed`: bad only where it was owed to somebody.
+      `worth`: how often a threat is carried out before anything is known is `guess_done` in `guess_of`; `marks_of` is how many marks knowing nothing counts for; `shown_most`, the most that deeds can show; `rung_step`, what each
+      rung of a seat above a town is due; `manner_step`, what the best and the worst manners add and take away; `bearing_gain`, how far the strongest and the slightest presence turn fear; `equal_gain` and `results_gain`, how far the two
+      scales turn what is due to place and what a bold deed shows; `liking_most`, the most liking counts in an answer to an order; `half_step`, how far against an order one must be to put it off; `trouble`, what any errand costs.
+      `owed_for`: what one owes whoever gives an order, the largest of which counts: to hold a post they may take away, to live on their land, and the most that thinking well of one's own house adds.
+    values: [post, freedom, town, hand]
+    proofs:
+      post:    {done: [tenure.revoked], naught: [revocation.resisted]}
+      freedom: {done: [arrest.made, person.captured], naught: [arrest.resisted, warrant.ignored]}
+      town:    {done: [rung.seized, siege.pressed, rung.razed], naught: [field.lost]}
+      hand:    {done: [person.died, body.changed, person.captured], naught: []}
+    takes: {post: tenure.revoked, freedom: arrest.made}          # the harm that taking each is, priced by `harm_grades`; a town by `theirs_worth`, and the hand by what was done
+    shows:
+      good: [argument.won, motion.carried, field.won, duel.fought, site.built, site.restored, finding.made, determine.declared, plea.granted, compliance.given, body.tended, peace.accepted]
+      bad:  [challenge.declined, conceal.failed, record.forged, confidence.broken, petition.ignored, requisition.taken, commitment.ended]
+      bold: [tenure.revoked, person.died, rung.seized, riot.put_down]
+      owed: [commitment.ended]
+    worth: {guess_done: 1, guess_of: 4, marks_of: 2, shown_most: 4, rung_step: 0.75, manner_step: 1, bearing_gain: 0.75, equal_gain: 2, results_gain: 4, liking_most: 5, half_step: 0.5, trouble: 1}
+    owed_for: {post: 2, land: 1, house: 3}
+    harm_of: {warrant: arrest.made, muster: men.levied}      # the harm that carrying out an order does to those it touches, priced by `harm_grades`; any other order's weighs once
+    orders_by: [issue, dispatch]          # a seat that may do neither gives no orders, and is due half its rungs
+
+  seen_words:
+    source: "ED-FA-0149 (Jordan: presence and grace shape what others feel); `proposals/2027-01-01-liking-fear-respect/01_FOR_THE_BUILDER.md` section 5"
+    note: >-
+      WHAT SOMEBODY'S PRESENCE AND GRACE LOOK LIKE TO WHOEVER SEES THEM: one word for each point of the attribute's scale, lowest first. WITNESS marks a sighting with them (`epistemic._term_marks`), and hearsay carries neither.
+      [ASSUMPTION; Jordan to correct: the words]
+    values: [bearing, manners]
+    of: {bearing: attr.social.charisma, manners: attr.social.grace}
+    words:
+      bearing: [overlooked, unassuming, quiet, steady, striking, commanding, formidable]
+      manners: [boorish, rough, blunt, civil, courteous, polished, exquisite]
+
   harm_grades:
     source: "ED-IN-0606 (the same design, changes B and C)"
     note: >-
@@ -612,11 +651,22 @@ rosters:
       good: [tenure.revoked, site.razed, site.ravaged, site.damaged, requisition.taken, commitment.ended]
     unsent: [plot.laid, record.forged, lie.called, confidence.broken, wrong.told, warning.given]      # FORGERIES [ASSUMPTION; Jordan to correct]: nobody writes to the head of the house of a secret bargain or a false paper, which are found out, nor of a quarrel of words or of somebody told on
     slights: [bond.refused, birth.refused, confidence.broken, wrong.told, warning.given]                  # a refusal, being given away by somebody (FIELDWORK), or a warning given (ED-IN-0634), that cools liking and is no wrong between two houses: it neither builds a quarrel nor carries a demand (`world_q.harms_between`; ED-FA-0127) [ASSUMPTION; Jordan to correct]
-    broken_oath: {homage: 2}          # ED-FA-0144: what either side of a homage swore not to do to the other, done all the same: as grave as a post or land taken, and done to them themself (`person_q.oaths_broken`) [ASSUMPTION; Jordan to correct]
+    broken_oath: {homage: 2, promised_post: 1}          # ED-FA-0144: what either side of a homage swore not to do to the other, done all the same: as grave as a post or land taken, and done to them themself (`person_q.oaths_broken`); and a post promised and not given, half as grave (ED-FA-0188, `person_q.promise_state`) [ASSUMPTION; Jordan to correct]
     values: {person.died: 3, rung.razed: 3, person.captured: 2, arrest.made: 2, rung.seized: 2, tenure.revoked: 2, body.changed: 1, siege.pressed: 1, site.razed: 1, site.ravaged: 0.33, site.damaged: 0.33,
             requisition.taken: 0.33, commitment.ended: 0.33, bond.refused: 0.33, men.levied: 0.33,
             birth.refused: 0.33,      # ED-FA-0176 [ASSUMPTION; Jordan to correct]: to be refused for one's birth is as grave as a friendship refused, once for each who did it
             plot.laid: 1, record.forged: 1, lie.called: 0.33, confidence.broken: 0.33, wrong.told: 0.33, warning.given: 0.33}      # FORGERIES [ASSUMPTION; Jordan to correct]: a bargain struck against one, a paper made to mislead one, being called a liar; and being given away by somebody one trusted or one wronged (FIELDWORK)
+
+  word_faults:
+    source: "ED-FI-0062 (Jordan, 2027-01-02: people are far more sceptical of whoever has been found out; \"lying about a peer isn't a huge deal\", \"lying about your King is\")"
+    note: >-
+      WHAT MAKES SOMEBODY'S WORD WORTH LESS to whoever knows of it, and how much (`person_q.faults_known`, `fault_weight`, `relied_on`): to have been called a liar before others (`lied_of`), caught watching somebody
+      in secret, found to have forged a paper, or known to have plotted. It is no list of crimes and names no punishment. `scale`: each rank the one it was about stands above the one who did it adds `a_rank` of it; it counts `faith`
+      times where they owed that person faith, `deadly` times where what was said is a harm of grade `deadly_from` or more (`harm_grades`), and `to_oneself` times with the one it was done to; no fault weighs more than `most`.
+      `wear` comes off for each later season of honest dealing. A whole want of reliance takes `trust_steps` steps of feeling off trusting somebody with anything; below `no_credit`, where a word can only be taken or left, it is left.
+      [ASSUMPTION; Jordan to correct: every number.]
+    values: {lied_of: 1, watcher.seen: 1.5, record.forged: 2, plot.laid: 2}
+    scale: {a_rank: 0.5, faith: 2, deadly: 2, deadly_from: 1, to_oneself: 2, most: 10, wear: 0.25, trust_steps: 4, no_credit: 0.5}
 
   taken_kinds:
     source: "v19 AFTERMATH (card; decision D4: town-fall news to its lord uses the same riders)"
@@ -1655,6 +1705,13 @@ rosters:
       `hold_rung`). One march target and one hold to a place.
     values: [settlement, territory]
 
+  crossing_price:
+    source: "ED-SE-0125 (Jordan, 2027-01-01), ED-SE-0127"
+    note: >-
+      WHAT IT TAKES FROM A MARCH'S WORTH TO CROSS ANOTHER RULER'S LAND WITHOUT LEAVE, in reasons, one being all an occasion to march is worth (`world_q.reasons_to_march`): `land`, a duchy but not its
+      capital; `capital`, through it. It weighs and bars nothing. [ASSUMPTION; Jordan to correct: both sizes]
+    values: {land: 0.5, capital: 1.5}
+
   march_occasions:
     source: "B23.12 (IS-B3-FA-04 (1); A-74, A-103, A-47; U4 G-16). The occasions on which a person may think of marching on a place another defends."
     note: >-
@@ -2215,6 +2272,7 @@ rosters:
     fight: "seam/wrappers/combat.py::combat_input -> PersonalCombatInput (applied by the module: the fight's attribute input is the six attributes on `PersonalCombatInput.attributes`, sigma-assembled in `modules/combat`, so the site carries no host-side `edge` row and `advantage_sigma` adds no second attribute term to a fight)"
     kit: "combat_systems.act_cost's caller -- no reader of this row on this tree; B05 (CAP B1, B7) builds it"
     choice_temper: decision/choose.py::temper
+    fear: queries/person_q.py::fear   # ED-FA-0149: what a person fears, turned by their own will
     own_state_gate: queries/person_q.py::OwnStateReader
     crisis: loop/resolve.py::_crisis_net_sigma   # B10.15: the crisis of faith's roll, read only at `Fixtures.crisis_arm: drawn`
     notice: notice.py::notice   # B11.66: whether a bystander sees a deed done in front of him, read only at `Fixtures.notice_arm: on`; the pool and the edge are built at the barrier (`queries/cache.py::notice_pools`, `notice_edges`)
@@ -3051,14 +3109,16 @@ rosters:
       "Varfell": off_duke_varfell
       "Church of Solmund": off_confessor
       "Löwenritter": off_grand_master
-      "Restoration Movement": off_restoration_leader
       "Wardens": off_warden_chief      # ED-IN-0611
     # B21.63 (`16_PESSIMIST_FA_B` edit 3): THE EXCEPTIONS to the default "two different factions are incompatible" -- `faction name:
     # [faction names]`, a pair listed in either direction may be held by one person. The RULE is `data/rosters.py::factions_compatible`
     # (stated once, in code); this key carries no rule and ships EMPTY: no pair is authored compatible. Read where a joining lands
     # (`loop/effects_information.py::_eff_commit`): a pledge to a house the joined one is not compatible with ends with it.
     # [ASSUMPTION; medium; Jordan to correct; revert: delete this key and `COMPATIBLE_WITH`, and any admitted person may belong to any number]
-    compatible_with: {}
+    # ED-IN-0660: A KEY HERE IS A BODY SOMEBODY MAY BELONG TO BESIDE THEIR HOUSE, openly sworn to the one and in secret to the other: they are still their house's (`world_q.sworn_faction`), and it
+    # breaks the oath they gave (`decision/choose.py::leaving_steps`). [ASSUMPTION; provisional, the coordinating session's; Jordan to correct]
+    compatible_with:
+      "Restoration Movement": [Valorsmark, Hafenmark, Varfell, Löwenritter, Guilds, Church of Solmund]
     # v19 JOINING: WHOM A HOUSE SERVES, `faction name: faction name`. Its people serve that lord already: taking a post from the lord is no leaving, and a pledge to the lord is no joining
     # (`loop/effects_information.py::_eff_commit`); only service with somebody else is (the coordinator, 2026-12-30). [ASSUMPTION; medium; Jordan to correct]
     serves:
@@ -3066,7 +3126,11 @@ rosters:
     # WHO LEADS A HOUSE OPENLY, `faction name: [cast ids]`: known for its own on the first day (`boot/realm.py::seed_open_leaders` says by whom), whether or not they hold a post. Its other
     # people stay unknown. `faction_canon_v30`: "Yrsa Vossen + Aldric Hann as visible leadership". A house whose leaders all sit in posts needs no row: the post says it.
     openly_led_by:
-      "Restoration Movement": [NPC-003, NPC-041]
+      "Restoration Movement": [NPC-041]      # ED-IN-0660: Hann is its face. Vossen, whom most of it follow, is known to her own circle alone (`circles`). [ASSUMPTION; Jordan to correct]
+    # ED-IN-0660: WHO KNOWS OF WHOM, AT THE START, IN A BODY WITH NO SEAT: each pair knows that the other belongs, if they do, and holds it in confidence, beside members who live in one town
+    # (`boot/realm.py::seed_circles`). Nobody else of it is known to anybody, a fellow member included. Somebody in a pair need not belong: the Queen, and Hann's wife. [ASSUMPTION; Jordan to correct: every pair]
+    circles:
+      "Restoration Movement": [[NPC-041, NPC-003], [NPC-003, NPC-088], [NPC-088, NPC-109], [NPC-003, NPC-032], [NPC-041, NPC-002]]
     # B21b.05 (IN-30): THE SHAPE OF A CREED PROPOSITION -- the mood and predicate a faction's own Proposition carries. `boot/realm.py`
     # mints each rostered faction's creed in it, and `queries/world_q.py::faction_props` (the one owner of "is this a faction") reads
     # every Proposition of this shape as a faction: so a person who `utter`s one about himself and `commit`s to it founds a faction
@@ -3148,7 +3212,7 @@ rosters:
       "Church of Solmund": "NPC-021"        # Arne Himlensendt
       "Hafenmark": "NPC-050"                # Inge Baralta
       "Varfell": "NPC-052"                  # Magnus Vaynard
-      "Restoration Movement": "NPC-003"     # Yrsa Vossen
+      "Restoration Movement": "NPC-003"     # Yrsa Vossen, whom most of it follow; hidden, so its creed is put forward by its open leader (`boot/realm.py`, ED-IN-0660)
       "Wardens": "NPC-001"                  # Edeyja (ED-IN-0611)
       "Löwenritter": "NPC-070"              # Lisbeth Ehrenwall
       # v9 IN-36 (#457 D4, RS-21 item 4). [ASSUMPTION; medium; Jordan to correct] The empire's head is the
@@ -3321,11 +3385,12 @@ rosters:
       kind's referent grammar and nothing else reads it. `against` -- the doers of deeds whose
       patient is in a named goal's referents (`against: <goal id>`). `engaging` -- the doers of a
       deed whose kind engages a named affiliation (`engaging: <affiliation>`). `kinds` -- the doers
-      of the listed deed kinds (`kinds: [<deed kind>, ...]`). A `deed_doers` object names EXACTLY
+      of the listed deed kinds (`kinds: [<deed kind>, ...]`). `belonging` -- whoever the holder has heard belongs to
+      a named body (`belonging: <faction>`, ED-IN-0660), for a body with no seat to name. A `deed_doers` object names EXACTLY
       ONE form.
     values: [person, seat_holders, rung, deed_doers, orientation]
     forms:
-      deed_doers: [against, engaging, kinds]
+      deed_doers: [against, engaging, kinds, belonging]
     # CP-T02-03 (B10-09; v10 AM-B-09): `aim:` -- WHICH KIND CAN BE MET, and by what rule, read by
     # `world_q.aim_state` (the rule) and refused-if-absent by `data/goals.py`. `rung` ONLY: a rung goal is MET when the
     # rung's `governing_hold` is held by a person committed to the goal's organization's faction. EVERY OTHER KIND HAS NO
@@ -5517,7 +5582,7 @@ rosters:
       answering speech that fell would hold "the accused did" a failed impeachment it was the accuser who attempted. A member is deposited about the actor (the anchor), as a violent row's declared deed is
       (B42.09, `data/verbs.py::VIOLENT_DECLARED_KINDS`), so the judge who saw it holds the deed of the man who did it and `person_q.deeds_judged` reads it as his. Each member must be a deed kind the verb table emits
       (`data/verbs.py::_check_actor_deed_kinds`, refused at import). [ASSUMPTION; medium; Jordan to correct; revert: delete this roster, `data/rosters.py::ACTOR_DEED_KINDS`, its check and the exception in `claim_subjects`: the claim is about the accused]
-    values: ["impeachment.failed", "duty.declined", "plot.declined", "lie.called", "confidence.broken", "wrong.told", "warning.given", "birth.refused"]    # BONDS/1 (W2): an oath or an invitation turned down is held against the one who asked, never the seat or the plot's target
+    values: ["impeachment.failed", "duty.declined", "plot.declined", "lie.called", "confidence.broken", "wrong.told", "warning.given", "birth.refused", "watcher.seen"]    # ED-FI-0062: whoever was caught watching, and not the one they watched; BONDS/1 (W2): an oath or an invitation turned down is held against the one who asked, never the seat or the plot's target
 
   deed_touches:
     source: >-
@@ -5575,7 +5640,7 @@ rosters:
       tend.failed:         {doer: actor, touched: of_subject, weigh: none, wrong: false}
       plot.declined:       {doer: actor, touched: to, weigh: none, patient: false, wrong: false}      # ED-IN-0606: the plotter remembers who said no (`offered_once`)
       stance.moved:        {by: forgive, doer: actor, touched: of_subject, weigh: none, wrong: false}
-      watcher.seen:        {doer: actor, touched: of_subject, weigh: none}
+      watcher.seen:        {doer: actor, touched: subject, weigh: none}       # the person or the place watched, and not whoever holds the place
       conclusion.reached:  {doer: actor, touched: of_subject, weigh: none, wrong: false}
       revocation.resisted: {doer: actor, touched: of_subject, weigh: none}
       seize.resisted:      {doer: actor, touched: of_subject, weigh: none}
@@ -6066,6 +6131,7 @@ rosters:
     judged_falsely: {answered_by: [tell, lie], slot: denies}
     judgment_to_take_back: {answered_by: [utter], slot: clears}
     asked_back:  {answered_by: [covenant], slot: answers, asking: true, steps: 0}
+    leave:       {answered_by: [covenant], slot: answers, steps: 6}      # ED-SE-0127: a march of theirs would cross this house's land (`world_q.leave_to_ask`); only the letter that asks for it names the land. Worth: `field`'s, for the march waits on it. [ASSUMPTION; Jordan to correct]
     terms_held:  {answered_by: [commit, destroy_record, "evade / defy"], asking: true}      # v19 DECLINE: `evade / defy` is the no to one read by post (`person_q.REFUSING_ANSWERS`)
     # v19 AGREEMENTS: A PAPER HE DREW, STILL IN HIS HAND, ITS ADDRESSEE NOW IN HIS TOWN (`world_q.terms_to_hand`): `give` answers it, the ordinary `give` at the common worth; silent once handed
     # over. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
@@ -6256,6 +6322,7 @@ tables:
       - {use: fight,             role: resource,  key: attr.body.endurance, side: each}
       - {use: kit,               role: threshold, key: attr.body.strength,  side: each}
       - {use: choice_temper,     role: judgement, key: attr.mind.focus,         side: actor, gain: temper_gain}
+      - {use: fear,              role: judgement, key: attr.spirit.will,        side: actor, gain: dread_gain}      # ED-FA-0149: a strong will fears less (`person_q.fear`)
       - {use: own_state_gate,    role: gate,      key: prac.thread_sensitivity, side: actor, gain: thread_sensitivity_gate}
       # B10.15 (`16_PESSIMIST_CHAR_A` "The resolution, decided" 2, A-7): the attribute that governs a crisis of faith, read by `loop/resolve.py::_crisis_net_sigma`
       # through the one `edge` reader (`sigma.ADVANTAGE_SOURCES["capability"]`) and only at `Fixtures.crisis_arm: drawn`. The source's `side: roller` is not a member of

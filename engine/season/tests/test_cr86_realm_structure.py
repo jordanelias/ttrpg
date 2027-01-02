@@ -37,7 +37,7 @@ def test_head_of_valorsmark_is_the_king_and_the_other_seated_heads_are_their_sea
     assert faction_q.head(w, "fac_varfell") == "p_npc_052"
     assert faction_q.head(w, "fac_church_of_solmund") == "p_npc_021"
     assert faction_q.head(w, "fac_wardens") == "p_npc_001"          # ED-IN-0611
-    assert len(HEAD_SEAT) == 7 and set(HEAD_SEAT) <= set(FACTIONS)
+    assert len(HEAD_SEAT) == 6 and set(HEAD_SEAT) <= set(FACTIONS)      # ED-IN-0660: the Restoration has no seat
 
 
 def test_head_controls_a_faction_without_a_head_seat_is_none_and_a_vacant_seat_has_no_head():

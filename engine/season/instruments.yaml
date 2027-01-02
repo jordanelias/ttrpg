@@ -22,7 +22,7 @@
 #                war_other_side: on a war they heard declared, to someone not of their side. head_accepting: they hold the highest head seat, `to` another head, for the
 #                house they speak for and on no other matter. demand_between: on a demand between a house they head and another, to its head. to_lower_unsworn: `to` stands lower and holds no seat of their faction. to_officer: `to` holds a seat of their faction. church_on_land: the
 #                maker heads the Church and the terms are the tithe's (who holds land is the fan's). never: not offered -- an immunity only answers a petition;
-#                a ward needs an age the game does not hold; a tribute and a surrender need to know who beat whom, and no claim says it (a beaten man holds `field.won` of himself).
+#                leave to march (`passage`) is asked where a road needs it (`world_q.leave_to_ask`); a ward needs an age the game does not hold; a tribute and a surrender need to know who beat whom, and no claim says it (a beaten man holds `field.won` of himself).
 #                [ASSUMPTION; Jordan to correct; revert: drop the column]
 #   term         seasons the instrument runs from its making, or null (it runs while its making stands: a covenant while both keep their word, a writ while
 #                its stages are unmatured) -- read by `world_q.in_force`
@@ -110,6 +110,21 @@ forms:
     grade:       assumption
     source:      "v17 part 2 card ACCORD; 11_time J2's default"
 
+  # ED-SE-0127: LEAVE TO MARCH. Whoever would lead an army over another ruler's land asks that ruler by letter (`world_q.leave_to_ask`; asked there and nowhere else, so the fan never offers it). A yes is leave
+  # (`world_q.passage_granted`), a no is a no, silence is silence, and a no may name the one promise that would buy a yes (`person_q.asks_back`): that is how leave is sold. The one clause is what whoever asks
+  # offers as it stands: their army takes nothing from that ruler's towns. So a friend says yes, an enemy no, and one who is cool wants something for it.
+  - id:          passage
+    made_by:     covenant
+    in_person:   false
+    grantor_act: issue
+    offered_when: never
+    term:        3             # the season it is asked in and the two after: time for the letters and one march [ASSUMPTION; Jordan to correct]
+    lapse:       reverts
+    due:         []
+    forbears:
+      - {by: grantor, kind: requisition.taken, over: grantee}
+    grade:       assumption
+    source:      "proposals/2027-01-01-the-disputed-town/00_FOR_JORDAN.md, Marching through (approved, ED-SE-0125); ED-SE-0127"
   # ED-FA-0127: A DEMAND SETTLED WITHOUT A WAR. Drawn up by either head on the demand itself. The other head's yes ends it as a peace ends a war: it no longer stands, whoever heads either house later, and the wrongs before it build no quarrel (`world_q._last_peace`). What is given in
   # its place is the promise a maker may be asked to add (`data/instruments.py::ALSO_KEY`). Not an `accord`: that binds the other's land to the King's house. [ASSUMPTION; Jordan to correct: neither marches on the other]
   - id:          settlement
