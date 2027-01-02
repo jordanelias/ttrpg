@@ -146,7 +146,7 @@ parish:
 #   from:     whom it is filled from: `parish`, those who live in its old map area or were raised for it, and nobody who names priests; or one of `callings:`, and then no stranger is sent for.
 #   given_by: the posts whose holders name somebody to it, and nobody else may, whoever's ground it stands on (`state/gate.py::may_fill`); their `confer` is for these posts and nothing else, unless they head a house.
 #             Or `{voices: [posts]}`: the posts whose holders choose its holder by their voices, on a day fixed by custom in the season after it falls empty (`queries/world_q.py::the_choice`); no claim opens it while any of them lives.
-# A CALLING: whoever holds or has held a post of `faction`, or is `written` as one of them; and who holds no other faction's post and is sworn to none. [ASSUMPTION; Jordan to correct: who is written as clergy, the Templar commander among them]
+# A CALLING: whoever holds or has held a post of `faction`, or is `written` as one of them; and who belongs to that faction still: holds a post of it or is sworn to it, and holds, serves or is sworn to no other. [ASSUMPTION; Jordan to correct: who is written as clergy, the Templar commander among them]
 callings:
   clergy:     {faction: "Church of Solmund", written: [NPC-094, NPC-105, NPC-113, NPC-116, NPC-117, NPC-120]}
 posts:

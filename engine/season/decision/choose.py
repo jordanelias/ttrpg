@@ -47,7 +47,7 @@ from ..data.requires import ISSUER_SEAT_KEY
 from ..data.verbs import NO_DEFIANCE
 from ..data.rosters import AMOUNT_SHARE_KEY, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, HEAD_SEAT, RUNG_KINDS, STANCE_MAX, collection_class, faction_prop_id
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
-from ..data.rosters import SCENE_PACKING_RULES, SEAT_ROW_BY_ID, require_member, require_use_site, roster
+from ..data.rosters import chosen_by, SCENE_PACKING_RULES, SEAT_ROW_BY_ID, require_member, require_use_site, roster
 from ..data.verbs import (
     CHOSEN_ANSWERS,
     CHOICE_RANGES, CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, SEAT_CONTESTS, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, VOCATION_SOURCED, act_key, align, align_choice, choice_values, opportunity_key,
@@ -1094,6 +1094,10 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
         harm = max(HARM_GRADES.get(k, 0) for k in row.emits_at("Success"))
         against = (0 if asked else harm + named_lately(p, c.subject)) + (not _somebody_for(p, c.subject, fx, memo))
         stance -= fx.get("gap_cost_steps") * (_steps(fx) * against + (able_at(p, who, c.subject) if who is not None else 0.0))
+    if row is not None and "succession.stood" in row.emits_at("Success") and chosen_by(c.subject):      # ED-FA-0182: nobody stands as readily against somebody they would sooner see in the seat than themself
+        mine = able_at(p, p.id, c.subject)
+        sooner = [float(fx.get("confer_fit_weight")) * regard(p, x, fx) + able_at(p, x, c.subject) - mine for x in {x.doer or x.subject for x in p.ledger if x.predicate == "succession.stood"} - {p.id, c.subject}]
+        stance -= fx.get("gap_cost_steps") * _steps(fx) * max(0.0, *sooner, 0.0)
     fit = fit_term(p, c, fx, memo)
     aim = aim_term(p, c, fx, memo, ask, q)
     duty = duty_term(p, c, fx, memo, ask, q)

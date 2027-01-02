@@ -295,7 +295,7 @@ def _req_succeed(w: "World", a: "Act") -> Answer:
     titles = {t.object for t in w.seat_holds(a.actor)}
     if world_q.by_voices(w, a):      # ED-FA-0178: they say they stand for it, or are the one chosen today
         did = a.payload.get(world_q.MOTION_KEY)
-        if (world_q.may_stand(w, a.actor, seat) if did is None else did in w.dates and "voices" not in w.dates[did] and world_q.the_choice(w, did)[0] == a.actor):
+        if (world_q.may_stand(w, a.actor, seat) if did is None else w.dates.get(did, {}).get("chosen") == a.actor and not w.dates[did].get("closed") and world_q.electable(w, a.actor, seat)):
             return ADMITTED
         return _refuse_at("claim", f"{a.actor} on {seat!r}", "a claim to a seat whose holder others choose")
     if may_sit(w, a.actor) and may_claim(w, a.actor, w.offices[seat], titles):     # B21.60: `may_sit`, the gate's own, asked first

@@ -1002,8 +1002,8 @@ def may_claim(w: "World", actor: Optional[str], off: Office, titles,
     the vacancy conjunct: the first claim opens the seat, and every later one meets a live `hold`."""
     if actor is None or not (off.id in HEAD_SEATS or CLAIM in filled_by(off)):
         return False
-    # ED-FA-0178: A SEAT OTHERS CHOOSE THE HOLDER OF IS OPENED BY NO CLAIM WHILE ONE OF THEM LIVES, but to the one they have chosen this season. `standing` asks who may stand for it.
-    if not standing and chosen_by(off.id) and electors(w, off.id) and not any(d.get("choosing") == off.id and d.get("chosen") == actor and d["due_at"] == w.tick for d in w.dates.values()):
+    # ED-FA-0178: A SEAT OTHERS CHOOSE THE HOLDER OF IS OPENED BY NO CLAIM WHILE ONE OF THEM LIVES, but to the one they have chosen, and once (`taken` is written with the opening itself). `standing` asks who may stand for it.
+    if not standing and chosen_by(off.id) and electors(w, off.id) and not any(d.get("choosing") == off.id and d.get("chosen") == actor and (not d.get("closed") or d.get("taken") == w.tick) for d in w.dates.values()):
         return False
     by_blood = off.conferral == "inheritance" and off.id not in SUCCESSIONS     # the King's list is a race (A-19)
     dead = last_dead_holder(w, off.id, besides) if w.estates and by_blood else None

@@ -2748,6 +2748,8 @@ def chosen_by(seat: Optional[str]) -> frozenset:
     return _seats_of(givers["voices"]) if isinstance(givers, dict) else frozenset()
 
 
+if _odd := sorted(s for s in SEAT_ROW_BY_ID if chosen_by(s) and s not in HEAD_SEATS):
+    raise Unspecified(f"the posts of {_odd} are given by `voices:` and head no house", "offices.yaml -- posts", needs="`voices:` on the post of a house's head alone", law="ED-FA-0182 -- the calendar calls the electors of a head's seat and of no other")
 #: a calling -> (its faction, the person ids written as of it) (`offices.yaml: callings`)
 CALLINGS = {name: (row["faction"], frozenset(f"p_{slug(c)}" for c in row["written"])) for name, row in _OFFICES_DOC["callings"].items()}
 #: the seats that name people to the posts that say so and to no other (`offices.yaml: posts`): the givers of a post who head no house, as a cardinal names priests

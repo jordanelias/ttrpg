@@ -9,7 +9,7 @@ from ..loop.calendar import _choosings
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q as q
 from ..state import gate as G
-from ..state.carriers import Act, Claim, Tenure
+from ..state.carriers import Act, Claim, Tenure, Underway
 
 SEAT, CARDINAL = "off_confessor", "off_cardinal_prudence"
 CONFESSOR, JUSTICE, PRUDENCE, FORTITUDE, TEMPERANCE = (f"p_npc_{n}" for n in ("021", "038", "013", "040", "039"))
@@ -88,18 +88,19 @@ def test_the_second_to_stand_is_chosen_where_the_cardinals_prefer_them():
     assert day["voices"] == {JUSTICE: INQUISITOR, PRUDENCE: INQUISITOR, FORTITUDE: INQUISITOR, TEMPERANCE: LINDER}
     assert day["reasons"][JUSTICE] == "feeling"
     against = lambda x: [r for r in w.persons[x].stance or [] if r[0] == INQUISITOR and r[1] < 0 and r[2] == w.fixtures.get("field_grudge_weight")]
-    assert against(LINDER) and not against("p_npc_094"), "who stood and lost holds it against the winner, and nobody else does"
+    assert against(LINDER) and not against(TEMPERANCE), "who stood and lost holds it against the winner, and nobody else does"
 
 
 def test_level_voices_are_given_again_for_others_and_then_the_longest_sitting_decides():
-    w, d, day = _called(COLLEGE)
-    assert set(given := q.the_choice(w, day["id"])[1]) == set(COLLEGE) and all(x != y for x, y in given.items()), "each is for themself, so they speak again, for somebody else"
-    w, d, day = _called((LINDER, INQUISITOR))
-    for x, y in ((JUSTICE, LINDER), (PRUDENCE, LINDER), (FORTITUDE, INQUISITOR), (TEMPERANCE, INQUISITOR)):
-        _likes(w, x, y), _likes(w, x, LINDER if y == INQUISITOR else INQUISITOR, -1.0)
+    w, _d, day = _called(COLLEGE)
     first = G.electors(w, SEAT)[0]
     assert w.persons[first].born == min(w.persons[x].born for x in COLLEGE)
-    assert q.the_choice(w, day["id"])[0] == (LINDER if first in (JUSTICE, PRUDENCE) else INQUISITOR)
+    ring = dict(zip(COLLEGE, (*COLLEGE[1:], COLLEGE[0])))      # each is for themself; asked again, each is for the next, so it is level twice
+    for x, y in ring.items():
+        for z in COLLEGE:
+            _likes(w, x, z, 1.0 if z == y else -1.0)
+    chosen, voices, _why = q.the_choice(w, day["id"])
+    assert voices == ring and chosen == ring[first], "the longest-sitting was not held to the voice they gave"
 
 
 def test_no_claim_opens_the_seat_while_a_cardinal_lives_and_one_does_when_none_is_left():
@@ -129,3 +130,32 @@ def test_nobody_standing_leaves_the_cardinals_to_choose_among_themselves_and_a_d
     else:
         _fold(w, d, scenes)
         assert set(_sits(w)) < set(COLLEGE) and len(_sits(w)) == 1
+
+
+def test_one_chosen_on_the_road_takes_the_seat_when_they_come_in_and_one_who_cannot_take_it_is_chosen_over():
+    w, d, day = _called((LINDER,))
+    x = w.persons[LINDER]
+    x.under_way = Underway(Act("a_r", LINDER, "move", payload={"subject": "set_s_001"}), None, "b_s_036_cathedral", (0, 2), (9, 1), to="set_s_001")
+    scenes = _keep_day(w, d, day)[1]
+    assert not scenes and day["chosen"] == LINDER and not _sits(w) and not q.may_stand(w, INQUISITOR, SEAT)
+    x.under_way = None
+    scenes = _choosings(d, mint_token(w, WriteClass.ACTS), day["due_day"] + 1)[1]
+    _fold(w, d, scenes)
+    assert _sits(w) == [LINDER] and day["closed"] and not q.choosings(w)
+    w, d, day = _called((LINDER,))
+    day.update(chosen=LINDER, voices={}, votes={}, reasons={})
+    _end(w, LINDER, "off_archbishops_rep")
+    events, scenes = _keep_day(w, d, day)
+    assert not scenes and {e.kind for e in events} == {"motion.lapsed"} and q.choosings_owed(w), "a seat nobody could take was left with nobody called"
+
+
+def test_through_whole_seasons_the_seat_is_filled_and_a_priest_made_cardinal_leaves_the_parish():
+    w, d, day = _called((LINDER,))
+    nobody_acts = lambda me, view, scenes, budget: []
+    for _ in range(3):
+        d.season(nobody_acts, None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+    assert _sits(w) == [LINDER]
+    _end(w, PRUDENCE, CARDINAL)
+    priest = _sits(w, "off_priest_terr_T11")[0]
+    _resolve(w, d, [Act("a_c", LINDER, "confer", payload={"subject": CARDINAL, "to": priest}, via=SEAT)])
+    assert _sits(w, CARDINAL) == [priest] and not _sits(w, "off_priest_terr_T11")

@@ -10,10 +10,10 @@ lanes:
     base: 4197
     warrants:
       - batch: the cardinals choose the Confessor, and the Confessor alone names cardinals, from the clergy (ED-FA-0178, 2027-01-02)
-        added: 6
+        added: 8
         behaviour: >-
           nobody but the Confessor names a cardinal and nobody outside the clergy is one; on a day in the season after the seat empties whoever most cardinals think best has it, whoever stood first; level voices are given again for others;
-          no claim opens it while a cardinal of name lives; where nobody stood a cardinal is chosen, and a day nobody kept is called again
+          no claim opens it while a cardinal of name lives; where nobody stood a cardinal is chosen, and a day nobody kept is called again; one chosen on the road takes the seat when they come in, and where the chosen cannot take it the cardinals are called again; a priest made cardinal leaves the parish
       - batch: births, sides, and the no that says why (ED-FA-0175, ED-FA-0176, 2027-01-01)
         added: 4
         behaviour: >-

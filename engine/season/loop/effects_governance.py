@@ -33,7 +33,7 @@ from ..state.ids import H
 
 from .effects_information import _mint_document, _seat_rung, house_left
 from .matter import _need
-from ..data.rosters import is_stand_in
+from ..data.rosters import given_by, is_stand_in
 from ..queries.world_q import faction_props
 from .effects_shared import (_decline_amount, _exercised_office, _new_oblige_term, _operand, _provisional_term, _scaled,
                              _share, _shift, effect_for, whole_amount)
@@ -153,6 +153,7 @@ def _eff_confer(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
         if provisional is not None and (term is None or provisional.matures_at < term.matures_at):
             term = provisional
     nt = Tenure(H(w.world_seed, w.tick, to, f"hold:{obj}"), to, obj, "hold", w.tick, term=term)
+    closed += [t for t in w.seat_holds(to) if obj in (given_by(t.object) or ())]      # ED-FA-0183: whoever now gives a post lays it down: a priest made cardinal leaves the parish
 
     army = [Tenure(H(w.world_seed, w.tick, a.actor, f"hold:{o}"), to, o, "hold", w.tick, term=term) for o in post_army(w, w.offices[obj])]     # v19 small offices: the army goes with the post
 
@@ -224,9 +225,9 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         if d is None or a.actor in d["standing"]:
             return NO_CHANGE
         return Change((Subject.entity("dates", d["id"], earns="succession.stood"),), lambda: d.update(standing=(*d["standing"], a.actor)))
-    winner, voices, reasons = world_q.the_choice(w, did) if chosen else (None, {}, {})
-    if chosen and winner != a.actor:
+    if chosen and w.dates[did].get("chosen") != a.actor:
         return NO_CHANGE
+    voices = w.dates[did]["voices"] if chosen else {}
     # B21.16 (HAPPENINGS-B edit 3): ANY LISTED TITLE MAY CLAIM, and the claim is by the ones he holds (a title is a seat,
     # `check_successions`). Taking outright, it lays down each of those that exists only to pass a seat (`passes_a_seat`) and keeps the rest: a duke
     # who takes the throne keeps his duchy, a consort whose seat still carries a grant keeps hers. Every such title is the licence
@@ -266,7 +267,7 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
 
     def perform() -> None:
         if chosen:
-            w.dates[did].update(chosen=a.actor, voices=voices, reasons=reasons, votes={x: "for" if v == a.actor else "against" for x, v in voices.items()})
+            w.dates[did].update(closed=True, taken=w.tick)
         for t in held:
             t.until = w.tick
         for nt in opened:
