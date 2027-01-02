@@ -357,6 +357,10 @@ lanes:
         added: 2
         behaviour: >-
           a player's page says what its reader has in common with a strife they have heard of, by what they themselves know and no more; the record says who else took a part in a trouble, and what they share with it
+      - batch: counts, cases and appointments told with their names (`ED-WR-0132`, 2027-01-02)
+        added: 3
+        behaviour: >-
+          an attempt on a post is told as one matter from its plot to its end, with who moved it and how each voted, and no character's page is told it; it is over when its motion fails, and a case when it is judged; an appointment says the ties it brings, and a judgment what bound the judge
   engine:
     base: 1017
     warrants: []
