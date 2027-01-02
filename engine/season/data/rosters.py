@@ -1860,6 +1860,7 @@ RELIEF_ACTS = roster("relief_acts")                # ED-IN-0606: the acts of war
 UNSENT_HARMS = frozenset(roster_list("harm_grades", "unsent"))      # and those no word is sent of to the head of the house (`epistemic._heads_hurt`)
 ENDING_KINDS = frozenset(roster_list("harm_grades", "ends"))        # the harms that end the one they are done to, and with it every tie to them
 SLIGHT_KINDS = frozenset(roster_list("harm_grades", "slights"))      # the harms that cool liking and build no quarrel between two houses
+DEMAND_ID = "demand:"          # a demand's id begins with it (`loop/effects_information.py::_eff_declare`)
 PLOT_PREDICATE = "plot"        # a plot's predicate and its id begin with it (`state/gate.py::is_plot`, `queries/world_q.py::plot_id`)
 TOWN_TAKEN = "town.taken"     # v19 AFTERMATH: the claim by which whoever it is owed to holds WHICH town was taken or razed
 # The leaf import: the fifteen pursuits are owned one layer out (`references/descriptor_registry.yaml:
@@ -1907,6 +1908,7 @@ if set(NEVER_NEWS) != {"stems", "kinds", "refused", "own_failed"}:
 #: v12 B25.06: THE EVENT KINDS ON WHICH WHAT AN ACT SAID IS DEPOSITED AS A TOLD COPY (`rosters.yaml: told_on_kinds`); checked against the Event kinds by
 #: `check_told_on_kinds`, which `loop/witness.py` calls at import (the kinds are derived in `data/verbs.py`, which imports this module).
 TOLD_ON_KINDS = roster("told_on_kinds")
+WARNING_KINDS = roster("warning_kinds")      # what is a warning to whoever it touches
 
 
 def check_told_on_kinds(kinds, event_kinds) -> frozenset:
@@ -3348,7 +3350,7 @@ VIOLENT_DEED_VERBS = tuple(_ROSTERS["violent_deed_verbs"]["values"])
 
 
 #: The keys an `occasion_answers` row may carry.
-_ANSWER_KEYS = ("answered_by", "slot", "needs", "steps", "narrows", "cohorts_only", "asking", "tie", "once", "to_named")
+_ANSWER_KEYS = ("answered_by", "slot", "needs", "steps", "narrows", "cohorts_only", "asking", "tie", "once", "to_named", "warns")
 
 
 def _load_occasion_answers(raw) -> dict:
@@ -3371,7 +3373,7 @@ def _load_occasion_answers(raw) -> dict:
             continue
         vs, slot, needs, steps = row["answered_by"], row.get("slot", "subject"), row.get("needs", "none"), row.get("steps")
         narrows, cohorts_only, asking = row.get("narrows", False), row.get("cohorts_only", False), row.get("asking", False)
-        once, to_named = row.get("once", False), row.get("to_named", [])
+        once, to_named, warns = row.get("once", False), row.get("to_named", []), row.get("warns", False)
         tie = row.get("tie", [])
         if not (isinstance(vs, list) and vs and all(isinstance(v, str) for v in vs)):
             bad.append(f"{occasion!r}: `answered_by:` {vs!r} is not a list of verb names")
@@ -3387,6 +3389,8 @@ def _load_occasion_answers(raw) -> dict:
             bad.append(f"{occasion!r}: `cohorts_only:` {cohorts_only!r} is not a boolean, or is true on a `slot:` other than `subject`")
         elif not isinstance(tie, list) or ("tie" in row and not tie) or any(t not in CARD_TIES for t in tie) or len(set(tie)) != len(tie):
             bad.append(f"{occasion!r}: `tie:` {tie!r} is not a list of distinct `rosters.yaml: card_ties` members")
+        elif not isinstance(warns, bool):
+            bad.append(f"{occasion!r}: `warns:` {warns!r} is not a yes or a no")
         elif not isinstance(to_named, list) or any(v not in vs for v in to_named):
             bad.append(f"{occasion!r}: `to_named:` {to_named!r} is not a list of its own `answered_by:` verbs")
         elif not isinstance(once, bool):
@@ -3394,7 +3398,7 @@ def _load_occasion_answers(raw) -> dict:
         elif not isinstance(asking, bool):
             bad.append(f"{occasion!r}: `asking:` {asking!r} is not a boolean")
         else:
-            out[occasion] = {"answered_by": tuple(vs), "slot": slot, "needs": needs, "steps": None if steps is None else float(steps), "narrows": narrows, "cohorts_only": cohorts_only, "asking": asking, "tie": tuple(tie), "once": once, "to_named": tuple(to_named)}
+            out[occasion] = {"answered_by": tuple(vs), "slot": slot, "needs": needs, "steps": None if steps is None else float(steps), "narrows": narrows, "cohorts_only": cohorts_only, "asking": asking, "tie": tuple(tie), "once": once, "to_named": tuple(to_named), "warns": warns}
     if bad:
         raise Unspecified("`rosters.yaml: rosters.occasion_answers` refused: " + "; ".join(bad), "rosters.yaml -- rosters.occasion_answers",
                           needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>}`",
