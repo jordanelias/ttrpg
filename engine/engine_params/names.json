@@ -3,7 +3,7 @@
   "schema_version": 1,
   "source": "references/names_index.yaml",
   "registry_version": 3,
-  "count": 539,
+  "count": 538,
   "canonical": {
     "act.accept": "accept a challenge",
     "act.argue": "argue a point",
@@ -122,7 +122,6 @@
     "event.approach.refused": "visitor turned away",
     "event.argument.held": "argument held its ground",
     "event.argument.lost": "argument lost",
-    "event.argument.moot": "argument moot",
     "event.argument.refused": "argument refused",
     "event.argument.won": "argument won",
     "event.army.arrived": "army arrived",

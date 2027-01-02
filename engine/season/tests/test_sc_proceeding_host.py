@@ -921,9 +921,8 @@ def test_a_rally_moves_each_carried_hearer_and_no_other():
     """An `argue` to a crowd under a `hearers` close moves, for each verdict, THAT hearer's pursuits at his own band: the two carried hearers move
     (the man the act names, `to`, is one the sitting did not carry and does not move); the two not carried do not. CONTROL: the same band under any
     other close moves the one named, at the act's band. FALSIFIER: an effect that moved the named man at the act's band moves p_mid and not p_other."""
-    from ..data.rosters import PURSUITS
     from ..loop.effects import EFFECTS
-    a, b = sorted(PURSUITS)[:2]
+    a, b = "honour", "stability"          # what the aim argued bears on (ED-FA-0181)
     heard = ("p_mid", "p_other", "p_high", "p_king")
 
     def stage(close):
@@ -932,7 +931,7 @@ def test_a_rally_moves_each_carried_hearer_and_no_other():
             w.persons[who].pursuits = {a: 0.2, b: 0.4}
         w.persons["p_low"].pursuits = {a: 1.0, b: 0.0}
         result = _planted([], read=heard, who=("p_low",) + heard, verdicts=(("p_mid", -1.0), ("p_other", 3.5), ("p_high", 0.4), ("p_king", 1.5)))
-        result["card"] = _card(close=close)
+        result.update(card=_card(close=close), topic="goal_crown_peninsular_sovereignty")
         return w, Act(id="a20r", actor="p_low", verb="argue", payload={"to": "p_mid", "subject": "m1"}), result
     w, act, result = stage("hearers")
     change = EFFECTS["argue"](w, act, SimpleNamespace(degree="Success", result=result))

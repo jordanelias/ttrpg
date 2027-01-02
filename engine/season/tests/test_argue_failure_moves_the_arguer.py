@@ -19,11 +19,11 @@ import pytest
 from engine.substrate.descriptors import ATTRIBUTES
 
 from ..data.matrix import WriteClass
-from ..data.rosters import DEGREE_STEP, PURSUITS
+from ..data.rosters import DEGREE_STEP
 from ..harness import probes as P
 from ..loop.driver import mint_token
 from ..loop.effects import EFFECTS
-from ..queries.person_q import argued_pursuits
+from ..queries.person_q import argued_pursuits, cares_at_issue
 from ..seam.wrappers import pool
 from ..state.carriers import Act, Person
 from .test_in10_record_operands import _resolve
@@ -137,25 +137,26 @@ def test_a_rally_lost_to_two_hearers_moves_the_arguer_once_for_each():
     first, then from THERE toward the second (verdict order), and neither lost verdict overwrites the other. FALSIFIER: moves keyed by the mover's id
     with the second computed from his stored map (B27.05's shape) leaves only the move toward the second hearer, from his start."""
     w = _world()
-    a, b = sorted(PURSUITS)[:2]
+    a, b, aim = "honour", "stability", "goal_crown_peninsular_sovereignty"
     w.persons["p_low"].pursuits = {a: 1.0, b: 0.0}
     w.persons["p_mid"].pursuits = {a: 0.2, b: 0.8}
-    w.persons["p_other"].pursuits = {a: 0.0, b: 0.4}
+    w.persons["p_other"].pursuits = {a: 0.1, b: 0.4}
     result = _planted([], read=("p_mid", "p_other"), who=("p_low", "p_mid", "p_other"), verdicts=(("p_mid", -1.0), ("p_other", -1.0)))
-    result["card"] = _card(close="hearers")
+    result.update(card=_card(close="hearers"), topic=aim)
     act = Act(id="a27r", actor="p_low", verb="argue", payload={"to": "p_mid", "subject": "m1"})
     change = EFFECTS["argue"](w, act, SimpleNamespace(degree="Failure", result=result))
     change.apply()
     gain, steps = w.fixtures.get("pursuit_shift"), abs(DEGREE_STEP["Failure"]) * w.fixtures.get("argue_backstep")
+    over = cares_at_issue(aim, w.fixtures)
     start = Person("s", "s")
     start.pursuits = {a: 1.0, b: 0.0}
     first = Person("f", "f")
-    first.pursuits = argued_pursuits(start, w.persons["p_mid"], steps, gain)
-    twice = argued_pursuits(first, w.persons["p_other"], steps, gain)
+    first.pursuits = argued_pursuits(start, w.persons["p_mid"], steps, gain, over)
+    twice = argued_pursuits(first, w.persons["p_other"], steps, gain, over)
     assert {s.id for s in change.subjects} == {"p_low"}
     assert w.persons["p_low"].pursuits == twice, (w.persons["p_low"].pursuits, twice)
-    assert twice != argued_pursuits(start, w.persons["p_other"], steps, gain)          # the overwrite's reading differs, so the assertion can see it
-    assert w.persons["p_mid"].pursuits == {a: 0.2, b: 0.8} and w.persons["p_other"].pursuits == {a: 0.0, b: 0.4}
+    assert twice != argued_pursuits(start, w.persons["p_other"], steps, gain, over)          # the overwrite's reading differs, so the assertion can see it
+    assert w.persons["p_mid"].pursuits == {a: 0.2, b: 0.8} and w.persons["p_other"].pursuits == {a: 0.1, b: 0.4}
 
 
 def test_after_200_arguments_the_arguer_has_moved():

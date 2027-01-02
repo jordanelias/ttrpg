@@ -422,6 +422,10 @@ lanes:
         added: 8
         behaviour: >-
           whoever Parliament named to follow the King claims the empty throne before anybody passed over, a named boy's regent for him; refused, set aside, of another seat or with nobody able to claim under it, the seat goes as it would have
+      - batch: an argument moves its own matter (ED-FA-0181)
+        added: 1
+        behaviour: >-
+          an argument over an aim or a creed moves the cares those serve and no others; over a fact, an oath or a bargain it is won or lost and moves none
   engine:
     base: 1017
     warrants: []
