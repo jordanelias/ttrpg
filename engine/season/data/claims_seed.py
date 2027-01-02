@@ -14,13 +14,14 @@ from dataclasses import dataclass
 from typing import Optional
 
 from . import cast, files
-from .rosters import HARM_GRADES, read_fragments
+from .rosters import HARM_GRADES, read_fragments, roster_map
 from ..gaps import Forbidden, Unspecified
 
 CLAIMS_DIR = files.CLAIMS_DIR
-_FIELDS = ("id", "holders", "subject", "predicate", "value", "source", "record", "place", "doer", "harmed", "harmed_kin_of", "years_ago", "unknown_to", "asked")
+_DEEDS = frozenset(roster_map("deed_touches", "rows"))
+_FIELDS = ("id", "holders", "subject", "predicate", "value", "source", "record", "place", "touched", "seasons_ago", "told_to", "doer", "harmed", "harmed_kin_of", "years_ago", "unknown_to", "asked")
 _WRONG_KEYS = ("doer", "harmed", "harmed_kin_of", "years_ago", "unknown_to", "asked")
-_CLAIM_KEYS = ("subject", "predicate", "value")
+_CLAIM_KEYS = ("subject", "predicate", "value", "touched", "seasons_ago", "told_to")
 _RECORD_KEYS = ("kind", "content")
 _LAW = "X0 -- a seeded claim says who holds what as the world is made, and why the row is written (`source:`)"
 
@@ -35,6 +36,9 @@ class SeedClaim:
     source: str
     record: Optional[dict] = None    # `{kind, content}`: a document (one holder) or a clue (none); `subject`, `predicate` and `value` are then None
     place: Optional[dict] = None     # a clue's rung anchor
+    touched: Optional[str] = None    # ED-FA-0155, a card's alone: whom the deed `predicate` was done to, `subject` having done it; a wrong a quarrel can build on (`world_q.harms_between`)
+    seasons_ago: Optional[int] = None      # and how long before the first season
+    told_to: tuple = ()      # ED-FA-0171, a card's alone: cast ids who have had it from the first holder in a letter
     doer: Optional[str] = None       # an old wrong: who did it (a cast id), to whom (a cast id or the place the harmed belong to, or kin of these who are not in the cast), and how long ago
     harmed: tuple = ()
     harmed_kin_of: tuple = ()
@@ -83,7 +87,15 @@ def claim_of(row) -> SeedClaim:
         value = row.get("value", True)
         if not isinstance(value, (str, int, float, bool)):
             raise Unspecified(f"seeded claim {cid!r}: `value:` is {value!r}", where, needs="a string, a number or a truth value", law=_LAW)
-        return SeedClaim(cid, tuple(holders), row["subject"], row["predicate"], value, row["source"], **wrong)
+        touched, ago = row.get("touched"), row.get("seasons_ago")
+        if touched is not None and (not isinstance(touched, str) or not touched.strip() or row["predicate"] not in _DEEDS or value is not True):
+            raise Unspecified(f"seeded claim {cid!r}: `touched:` is {touched!r} on {row['predicate']!r}", where, needs="whom it was done to, on a deed `deed_touches` has a row for, with no other `value:`", law=_LAW)
+        if ago is not None and (isinstance(ago, bool) or not isinstance(ago, int) or ago < 1):
+            raise Unspecified(f"seeded claim {cid!r}: `seasons_ago:` is {ago!r}", where, needs="a whole number of seasons, 1 or more", law=_LAW)
+        told = tuple(row.get("told_to") or ())
+        if set(told) & set(holders) or any(cast.row(h) is None for h in told):
+            raise Unspecified(f"seeded claim {cid!r}: `told_to:` is {list(told)}", where, needs="cast ids, none of them a holder", law=_LAW)
+        return SeedClaim(cid, tuple(holders), row["subject"], row["predicate"], value, row["source"], touched=touched, seasons_ago=ago, told_to=told, **wrong)
     stray = sorted(k for k in _CLAIM_KEYS if k in row)
     if stray:
         raise Forbidden(f"seeded record {cid!r} carries {stray}, which nothing reads beside a `record:`", where,
@@ -115,6 +127,8 @@ def claims() -> tuple:
         for _, doc in read_fragments(CLAIMS_DIR, {"claims": list}):
             for row in doc.get("claims") or []:
                 claim = claim_of(row)
+                if claim.touched or claim.seasons_ago or claim.told_to:
+                    raise Forbidden(f"seeded claim {claim.id!r} carries `touched:`, `seasons_ago:` or `told_to:`", "claims/*.yaml", needs="a wrong from before the first day on a card of `deck/*.yaml`", law=_LAW)
                 if claim.id in seen:
                     raise Forbidden(f"seeded claim {claim.id!r} is written twice", "claims/*.yaml", needs="one row per `id`", law=_LAW)
                 seen.add(claim.id)

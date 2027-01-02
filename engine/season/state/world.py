@@ -1437,7 +1437,7 @@ class World:
                 "this was never handed an open write to mutate inside of.")
         seats = self.seat_holds(who)
         # B37p.03: HIS ESTATE, read before the closures below (his own edges leave `tenures` with him), written once, beside `_departed`.
-        estate = sorted({t.object for t in self.tenures if t.subject == who and t.kind == "hold" and t.live
+        estate = sorted({t.object for t in self.tenures if t.subject == who and t.kind == "hold" and t.live and not t.kept
                          and self.class_of(t.object) in ESTATE_OBJECT_KINDS})
         # v19 AFTERMATH: AND WHOM HE WAS BOUND TO (the seat or man he was sworn to, his ties and knots), which leave with him the same way; and the one wrong he held most.
         bound = sorted({t.object for t in self.tenures if t.subject == who and t.kind in ("oblige", "tie", "knot") and t.live})

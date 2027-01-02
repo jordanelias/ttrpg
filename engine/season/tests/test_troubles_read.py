@@ -17,7 +17,7 @@ from .test_cp_t09_declare import OWN
 from .test_march import _contested, _fold_one, _march_act, _patch_won, build_realm as march_realm
 from .test_courts import VENUE, _judged, _play, _town
 from .test_town_fed import _barrier
-from .test_u7_remit import DUKE, PARTY, _act, _determine, _fold, _open, _world as _u7_world
+from .test_u7_remit import _judge_no_ruler, DUKE, PARTY, _act, _determine, _fold, _open, _world as _u7_world
 from .test_v19_plea import PLEADERS, _answers, _plead, _run
 from .test_v19_rising import _answers_rise
 
@@ -191,6 +191,7 @@ def test_a_case_stops_waiting_when_it_is_given_a_day_or_judged(monkeypatch):
     w.docket.clear()
     assert _of(Q.every_trouble(w), "case_waiting") == [case], "nor does its leaving the court's list"
     w, d = _u7_world()
+    _judge_no_ruler(w)
     _fold(w, d, _open("o2"))
     _fold(w, d, _determine("j2"))
     ruled = next(e for e in reversed(w.log) if e.kind in ("matter.determined", "matter.dismissed"))

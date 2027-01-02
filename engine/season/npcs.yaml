@@ -10,6 +10,7 @@
 #   lines        the acts they will not do (`verb_table.yaml` verbs), from a belief or goal their `references/npc_registry.yaml` row already states; a line holds about nine times in ten (`ED-IN-0606` D). Hand-authored, as `age_years` is; most people have none
 #   sides        the side they take themself in a quarrel of the realm (`rosters.yaml: political_axes`), `null` where they have not decided: from an approved page or a belief their registry row states. Absent: they take their house's, if it has one
 #   passes_for   the descent they are taken for, where it is not the one their registry row's `heritage:` gives. Most people have none
+#   tongues      the tongues beside the common speech that they read (`rosters.yaml: tongues`). Most people have none
 #   home         the building they are seated in  (`engine/season/venues.yaml`, canonical settlement)
 #   wants        WHAT THEY WANT (ED-IN-0656), most wanted first: they are after two at once, the second at half, and a later one waits until one of those is won, lost or given up. Each row:
 #                  text     the want in a sentence
@@ -28,6 +29,7 @@ npcs:
   name: Carin Vedel
   age_years: 29   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Copyist
   institution: Einhir
+  tongues: [old_einhir]   # [ASSUMPTION; Jordan to correct]
   home: b_s_026_workshop
   wants:
     - {text: "Finish copying the Collection while the keeper still opens the door at night", how: done, done: {kind: record.created, by: NPC-088, about: the_oldest_book}}   # inv
@@ -37,6 +39,7 @@ npcs:
   name: Uwe Askeland
   age_years: 53   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Buditel
   institution: Einhir
+  tongues: [old_einhir]   # [ASSUMPTION; Jordan to correct]
   home: b_s_026_workshop
   wants:
     - {text: "Teach until they come for him, and not be there when they do", how: avoid, done: {kind: arrest.made, to: NPC-087}, against: [NPC-038]}
@@ -125,7 +128,7 @@ npcs:
   institution: Parliament
   home: b_s_018_hall
   wants:
-    - {text: "Hear his daughter's cases fairly and keep his post doing it", how: keep, thing: off_parliamentary_clerk}
+    - {text: "Hear his daughter's cases fairly and keep his post doing it", how: keep, thing: off_justice_crown}
     - {text: "Block the Queen's decrees by procedure", how: avoid, done: {kind: dispensation.issued, by: NPC-020, to: NPC-032, about: the_caste}, against: [NPC-032]}
     - {text: "Have a house of his own in the capital and stop lodging under the Duchess's roof", how: done, place: set_s_001, done: {kind: residence.changed, by: NPC-008}}   # inv
     - {text: "Not be made to put Hallberg's name on the King's list", how: avoid, done: {kind: dispensation.issued, by: NPC-020, to: NPC-100}, against: [NPC-100]}   # inv
@@ -205,6 +208,7 @@ npcs:
   name: Magnus Vaynard
   age_years: 61   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Duke
   institution: null
+  tongues: [old_einhir]   # [ASSUMPTION; Jordan to correct]
   home: b_s_031_jarls_hall   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_003_inn`, R04.c2d B37.16] the seat's ground (the ducal or royal residence) PLC-3: the court is dropped at Sigurdshelm, so the ducal residence is the jarls' hall
   wants:
     - {text: "Take the throne for Varfell", how: get, thing: off_king}
@@ -231,6 +235,7 @@ npcs:
   name: Lenneth Almqvist
   age_years: 54   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Queen
   institution: null
+  tongues: [old_einhir]   # [ASSUMPTION; Jordan to correct]
   home: b_s_001_court   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_004_inn`, R04.c2d B37.16] the seat's ground (the ducal or royal residence)
   sides: {caste: end}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] her goal: "Dismantle the caste by royal decree"
   wants:
@@ -582,6 +587,7 @@ npcs:
   name: Halldora Ness
   age_years: 48
   institution: "Varfell"
+  tongues: [old_einhir]   # [ASSUMPTION; Jordan to correct]
   home: b_s_031_collection
   wants:
     - {text: "Have the missing book back in its case before the Duke next asks to see it", how: done, done: {kind: record.given, to: NPC-108, about: the_oldest_book}, against: [NPC-109]}
@@ -592,6 +598,7 @@ npcs:
   age_years: 64
   institution: null
   lines: [forge, fight]
+  tongues: [old_einhir]   # [ASSUMPTION; Jordan to correct]
   home: b_s_031_townhouse
   wants:
     - {text: "Carry her people's book home", how: done, done: {kind: record.given, to: NPC-109, about: the_oldest_book}, against: [NPC-039, NPC-052, NPC-108]}
@@ -627,6 +634,7 @@ npcs:
   age_years: 60
   institution: "Church"
   lines: [raze]
+  tongues: [old_einhir]   # [ASSUMPTION; Jordan to correct]
   home: b_s_031_cathedral
   wants:
     - {text: "Keep the infirmary open in a duchy that wants the Church gone", how: get, thing: immunity, place: b_s_031_cathedral, from: NPC-052}

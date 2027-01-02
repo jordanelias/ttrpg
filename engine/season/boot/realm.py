@@ -17,6 +17,7 @@ The census of what was built, the season run and the creed sweep belong to the i
 from __future__ import annotations
 
 import re
+import itertools
 from copy import deepcopy
 from dataclasses import replace
 from functools import cache
@@ -27,14 +28,14 @@ from ..data import cast, claims_seed, files
 from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
-from ..queries.person_q import ASKED_IN_VAIN, KIN_OF, known_persons, stands_for, BOND_STEM, DUTY_TAKEN, CAPABILITY_CLAIM, skill_as_known, HELD_BY_PREDICATE, JOINED_KIND, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key
-from ..queries.world_q import (granting_seat, paper_seat, neighbours, HUNGER_KIND, settlement_at as town_of_rung, townspeople, SITE_WORN_PREDICATE, worn_news, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
+from ..queries.person_q import ASKED_IN_VAIN, KIN_OF, stands_for, BOND_STEM, DUTY_TAKEN, CAPABILITY_CLAIM, skill_as_known, HELD_BY_PREDICATE, JOINED_KIND, SEAT_FOUNDING_KINDS, SELF_STEM, as_read, content_value, paper_words, holds_self_key, known_persons
+from ..queries.world_q import (WORD_SENT, granting_seat, paper_seat, neighbours, HUNGER_KIND, settlement_at as town_of_rung, townspeople, SITE_WORN_PREDICATE, worn_news, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, rulers_known, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.instruments import INSTRUMENTS
 from ..queries.want_q import COMPLAINED_OF
 from ..data.fixtures import DEFAULT_FIXTURES, SITE_YIELD, endowment_for, training_for, works_plans
-from ..data.rosters import (AXIS_SIDES, seat_rank, GOAL_DEEDS, NEWCOMER_PREFIX, SHRINE_KIND, HEAD_SEAT, HEAD_SEATS, OPENLY_LED_BY, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
+from ..data.rosters import (seat_rank, CARDS_DEALT, DONE_TO_HOLDER, SEAT_ROW_BY_ID, ACCOUNT_KIND, AXIS_SIDES, GOAL_DEEDS, NEWCOMER_PREFIX, SHRINE_KIND, HEAD_SEAT, HEAD_SEATS, OPENLY_LED_BY, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
                             OFFICES_SEATS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, province_rung_id, territory_rung_id, title_domain)
@@ -655,6 +656,14 @@ def _authored_sides(row: dict) -> dict:
     return dict(sides)
 
 
+def _authored_tongues(row: dict) -> tuple:
+    """`npcs.yaml`'s `tongues` for one roster row, `()` where it authors none: the tongues beside the common speech that they read. Refused, naming the row, where one is none of `rosters.yaml: tongues` or listed twice."""
+    tongues = row.get("tongues", ())
+    if not isinstance(tongues, (list, tuple)) or len(set(map(str, tongues))) != len(tongues) or not set(map(str, tongues)) <= set(site_roster("tongues")):
+        raise Forbidden(f"`npcs.yaml` row {row.get('case')!r} reads {tongues!r}", "ED-IN-0657", law="a tongue somebody reads is one of `rosters.yaml: tongues`, listed once")
+    return tuple(tongues)
+
+
 def place_person(w: World, pid: str, name: str, rung: str, *, home: str | None = None, weight: int = 1,
                  **fields) -> Person:
     """PLACE ONE PERSON: the `Person`, its person `Rung`, the `contain` Tenure `t_<pid>_in` at `rung` and
@@ -1051,8 +1060,14 @@ def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> l
         if holder is not None:
             w.add_tenure(Tenure(f"t_{rid}_hold", holder, rid, "hold", 0))
             w.persons[holder].ledger.append(Claim(f"c_seed_{holder}_{claim.id}", holder, rid, f"{RECORD_CONTENT['predicate']}:{w.records[rid].kind}",
-                                                  content_value(w.records[rid].subject_matter), when, CHANNEL_CLAIM_SOURCE["co_located"], conf, "own"))
+                                                  content_value(as_read(w.persons[holder], w.records[rid].subject_matter)), when, CHANNEL_CLAIM_SOURCE["co_located"], conf, "own"))
             written.append(f"c_seed_{holder}_{claim.id}")
+            if w.records[rid].kind == ACCOUNT_KIND:      # LITERATURE: and they have read it, each thing it says as its writer's word
+                for i, word in enumerate(paper_words(as_read(w.persons[holder], w.records[rid].subject_matter))):
+                    if word.chain[-1] != holder:
+                        w.persons[holder].ledger.append(Claim(f"c_seed_{holder}_{claim.id}_{i}", holder, word.subject, word.predicate, word.value, when, source, word.confidence, "own",
+                                                              chain=word.chain, touched=word.touched, as_of=word.as_of))
+                        written.append(f"c_seed_{holder}_{claim.id}_{i}")
     founded = sorted(SEAT_FOUNDING_KINDS)[0]
     filled = {t.object for t in w.tenures if t.kind == "hold" and t.live}      # a null holder whose post somebody was raised to is no vacancy
     vacant = sorted(r["id"] for r in seat_rows if r["holder"] is None and r["id"] in w.offices and r["id"] not in filled)
@@ -1069,13 +1084,16 @@ def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> l
 def seed_grievance(w: World, seeds: tuple, person_of: dict) -> None:
     """A DRAWN CARD'S `seed_fact` CLAIMS, into each holder's own ledger (K11): the old wrong he knows of. `seed_held_by`'s shape -- the `reach` channel's
     source, `confidence_default`, `when` one season before the first floor -- and no draw. `person_of` is case id -> person id (a claim names a holder by
-    his cast row); a holder the world did not seat (`cap`) is skipped."""
+    his cast row); a holder the world did not seat (`cap`) is skipped. A wrong that says whom it was done to (`touched`) is held as the deed it was, and so is one done to its holder (`done_to_holder`: a plea of theirs left unanswered); one that says how many seasons ago is dated so (ED-FA-0155). Whoever the card says was written to about it (`told_to`) holds it as told by the first holder (ED-FA-0171)."""
     for seed in seeds:
-        for case in sorted(seed.holders):
+        teller = person_of.get(str(seed.holders[0]))
+        for case in (*sorted(seed.holders), *(seed.told_to if teller in w.persons else ())):
             pid = person_of.get(str(case))
             if pid in w.persons:
-                w.persons[pid].ledger.append(Claim(f"c_wrong_{pid}_{seed.id}", pid, seed.subject, seed.predicate, _as_heard(seed), landing_floor(w)[0] - 1,
-                                                   CHANNEL_CLAIM_SOURCE["reach"], w.fixtures.get("confidence_default"), "own"))
+                w.persons[pid].ledger.append(Claim(f"c_wrong_{pid}_{seed.id}", pid, seed.subject, seed.predicate, True if seed.touched or seed.predicate in DONE_TO_HOLDER else _as_heard(seed),
+                                                   -seed.seasons_ago if seed.seasons_ago else landing_floor(w)[0] - 1, CHANNEL_CLAIM_SOURCE["reach"], w.fixtures.get("confidence_default"), "own", touched=seed.touched, chain=(teller,) if case in seed.told_to else ()))
+                if case in seed.told_to:      # and whoever wrote remembers having written (`world_q.quarrel_words`)
+                    w.persons[teller].ledger.append(Claim(f"c_wrote_{teller}_{seed.id}", teller, pid, WORD_SENT, seed.predicate, landing_floor(w)[0] - 1, "firsthand", w.fixtures.get("confidence_default"), "own", doer=teller))
 
 
 def seed_held_by(w: World) -> None:
@@ -1704,7 +1722,7 @@ def seed_arms(w: World, seeds: dict | None = None) -> int:
 
 
 def draw_tension(world_seed: int, cards: tuple | None = None):
-    """B12b.45 (CL-EVENTS commit (3)): WHAT THE WORLD'S MAKING DRAWS -- one tension and, since K11, one old grievance -- or `None` where neither deck has a card. ONE tension card, equally likely, by the factory every other world-gen
+    """B12b.45 (CL-EVENTS commit (3)): WHAT THE WORLD'S MAKING DRAWS -- one tension, one old grievance (K11) and four old quarrels (`deal_quarrels`, ED-FA-0171) -- or `None` where neither deck has a card. ONE tension card, equally likely, by the factory every other world-gen
     draw keys on, `draw_factory(world_seed, lambda: 0)("world", "tension")`, and each of its `choose_one` lists by the same factory keyed on the card's id and
     the list's ordinal (`(card id, "choose_one:<ordinal>")`). A function of the seed alone: it reads no World and writes none, so asking twice agrees.
     `cards` (default: `tensions.yaml`, `data/tensions.py::cards`) is the tension deck; the grievance cards are `data/tensions.py::deck`'s."""
@@ -1718,12 +1736,30 @@ def draw_tension(world_seed: int, cards: tuple | None = None):
     # K11 (DRW-2): ONE OLD GRIEVANCE beside the tension, from the deck's `grievance` family, drawn here and nowhere after. Its aims and
     # claims join the tension's in one `Drawn`, so the world (and a resumed one, `harness/scenarios.py`) carries them the one way.
     old = [c for c in tensions_data.deck() if c.family == "grievance"]
-    if not old:
-        return drawn
-    wrong = pick(draw("world", "grievance").pick(old))
-    if drawn is None:
-        return wrong
-    return tensions_data.Drawn(drawn.card, drawn.goals + wrong.goals, drawn.yield_scale, drawn.seeds + wrong.seeds)
+
+    def beside(one, other):
+        return other if one is None else tensions_data.Drawn(one.card, one.goals + other.goals, one.yield_scale, one.seeds + other.seeds)
+    for card in (draw("world", "grievance").pick(old),) if old else ():
+        drawn = beside(drawn, pick(card))
+    for card in deal_quarrels(world_seed):
+        drawn = beside(drawn, pick(card))
+    return drawn
+
+
+def deal_quarrels(world_seed: int) -> tuple:
+    """ED-FA-0171: THE OLD QUARRELS DEALT TO A WORLD, `rosters.yaml: card_families` `dealt` of them: one hand, each equally likely, of those in which every one of the realm's three rulers is in a quarrel (so they are not all
+    between the same two: no card is between all three), and one at least can ripen into a demand (two wrongs), and no two of those against one ruler, who would then be pressed by two at once. All read off the cards. `()` from
+    a deck no such hand can be made of."""
+    rulers = {SEAT_ROW_BY_ID[HEAD_SEAT[house]]["holder"] for house in site_roster("safe_houses")}
+    cards = [c for c in tensions_data.deck() if c.family == "quarrel"]
+    sides = {c.id: rulers & {h for s in c.seeds for h in s.holders} for c in cards}
+    ripe = {c.id: c.goals[0]["object"]["case"] for c in cards if sum(s.touched is not None for s in c.seeds) > 1}
+
+    def fair(hand) -> bool:
+        pressed = [ripe[c.id] for c in hand if c.id in ripe]
+        return rulers == set().union(*(sides[c.id] for c in hand)) and 0 < len(set(pressed)) == len(pressed)
+    hands = [hand for hand in itertools.combinations(cards, CARDS_DEALT["quarrel"]) if fair(hand)]
+    return draw_factory(world_seed, lambda: 0)("world", "quarrels").pick(hands) if hands else ()
 
 
 def with_tension(fixtures, tension):
@@ -1757,7 +1793,7 @@ def build_realm(seed: int = 0, cap: int | None = None,
     world's making: its `goal` effects' rows join `goals.yaml`'s in the one `seed_goals` call and are carried by the world as `Fixtures tension_goals` (B47.08: read by
     `goals_data.goal(id, fx)` and `world_rows`), and its `yield_scale` effects ride a NEW `Fixtures` value by `.sweep` (the shared default is never mutated). A card is a world-gen draw, read once here by no step of the season loop, and adds no World field. `True` ships (B98.28: at seeds 0-5 over two seasons a committed
     person forms a candidate on the drawn goal's object at every seed, the six seeds draw four distinct cards, and the aperture's BUILT OUT and NULL SCENES readings
-    hold at seeds 0-2): a declared mover of the build and of every season. It also draws one grievance card (K11) and puts its claims in their holders' ledgers (`seed_grievance`). `False` is the CONTROL ARM, and so is `True` over an empty deck or a card with no effects:
+    hold at seeds 0-2): a declared mover of the build and of every season. It also draws one grievance card (K11) and deals four quarrels (ED-FA-0171), and puts their claims in their holders' ledgers (`seed_grievance`). `False` is the CONTROL ARM, and so is `True` over an empty deck or a card with no effects:
     the realm is byte-identical to the build without it. [ASSUMPTION; medium; Jordan to correct (the six cards are D-19 content); revert: default `tensions=False`, and
     the realm hashes and 1-/2-season pins re-recorded.]
 
@@ -2065,7 +2101,7 @@ def build_realm(seed: int = 0, cap: int | None = None,
         # only a `migrate` re-homes (`loop/effects.py::_eff_migrate`); `place_person` mints it beside the
         # first `contain`, so `world_q.residence_of` reads one edge and never falls back.
         years = _authored_age(row) if row else None
-        place_person(w, pid, str(case.get("name") or cid), home, lines=_authored_lines(row or {}), sides=_authored_sides(row or {}), passes_for=cast.heritage_of({"id": cid, "heritage": (row or {}).get("passes_for")}), **({} if years is None else {"born": age_years_to_born(years)}))
+        place_person(w, pid, str(case.get("name") or cid), home, lines=_authored_lines(row or {}), sides=_authored_sides(row or {}), tongues=_authored_tongues(row or {}), passes_for=cast.heritage_of({"id": cid, "heritage": (row or {}).get("passes_for")}), **({} if years is None else {"born": age_years_to_born(years)}))
         # ⚠⚠ AUTHORED, NOT DRAWN — AND THE DRAW REMAINS AS THE NAMED FALLBACK.
         # `references/npc_registry.yaml` carries a weighted conviction vector for each of these
         # people, cited to canon, using only canonical names; a `blake2b(seed, case_id, pid)` draw
