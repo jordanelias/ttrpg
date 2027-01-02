@@ -247,7 +247,7 @@ def attribute_top(p, cands: list, fx, draw=None, odds=None, q=None) -> dict:
         return CH.deciding_term([], [], None, 0.0)
     terms, by_id, ranked = _scored(p, cands, fx, odds, q)
     # THE CHOOSER'S OWN CHAIN (`choose.settle_and_order`: a suspect, an effort, the order, the drawn way), so a reading never names a top the chooser did not hold.
-    memo = CH.deliberation_memo(p, fx)
+    memo = CH.deliberation_memo(p, fx, cands)
     score = lambda c: CH.score_total(CH.score_terms(p, c, fx, memo, odds, q))
     kept, _, _, sampled = CH.settle_and_order(p, cands, by_id, score, fx, draw)
     scored = {id(c): t for c, t in zip(cands, terms)}
@@ -259,7 +259,7 @@ def _scored(p, cands: list, fx, odds=None, q=None) -> tuple:
     """`(terms, by_id, ranked)` for `cands` as the chooser scores and orders them: `score_terms` per candidate, `score_total`
     keyed by `id(c)`, and `choose.score_order`'s ordering (the chooser's own, not a second copy), the terms read on the question `q` the
     chooser reads them on (`None`: without `aim`). `cands` non-empty."""
-    memo = CH.deliberation_memo(p, fx)
+    memo = CH.deliberation_memo(p, fx, cands)
     terms = [CH.score_terms(p, c, fx, memo, odds, q) for c in cands]
     by_id = {id(c): CH.score_total(t) for c, t in zip(cands, terms)}
     return terms, by_id, CH.score_order(cands, by_id)
@@ -532,7 +532,7 @@ def read_decisions(w) -> dict:
                     score_tops[pid] = (lead.verb, lead.subject, is_self_plea(lead, pid))
                     tied = tied_at_top(cands, r["scores"])
                     if tied:
-                        memo = CH.deliberation_memo(w.persons[pid], fx)
+                        memo = CH.deliberation_memo(w.persons[pid], fx, cands)
                         found = []
                         for c, v in tied:
                             ops = dict(c.operands or {})

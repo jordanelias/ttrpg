@@ -26,7 +26,7 @@ from ..gaps import Forbidden, Unspecified
 from ..state.attribution import a_stage_unmatured, causing_act
 from ..state.carriers import DETAIN_KIND, Act, Event, put_off, subject_of
 from ..state.containment import file_edges, home_map
-from ..state.gate import WARRANT_ACT, Token, may_warrant, purview_reaches
+from ..state.gate import WARRANT_ACT, Token, may_warrant, warrant_reaches
 from ..state.world import World
 from ..queries import cache, world_q
 from ..queries.states_q import season_reading
@@ -37,7 +37,7 @@ from ..queries.world_q import held_in_place, questions_for, restrained
 # registers the `@effect_for` bodies and the `@requires_predicate` entries.
 from ..loop.effects import EFFECTS
 from ..loop import effects_combat
-from ..queries.world_q import last_known
+from ..queries.world_q import last_known, looked_in_vain
 from ..loop.effects_migration import MOVED
 from ..loop.predicates import REQUIRES_PREDICATES
 from .. import seam  # noqa: F401  -- registers the providers: importing `seam.wrappers` is what does it
@@ -424,8 +424,7 @@ class SeasonDriver:
     def _goes_quietly(self, officer: str, wanted: str, payload: dict) -> bool:
         """THE ONE WANTED IS ASKED, as anybody come to is (`choose.answer`: a player's own callback answers for them): `YES` goes with the officer, anything else resists. Nobody rolls to choose it."""
         w = self.w
-        mine, theirs = world_q.company_counts(w, officer, wanted)
-        act = Act(H(w.world_seed, w.tick, officer, f"serve:asks:{wanted}:{self.day}"), officer, "arrest", payload={**payload, "outnumbered": mine > theirs}, day=self.day)
+        act = Act(H(w.world_seed, w.tick, officer, f"serve:asks:{wanted}:{self.day}"), officer, "arrest", payload={**payload, "company": world_q.company_counts(w, officer, wanted)}, day=self.day)
         p = w.persons[wanted]
         me = deepcopy(p)
         answer = self._answer or (lambda person, view, a: answer_request(person, view, a, w.fixtures))
@@ -444,7 +443,7 @@ class SeasonDriver:
         wanted = rec.subject_matter.get(ABOUT_KEYS[rec.kind])
         if wanted not in w.persons:
             return out
-        issuer = world_q.issuer_of(w, writ)
+        issuer, court = world_q.issuer_of(w, writ), world_q.issuing_seat(w, writ)
         arrests = [t for t in w.seat_holds(officer) if WARRANT_ACT in t.granted_acts]
         here = world_q.settlement_at(w, world_q.ground_of(w, officer))
         where = world_q.place_of(w, wanted)
@@ -459,7 +458,9 @@ class SeasonDriver:
         elif not arriving:
             town = last_known(w, officer, wanted)
             if town is not None and town != here:
-                if arrests and not any(purview_reaches(w, w.offices[t.object], town) for t in arrests):
+                if looked_in_vain(w, officer, wanted):        # with two people to find, they do not ride to and fro between the two homes
+                    return out
+                if arrests and not any(warrant_reaches(w, t.object, town) for t in arrests):
                     if not self._once(officer, writ, town):           # out of their seat's reach: they do not follow, and the issuer hears it once
                         return out
                 else:
@@ -469,7 +470,7 @@ class SeasonDriver:
         if not done:
             # through the seat that may take them, and failing that any seat of theirs: a person gone elsewhere is then refused as not there, not as beyond the officer's authority
             seats = {t.object: t.granted_acts for t in w.seat_holds(officer)}
-            seat = min(seats, key=lambda s: (not may_warrant(w, officer, s, wanted), WARRANT_ACT not in seats[s], s), default=None)
+            seat = min(seats, key=lambda s: (not may_warrant(w, officer, s, wanted, court), WARRANT_ACT not in seats[s], s), default=None)
             if near and held is None and where != world_q.place_of(w, officer):
                 done.append(("move", {"to": where}, None))
             done.append(("arrest", payload, seat))
