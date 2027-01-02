@@ -21,6 +21,39 @@ lanes:
           dismissal is thought the better of by some and the worse of by others; a harm to oneself costs liking alone; the largest thing
           owed counts alone; an arrest weighs twice what is felt for whoever is taken, and men raised from one's own town a third of it; an order put off is asked again the next season, and a call to a sitting the same one, and never put off in its last;
           a refusal that was let go makes a lord feared less, a grant turned down does not; word that it waits is a player's pick of its own
+      - batch: written orders to people named in play, and posts neither stripped for nothing nor heaped (`ED-FA-0141`, 2027-01-01)
+        added: 7
+        behaviour: >-
+          a lord may write orders to whoever they last heard was named to a post under them, and no longer to the one who left; taking a post from somebody weighs the enemy it makes and the officer it loses, less where a petition says its holder is wrongly there;
+          each post somebody has weighs against giving them another, and nobody has two seats on one bench; nobody is dismissed by one who has not heard who they are; a house's posts are filled by that house while somebody heads it (`ED-SC-0107`)
+      - batch: births, sides, and the no that says why (ED-FA-0175, ED-FA-0176, 2027-01-01)
+        added: 4
+        behaviour: >-
+          everybody of name has a birth, and a side on the caste that is theirs before their house's; a no that somebody's birth decided says so, and no other no does; whoever was refused and whoever was there remember it (one of the three is the new harm's own case of a test over every harm)
+      - batch: a refused demand presses, and the last straw (ED-FA-0127, 2027-01-01)
+        added: 2
+        behaviour: >-
+          a demand refused gives both heads growing reason to act on the other's house by the means they have, and a town's holder to yield it for harm done and not for waiting; once it has stood a year a small fresh wrong tips the quarrel into war, and a motion carried never does
+      - batch: LITERATURE, who can read a writing (`ED-IN-0657`, 2027-01-02)
+        added: 1
+        behaviour: >-
+          whoever holds or consults a book in a tongue they do not read learns what it is about and nothing it says, by any road; whoever reads the tongue learns each thing
+      - batch: LITERATURE, a writing may say several things (`ED-IN-0653`, 2027-01-02)
+        added: 5
+        behaviour: >-
+          whoever takes a longer writing in hand, consults it where it is kept or has had it from the first day holds each thing it says, its writer behind it, be they dead, unnamed or falsely named; two copies may differ by a whole thing and each reader holds theirs; nobody's faith moves
+      - batch: THE HELD RULER (after `ED-IN-0622`, 2027-01-01)
+        added: 6
+        behaviour: >-
+          while the head of a house is held whoever stands next rules for them and gives it back on release, the seat falls empty only if they die, and the house lays the taking to whoever it was done for
+      - batch: KNOWN BY ITS PEOPLE (`ED-IN-0659`, 2027-01-02)
+        added: 4
+        behaviour: >-
+          a town's lord who belongs in secret to a cause keeps the town for their house; a cause with no head is judged, feared and heard of only through the members somebody has heard of, and a member known for a post can still be asked
+      - batch: a ruler does not judge the case they brought (`ED-SC-0110`, `ED-SC-0111`, 2027-01-01)
+        added: 4
+        behaviour: >-
+          a king, duke or duchess is not on the bench of a case they brought and no post of theirs rules it; the justice they named does; with that post empty and nobody else to sit it waits, and the empty post comes before the ruler
       - batch: THE LOSS OF THEIR RULE (after `ED-IN-0622`, 2027-01-01)
         added: 1
         behaviour: >-
@@ -126,6 +159,10 @@ lanes:
         added: 1
         behaviour: >-
           of the deeds whose doer they do not know, people look into the harms and not the gossip, save what touches an aim of theirs
+      - batch: FIELDWORK, travelling to somebody (the coordinator's word, 2027-01-01)
+        added: 7
+        behaviour: >-
+          whoever has an occasion to call on somebody in another town may ride to where they last heard of them, the less the longer the road, and not back to an empty house until they hear more; a no had out is done with
       - batch: FIELDWORK, a refused offer had out (workplan v19 part 11, 2027-01-01)
         added: 9
         behaviour: >-
@@ -174,6 +211,10 @@ lanes:
         added: 3
         behaviour: >-
           an army with an enemy's town on the road behind it is fed by its own towns no longer; who wins a town is offered no march elsewhere until it is settled; a besieger is offered the storm of the walls before him and no second siege
+      - batch: v19 who marches, step 2 (`ED-SE-0128`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          a commander marches by what they believe of the enemy's numbers, true or not, in three grades; only the reasons for marching are scaled, and a relief is not
       - batch: v19 who marches, step 1 (`ED-SE-0124`, 2027-01-01)
         added: 2
         behaviour: >-
@@ -298,9 +339,9 @@ lanes:
         behaviour: >-
           a lord who has forgotten who sits where still orders the commander he knows of, who drills because he was told and is then asked nothing more; five reasons nobody is told; a refusal gives no reason to drill; a town's lord orders who lives there and the crown does not; the Empire is feared where its passes open
       - batch: warning somebody of a plot or a warrant (`ED-IN-0634`, 2027-01-01)
-        added: 6
+        added: 8
         behaviour: >-
-          of somebody who laid a plot the plot is said first, and where there is none to tell what would have been said is said; the warning is the more wanted the better they think of the one threatened and the worse of who threatens; one who hears of a warrant for them may go where their own are or else to the last other town they had word of, and a warning is answered by the warning alone; whoever is known to have warned somebody is held to it by whoever laid the plot
+          of somebody who laid a plot the plot is said first, and where there is none to tell what would have been said is said; the warning is the more wanted the better they think of the one threatened and the worse of who threatens; one who hears of a warrant for them may go where their own are or else to the last other town they had word of, and a warning is answered by the warning alone; whoever is known to have warned somebody is held to it by whoever laid the plot, and a friend of the plotter may tell them who it was
       - batch: the seat in words (`ED-IN-0634`, 2027-01-01)
         added: 16
         behaviour: >-
@@ -332,7 +373,7 @@ lanes:
       - batch: being gained on (`ED-FA-0144`, 2027-01-01)
         added: 4
         behaviour: >-
-          a motion carried, a judgment found and a lord won away build the quarrel of a ruler who has heard, laid to whoever brought them, tip no war and move no feeling; war is open only to a head who has tried two soft means on that house, or whose ground it has attacked
+          a motion carried, a judgment found and a lord won away build the quarrel of a ruler who has heard, laid to whoever brought them, tip no war and move no feeling; two soft means not yet tried on a house weigh against a war on it, save for a head whose ground it has attacked
       - batch: churchmen remember a judgment (ED-FA-0144)
         added: 2
         behaviour: >-
@@ -377,6 +418,34 @@ lanes:
         added: 2
         behaviour: >-
           a player's page says what its reader has in common with a strife they have heard of, by what they themselves know and no more; the record says who else took a part in a trouble, and what they share with it
+      - batch: who heads each house is not lost (ED-FA-0144)
+        added: 2
+        behaviour: >-
+          a motion that empties a post tells nobody that its mover's seat is empty; and what a decided case rested on may be forgotten
+      - batch: counts, cases and appointments told with their names (`ED-WR-0132`, 2027-01-02)
+        added: 3
+        behaviour: >-
+          an attempt on a post is told as one matter from its plot to its end, with who moved it and how each voted, and no character's page is told it; it is over when its motion fails, and a case when it is judged; an appointment says the ties it brings, and a judgment what bound the judge
+      - batch: the old quarrels a world is dealt (`ED-FA-0171`, 2027-01-01)
+        added: 27
+        behaviour: >-
+          four quarrels are dealt that touch each ruler and press none from two sides; each is held, as each side tells it, by those who would know and by nobody else, with the deeds done dated and weighed; a letter sent has told the other side; no quarrel is crowded out of memory; a card not dealt did not happen
+      - batch: who may empty the throne (ED-FA-0185, 2027-01-02)
+        added: 3
+        behaviour: >-
+          a member of Parliament who brings their own wrong has the King censured and never unseated; moved by or for a head of a house, the same count empties the throne, and the record names that head
+      - batch: Parliament names an heir (ED-FA-0186, 2027-01-02)
+        added: 8
+        behaviour: >-
+          whoever Parliament named to follow the King claims the empty throne before anybody passed over, a named boy's regent for him; refused, set aside, of another seat or with nobody able to claim under it, the seat goes as it would have
+      - batch: an argument moves its own matter (ED-FA-0181)
+        added: 1
+        behaviour: >-
+          an argument over an aim or a creed moves the cares those serve and no others; over a fact, an oath or a bargain it is won or lost and moves none
+      - batch: a demand answers the wrong (ED-FA-0144)
+        added: 1
+        behaviour: >-
+          what one house demands of another is read off the wrong it holds: a captive, a place, whoever did it, or the thing made good; each is met by its own answer, and a war for it ends on that
   engine:
     base: 1017
     warrants: []

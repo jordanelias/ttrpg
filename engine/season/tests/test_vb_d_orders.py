@@ -137,7 +137,7 @@ def _forget_commands(w, pid, strangers=False):
     (`known_persons`), for an order may go to anyone he knows of whom his seat commands (`world_q.men_to_order`)."""
     p = w.persons[pid]
     met = set(known_persons(p.ledger, pid)) if strangers else set()
-    p.ledger[:] = [c for c in p.ledger if c.predicate not in ("duty.taken", "hold") and c.subject not in met and getattr(c.value, "who", None) not in met and not met & set(c.chain)]
+    p.ledger[:] = [c for c in p.ledger if c.predicate not in ("duty.taken", "hold", "held_by") and c.subject not in met and getattr(c.value, "who", None) not in met and not met & set(c.chain)]
     return w
 
 

@@ -110,9 +110,10 @@ def test_a_computed_case_is_heard_under_the_default_rite():
     from ..data.arrangements import RITES
     from ..data.rosters import PROCEEDING_FAULTS
     from ..queries import world_q
-    from .test_u7_remit import DUKE, PARTY, _determine, _fold, _kinds, _open, _petition, _world
+    from .test_u7_remit import _judge_no_ruler, DUKE, PARTY, _determine, _fold, _kinds, _open, _petition, _world
 
     w, d = _world(sitting_exchanges=0)
+    _judge_no_ruler(w)
     assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
     assert world_q.docketed(w, PARTY)[0][world_q.DOCKET_ARRANGEMENT] == "arbitration"     # the helper's row, whose rite is `default` (v19 COURT NAMED: a computed case now names its opener's court)
     row, form, inp = _heard(w, _determine("dt"), [DUKE, PARTY])
@@ -123,9 +124,11 @@ def test_a_computed_case_is_heard_under_the_default_rite():
     assert dict(rite.bears_by_rung) == dict(cells["bears_by_rung"]) and rite.bears == cells["bears"] == "for"
     assert rite.turns == 0 and row["turns"][0] > 0                                       # the control: the row's own turns are not nil
     w1, _d1 = _world(sitting_exchanges=1)
+    _judge_no_ruler(w1)
     _fold(w1, _d1, _open("oc"))
     assert _heard(w1, _determine("dt"), [DUKE, PARTY])[2].rite.turns == row["turns"][0]  # at 1 the row's own, which `effort` 0 and `peace` give the floor of
     named, nd = _world()
+    _judge_no_ruler(named)
     assert _kinds(_fold(named, nd, _open("oc", arrangement="examination", petition=_petition(named)))) == ["case.opened"]
     other = _heard(named, _determine("dt"), [DUKE, PARTY])[2].rite
     assert (other.id, other.faults, other.disclosed) == ("inquisition", tuple(PROCEEDING_FAULTS), False) and other.id != rite.id
@@ -142,9 +145,10 @@ def test_a_sitting_of_no_exchanges_is_todays_roll_through_the_host():
     from ..queries.inputs import SocialContestInput
     from ..seam.wrappers import sigma
     from .test_sc_proceeding_module import ROLL, _key
-    from .test_u7_remit import DUKE, PARTY, _determine, _fold, _kinds, _open, _world
+    from .test_u7_remit import _judge_no_ruler, DUKE, PARTY, _determine, _fold, _kinds, _open, _world
 
     w, d = _world(sitting_exchanges=0)
+    _judge_no_ruler(w)
     assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
     row, form, inp = _heard(w, _determine("dt"), [DUKE, PARTY])
     seat, = [p for p in inp.room if p.decides]
@@ -175,14 +179,16 @@ def test_the_hearing_decider_picks_a_legal_move_by_a_draw(monkeypatch):
     from ..decision import choose as CH
     from ..queries.inputs import Cond, Option, PlayHost, View
     from ..seam.wrappers import sigma
-    from .test_u7_remit import DUKE, PARTY, _determine, _fold, _kinds, _open, _world
+    from .test_u7_remit import _judge_no_ruler, DUKE, PARTY, _determine, _fold, _kinds, _open, _world
 
     w, d = _world(sitting_exchanges=1)
+    _judge_no_ruler(w)
     assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
     _row, _form, inp = _heard(w, _determine("dt"), [DUKE, PARTY])
     me = next(p for p in inp.room if p.side == "for")
     assert sigma._played_by(w, None, inp) == {}                                                # CONTROL, shipped: no role listed, the sitting is automatic
     w, _d = _world(sitting_exchanges=1, npc_decider_roles=("social_contest.proceeding",))
+    _judge_no_ruler(w)
     assert set(sigma._played_by(w, None, inp)["deciders"]) == {p.id for p in inp.room if p.side}
     assert sigma._played_by(w, PlayHost(frozenset({me.id})), inp)["deciders"].keys() == {p.id for p in inp.room if p.side} - {me.id}   # a person the host plays is not the NPC's
     moves, grounds = dict(inp.rite.moves)["for"], [g for g, _, _ in inp.grounds]
@@ -434,13 +440,14 @@ def test_an_attendees_turns_grow_with_effort_within_the_rows_bounds():
     from ..data.arrangements import ARRANGEMENTS
     from ..seam.wrappers import sigma
     from .test_sc_proceeding_module import _key
-    from .test_u7_remit import DUKE, PARTY, _fold, _open, _world
+    from .test_u7_remit import _judge_no_ruler, DUKE, PARTY, _fold, _open, _world
 
     row, (lo, hi) = ARRANGEMENTS["arbitration"], ARRANGEMENTS["arbitration"]["turns"]
     assert row["close"] == "bench" and 1 <= lo < hi
 
     def spoken(sx, effort):
         w, d = _world(sitting_exchanges=sx)
+        _judge_no_ruler(w)
         _fold(w, d, _open("oc", arrangement="arbitration"))
         out = sigma.resolve(w, [DUKE, PARTY], ["dt"], "a verdict", verb="determine", subject=PARTY, rng=_key("turns", 0),
                             proceeds=(row, "full", None, None), topic=PARTY, effort=effort)

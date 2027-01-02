@@ -43,7 +43,7 @@ from .test_fi03_trail import (
     INVESTIGATOR, chooser_research, forged_claims, research, step, trail_world,
 )
 from .test_sc01_obstacle_ceiling import _module
-from .test_u7_remit import DUKE, JUDGE, PARTY, _determine, _fold, _kinds, _open, _world
+from .test_u7_remit import _judge_no_ruler, DUKE, JUDGE, PARTY, _determine, _fold, _kinds, _open, _world
 import pytest
 
 pytestmark = [pytest.mark.flat_fold, pytest.mark.notice_off]
@@ -77,6 +77,7 @@ def _determined(n, **fx):
     """A fresh bench, the judge holding `HELD`, the matter docketed, then ONE determination `dt<n>`
     through the fold at the shipped pool. Returns `(w, d, out, before)`."""
     w, d = _world(**fx)
+    _judge_no_ruler(w)
     w.persons[DUKE].pursuits = dict(HELD)
     assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
     before = dict(w.persons[DUKE].pursuits)

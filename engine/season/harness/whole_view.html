@@ -91,6 +91,15 @@ const larger = (a, b) => within(b).length - within(a).length || (a.closed != nul
 const strifeRow = r => { const all = within(r); return row(`<b>${link('strife', r.i, title(r))}</b>`, span(...ends(all)), `${esc(r.place ? nameOf(r.place) : 'The realm')}. ${all.length > 1 ? `${all.length} troubles in it` : esc(cap(words(r.kind)))}`); };
 const troubleRow = t => row(`<b>${link('strife', t.root, title(t))}</b>`, span(t.opened, t.closed));
 
+// -- matters: one thing done over seasons, told from its beginning
+const TOLD = {question: 'The question', mover: 'Moved by', for: 'For', against: 'Against', silent: 'Called, and cast no vote', charge: 'The charge', accuser: 'Brought by', word: 'On the word of', judge: 'Judge', sentence: 'Sentence', dismissed: 'The end of it', lapsed: 'What came of it', bound: 'Tied to the judge', ties: 'The ties they brought'};
+const EMPTY = {for: 'nobody', against: 'nobody', sentence: 'none on record', dismissed: 'thrown out', ties: 'none on record', lapsed: 'the day came and no vote was counted', charge: 'not on record'};
+const toldOf = (a, known = []) => (a.told || []).filter(([k, xs]) => !known.includes(k) && (xs.length || EMPTY[k])).map(([k, xs]) => `<dt>${TOLD[k]}</dt><dd>${xs.map(([x, text, n]) => `${x ? thing(x) : esc(cap(text))}${x && text ? ` <span class="dim">(${esc(text)})</span>` : ''}${n > 1 ? ` <span class="dim">(${n} votes)</span>` : ''}`).join('; ') || `<span class="dim">${EMPTY[k]}</span>`}</dd>`).join('');
+const ASKED = ['question', 'mover'];                 // what a motion asked and who moved it are in its own sentence
+const matters = D.matters.map((m, i) => ({...m, i, from: D.acts[m.steps[0]].season, to: m.open ? null : D.acts[m.steps.at(-1)].season}));
+const matterRow = m => row(`<b>${link('matter', m.i, cap(m.title))}</b>`, span(m.from, m.to), `${m.steps.length} steps`);
+const longest = (a, b) => b.steps.length - a.steps.length || a.from - b.from;
+
 // -- figures
 const crossed = {};
 for (const [fig, whose, line, i, past, by] of D.crossings) (crossed[`${fig} ${whose}`] ??= []).push({line, i, past, by});
@@ -135,6 +144,8 @@ const PARTS = {
   }],
   strife: ['Strife', () => `<h2>Strife</h2><p>Every trouble, under the one it grew from, by kind of strife: ${troubles.length} troubles in ${roots.length} strifes.</p>`
     + Object.entries(DECK).map(([k, n]) => `<h3>${n}</h3>${none(roots.filter(r => r.deck === k).sort(larger).map(strifeRow), 'None so far.')}`).join('')],
+  matters: ['Matters', () => `<h2>Matters</h2><p>What was pursued over days or seasons, each told as one thing from its beginning. Longest first.</p>`
+    + [['post', 'Attempts to take somebody’s post'], ['case', 'Cases']].map(([k, n]) => `<h3>${n}</h3>${none(matters.filter(m => m.kind === k).sort(longest).map(matterRow), 'None so far.')}`).join('')],
   places: ['Places', () => {
     const rec = (up, depth) => Object.entries(D.places).filter(([k, p]) => p.above === up && LAND.includes(p.kind) && k !== realm).map(([k]) => {
       const all = within1(k), open = troubles.filter(t => t.closed == null && all.has(t.place)).length;
@@ -182,6 +193,18 @@ const ONE = {
         <dt>How it ended</dt><dd>${end}</dd></dl>`;
     }).join('')];
   },
+  matter(id) {
+    const m = matters[id], once = [];
+    if (!m) return;
+    for (const k of m.steps) {                       // the same thing tried again and again is one line, with how often
+      const same = once.find(s => D.acts[s[0]].text === D.acts[k].text && !D.acts[k].told.length);
+      same ? same.push(k) : once.push([k]);
+    }
+    const why = D.acts[m.steps[0]];
+    return ['matters', `<h2>${esc(cap(m.title))}</h2><p>${m.place ? thing(m.place) + ', ' : ''}${span(m.from, m.to)}.</p><dl><dt>Who</dt><dd>${m.who.map(thing).join('; ')}</dd>
+      <dt>How it began</dt><dd>${why.led.slice(0, 6).map(u => `<div>${act(u)}</div>`).join('')}${why.why.length ? esc(cap(why.why.join('; '))) : why.led.length ? '' : '<span class="dim">nothing recorded before it</span>'}</dd></dl>`
+      + once.map(([k, ...again]) => `<div>${row(act(k), esc(season(D.acts[k].season)), [D.acts[k].why.length && k !== m.steps[0] ? esc(cap(D.acts[k].why.join('; '))) : '', again.length ? `And ${again.length} more time${again.length > 1 ? 's' : ''}, the last in ${esc(season(D.acts[again.at(-1)].season))}` : ''].filter(Boolean).join('. '))}${toldOf(D.acts[k], ASKED) ? `<dl>${toldOf(D.acts[k], ASKED)}</dl>` : ''}</div>`).join('')];
+  },
   place(id) {
     const p = D.places[id];
     if (!p) return;
@@ -199,7 +222,7 @@ const ONE = {
         return row(esc(cap(text)), esc(stands === 'past' ? `${season(from)} to ${season(to)}` : `since ${season(from)}`),
           (stands === 'rests' ? 'Still bound to it, but it is settled or waits on another. ' : '') + (done.length ? `${done.length} act${done.length > 1 ? 's' : ''} aimed straight at it: ${done.slice(-3).map(act).join('; ')}${done.length > 3 ? '; and earlier ones' : ''}` : 'No act is recorded as aimed straight at it.'));
       }).join('')}` : ''}
-      <h3>Troubles they are in</h3>${none(troubles.filter(t => t.sides.includes(id)).map(troubleRow))}<h3>What they did</h3>${largest(keys.filter(k => D.acts[k].who === id))}`];
+      <h3>Matters they are in</h3>${none(matters.filter(m => m.who.includes(id)).sort(longest).map(matterRow))}<h3>Troubles they are in</h3>${none(troubles.filter(t => t.sides.includes(id)).map(troubleRow))}<h3>What they did</h3>${largest(keys.filter(k => D.acts[k].who === id))}`];
   },
   act(id) {
     const a = D.acts[id], up = [], next = followed[id] || [];
@@ -207,11 +230,11 @@ const ONE = {
     for (let u = a.led[0]; u && !up.includes(u); u = D.acts[u].led[0]) up.unshift(u);
     const first = up.slice(-6), also = a.led.slice(1);
     return ['acts', `<h2>One act</h2><dl><dt>When and where</dt><dd>${esc(cap(season(a.season)))}${a.place ? ', ' + esc(a.place) : ''}</dd><dt>Who</dt><dd>${a.who == null ? 'nobody: it befell them' : D.people[a.who] ? thing(a.who) : 'townspeople'}</dd>
-      ${a.why.length ? `<dt>Why, as they saw it</dt><dd>${esc(cap(a.why.join('; ')))}</dd>` : ''}</dl>
+      ${toldOf(a)}${a.why.length ? `<dt>Why, as they saw it</dt><dd>${esc(cap(a.why.join('; ')))}</dd>` : ''}</dl>
       <h3>What led to it, and what followed</h3><div class="chain">${more(up, 6, 'earlier steps')}${first.map(k => `<p>${act(k)}</p>`).join('') || '<p class="dim">Nothing recorded before it.</p>'}${also.slice(0, 6).map(k => `<p>and ${act(k)}</p>`).join('')}${more(also, 6, 'more led to it')}<div class="here">${esc(a.text)}</div>
       ${next.slice(0, 12).map(k => `<p>${act(k)}</p>`).join('') || '<p class="dim">Nothing recorded after it.</p>'}${next.length > 12 ? `<p class="dim">and ${next.length - 12} more</p>` : ''}</div>
       <dl><dt>What it changed</dt><dd>${changes(a).slice(0, 12).map(c => `<div>${esc(c)}</div>`).join('') || 'nothing'}${more(changes(a), 12)}</dd><dt>Who remembers it</dt><dd>${a.know} ${a.know === 1 ? 'person or crowd who' : 'people or crowds who'} saw it or found it out. Anyone only told of it is counted with the telling.</dd>
-      <dt>Part of</dt><dd>${troubles.filter(t => t.opener === id || t.closer === id).map(t => `<div>${link('strife', t.root, title(t))}</div>`).join('') || '<span class="dim">no strife</span>'}</dd></dl>`];
+      <dt>Part of</dt><dd>${troubles.filter(t => t.opener === id || t.closer === id).map(t => `<div>${link('strife', t.root, title(t))}</div>`).join('')}${matters.filter(m => m.steps.includes(id)).map(m => `<div>${link('matter', m.i, cap(m.title))}</div>`).join('') || (troubles.some(t => t.opener === id || t.closer === id) ? '' : '<span class="dim">nothing larger</span>')}</dd></dl>`];
   },
   state(id) {
     const f = D.figures[id], hit = k => crossed[`${id} ${k}`]?.length || 0, last = c => typeof c.at(-1) === 'number' ? c.at(-1) : -Infinity;
