@@ -1125,6 +1125,7 @@ def answer_request(p: Person, v: View, act: Act, fx: "Fixtures", draw=None) -> s
     It is the ranking they already have and no second one: `score_terms` of the same act as if `p` had proposed it to the one asking, with the regard term read toward the one asking.
     So a no comes from disliking who asks, or from the thing going against what `p` lives for, and a stranger with an ordinary matter is received. Of `p`'s own question and of the odds
     nothing is read: neither is about whether to give someone a day [ASSUMPTION; Jordan to correct: zero is the line, since a day refused would otherwise go unused, and it adds no number].
+    A question is the one thing not read as if they had proposed it: to be asked is not to ask, so neither their own bent nor a line of theirs against asking counts, and what it touches is weighed when they answer it (`what_they_answer`), not at the door.
     An act that is a line of their own is refused as they would refuse to do it (`strike_scruples`, on `draw`): one who will not plot is not drawn into another's plot (ED-IN-0606 D)."""
     if act.verb == "arrest" and isinstance(act.payload, dict) and act.payload.get("serving"):
         return _answer_arrest(p, act, fx)
@@ -1132,13 +1133,14 @@ def answer_request(p: Person, v: View, act: Act, fx: "Fixtures", draw=None) -> s
     slot = VERB_TABLE[act.verb].counterparty or "subject"
     asked[slot if slot in asked else "subject"] = act.actor
     c, memo = Candidate(act.verb, asked.pop("subject", None), asked), deliberation_memo(p, fx)
-    if not strike_scruples(p, [c], fx, draw, lambda _c: 0.0)[0]:
+    question = act.verb == KIND_VERB[ASKED_KIND]
+    if not question and not strike_scruples(p, [c], fx, draw, lambda _c: 0.0)[0]:
         return NO
     memo[_ANSWERING] = True
     terms = score_terms(p, c, fx, memo)
     whose = asker_standing(p, act.actor, c.subject, fx) if act.verb == "commit" else 0.0        # v19 JOINING: asked to take somebody in, they weigh whose they are
     toward = feeling_toward(p, act.actor, fx, whose) * admission_weight(p, c, fx, memo)       # as `score_terms` prices its own
-    return NO if score_total((terms[0], toward, *terms[2:])) < 0 else YES
+    return NO if score_total((0.0 if question else terms[0], toward, *terms[2:])) < 0 else YES
 
 
 def _answer_arrest(p: Person, act: Act, fx: "Fixtures") -> str:

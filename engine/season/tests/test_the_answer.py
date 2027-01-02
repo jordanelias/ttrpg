@@ -10,12 +10,14 @@ import pytest
 from ..data.days import LATER, NO, YES
 from ..data.matrix import Step, WriteClass
 from ..data.fixtures import DEFAULT_FIXTURES
-from ..data.rosters import APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE
+from ..data.rosters import APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, PURSUITS
+from ..data.verbs import align
 from ..decision.choose import Request, answer_request, settle_requests
 from ..harness import probes as P
 from ..loop import deliberate as DEL
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
+from ..queries.person_q import projected_axes
 from ..state.carriers import Act, Asked, Claim, Scene, Tenure, Underway
 from ..state.world import canonical, decode, encode
 
@@ -360,3 +362,18 @@ def test_a_plot_joined_to_a_friendship_gives_its_scene_back_when_he_is_not_seen(
         assert r.d._spent.get((A, "met"), 0) == 0 == r.d._spent.get((A, "talk"), 0), r.d._spent      # not seen: neither is spent
     else:
         assert r.d._spent.get((A, "met"), 0) == 1, r.d._spent      # put to another day of this season, held then with its plot
+
+
+def test_whoever_would_never_go_asking_questions_still_hears_one():
+    """To be asked is not to ask. Somebody whose whole bent is against it receives a stranger with a question; a grudge still shuts the door. CONTROL: what is done WITH them goes by their own bent."""
+    w = P.tiny_world()
+    fx, p = w.fixtures, w.persons[B]
+    bent = lambda verb: min(PURSUITS, key=lambda x: sum(v * align(verb, ax) for ax, v in projected_axes(replace(p, pursuits={x: 1.0})).items()))
+    p.pursuits, p.lines = {bent("interview"): 1.0}, ("interview",)
+    assert sum(v * align("interview", ax) for ax, v in projected_axes(p).items()) < 0
+    ask = Act("a_q", A, "interview", payload={"subject": B, "on": B}, day=1)
+    assert answer_request(p, None, ask, fx) == YES
+    p.pursuits = {bent("tie"): 1.0}
+    assert answer_request(p, None, _tie(A, B), fx) == NO
+    p.stance.append((A, -1, 1))
+    assert answer_request(p, None, ask, fx) == NO
