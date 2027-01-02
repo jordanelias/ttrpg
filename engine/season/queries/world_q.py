@@ -10593,16 +10593,16 @@ def _war_waged(w: World, p: Proposition) -> bool:
 def _war_replaced_by(w: World, p: Proposition) -> Optional[str]:
     """THE NEWER DECLARATION BETWEEN THE SAME TWO THAT REPLACES THE WAR `p`, or `None`: one that mustered when it was made, or a call by a head who musters nobody
     that somebody has since answered. One war stands for a pair."""
-    later = list(w.propositions)
+    wars = [c.subject for _i, e in w.log.of_kinds((WAR_DECLARED_KIND,)) for c in e.changes if c.subject in w.propositions]      # in the order they were declared
     rd = None
-    for q in map(w.propositions.get, later[later.index(p.id) + 1:]):
+    for q in map(w.propositions.get, wars[wars.index(p.id) + 1:] if p.id in wars else ()):
         if q.mood != WAR_MOOD or {q.subject, q.value} != {p.subject, p.value} or minting_verb(w, q.id) != "declare":
             continue
         rd = rd or _StrifeReading(w)
         act = _creating_act(w, q.id)
         if not _call_only(rd, act, act.actor, q.subject) or _war_waged(w, q) or any(      # answered, and since made peace: still answered
-                e.kind in (CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND) and (a := causing_act(w, e)) is not None and a.actor != act.actor
-                and isinstance(a.payload, dict) and a.payload.get("subject") == q.id for e in w.log):
+                (a := causing_act(w, e)) is not None and a.actor != act.actor and isinstance(a.payload, dict) and a.payload.get("subject") == q.id
+                for _i, e in w.log.of_kinds((CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND))):
             return q.id
     return None
 
