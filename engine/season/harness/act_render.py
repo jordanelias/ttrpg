@@ -12,7 +12,7 @@ from engine.substrate.names import CANONICAL
 
 from ..boot.realm import venues
 from ..data import tensions as tensions_data
-from ..data.rosters import MARGIN_ENDING, SEASONS_OF_YEAR, SEEN_PREDICATE, UNKNOWN_HAND, WRITTEN_AS, ERRAND_SEP
+from ..data.rosters import DUTY_STEMS, MARGIN_ENDING, SEASONS_OF_YEAR, SEEN_PREDICATE, UNKNOWN_HAND, WRITTEN_AS, ERRAND_SEP
 from ..data.states import TROUBLE_KINDS
 from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
 from ..queries import world_q
@@ -536,6 +536,8 @@ class Words:
             v = self.name(getattr(value, "who", None)) if getattr(value, "who", None) else SOMEONE
         if stem == WRITTEN_AS:          # a claim about the writer, and another about the paper
             v = whom if subject in self.w.persons else SOMEONE
+        if stem in DUTY_STEMS:          # which duty, and whether it was done badly, pick the words; the value names to whom it was owed
+            stem, v = f"{predicate}{value.how and ':' + value.how}", self.name(value.to)
         return (self.t.stems["*"] if value is False else self.t.stems.get(stem) or self.t.stems["*"]).format(whom=whom, value=v)
 
     def say(self, p, row, link: dict, seen) -> str | None:

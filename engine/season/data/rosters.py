@@ -1180,6 +1180,8 @@ ARMY_PASSED = LOGGED_KINDS["army_passed"]      # v19 A TOWN CAN FALL
 KEPT_KINDS = frozenset({KEPT_WELL, KEPT_BADLY})
 DUTY_KEPT, DUTY_NEGLECTED = LOGGED_KINDS["duty_kept"], LOGGED_KINDS["duty_neglected"]      # ED-IN-0647 (`loop/duties.py`)
 DUTY_KINDS = frozenset({DUTY_KEPT, DUTY_NEGLECTED})
+#: the stem of the claim each leaves (`loop/duties.py`) -> the kind it came by
+DUTY_STEMS = {kind.replace(".", "_"): kind for kind in (DUTY_KEPT, DUTY_NEGLECTED)}
 RUNG_KINDS = roster("rung_kinds", ordered=True)
 # v12 B24a.01 (CR-58): THE RUNG KINDS WHOSE CESSION OR REQUISITION NEEDS A COUNCIL'S COUNT (`rosters.yaml: consent_acts`), read by the one stem
 # `consent` (`queries/world_q.py::consented`). Refused at import for a kind that is no `rung_kinds` member: it would gate nothing, forever.

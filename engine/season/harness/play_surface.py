@@ -82,7 +82,7 @@ from ..data import goals as goals_data
 from ..data.days import LATER, LETTERS, MET, NO, NO_END, REPLY, TALK, WROTE, YES, stretch_days
 from ..data.geography import geography
 from ..data.requires import HEARING_KEY, ISSUER_SEAT_KEY, UNKNOWN
-from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, HINT_KEY, OCCASION_ANSWERS, PERSON_DEMANDED, PERSON_DIED, SEEN_PREDICATE
+from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, DUTY_STEMS, HINT_KEY, OCCASION_ANSWERS, PERSON_DEMANDED, PERSON_DIED, SEEN_PREDICATE
 from ..data.instruments import ANSWERS_KEY
 from ..data.verbs import CONCLUDED_KEY, CONCLUDED_RANK_KEY, DEED_KINDS, RECORD_REFERENT_KINDS, SAID_KEY, SAID_RANK_KEY, ASKED_KIND, KIND_VERB, TOPIC_OPERAND, VERB_TABLE, act_key, NOTHING_TO_GIVE, PLEADER_KEY
 from ..decision.budget import Allowance
@@ -855,7 +855,7 @@ class Pages:
                 self.vague.add(_sentence(text))
             if r.own:
                 self.own.add(_sentence(text))
-            rank = (not r.own, -self.t.weights.get(c.predicate if strife is None else STRIFE_TOLD, 0), -c.when, -c.lap)
+            rank = (not r.own, -self.t.weights.get(DUTY_STEMS.get(stem, c.predicate) if strife is None else STRIFE_TOLD, 0), -c.when, -c.lap)
             out[text] = min(rank, out.get(text, rank))
         fates_ = [] if everything else [self.t.page["lapsed" if f["fate"] == GONE and "claim" not in f["why"] else f["fate"]].format(what=what) for f in self.books.get(p.id, Kept()).ended if f["fate"] in (REFUSED, GONE)
                                         and (what := self.meant.get(p.id, {}).get((f["verb"], f["key"], f["about"])))]

@@ -418,8 +418,21 @@ stems:
   held_by: "{whom} is held by {value}"
   kept_well: "{value} kept {whom} well"                            # ED-FA-0158: the season's ordinary work
   kept_badly: "{value} kept {whom} badly: grain rotted and dues went astray"
-  duty_kept: "{whom} did what the post asked"                      # ED-IN-0647
+  # ED-IN-0647: a duty of a post, by its name; `{value}` is whom it was owed to
+  duty_kept: "{whom} did what the post asked"
   duty_neglected: "{whom} left undone what the post asked"
+  duty_kept:pleas: "{whom} gave {value} an answer to a plea"
+  duty_neglected:pleas: "{whom} left a plea from {value} unanswered"
+  duty_kept:posts: "{whom} filled a post that was theirs to fill"
+  duty_neglected:posts: "{whom} left a post empty that was theirs to fill"
+  duty_neglected:prisoners: "{whom} held {value} a whole season without a hearing"
+  duty_kept:worship: "{whom} preached to the people of {value}, and moved them"
+  duty_kept:worship:badly: "{whom} preached to the people of {value}, and moved nobody"
+  duty_neglected:worship: "{whom} gave the people of {value} no sermon all season"
+  duty_kept:drill: "{whom} drilled the soldiers they command"
+  duty_neglected:drill: "{whom} left the soldiers they command undrilled"
+  duty_kept:pay: "{whom} paid the soldiers {value} commands"
+  duty_neglected:pay: "{whom} left the soldiers {value} commands unpaid"
   stores: "{whom} has {value} in store"
   strength: "about {value} men would defend {whom}"
   passing: "about {value} soldiers passed {whom} on the march"

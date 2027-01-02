@@ -1614,8 +1614,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     continue      # the ending (above) is this call's one claim on the cell
                 # v17 M.C: who struck him is paired with its own Event's wound by the day (`person_q._seen_index`), and one WITNESS now covers a stretch of days: two fights are two reads.
                 # And a thing read again on a later day is a second claim where it has changed, so what he holds is the last he saw and not the first.
-                key = (o.subject, o.predicate, e.day)
-                if key in seen_obs or (o.predicate != HAND_PREDICATE and last_read.get((pid, o.subject, o.predicate), UNKNOWN) == value):
+                apiece = e.kind in DUTY_KINDS      # two pleas left unanswered are two duties left undone, and each is its own claim
+                key = (o.subject, o.predicate, e.id if apiece else e.day)
+                if key in seen_obs or (not apiece and o.predicate != HAND_PREDICATE and last_read.get((pid, o.subject, o.predicate), UNKNOWN) == value):
                     continue
                 seen_obs.add(key)
                 last_read[pid, o.subject, o.predicate] = value
