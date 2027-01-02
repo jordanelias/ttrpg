@@ -38,7 +38,7 @@ import pytest
 
 from ._gov_fixtures import see
 from ..data.matrix import Step, WriteClass
-from ..data.rosters import OFFICES_SEATS
+from ..data.rosters import OFFICES_SEATS, roster_map
 from ..decision import assemble
 from ..decision.options import opening_set
 from ..boot.realm import _first_holder
@@ -64,13 +64,16 @@ def _know_none(w) -> int:
     return sum(1 for pid, p in w.persons.items() if not known_persons(p.ledger, pid))
 
 
+HIDDEN = "fac_restoration_movement"
+
+
 def _expected_pairs(w) -> set:
     """THE PAIRS BY A SECOND ROUTE: faction from the PERSON's end (`faction_holding`, where the build reads
     `members` from the faction's), and the high seats by Jordan's four words over `offices.yaml`'s rows."""
     by_fac: dict = {}
     for pid in w.persons:
         f = faction_holding(w, pid)
-        if f is not None:
+        if f is not None and f != HIDDEN:
             by_fac.setdefault(f, []).append(pid)
     high = {next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == row["id"])
             for row in OFFICES_SEATS if row["post"] in JORDANS_EXAMPLE}
@@ -79,7 +82,8 @@ def _expected_pairs(w) -> set:
         town = None if p.is_cohort else next((r for r in world_q.ancestry(w, world_q.place_of(w, pid)) if w.rungs[r].kind == "settlement"), None)
         if town is not None:
             towns.setdefault(town, []).append(pid)
-    groups = list(by_fac.values()) + [sorted(high)] + list(towns.values())
+    circles = [[f"p_{x.lower().replace('-', '_')}" for x in pair] for pair in roster_map("factions", "circles")["Restoration Movement"]]      # ED-IN-0660: of a hidden house, only the written pairs beside neighbours
+    groups = list(by_fac.values()) + [sorted(high)] + list(towns.values()) + circles
     return {(a, b) for g in groups for a in g for b in g if a != b}
 
 
@@ -128,7 +132,7 @@ def test_the_realm_starts_with_acquaintances_on_every_seed(worlds):
         assert _know_none(off) == PERSONS_AT_BUILD - len(knowers), (_know_none(off), sorted(knowers))
         checked += _assert_acquainted(on)
         assert sorted(on._acquaintances) == sorted(f"c_acq_{a}_{b}" for a, b in _expected_pairs(on))
-    assert checked == 3 * 1270, checked          # ED-WR-0130: 400 -> 1,270, each new person knowing and known by their own faction and their town; 252 before neighbours knew one another; ED-SE-0119: fourteen more, the seven of the Church and the priest at Halvardshelm; ED-IN-0611: the two Wardens know each other
+    assert checked == 3 * 1262, checked          # ED-IN-0660: 1,270 -> 1,262, the people of a hidden house who have not heard of one another; ED-WR-0130: 400 -> 1,270, each new person knowing and known by their own faction and their town; 252 before neighbours knew one another; ED-SE-0119: fourteen more, the seven of the Church and the priest at Halvardshelm; ED-IN-0611: the two Wardens know each other
 
 
 def test_the_high_status_set_is_the_throne_its_consort_and_the_duchy_seats(worlds):
@@ -153,8 +157,8 @@ def test_tell_forms_for_persons_it_formed_for_none():
     # B21b.02: the guards' oaths give the King, the Duchess and the Duke a `duty.taken` claim each, 2 -> 4 (the test's own derivation)
     # v19 OFFICIALS: the cardinals are sworn to the Confessor, so he too is told of men sworn to him, 4 -> 5
     # v19 small offices: the Riskbreakers are sworn to the Grand Master, who is told of them, 5 -> 6
-    # ED-IN-0611: Orm is sworn to the Warden-Chief, who is told of him, 6 -> 7
-    assert _tell_formers(off) == len(_oath_knowers(off)) == 7, (_tell_formers(off), sorted(_oath_knowers(off)))
+    # ED-IN-0611: Orm is sworn to the Warden-Chief, who is told of him, 6 -> 7; ED-IN-0660: nobody is sworn to Vossen, 7 -> 6
+    assert _tell_formers(off) == len(_oath_knowers(off)) == 6, (_tell_formers(off), sorted(_oath_knowers(off)))
     assert _tell_formers(on) == 78          # ED-WR-0130: and the 31, 47 -> 78; everybody of name, 45 before neighbours knew one another; ED-SE-0119: and Halvardshelm's priest has the Church's people; ED-IN-0611: the two Wardens, a body now, have each other to tell of
 
 

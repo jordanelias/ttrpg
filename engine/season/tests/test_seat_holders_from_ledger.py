@@ -107,6 +107,6 @@ def test_every_ruler_knows_who_heads_each_other_house():
     for seed in range(3):
         w = build_realm(seed)
         heads = {t.object: t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in HEAD_SEATS}
-        assert len(heads) >= 7
+        assert len(heads) >= 6
         for ruler in heads.values():
             assert {s: person_q.thought_to_hold(w.persons[ruler], s) for s in heads} == heads, (seed, ruler)
