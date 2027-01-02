@@ -5,6 +5,7 @@ cell_speed/octagon), core.exchange (clamp_command),
 troop_types.registry (stats_for), percell (build_column_grid) — and never imports orchestration
 (no cycle). Re-imported by orchestration via star-import so every Unit(...)/Army(...) call site
 is unchanged. [canonical: mass_battle_v30.md §A.3b/§A.4; derived_stats unit composition]"""
+import bisect
 import math
 from engine.dice_engine import draw as _draw, fmath
 from modules.mass_battle import rngsource  # single owner of engine randomness (see rngsource.py)
@@ -440,6 +441,7 @@ class Unit:
     gave_ground: bool = False   # [B19.54] set ONLY by `orchestration.stand_apply` on a `gives_ground` stand draw; read by `massbattle` into `PartOutcome.gave_ground`
     pursuit_lost: float = 0.0   # [B19.58] the men this unit lost to a chase after its army routed; set ONLY by `orchestration.rout_exits`; read by `massbattle` into `PartOutcome.pursuit_loss`
     taken: Set[Tuple[int, int]] = field(default_factory=set, repr=False)   # the cells of a broken unit the enemy took on the field (`battle_loop._run`): gone from it
+    felled_by: tuple = ()   # the enemy units that have cut down men of this one as it ran, in order (`battle_loop._fell_runners`)
     called_back: bool = False   # its commander has told it to leave the runners be (`core.contact._apply_order`); read by `battle_loop.chase_step`
     captured_men: float = 0.0   # [B19.60] of `pursuit_lost`, the men taken alive; set ONLY by `orchestration.captured_exits` (the draw's share of a chase) and `battle_loop._run` (men with nowhere to go); read by `massbattle` into `PartOutcome.captured`
     captured: Optional[float] = None   # [B19.60] set ONLY by an order's `captured: 0` ("no prisoners"): this unit, as a pursuer, takes none alive (`captured_exits`, `battle_loop._run`); None is the troop file's share
@@ -515,6 +517,7 @@ class Unit:
     officer: Optional[str] = None
 
     def __post_init__(self):
+        self._astray = {}   # the men gone round the enemy's end (`_round_the_end`)
         # Construction-time validation: turn the cryptic
         # KeyError (invalid tier/shape) and silent off-grid placement into clear errors at the
         # point of construction, so resolution never sees a malformed atom. Valid in-bounds
@@ -932,6 +935,8 @@ class Unit:
         fr, fc = self.front()
 
         def _depth(pid):   # rounded so float noise inside one rank never outranks the label
+            if pid in self._astray:   # gone round the enemy's end, his file follows its front man there
+                return round(-self.advance_dir * self._node_rel[pid][0], 9)   # [canonical: epsilon: float noise floor for rank ties]
             p = pos[pid]
             return round(-(p[0] * fr + p[1] * fc), 9)   # [canonical: epsilon: float noise floor for rank ties]
         # A file is refilled from behind ITSELF: walked over the whole unit in label order, every loss of the unit was charged to its last file, so
@@ -953,7 +958,7 @@ class Unit:
         relational offsets read off the spawn layout. The shape lays them out once; thereafter the
         formation translates (later wheels/deforms) while the relational offsets maintain cohesion.
         [arch: shapes = initial layout; cohesion = node relational-distance, not re-imposed pattern.]"""
-        self._facing = (float(self.advance_dir), 0.0); self.cell_turn = {}   # deployed square: the front is the first rank, its normal the way it advances
+        self._facing = (float(self.advance_dir), 0.0); self.cell_turn = {}; self._astray = {}   # deployed square: the front is the first rank, its normal the way it advances
         pos = {}
         for orig_r, orig_c, or_r, or_c in _oriented(self):
             pos[(orig_r, orig_c)] = (float(self.starting_position[0] + or_r),
@@ -1705,7 +1710,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         # the outermost man can walk; Discipline enters once, through the cohesion below, by which the cells close on the turned slots.
         # An exact reversal turns one fixed way.
         ordered, turn = self._facing, 0.0
-        if face_to is not None or target_centroid:
+        if (face_to is not None or target_centroid) and not (self._astray and self.halted_cells):   # while its ends go round the enemy the rest holds its front
             to = face_to if face_to is not None else target_centroid
             me = self.centroid()
             left = _turn_between(ordered, (to[0] - me[0], to[1] - me[1]))
@@ -1719,6 +1724,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         # ragged ones deform, and neither marches slower for it.
         k = disc_mult
         step_r, step_c = nar - ar, nac - ac
+        going_round = self._round_the_end(enemy_cells, step) if toi_deferred else {}
         proposal = {}
         for orig_r, orig_c, _o_r, _o_c in op:
             cid = (orig_r, orig_c)
@@ -1753,7 +1759,14 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
                 else:
                     br, bc = cr + step_r, cc + step_c
                 pr, pc = br + k * (des_r - br), bc + k * (des_c - bc)
-            if self.halted_cells and abs(self.cell_turn.get(cid, 0.0)) > TIE and not self.yield_active and self.eff_stance != "retreat":   # its unit is fighting and it has turned to an enemy near it: it walks the way it looks
+            if cid in self._astray:   # round the enemy's end, or back to his place: he walks it
+                gr, gc = going_round.get(cid, (des_r, des_c))
+                far = fmath.hypot(gr - cr, gc - cc)
+                share = min(1.0, step / far) if far > TIE else 0.0
+                if cid not in going_round and far <= step:
+                    del self._astray[cid]
+                pr, pc = cr + share * (gr - cr), cc + share * (gc - cc)
+            elif self.halted_cells and abs(self.cell_turn.get(cid, 0.0)) > TIE and not self.yield_active and self.eff_stance != "retreat":   # its unit is fighting and it has turned to an enemy near it: it walks the way it looks
                 (fr, fc) = self.cell_heading(cid)
                 pr, pc = cr + step * fr, cc + step * fc
             nr = min(BATTLEFIELD_SIZE - 1, max(0, pr))
@@ -1778,6 +1791,71 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             self._node_anchor = (nar, nac)
             self.settle_front(ordered)
 
+    def _round_the_end(self, foes, step):
+        """`{cell id: the point he makes for this tick}` for the men of a unit in contact who have come level with the enemy and have nobody before them: they go round the end of the enemy body they stand past,
+        file after file, as a rope winds round a post. Each walks round its corner at his own distance from it, his ranks in his track, so the near files come first and no two cross; a file's place is as
+        far along the flank, then the rear as far as its middle, as it stood past the end, and one further out than that stays. Come to his place, he goes for the nearest of them. Nobody goes where the
+        ground or a wall leaves no way round (`Army.no_way_round`), nor from a unit whose orders send it another way. `foes`: where the unbroken enemy stood before anyone moved."""
+        if (not foes or not self.halted_cells or self.yield_active or self.eff_stance == 'retreat' or self._route_idx < len(self.route) or {'envelop', 'sweep', 'kite'} & set(self.instructions)
+                or getattr(self._unit, 'no_way_round', False)):
+            return {}
+        pitch, out, here, views = 2.0 * CELL_RADIUS, {}, self.cell_positions(), {}
+        ranks = {}
+        for c, (y, _x) in self._node_rel.items():
+            ranks[c[0]] = -self.advance_dir * y
+        ranks = sorted(ranks, key=ranks.get)
+
+        def view(front):
+            """The enemy seen along `front`: `(ahead, aside)` of each man, and of each body (men with no more than a man's room between them) its bounds."""
+            if front not in views:
+                foe = sorted((r * front[0] + c * front[1], c * front[0] - r * front[1]) for r, c in foes)
+                near, todo, bodies = {}, set(range(len(foe))), []
+                for i, j in _pairs_within(foe, 2.0 * pitch + TIE):
+                    near.setdefault(i, []).append(j)
+                    near.setdefault(j, []).append(i)
+                while todo:
+                    reach = [todo.pop()]
+                    for i in reach:
+                        more = [j for j in near.get(i, ()) if j in todo]
+                        todo.difference_update(more)
+                        reach.extend(more)
+                    xs, ys = [foe[i][0] for i in reach], [foe[i][1] for i in reach]
+                    bodies.append((min(xs), max(xs), min(ys), max(ys)))
+                views[front] = foe, sorted(y for _x, y in foe), bodies
+            return views[front]
+        for c, (r, k) in here.items():
+            if self.cell_troops.get(c, 0.0) <= 0 or self.cell_broken(c) or c in self.halted_cells:
+                continue
+            past, side, front, second = self._astray.get(c) or (None, 0.0, self.front(), False)
+            foe, asides, bodies = view(front)
+            x, y = r * front[0] + k * front[1], k * front[0] - r * front[1]
+            x0, x1, y0, y1 = min(bodies, key=lambda b: (max(b[2] - y, y - b[3], 0.0), b))   # the nearest body along the line
+            flank = x1 - x0 + pitch
+            if past is not None and not -(y1 - y0) / 2 - 3.0 * pitch <= side * y - (y1 if side > 0 else -y0) <= past + 3.0 * pitch:
+                self._astray[c] = None   # the body he went round is gone: he sets out afresh from where he is, or walks back
+                past, side, front, second = None, 0.0, self.front(), False
+            if past is None:
+                before = bisect.bisect_left(asides, y - pitch + TIE)
+                side = 1.0 if y > y1 else -1.0
+                past = side * y - (y1 if y > y1 else -y0) - pitch
+                if (before < len(asides) and asides[before] < y + pitch - TIE) or x < x0 - (2 + ranks.index(c[0])) * pitch or past < pitch / 2 or past > flank + (y1 - y0) / 2 + pitch:
+                    continue   # somebody before him, not yet level, the end man (his own place is beside the enemy's: he turns to him as any man does), or too far out
+            edge = y1 if side > 0 else -y0
+            at, a = x - x0, side * y - edge - pitch   # from the post: the place beside the enemy's end man
+            second = past > flank and (second or a <= pitch / 2 and at > 0.0)   # past the flank: about its far corner now
+            self._astray[c] = (past, side, front, second)
+            far, bearing = (past - flank, fmath.atan2(-a, at - flank)) if second else (past, fmath.atan2(at, a))
+            end = math.pi / 2 - (ranks.index(c[0]) * pitch / far if second or past <= flank else 0.0)
+            close = nearest_point((x, y), foe)
+            if bearing >= end - TIE and c[0] == ranks[0]:   # come to his place: he goes for the nearest enemy
+                to = close
+            else:
+                bearing = max(bearing, min(bearing + step / far, end))
+                to = (flank + far * fmath.cos(bearing), -far * fmath.sin(bearing)) if second else (far * fmath.sin(bearing), far * fmath.cos(bearing))
+                to = (x0 + to[0], side * (edge + pitch + to[1]))
+            out[c] = (to[0] * front[0] - to[1] * front[1], to[0] * front[1] + to[1] * front[0])
+        return out
+
     def _commit_cell_position(self, cid, nr, nc):
         """[TOI refactor, factored out of _node_advance] Write one cell's FINAL (post-standoff, if
         any) position; its unit's front is read off the positions afterwards (`settle_front`). Called either immediately (legacy /
@@ -1796,17 +1874,22 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         (least squares) to its live positions, applied to its deployed front. A unit held in contact has not turned, whatever it was ordered.
         `ordered` is kept where the cells fix no direction (one cell, or a heap)."""
         ids = [c for c in self._node_rel if c in self._node_pos]
+        held = [c for c in ids if c not in self._astray]   # men gone round the enemy's end are no part of its front, unless all have gone
+        ids, gone = (held, len(held) < len(ids)) if held else (ids, False)
         cr, cc = self.mean_position(ids, self._node_pos)
-        self._node_anchor = (cr, cc)
+        mr, mc = self.mean_position(ids, self._node_rel) if gone else (0.0, 0.0)
         along = across = 0.0
         for c in ids:
             (r, k), (pr, pc) = self._node_rel[c], self._node_pos[c]
+            r, k = r - mr, k - mc
             along += r * (pr - cr) + k * (pc - cc)
             across += r * (pc - cc) - k * (pr - cr)
         if fmath.hypot(along, across) < 0.5:   # [JUSTIFIED: one cell half a pitch off centre: below it no direction]
             self._facing = ordered
         else:
             self._facing = _turned((float(self.advance_dir), 0.0), fmath.atan2(across, along))
+        mr, mc = _turned((mr, mc), _turn_between((float(self.advance_dir), 0.0), self._facing)) if gone else (0.0, 0.0)
+        self._node_anchor = (cr - mr, cc - mc)
 
     def centroid(self):
         c = self.cells()
@@ -2440,7 +2523,7 @@ _FACE_BALANCE_TOL = 0.1  # [canonical: ED-MB-0081 -- an ASSUMPTION of this modul
 def turn_to_face_aggressors(unit_a, unit_b):
     """Per-cell facing under attack. Every cell with enemy cells within OCTAGON_LOCAL_REACH (the same local set the
     octagon zone is judged against) turns toward the centroid of those cells, at most `Unit.turn_rate`
-    per tick. A cell caught between enemies on opposite sides has a centroid on top of itself and keeps its facing; a
+    per tick (a man gone round the end of the enemy turns as a lone man does, at once). A cell caught between enemies on opposite sides has a centroid on top of itself and keeps its facing; a
     cell whose aggressors lie in its rear blind arc does not see them and does not turn (MB_FACING_FOV_GATE, the same
     arc `_octagon_cell_mods` uses). Routed bodies are left alone (MB_FACING_ROUT owns theirs). It writes
     cell_turn, each man's angle off his unit's front, for held cells and `hold` stances too, which `_node_advance` never reaches: a cell in contact is
@@ -2469,7 +2552,7 @@ def turn_to_face_aggressors(unit_a, unit_b):
                              if abs(turn) > math.pi / 4 and q in atom._node_pos and atom.cell_troops.get(q, 0.0) > 0]
         rate[id(atom)] = atom.turn_rate(carry_factors_of(atom.troop_type, atom.in_hand)[1] * march_pace(atom))
     for i, (atom, cid, _side, p) in enumerate(items):
-        want, js = 0.0, near.get(i)          # nobody near: back to the unit's front
+        want, js, walks = 0.0, near.get(i), cid in atom._astray          # nobody near: back to the unit's front
         cur = atom.cell_turn.get(cid, 0.0)
         look = atom.cell_heading(cid)
         if js:
@@ -2477,9 +2560,12 @@ def turn_to_face_aggressors(unit_a, unit_b):
             dc = sum(pos[j][1] for j in js) / len(js) - p[1]
             if fmath.hypot(dr, dc) < _FACE_BALANCE_TOL:
                 continue
-            if MB_FACING_FOV_GATE and math.degrees(abs(_turn_between(look, (dr, dc)))) > FOV_HALF_DEG:
+            if MB_FACING_FOV_GATE and not walks and math.degrees(abs(_turn_between(look, (dr, dc)))) > FOV_HALF_DEG:   # he who went round for him knows he is there
                 continue
             want = _turn_between(atom.front(), (dr, dc))
+        elif walks:                          # gone round the enemy's end: he looks where he goes
+            (wr, wc) = atom._node_prev_pos.get(cid, p)
+            want = _turn_between(atom.front(), (p[0] - wr, p[1] - wc)) if math.dist((wr, wc), p) > TIE else cur
         else:                                # behind a man who has turned off the front: he turns after him, rank after rank
             for (fr, fc), (r, c), turn in leaders[id(atom)]:
                 # [JUSTIFIED: geometry: the man next before him, one pitch ahead give or take half, aside by no more than half a man past his own]
@@ -2487,7 +2573,7 @@ def turn_to_face_aggressors(unit_a, unit_b):
                     want = turn
         if want == cur:
             continue
-        most = rate[id(atom)]
+        most = math.pi if walks else rate[id(atom)]
         by = _turn_between(look, _turned(atom.front(), want))
         atom.cell_turn[cid] = _turn_between(atom.front(), _turned(look, max(-most, min(most, by))))
         turned += 1
@@ -2662,6 +2748,8 @@ class Army:
     cover: float = 1.0
     # The army is storming a wall that still covers the men on it: each of its men has one hand for his weapon (`contact_draw.hand_and_weapon`) until the wall is carried where he storms it (`Unit.wall_carried`). Set by `massbattle._run_and_grade`.
     climbing: bool = False
+    # The ground leaves no way round an army's end (`terrain.NO_WAY_ROUND`, or a standing wall): `Unit._round_the_end`.
+    no_way_round: bool = False
     # [27A-3, B19.04] The army's commander as a typed record (`queries/inputs.py::CommandRecord`) and the NAME of the unit he
     # rides with (`commander_post`; None is the army's rear centre). Both None -> no record, which reads as it does today.
     commander: Optional[object] = field(default=None, repr=False)
