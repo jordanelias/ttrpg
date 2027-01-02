@@ -42,7 +42,7 @@ Tales carry no claim of any kind, so nothing can cite them.
 |---|---|---|
 | **1. A paper may say several things** | optional keys on `account`: `title`, `tongue`, `also` (further claims), `copy_of`. The reading loop takes each claim in turn, for first-day holders and for `research` as for a new holder. An unsigned paper names an unknown hand | a hand-built book with three lines gives each of the three kinds of reader three claims; so do one by a dead author, one unsigned and one under a false name; a one-line account gives what it does today. Two copies can differ by a whole missing line, and two people can hold different versions in good faith |
 | **2. Who can read** | tongues derived from post and upbringing, with a written exception per person. Applies only to papers that name a tongue, so no letter or writ in play changes | someone without the tongue holds the book and learns nothing of it |
-| **3. The Farm Law and its web** | one seeded book, Rosing its holder; one copy, Vedel its holder; the cardinal's letter and the receipt as accounts | over three worlds and four seasons, at least one of the six people acts on it in each, and not all in the same way; **and more comes of it than in the same worlds with its lines given as plain seeded claims and a charter**, which costs nothing |
+| **3. The Farm Law and its web** | one seeded book, Rosing its holder; one copy, Vedel its holder; the cardinal's letter and the receipt as accounts | over three worlds and four seasons, at least one of the six people acts on it in each, and not all in the same way; **and more comes of it than in the same worlds with its lines given as plain seeded claims and a charter**, which costs nothing. **Tried: no. See section 4** |
 | **4. Asking to see, and reading aloud** | the keeper's leave on `research`, and a part of a day in place of ten; the line read given to everybody present. The fieldwork session asks that it be the same conversation and not a second one | a refusal is met in play; a reading reaches someone who cannot read |
 | **5. A page against one's faith** | the reader doubts the paper and whoever brought it, or is left with a question for somebody they trust. Reading never writes `conviction`; the rare last straw comes through the crisis of faith the game already has | no creed moves for a page alone |
 | **6. The other nine** | data only | as 3, for each |
@@ -64,7 +64,36 @@ Six worlds, eight seasons, after 6:
 5. books turn up as the cause of most quarrels: they should be rare and remembered;
 6. the same book ends the same way in every world.
 
-## 4. Real cases
+## 4. Step 3, tried and not built (2 January 2027)
+
+**The book did nothing that the plain facts did not do. It was not put into the world.** Worlds 0, 1 and 2, four seasons, same seeds, three arms: nothing added; the facts as plain claims with a charter; the papers (the Farm Law with Rosing, Vedel's copy, the order to burn it, the shipowner's receipt, and who believes that whom has it). A throwaway script on steps 1 and 2; nothing of it is kept.
+
+| | papers | plain facts | nothing added |
+|---|---|---|---|
+| somebody seeks, asks for, gives, copies or burns the book | 0 of 3 worlds | - | - |
+| people who come to know what the law says, beyond the two who read it on the first day | 0 | 0 | - |
+| the shipowner tries to burn the receipt that names him | 3 of 3 (burnt once, seen twice) | none was given | - |
+| the book is laid before a sitting, and told of | world 2 | world 2, of the charter instead | - |
+| Rosing charged, worlds 0, 1, 2 | 7, 0, 1 times | 7, 0, 1 | 7, 0, 1 |
+
+- **Nobody can want a paper, or ask for one.** A want is for a person or a place, and no act asks a holder for a thing. So the four who believe they know where the book is never stir.
+- **The sitting was no choice.** Whoever sits down to argue brings every paper they hold, whatever the matter (`seam/wrappers/sigma.py::_items_of`). That is how a hidden, stolen book was shown. It is a fault of its own, since it gives secrets away.
+- **The order to burn** was cited by Rosing against a charge of plotting, to which it says nothing, because it is a paper about him.
+- **The receipt worked at once, for a plain motive.** A paper that says what a *living, named* person did is acted on today.
+
+**What would change it, least first** (none approved):
+
+| | | size |
+|---|---|---|
+| a | try first a writing about what living people did: the Bread Song, which names Brask. It needs nothing new but a way to be heard, and its claims are of the kind that moved the shipowner | data, and reading aloud from step 4 |
+| b | bring to a sitting only papers that bear on the matter | small; the social contest's |
+| c | a want may be for a paper, and is met by holding it | small: two places |
+| d | ask whoever they believe has it; the answer is to give it, refuse, or say something else | medium; the same conversation as the fieldwork visit |
+| e | what the law says as something people are for or against (may the farms put out their headman?), so that a reader has an argument, and Jarl Krag and his tenants have sides | small to medium |
+
+c and d go together: either alone leaves the book where it is. Then the same trial again, same seeds.
+
+## 5. Real cases
 
 Read by a research assistant and not by me. "Summary" means that a later account was read and not the work itself.
 
