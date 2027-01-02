@@ -62,7 +62,7 @@ from ..queries import cache, trouble_q, world_q
 from ..data.instruments import UNLESS_KEY
 from ..queries.person_q import present_persons
 from ..data.verbs import CONDEMNED_KIND, CLEARED_KIND, CLEARS_KEY, CONDEMNS_KEY
-from ..queries.person_q import is_offence, _filed, known_persons, FORGED_KIND, LIE_CALLED, distrusts, doubted, paper_word, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance, oaths_kept, RELEASE_KIND, judgments_kept     # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import is_offence, _filed, known_persons, FORGED_KIND, LIE_CALLED, distrusts, doubted, paper_word, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance, oaths_kept, quarrels_kept, RELEASE_KIND, judgments_kept     # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.containment import ancestry, edge_named
@@ -709,7 +709,7 @@ def forget(w, token, p, cap: int, cited) -> None:
     bear on, and the wrong held against them, are read before and after, and the difference is folded into `Person.remembered`."""
     fx, decay = w.fixtures, w.fixtures.claim_decay()
     house = world_q.faction_holding(w, p.id)
-    rank = held_longer(p, frozenset(cited) | world_q.harms_kept(w, p) | trouble_q.cards_kept(w, p) | oaths_kept(p) | judgments_kept(p), w.tick, world_q.wars_heard_over(w, p), _of_house(w, house) if house is not None else frozenset())
+    rank = held_longer(p, frozenset(cited) | world_q.harms_kept(w, p) | trouble_q.cards_kept(w, p) | oaths_kept(p) | judgments_kept(p) | quarrels_kept(p) | world_q.quarrel_words(w, p).keys(), w.tick, world_q.wars_heard_over(w, p), _of_house(w, house) if house is not None else frozenset())
     going = ledgers.evict_over_cap(list(p.ledger), cap, w.tick, decay, rank)
     referents = [r for r in opinions_resting_on(p, going) if r in w.persons or r in FACTION_BY_PROP]
     rest = tuple(fx.get(k) for k in ("scar_weight_shift", "sworn_bond", "scar_hold", "scar_primary_mass",

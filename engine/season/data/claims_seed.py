@@ -18,8 +18,8 @@ from ..gaps import Forbidden, Unspecified
 
 CLAIMS_DIR = files.CLAIMS_DIR
 _DEEDS = frozenset(roster_map("deed_touches", "rows"))
-_FIELDS = ("id", "holders", "subject", "predicate", "value", "source", "record", "place", "touched", "seasons_ago")
-_CLAIM_KEYS = ("subject", "predicate", "value", "touched", "seasons_ago")
+_FIELDS = ("id", "holders", "subject", "predicate", "value", "source", "record", "place", "touched", "seasons_ago", "told_to")
+_CLAIM_KEYS = ("subject", "predicate", "value", "touched", "seasons_ago", "told_to")
 _RECORD_KEYS = ("kind", "content")
 _LAW = "X0 -- a seeded claim says who holds what as the world is made, and why the row is written (`source:`)"
 
@@ -36,6 +36,7 @@ class SeedClaim:
     place: Optional[dict] = None     # a clue's rung anchor
     touched: Optional[str] = None    # ED-FA-0155, a card's alone: whom the deed `predicate` was done to, `subject` having done it; a wrong a quarrel can build on (`world_q.harms_between`)
     seasons_ago: Optional[int] = None      # and how long before the first season
+    told_to: tuple = ()      # ED-FA-0171, a card's alone: cast ids who have had it from the first holder in a letter
 
 
 def claim_of(row) -> SeedClaim:
@@ -71,7 +72,10 @@ def claim_of(row) -> SeedClaim:
             raise Unspecified(f"seeded claim {cid!r}: `touched:` is {touched!r} on {row['predicate']!r}", where, needs="whom it was done to, on a deed `deed_touches` has a row for, with no other `value:`", law=_LAW)
         if ago is not None and (isinstance(ago, bool) or not isinstance(ago, int) or ago < 1):
             raise Unspecified(f"seeded claim {cid!r}: `seasons_ago:` is {ago!r}", where, needs="a whole number of seasons, 1 or more", law=_LAW)
-        return SeedClaim(cid, tuple(holders), row["subject"], row["predicate"], value, row["source"], touched=touched, seasons_ago=ago)
+        told = tuple(row.get("told_to") or ())
+        if set(told) & set(holders) or any(cast.row(h) is None for h in told):
+            raise Unspecified(f"seeded claim {cid!r}: `told_to:` is {list(told)}", where, needs="cast ids, none of them a holder", law=_LAW)
+        return SeedClaim(cid, tuple(holders), row["subject"], row["predicate"], value, row["source"], touched=touched, seasons_ago=ago, told_to=told)
     stray = sorted(k for k in _CLAIM_KEYS if k in row)
     if stray:
         raise Forbidden(f"seeded record {cid!r} carries {stray}, which nothing reads beside a `record:`", where,
@@ -103,8 +107,8 @@ def claims() -> tuple:
         for _, doc in read_fragments(CLAIMS_DIR, {"claims": list}):
             for row in doc.get("claims") or []:
                 claim = claim_of(row)
-                if claim.touched or claim.seasons_ago:
-                    raise Forbidden(f"seeded claim {claim.id!r} carries `touched:` or `seasons_ago:`", "claims/*.yaml", needs="a wrong from before the first day on a card of `deck/*.yaml`", law=_LAW)
+                if claim.touched or claim.seasons_ago or claim.told_to:
+                    raise Forbidden(f"seeded claim {claim.id!r} carries `touched:`, `seasons_ago:` or `told_to:`", "claims/*.yaml", needs="a wrong from before the first day on a card of `deck/*.yaml`", law=_LAW)
                 if claim.id in seen:
                     raise Forbidden(f"seeded claim {claim.id!r} is written twice", "claims/*.yaml", needs="one row per `id`", law=_LAW)
                 seen.add(claim.id)

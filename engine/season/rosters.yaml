@@ -3325,7 +3325,7 @@ rosters:
       binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`).
       A card MATTER draws in play (E01) takes the effects that fall on its own place (`data/tensions.py::PLACE_EFFECTS`): `set_spell`,
       `store_share`, `site_share`, `body_step`, `garrison_loss`, `paper_to` (a sealed instruction put in a seat holder's hands), `road_days` (the season's journeys through a place take longer), `landings_short` (a harbour takes in less this
-      season); a grievance card takes `seed_fact` and `goal`. A further kind is a new reader,
+      season); a grievance or a quarrel card takes `seed_fact` and `goal`. A further kind is a new reader,
       a design change and not a table edit.
     values: [goal, yield_scale, seed_fact, set_spell, store_share, site_share, body_step, garrison_loss, paper_to, landings_short, road_days]
 
@@ -3336,7 +3336,9 @@ rosters:
       What a card's `family:` may name, read by `data/tensions.py`. `tension` is `tensions.yaml`'s own family, the one the world's making draws;
       every other family is written in `deck/*.yaml`; MATTER draws `weather`, `sickness`, `tear` and `outside` each season
       (`data/tensions.py::DRAWN_FAMILIES`). `seed_fact` and `set_spell` are effects of the families other than `tension`.
-    values: [tension, grievance, weather, sickness, tear, outside]
+      `quarrel` (ED-FA-0171) is the old quarrels among the rulers and the Church, of which the world's making deals the number `dealt` gives (`boot/realm.py::deal_quarrels`).
+    values: [tension, grievance, quarrel, weather, sickness, tear, outside]
+    dealt: {quarrel: 4}
 
   political_axes:
     source: "ED-IN-0607, ED-IN-0611 (Jordan, 2026-12-30): `proposals/2026-12-30-character-feeling/07_axes.md`, the table"
@@ -6119,6 +6121,8 @@ rosters:
     sent:        {answered_by: [interview], steps: 6}
     # And the word he owes whoever sent him, said to them and nobody else (`world_q.sent_to_see`, `Question.words`).
     report:      {answered_by: [tell, lie], steps: 6, to_named: [tell, lie]}
+    # ED-FA-0171, AN OLD QUARREL RAISED (`world_q.quarrels_to_raise`): what they hold of it, said or written to the one it is with, once a year. [ASSUMPTION; Jordan to correct: at the common worth]
+    old_quarrel: {answered_by: [tell], once: true, to_named: [tell]}
     # v19 PRIVATE CARDS (workplan v19 part 13): each a moment only the person can see is theirs (`world_q.private_card`, which gives a person one at a time). `tie` names what the card may rest on
     # (`card_ties`, nearest first): a card whose moment rests on none of its own is not told. At the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     two_oaths:       {answered_by: [release, tell, speak], tie: [sworn]}

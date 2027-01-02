@@ -275,7 +275,7 @@ sentences:
   person.individuated: "{whom} stepped out of the crowd as a person in their own right"
   petition.carried: "{who} carried {whom} to be heard"
   petition.filed: "{who} petitioned {to} about {whom}"
-  petition.ignored: "{who}'s petition about {whom} was set aside"
+  petition.ignored: "{who} left a petition unanswered"
   petition.refused: "{who} could not petition about {whom}"
   place.surrendered: "{who} surrendered {whom}"
   motion.carried: "{who} counted the votes on {whom}, and the motion carried"
@@ -421,6 +421,7 @@ stems:
   levied: "{value} men were taken from {whom} for soldiers"
   lacks: "{whom} has no {value}"
   card: "at {whom}, {value}"                                       # the card's own text
+  quarrel: "{value}"                                               # an old quarrel, in the words of whoever tells it so (`deck/quarrels.yaml`)
   strife: "word came of a strife at {whom}"                        # said whole by `states.yaml: troubles`, `says` (`act_render.Words.strife`)
   war: "{whom} is at war with {value}"
   at: "{whom} is at {value}"
@@ -573,6 +574,7 @@ occasions:
   supplanted: "another held the seat that had been theirs"
   spoken_of: "they had heard they were spoken against"
   spoken_answer: "they had an answer for the one who said it"
+  old_quarrel: "there was an old quarrel between them"
   canvass: "that one would have a vote in Parliament"
   last_straw: "it was one thing too many on top of what they already held"
   breach: "what had been granted them was broken"

@@ -313,6 +313,10 @@ lanes:
         added: 2
         behaviour: >-
           a player's page says what its reader has in common with a strife they have heard of, by what they themselves know and no more; the record says who else took a part in a trouble, and what they share with it
+      - batch: the old quarrels a world is dealt (`ED-FA-0171`, 2027-01-01)
+        added: 22
+        behaviour: >-
+          four quarrels are dealt that touch each ruler and press none from two sides; each is held, as each side tells it, by those who would know and by nobody else, with the deeds done dated and weighed; a letter sent has told the other side; no quarrel is crowded out of memory; a card not dealt did not happen
   engine:
     base: 1017
     warrants: []

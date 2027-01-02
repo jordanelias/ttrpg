@@ -528,6 +528,14 @@ def takes_back(p: Person, key: str, fx, tick: int) -> Optional[tuple]:
     return best, next(iter(story.chain), None) if story is not None else None
 
 
+QUARREL_STEM = "quarrel:"      # of what is held of an old quarrel (`deck/quarrels.yaml`)
+
+
+def quarrels_kept(p: Person) -> frozenset:
+    """ED-FA-0171: what nobody forgets of an old quarrel of theirs: what each side said of it before the first season, and a plea of theirs then left unanswered (the deeds done to a house are `world_q.harms_kept`'s). News of it passed on to others in play is forgotten like any."""
+    return frozenset(c.id for c in p.ledger if c.when < 0 and (str(c.predicate).startswith(QUARREL_STEM) or is_deed(c) and done_to_holder(c)))
+
+
 def oaths_kept(p: Person) -> frozenset:
     """ED-FA-0144: what nobody forgets of a homage of theirs that stands: that it was sworn."""
     return frozenset((t.object, "commitment.made") for t in p.tenures if t.kind == "commit" and t.live and t.object.startswith(f"{HOMAGE_PREDICATE}:"))

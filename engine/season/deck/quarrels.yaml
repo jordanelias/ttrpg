@@ -1,0 +1,229 @@
+# THE OLD QUARRELS OF THE THREE RULERS AND THE CHURCH (ED-FA-0151 to 0157, 0171; at the start only). Read by `data/tensions.py::deck`; four are dealt when a world is made, by
+# `boot/realm.py::deal_quarrels`. A card dealt is true in that world: it happened, and those who would know of it remember it, each as they tell it. A card not dealt did not happen.
+# Each card is: what each side holds of it (`quarrel:<card>`, in the words they would use, and `told_to` whoever a letter about it has already gone to); the deeds done, where somebody did one, said
+# as the game says any deed, dated before the first season; and one aim, of whoever holds themself wronged. It says no outcome. An aim carries no `stance:`, which would write a strong dislike (ED-FA-0144).
+# `granary`, `uln_post` and `salt_on_credit` each hold two wrongs, and so can ripen into a formal demand (`world_q.built_up`); they ripen at different times.
+# NOT HERE: the judge at the pass (card 5), until an Altonian can live at Löwenskyst; the teacher at Spartfell (card 13), until a school can be shut. With card 13 the deal needs two rules more: never 13 beside `priest`, and no more than two
+# of the four with the Church alone, which no hand can be while only `priest` and `crowning_promise` are.
+# [ASSUMPTION; Jordan to correct: every holder beside the rulers, every date in seasons, and the pursuits of each aim.]
+cards:
+  - id: card_grain_count
+    family: quarrel
+    text: "last autumn the Duke's people counted more grain leaving by the southern harbours than the Duchess's guild friends had reported, and her officers broke into his counting-house at Sundfjord and spoiled the books"
+    source: "ED-FA-0171; card 1, after Jordan's scene"
+    effects:
+      - {kind: seed_fact, holders: [NPC-052, NPC-082], subject: p_npc_050, predicate: 'quarrel:grain_count', value: "the count of grain was lowered to hide what the Duchess's guild friends were selling", told_to: [NPC-050]}
+      - {kind: seed_fact, holders: [NPC-050, NPC-007], subject: p_npc_050, predicate: 'quarrel:grain_count', value: "a Varfell count is worth nothing until someone else checks it"}
+      - {kind: seed_fact, holders: [NPC-052, NPC-082], subject: p_npc_050, predicate: site.damaged, touched: set_s_033, seasons_ago: 2}
+      - kind: goal
+        goal:
+          id: goal_quarrel_grain_count
+          org: {seat: off_duke_varfell}
+          text: "the Duchess should own what her friends were selling"
+          object: {kind: person, case: NPC-050}
+          pursuits: {justice: 0.5, stewardship: 0.5}
+          source: "deck/quarrels.yaml card_grain_count. [ASSUMPTION; Jordan to correct]"
+
+  - id: card_granary
+    family: quarrel
+    text: "twice, last summer and last winter, the King's officers took back grain that Rendstad had paid for and stored at Feldmark"
+    source: "ED-FA-0171; card 2, after Norway and the Hanse, 1280s"
+    effects:
+      - {kind: seed_fact, holders: [NPC-050, NPC-071], subject: p_npc_020, predicate: 'quarrel:granary', value: "the King means to hold the towns of Hafenmark by their bread", told_to: [NPC-020]}
+      - {kind: seed_fact, holders: [NPC-020, NPC-036], subject: p_npc_020, predicate: 'quarrel:granary', value: "the realm's store fed the realm first"}
+      - {kind: seed_fact, holders: [NPC-050, NPC-071], subject: p_npc_020, predicate: requisition.taken, touched: set_s_016, seasons_ago: 3}
+      - {kind: seed_fact, holders: [NPC-050, NPC-071], subject: p_npc_020, predicate: requisition.taken, touched: set_s_016, seasons_ago: 1}
+      - kind: goal
+        goal:
+          id: goal_quarrel_granary
+          org: {seat: off_duchess_hafenmark}
+          text: "the King should give back the grain Rendstad paid for"
+          object: {kind: person, case: NPC-020}
+          pursuits: {justice: 0.5, stewardship: 0.5}
+          source: "deck/quarrels.yaml card_granary. [ASSUMPTION; Jordan to correct]"
+
+  - id: card_ford_toll
+    family: quarrel
+    text: "nine years ago the King borrowed from the Duke to pay the garrison at Löwenskyst and pledged him the toll at Goldenfurt, and two years ago he broke the pledge and stopped the payments"
+    source: "ED-FA-0171; card 3, after Orkney and Shetland, pledged in 1468 and 1469"
+    effects:
+      - {kind: seed_fact, holders: [NPC-052], subject: p_npc_020, predicate: 'quarrel:ford_toll', value: "the toll at Goldenfurt was for the use of the money, and the loan stands", told_to: [NPC-020]}
+      - {kind: seed_fact, holders: [NPC-020, NPC-033], subject: p_npc_020, predicate: 'quarrel:ford_toll', value: "the toll at Goldenfurt has repaid the loan twice over"}
+      - {kind: seed_fact, holders: [NPC-052], subject: p_npc_020, predicate: commitment.ended, touched: fac_varfell, seasons_ago: 8}
+      - kind: goal
+        goal:
+          id: goal_quarrel_ford_toll
+          org: {seat: off_duke_varfell}
+          text: "the King should pay the toll of Goldenfurt again, or the loan"
+          object: {kind: person, case: NPC-020}
+          pursuits: {justice: 0.5, stewardship: 0.5}
+          source: "deck/quarrels.yaml card_ford_toll. [ASSUMPTION; Jordan to correct]"
+
+  - id: card_by_what_right
+    family: quarrel
+    text: "the King's judges asked by what right the Duchess holds her own courts, and she showed the old province's Altonian charter"
+    source: "ED-FA-0171; card 4, after Quo Warranto, 1290"
+    effects:
+      - {kind: seed_fact, holders: [NPC-020], subject: p_npc_050, predicate: 'quarrel:by_what_right', value: "the Empire's gifts ended with the Empire, and the Duchess's courts rest on one", told_to: [NPC-050]}
+      - {kind: seed_fact, holders: [NPC-050, NPC-071], subject: p_npc_050, predicate: 'quarrel:by_what_right', value: "if the Empire's gifts ended with the Empire then so did the Church's, and nobody asks the Church"}
+      - kind: goal
+        goal:
+          id: goal_quarrel_by_what_right
+          org: {seat: off_king}
+          text: "the Duchess should hold her courts of the Crown"
+          object: {kind: person, case: NPC-050}
+          pursuits: {justice: 0.5, stewardship: 0.5}
+          source: "deck/quarrels.yaml card_by_what_right. [ASSUMPTION; Jordan to correct]"
+
+  - id: card_two_courts
+    family: quarrel
+    text: "a family left Stillhelm owing dues, and the Duke's court said they owed none"
+    source: "ED-FA-0171; card 6, after the princes of the Empire, 1231"
+    effects:
+      - {kind: seed_fact, holders: [NPC-020, NPC-009], subject: p_npc_052, predicate: 'quarrel:two_courts', value: "the family that left Stillhelm fled a debt", told_to: [NPC-052]}
+      - {kind: seed_fact, holders: [NPC-052], subject: p_npc_052, predicate: 'quarrel:two_courts', value: "the family that left Stillhelm fled their birth"}
+      - kind: goal
+        goal:
+          id: goal_quarrel_two_courts
+          org: {seat: off_king}
+          text: "the Duke should send the family back to Stillhelm"
+          object: {kind: person, case: NPC-052}
+          pursuits: {justice: 0.5, stewardship: 0.5}
+          source: "deck/quarrels.yaml card_two_courts. [ASSUMPTION; Jordan to correct]"
+
+  - id: card_priest
+    family: quarrel
+    text: "the Duchess's court sentenced a priest of Rendstad for theft, and the Confessor says only the Church may judge a priest"
+    source: "ED-FA-0171; card 7, after the Constitutions of Clarendon, 1164"
+    effects:
+      - {kind: seed_fact, holders: [NPC-021, NPC-038], subject: p_npc_050, predicate: 'quarrel:priest', value: "the first priest judged by a duke will not be the last", told_to: [NPC-050]}
+      - {kind: seed_fact, holders: [NPC-050, NPC-071], subject: p_npc_050, predicate: 'quarrel:priest', value: "the priest of Rendstad is a thief, and a thief is a thief"}
+      - kind: goal
+        goal:
+          id: goal_quarrel_priest
+          org: {seat: off_confessor}
+          text: "the Duchess should give up the priest of Rendstad to the Church"
+          object: {kind: person, case: NPC-050}
+          pursuits: {justice: 0.5, stewardship: 0.5}
+          source: "deck/quarrels.yaml card_priest. [ASSUMPTION; Jordan to correct]"
+
+  - id: card_books
+    family: quarrel
+    text: "four years ago, under the King's seal, the Church carried off old Einhir books from Grauwald"
+    source: "ED-FA-0171; card 8, after Louis IX and the Talmud, 1240"
+    effects:
+      - {kind: seed_fact, holders: [NPC-052, NPC-073, NPC-088], subject: p_npc_021, predicate: 'quarrel:books', value: "the books of Grauwald were stolen, and the King signed for it"}
+      - {kind: seed_fact, holders: [NPC-021, NPC-038], subject: p_npc_021, predicate: 'quarrel:books', value: "the books of Grauwald are kept from doing harm"}
+      - {kind: seed_fact, holders: [NPC-020], subject: p_npc_021, predicate: 'quarrel:books', value: "the King sealed a search of Grauwald and not a seizure"}
+      - {kind: seed_fact, holders: [NPC-052, NPC-073, NPC-088], subject: p_npc_021, predicate: requisition.taken, touched: set_s_026, seasons_ago: 16}
+      - kind: goal
+        goal:
+          id: goal_quarrel_books
+          org: {seat: off_duke_varfell}
+          text: "the Confessor should give back the books of Grauwald"
+          object: {kind: person, case: NPC-021}
+          pursuits: {justice: 0.5, stewardship: 0.5}
+          source: "deck/quarrels.yaml card_books. [ASSUMPTION; Jordan to correct]"
+
+  - id: card_uln_post
+    family: quarrel
+    text: "the King named Maret Uln, from Varfell, to a post in Stillhelm and a year ago took it back, and half a year later he did the same to Njal Torberg, who followed"
+    source: "ED-FA-0171; card 9, after Gerald of Wales and St Davids, 1176"
+    effects:
+      - {kind: seed_fact, holders: [NPC-052, NPC-002, NPC-082], subject: p_npc_020, predicate: 'quarrel:uln_post', value: "Maret Uln and Njal Torberg were refused their post for their birth", told_to: [NPC-020]}
+      - {kind: seed_fact, holders: [NPC-020, NPC-009], subject: p_npc_020, predicate: 'quarrel:uln_post', value: "Maret Uln and Njal Torberg were the Duke's agents and no officers of the King"}
+      - {kind: seed_fact, holders: [NPC-052, NPC-002], subject: p_npc_020, predicate: tenure.revoked, touched: p_npc_002, seasons_ago: 4}
+      - {kind: seed_fact, holders: [NPC-052, NPC-082], subject: p_npc_020, predicate: tenure.revoked, touched: p_npc_082, seasons_ago: 2}
+      - kind: goal
+        goal:
+          id: goal_quarrel_uln_post
+          org: {seat: off_duke_varfell}
+          text: "the King should answer for the posts he took back"
+          object: {kind: person, case: NPC-020}
+          pursuits: {justice: 0.5, stewardship: 0.5}
+          source: "deck/quarrels.yaml card_uln_post. [ASSUMPTION; Jordan to correct]"
+
+  - id: card_town_roll
+    family: quarrel
+    text: "two years ago Gransol struck several southern families from its roll of townspeople and kept their goods, and they live in Varfell now"
+    source: "ED-FA-0171; card 10, adopted by Jordan as their own"
+    effects:
+      - {kind: seed_fact, holders: [NPC-052], subject: p_npc_050, predicate: 'quarrel:town_roll', value: "the rule for the roll of Gransol was made against the southern families", told_to: [NPC-050]}
+      - {kind: seed_fact, holders: [NPC-050], subject: p_npc_050, predicate: 'quarrel:town_roll', value: "the families struck from the roll of Gransol had not met its rule"}
+      - {kind: seed_fact, holders: [NPC-052], subject: p_npc_050, predicate: requisition.taken, touched: set_s_033, seasons_ago: 8}
+      - kind: goal
+        goal:
+          id: goal_quarrel_town_roll
+          org: {seat: off_duke_varfell}
+          text: "the Duchess should give the struck families their goods"
+          object: {kind: person, case: NPC-050}
+          pursuits: {justice: 0.5, stewardship: 0.5}
+          source: "deck/quarrels.yaml card_town_roll. [ASSUMPTION; Jordan to correct]"
+
+  - id: card_sworn_twice
+    family: quarrel
+    text: "Uta Falkenrath's commune swore to the King for its freedoms, and three years later to the Duchess"
+    source: "ED-FA-0171; card 11, after Armagnac and Albret, 1368"
+    effects:
+      - {kind: seed_fact, holders: [NPC-020], subject: p_npc_050, predicate: 'quarrel:sworn_twice', value: "nobody may swear the same oath to two, and the commune of Saltbrück did"}
+      - {kind: seed_fact, holders: [NPC-050, NPC-081], subject: p_npc_050, predicate: 'quarrel:sworn_twice', value: "the King had not kept his side of the oath of Saltbrück"}
+      - {kind: seed_fact, holders: [NPC-020], subject: p_npc_081, predicate: commitment.ended, touched: fac_valorsmark, seasons_ago: 6}
+      - kind: goal
+        goal:
+          id: goal_quarrel_sworn_twice
+          org: {seat: off_king}
+          text: "the Duchess should give back the oath of the commune"
+          object: {kind: person, case: NPC-050}
+          pursuits: {justice: 0.5, stewardship: 0.5}
+          source: "deck/quarrels.yaml card_sworn_twice. [ASSUMPTION; Jordan to correct]"
+
+  - id: card_crowning_promise
+    family: quarrel
+    text: "the King swore at his crowning to keep the Church's ground free of levies, and has twice since levied Church farms far from Himmelenger"
+    source: "ED-FA-0171; card 12, after Clericis laicos, 1296"
+    effects:
+      - {kind: seed_fact, holders: [NPC-021, NPC-013], subject: p_npc_020, predicate: 'quarrel:crowning_promise', value: "the Church is free of levies wherever its ground lies, and a crown given for a promise hangs on it", told_to: [NPC-020]}
+      - {kind: seed_fact, holders: [NPC-020], subject: p_npc_020, predicate: 'quarrel:crowning_promise', value: "what was freed of levies is the cathedral city and its lands"}
+      - kind: goal
+        goal:
+          id: goal_quarrel_crowning_promise
+          org: {seat: off_confessor}
+          text: "the King should keep what he swore at his crowning"
+          object: {kind: person, case: NPC-020}
+          pursuits: {justice: 0.5, stewardship: 0.5}
+          source: "deck/quarrels.yaml card_crowning_promise. [ASSUMPTION; Jordan to correct]"
+
+  - id: card_bread_for_the_north
+    family: quarrel
+    text: "in the dearth four winters ago the King's relief went to the northern towns and none to Stillhelm, which the Duke fed, and his letter pleading for the town was never answered"
+    source: "ED-FA-0171; card 14, adopted by Jordan as their own"
+    effects:
+      - {kind: seed_fact, holders: [NPC-052], subject: p_npc_020, predicate: 'quarrel:bread_for_the_north', value: "the King's relief went where the right people lived, and not to Stillhelm"}
+      - {kind: seed_fact, holders: [NPC-020, NPC-009], subject: p_npc_020, predicate: 'quarrel:bread_for_the_north', value: "the King's relief went where the roads were open"}
+      - {kind: seed_fact, holders: [NPC-052], subject: p_npc_020, predicate: petition.ignored, seasons_ago: 13}
+      - kind: goal
+        goal:
+          id: goal_quarrel_bread_for_the_north
+          org: {seat: off_duke_varfell}
+          text: "the King should own that Stillhelm was left hungry, and pay for its bread"
+          object: {kind: person, case: NPC-020}
+          pursuits: {justice: 0.5, stewardship: 0.5}
+          source: "deck/quarrels.yaml card_bread_for_the_north. [ASSUMPTION; Jordan to correct]"
+
+  - id: card_salt_on_credit
+    family: quarrel
+    text: "Sundfjord's fishers owe Saltbrück for three years' salt, and when they began to buy from Schoenland the Duchess called in the whole debt and twice had their stores taken for it"
+    source: "ED-FA-0171; card 15, after the fishermen and the Bergen merchants"
+    effects:
+      - {kind: seed_fact, holders: [NPC-052, NPC-082], subject: p_npc_050, predicate: 'quarrel:salt_on_credit', value: "the Duchess would rather ruin the fishers of Sundfjord than lose them", told_to: [NPC-050]}
+      - {kind: seed_fact, holders: [NPC-050, NPC-081], subject: p_npc_050, predicate: 'quarrel:salt_on_credit', value: "the fishers of Sundfjord owe for their salt, and a debt is a debt"}
+      - {kind: seed_fact, holders: [NPC-052, NPC-082], subject: p_npc_050, predicate: requisition.taken, touched: set_s_033, seasons_ago: 3}
+      - {kind: seed_fact, holders: [NPC-052, NPC-082], subject: p_npc_050, predicate: requisition.taken, touched: set_s_033, seasons_ago: 2}
+      - kind: goal
+        goal:
+          id: goal_quarrel_salt_on_credit
+          org: {seat: off_duke_varfell}
+          text: "the Duchess should give back what she took from Sundfjord"
+          object: {kind: person, case: NPC-050}
+          pursuits: {justice: 0.5, stewardship: 0.5}
+          source: "deck/quarrels.yaml card_salt_on_credit. [ASSUMPTION; Jordan to correct]"

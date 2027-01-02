@@ -9,6 +9,7 @@ import pytest
 
 from ..boot.realm import build_realm, seed_grievance
 from ..data.claims_seed import claim_of
+from ..data import tensions
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import HEAD_SEAT, SEEN_PREDICATE
 from ..data.verbs import VERB_TABLE
@@ -30,6 +31,13 @@ from .test_in10_record_operands import _content_claim, _formed, _hold_document
 
 KING, DUKE = "p_npc_020", "p_npc_052"
 SEATS = {CROWN: HEAD_SEAT["Valorsmark"], HAF: DUCHY_SEAT, VAR: HEAD_SEAT["Varfell"]}
+
+
+@pytest.fixture(autouse=True)
+def _no_old_quarrels():
+    """These lay down the harms they ask about: the world is dealt none of its own (`deck/quarrels.yaml`)."""
+    with tensions.deck_replaced(tuple(c for c in tensions.deck() if c.family != "quarrel")):
+        yield
 
 
 def _declare(w, who, own, target, n=0):
