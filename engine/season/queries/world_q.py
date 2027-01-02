@@ -169,7 +169,7 @@ from ..state.containment import kept_while_reading
 from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in, town_of
 # `19`: the bench's two rules, owned by the gate that enforces them (`judging_set` asks both), and
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
-from ..state.gate import COUNTED_BASIS, across_chains, is_parish
+from ..state.gate import across_chains, is_parish
 from ..state.gate import BENCH_BASIS, CONCURRED_BASES, CONFIRMED_BASES, PARLIAMENT_BASES, SEAT_DISPOSAL, ban_reaches, claim_titles, commands_within, claimable_seats, heir_of, may_determine, may_dismiss, may_elect, may_fill, holds_a_town, lord_seat, may_revoke, may_sit, may_warrant, post_army, purview_of, provide_land_holder, provide_quarrel_reader, purview_reaches, scope_reaches, seat_hold, sits_over, provide_shut_reader
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
 from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, seat_on_parent_of, provide_occupier
@@ -4297,12 +4297,11 @@ def leaders(w: World, faction: str) -> list[str]:
     raises, and a test asserting `leaders <= members` is satisfied by the empty
     set. `test_leaders_are_found_for_every_faction_that_holds_a_seat` asserts the non-empty case."""
     TRACE.query("leaders", "resolver")
-    name = FACTION_BY_PROP.get(faction, faction)
     held = {t.object: t.subject for t in edges_all(w, "hold") if t.live}
     inside = set(members(w, faction))
     return sorted(who for oid, who in held.items()
                   if who in inside
-                  and oid in w.offices and w.offices[oid].faction == name)
+                  and seat_faction(w, oid) == faction)
 
 
 def footprint(w: World, faction: str) -> list[str]:
@@ -8688,16 +8687,19 @@ def of_the_parish(w: World, person, off) -> bool:
 
 
 def of_a_rival_house(w: World, person: str, off) -> bool:
-    """IS `person` OF A HOUSE THAT `off`'s IS NOT ONE WITH, so that nobody offers them `off` and they do not take it (Jordan, ED-IN-0652: nobody leaves their faction to fill a post in another)? They are where they hold a
-    post of such a house (ED-FA-0117: it is laid down first), or are sworn to one and to none that is one with `off`'s, and hold no post of `off`'s house. Houses are one with each other where one may belong to both
-    (`factions_compatible`) or one serves the other (`factions.serves`). A post of no house bars nothing; nor does a post of the realm, which Parliament alone empties (ED-IN-0612) and people of several houses hold: whoever takes one stays of their house."""
-    if not off.faction or person not in w.persons or off.revocation == COUNTED_BASIS:
+    """IS `person` OF A HOUSE THAT `off`'s (`gate.seat_faction`) IS NOT ONE WITH, so that nobody offers them `off` and they do not take it (Jordan, ED-IN-0652: nobody leaves their faction to fill a post in another)? They
+    are where they hold a post of such a house (ED-FA-0117: it is laid down first), or are sworn to one and to none that is one with `off`'s, and hold no post of `off`'s house. Houses are one with each other where one may
+    belong to both (`factions_compatible`) or one serves the other (`factions.serves`). A post of no house bars nothing."""
+    house = seat_faction(w, off.id)
+    if house is None or person not in w.persons:
         return False
-    one = lambda f: factions_compatible(f, off.faction) or SERVES.get(f) == off.faction or SERVES.get(off.faction) == f
-    posts = {s.faction for t in w.seat_holds(person) if (s := w.offices.get(t.object)) is not None and s.id != off.id and s.faction and s.revocation != COUNTED_BASIS}
+    name = lambda prop: FACTION_BY_PROP.get(prop, prop)
+    theirs = name(house)
+    one = lambda prop: factions_compatible(f := name(prop), theirs) or SERVES.get(f) == theirs or SERVES.get(theirs) == f
+    posts = {seat_faction(w, t.object) for t in w.seat_holds(person) if t.object in w.offices and t.object != off.id} - {None}
     if any(not one(f) for f in posts):
         return True
-    sworn = {FACTION_BY_PROP.get(t.object, t.object) for t in w.persons[person].tenures if t.kind == "commit" and t.live and t.object in faction_props(w)}
+    sworn = {t.object for t in w.persons[person].tenures if t.kind == "commit" and t.live and t.object in faction_props(w)}
     return bool(sworn) and not posts and not any(one(f) for f in sworn)
 
 

@@ -393,11 +393,42 @@ def _seat_grants(w: "World", actor: Optional[str], via: Optional[str], act: str)
 
 
 def seat_faction(w: "World", via: Optional[str]) -> Optional[str]:
-    """THE FACTION PROPOSITION ID of the seat `via`: `faction_prop_id` of the office's display faction
-    (`data/rosters.py`, the one owner of that relation), or `None` for a `via` that is no office or a
-    seat carrying no faction. The one place the seat -> faction-id step is spelt."""
+    """THE HOUSE BEHIND THE SEAT `via`, as its faction Proposition's id, or `None` for a `via` that is no office or a seat of no faction (Jordan, ED-IN-0652: there is no post without a faction behind it). The one reader
+    of it. A town's lord is of the house whose ruler holds the land NOW (`_land_holder`), so the post goes with the land; a post of the realm, which Parliament alone empties, is of the house whose share it is
+    (`_realm_house`; ED-IN-0608, ED-IN-0612); every other is of the faction written on its row, whatever happens."""
     office = w.offices.get(via)
-    return faction_prop_id(office.faction) if office is not None and office.faction else None
+    if office is None or not office.faction:
+        return None
+    if _land_holder is not None:
+        if lord_seat(w, office):
+            return _land_holder(w, office.rung) or faction_prop_id(office.faction)
+        if office.revocation == COUNTED_BASIS:
+            return _realm_house(w, office)
+    return faction_prop_id(office.faction)
+
+
+def _realm_house(w: "World", office: Office) -> str:
+    """WHOSE SHARE A POST OF THE REALM IS: while somebody of a house that rules land holds it, that house's; empty, the house furthest short of its share, the posts shared by the towns' lands each holds now, the largest
+    remainders first. So a share moves with the land, as posts fall empty, and nobody is dismissed for it. [ASSUMPTION; Jordan to correct: the rounding, and that ties go to who holds more land]"""
+    lands: dict = {}
+    for o in w.offices.values():
+        if lord_seat(w, o) and (house := _land_holder(w, o.rung)) is not None:
+            lands[house] = lands.get(house, 0) + 1
+    posts = [o.id for o in w.offices.values() if o.revocation == COUNTED_BASIS]
+    held: dict = {}
+    for t in w.tenures:
+        if t.kind == "hold" and t.live and t.object in posts and not is_stand_in(t.subject) and t.subject in w.persons:
+            house = next((c.object for c in w.persons[t.subject].tenures if c.kind == "commit" and c.live and c.object in lands), None)
+            if t.object == office.id:
+                return house or faction_prop_id(office.faction)
+            held[house] = held.get(house, 0) + 1
+    if not lands:
+        return faction_prop_id(office.faction)
+    exact = {h: len(posts) * n / sum(lands.values()) for h, n in lands.items()}
+    share = {h: int(x) for h, x in exact.items()}
+    for h in sorted(exact, key=lambda h: (share[h] - exact[h], -lands[h], h))[:len(posts) - sum(share.values())]:
+        share[h] += 1
+    return min(lands, key=lambda h: (held.get(h, 0) - share[h], -lands[h], h))
 
 
 def purview_reaches(w: "World", seat: Office, rung: Optional[str]) -> bool:
@@ -553,7 +584,7 @@ def seated_on_the_rung_above(w: "World", seat: Office, off: Office) -> bool:
     ABOVE (a walk, which is ruling (4)'s verb, `purview_reaches`, not ruling (3)'s)."""
     # `Office.faction` is the RESOLVED faction -- `__post_init__` writes `office_faction`'s answer
     # back, deriving it from `body` where there is one -- so it is compared as held.
-    return seated_on_the_rung_above_structure(w, seat, off) and seat.faction == off.faction
+    return seated_on_the_rung_above_structure(w, seat, off) and seat_faction(w, seat.id) == seat_faction(w, off.id)
 
 
 def seated_on_the_rung_above_structure(w: "World", seat: Office, off: Office) -> bool:
@@ -655,7 +686,7 @@ def seated_on_the_same_rung(w: "World", seat: Office, off: Office) -> bool:
 
 
 COUNTED_BASIS = "parliament"
-REVOCATION_RULES = {"rung_above_same_faction": lambda w, actor, seat, off: seated_on_the_rung_above(w, seat, off),
+REVOCATION_RULES = {"rung_above_same_faction": lambda w, actor, seat, off: seated_on_the_rung_above(w, seat, off) or lord_seat(w, off) and in_holdings(w, actor, off.rung),      # ED-IN-0652: and whoever holds the land, its lord
                     "rung_above_in_holdings": seated_on_the_rung_above_in_holdings,
                     "same_rung_same_faction": lambda w, actor, seat, off: seated_on_the_same_rung(w, seat, off),
                     # v11 CR-37 (B21c.05) step 3: the revoking seat belongs to a body named in `rosters.yaml: concurring_bodies` (the Holy
@@ -862,7 +893,7 @@ def claim_titles(w: "World", seat: str) -> tuple:
     off = w.offices.get(seat) if seat in HEAD_SEATS else None
     if off is None or off.faction is None:
         return ()
-    return tuple(o for o, x in w.offices.items() if x.faction == off.faction and o != seat)
+    return tuple(o for o, x in w.offices.items() if o != seat and x.faction and seat_faction(w, o) == faction_prop_id(off.faction))
 
 
 def quarrel_heir_of(w: "World", dead: str, against: str, seats: tuple) -> Optional[str]:
@@ -1027,14 +1058,14 @@ def may_sit(w: "World", person_id: Optional[str]) -> bool:
 
 def across_chains(w: "World", via: Optional[str], seat: Optional[str]) -> bool:
     """ARE THE SEAT EXERCISED AND THE SEAT NAMED OF DIFFERENT CHAINS OF SEATS? (B21.61, `16_PESSIMIST_FA_B` edit 2, A-105.) Both are
-    seats the world holds and their `Office.faction` (the resolved faction) differ; False where either is no seat (an act exercised
+    seats the world holds and the houses behind them (`seat_faction`) differ; False where either is no seat (an act exercised
     through none, or naming none). ONE BODY, TWO READERS: `loop/predicates.py::_req_confer` refuses a conferrer seating himself across
     chains, and the roll's `cross_chain` term (`seam/wrappers/sigma.py::_cross_chain_term`, `rosters.yaml: obstacle_terms`) prices any other
     act across them."""
     if via is None or seat is None:      # an act exercised through no seat, or naming none, crosses no chain (and reads no office table)
         return False
     a, b = w.offices.get(via), w.offices.get(seat)
-    return a is not None and b is not None and a.faction != b.faction
+    return a is not None and b is not None and seat_faction(w, via) != seat_faction(w, seat)
 
 
 def passes_a_seat(off: Office) -> bool:
@@ -1150,6 +1181,11 @@ def may_fill(w: "World", actor: Optional[str], via: Optional[str], off: Office) 
         return heads_parish(w, via, off)      # v19 PARISH: a priest is the Church's man; no lord whose ground holds the parish names him
     if is_parish(w.offices[via]) or via in PARISH["named_by"]:      # ED-SE-0120: nor does a priest name a lord, though both posts stand on one town's land: the post grants nothing; nor a cardinal anybody but a priest
         return False
+    # ED-IN-0652: A HOUSE'S POST IS ITS OWN TO GIVE. A town's lord is named by whoever holds the land, or by a seat of that house standing over it; a post of the realm by the head of the house whose share it is.
+    if lord_seat(w, off):
+        return in_holdings(w, actor, off.rung) or not across_chains(w, via, off.id) and purview_reaches(w, w.offices[via], off.rung)
+    if off.revocation == COUNTED_BASIS:
+        return via == HEAD_SEAT.get(FACTION_BY_PROP.get(seat_faction(w, off.id)))
     return purview_reaches(w, w.offices[via], off.rung)
 
 
@@ -1993,8 +2029,8 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     # the precondition in a second owner. ⚠ ONE PARENT, CHECKED ON THE WORLD THE WRITE LEAVES: a
     # write that opened two `contain` edges for one newborn sees each beside the other, and both are
     # refused -- the ladder's *one parent* is a property of the store, not of this effect's habit.
-    # ED-FA-0141: a person's home opens with them, on the same terms.
-    if (opened and t.kind in ("contain", RESIDE_KIND) and t.subject in born
+    # ED-FA-0141: a person's home opens with them, on the same terms; and so does the house they are raised for (ED-IN-0652).
+    if (opened and (t.kind in ("contain", RESIDE_KIND) or t.kind == "commit" and is_faction_proposition(t.object)) and t.subject in born
             and not any(o is not t and o.kind == t.kind and o.subject == t.subject and o.live
                         for o in w.tenures)):
         return FOUNDING
