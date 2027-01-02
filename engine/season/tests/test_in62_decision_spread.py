@@ -34,11 +34,12 @@ from ..data.days import stretch_days
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_FIXTURES
 from ..data.pursuits import to_axes
 from ..data.rosters import PURSUIT_AXES
+from ..data.rosters import GRAVE_ACTS
 from ..data.verbs import VERB_TABLE
 from ..decision import choose as CH
 from ..harness import decision_spread as DS
 from ..boot.realm import build_realm
-from ..state.carriers import Candidate, Person
+from ..state.carriers import Candidate, Person, Question
 from ..state.ids import draw_factory
 
 import pytest
@@ -198,7 +199,7 @@ def test_in62_the_pair_that_differs_only_in_pursuits_ties_under_control():
 def test_in62_the_harness_top_is_the_real_choosers_top(monkeypatch):
     """`attribute_top` repeats the chooser's ORDERING; this pins its top to `make_chooser`'s own, at the
     shipped temperature and a real draw, over persons whose pursuits differ."""
-    verbs = sorted(VERB_TABLE)[:8]
+    verbs = [v for v in sorted(VERB_TABLE) if v not in GRAVE_ACTS][:8]      # a grave act needs something at stake to come to mind (ED-IN-0656)
     cands = _cands(*verbs)
     seen: dict = {}
     monkeypatch.setattr(CH, "opening_set", lambda person, view, q, fx: list(cands))
@@ -213,7 +214,7 @@ def test_in62_the_harness_top_is_the_real_choosers_top(monkeypatch):
     for i, name in enumerate(PURSUITS):
         p = _person(f"p_in62_c{i}", **{name: 1.0, PURSUITS[(i + 3) % len(PURSUITS)]: 0.5})
         seen.clear()
-        chooser(p, SimpleNamespace(question=SimpleNamespace(occasions=(), source="claim_landed", demand_adds=())), SimpleNamespace(), lambda: 1)
+        chooser(p, SimpleNamespace(question=Question("q:in62", "claim_landed", (), None)), SimpleNamespace(), lambda: 1)
         assert "ranked" in seen, "the chooser never ranked: the falsifier did not run"
         r = DS.attribute_top(p, cands, DEFAULT_FIXTURES, draw)
         assert r["top"] is seen["ranked"][0], (p.id, r["top"].verb, seen["ranked"][0].verb)

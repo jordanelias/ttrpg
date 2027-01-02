@@ -122,6 +122,7 @@ def test_offer_rows_follow_make_ranker_and_watch_terms():
     act on one subject and an act on another, one planted claim of his about S moves the `odds` of the rows on S and no other row's. The
     believer of arm (b) is the stand-in the module docstring names: 0.25 for every act, 0.75 for an act on a subject he holds the planted
     claim about."""
+    from ..decision.choose import deliberation_memo, thought_of
     checked, planted = [0], []
 
     def believer(holder):
@@ -138,7 +139,10 @@ def test_offer_rows_follow_make_ranker_and_watch_terms():
 
     def per_person(p, v, ranked, terms):
         if checked[0] < 40:
-            rows = _offer(p, v).rows
+            offered = _offer(p, v).rows
+            rows, after = offered[:len(ranked)], offered[len(ranked):]      # what would not come to their mind, and what a line of theirs holds, is offered a player last (ED-IN-0656)
+            memo = deliberation_memo(p, _CHOOSER["fx"])
+            assert all(r.line or not thought_of(p, r.candidate, _CHOOSER["fx"], v.question, memo) for r in after), p.id
             assert [(r.candidate.verb, r.candidate.subject) for r in rows] == [(c.verb, c.subject) for c in ranked], p.id
             assert [tuple(r.terms) for r in rows] == [tuple(t) for t in terms], p.id
             checked[0] += 1
@@ -256,6 +260,8 @@ def test_development_space_ranks_for_the_picked_question():
     from ..decision.sheet import development_space, situation, take_ranked
     seen = {}
 
+    from ..queries import want_q
+
     def arm(rule):
         checked, moved, formed = [0], [0], [0]
 
@@ -273,12 +279,13 @@ def test_development_space_ranks_for_the_picked_question():
             def order(sheet):
                 return [(c.verb, c.subject) for c in sheet.candidates]
             (plain, _), (first, _), (second, _) = under(None), under(lambda s: 0), under(lambda s: 1)
-            assert order(first) == order(plain) == [(c.verb, c.subject) for c in ranked], p.id
+            assert order(first) == order(plain) and order(plain)[:len(ranked)] == [(c.verb, c.subject) for c in ranked], p.id      # and after them what did not come to mind
             assert first.question is plain.question and plain.question is v.question
             want = v.questions[1]
             assert second.question.id == want.id and second.asked_index == 1
             head, mine = set(v.question.referents), set(want.referents)
-            assert all(c.subject not in head or c.subject in mine for c in second.candidates), (p.id, rule, want.id)
+            own = {c.subject for c in second.candidates if c.verb == "petition"} & {want_q.matter(x)[0] for x, _giver in want_q.to_ask(p, fx)}      # what they want for themself they may ask for whatever the question (ED-IN-0656)
+            assert all(c.subject not in head or c.subject in mine or c.verb == "petition" and c.subject in own for c in second.candidates), (p.id, rule, want.id)
             formed[0] += any(c.subject in mine for c in second.candidates)
             assert [a.question.id for a in situation(p, v, lambda: 5).asked] == [q.id for q in v.questions]
             assert [r.candidate.subject for r in _offer(p, v, 1).rows] == [c.subject for c in second.candidates]
@@ -296,12 +303,12 @@ def test_development_space_ranks_for_the_picked_question():
 
 # -- gate 3 of `11_GO_fidelity_and_campaign_modes` (B34.08) ------------------------------------------------------
 
-@pytest.mark.stretches(2)
+@pytest.mark.stretches(4)
 @pytest.mark.slow
-def test_scene_budget_overlay_gives_three_scenes():
+def test_scene_budget_overlay_gives_two_scenes():
     """FIDELITY GATE 3 (B34.08): difficulty is a `Fixtures` overlay chosen at world build, and nothing else in the engine reads one. A realm built with `scene_budget`
-    swept to 3 (`on_build`, before the seat is bound) is played one season with `p_npc_001` seated on the shipped ranking. (a) The overlay differs from the shipped
-    `Fixtures` in that one key. (b) His own `budget` at his first deliberation is 3, the shipped 5's replacement, and he starts no more than three meetings in
+    swept to 2 (`on_build`, before the seat is bound) is played one season with `p_npc_001` seated on the shipped ranking. (a) The overlay differs from the shipped
+    `Fixtures` in that one key. (b) His own `budget` at his first deliberation is 2, the shipped 5's replacement, and he starts no more than two meetings in
     the season (over the scenes the fold stored with him as actor, less those the rules turned away); he holds at least one meeting. (c) The season's `content_hash` is not the plain run's,
     which is the control: the same seed and the same chooser, with the shipped fixtures, are `test_transcript_hash_equals_plain_run`'s hash."""
     from ..data.fixtures import DEFAULT_FIXTURES
@@ -318,18 +325,18 @@ def test_scene_budget_overlay_gives_three_scenes():
 
     def overlay(w):
         built.append(w.fixtures)
-        w.fixtures = w.fixtures.sweep("scene_budget", 3)
+        w.fixtures = w.fixtures.sweep("scene_budget", 2)
     r = SC.run("life", 0, 1, pick=pick, person=SEATED, on_build=overlay)
     w = r["world"]
     changed = {k for k in built[0]._v if built[0]._v[k] != w.fixtures._v[k]}
     assert changed == {"scene_budget"}, changed
-    assert budgets and budgets[0] == 3, budgets
+    assert budgets and budgets[0] == 2, budgets
     mine = [sc for sc in w.acts.scenes() if sc.actor == SEATED]
     spent = sum(sc.met for sc in mine)
-    assert spent <= 3 and sum(sc.met + sc.talk for sc in mine) >= 1, spent      # v19 FREE WORDS: his ordinary meetings are not of the five
+    assert spent <= 2 and sum(sc.met + sc.talk for sc in mine) >= 1, spent      # v19 FREE WORDS: his ordinary meetings are not of the five
     plain = build_realm(0)
     POP.run(1, 0, w=plain)
-    assert r["hash"] != plain.content_hash(), "scene_budget swept to 3 left the season's hash where the shipped fixtures put it"
+    assert r["hash"] != plain.content_hash(), "scene_budget swept to 2 left the season's hash where the shipped fixtures put it"
 
 
 # -- B34.19: the transcript stops (`U5a_CORE_owed_edits` §F) ----------------------------------------------------------------------------------------
@@ -757,7 +764,7 @@ def test_a_court_he_is_called_to_is_on_his_calendar_from_the_day_he_hears_and_st
 
 KING = "p_npc_020"
 #: One done at a meeting, one turned away, one long work: the three picks of the scripted seat.
-CHOSEN = (("create_record", "r_valoria"), ("confer", "off_investigator"), ("research", "works_hearth_auerheim"))
+CHOSEN = (("create_record", "p_npc_050"), ("confer", "off_investigator"), ("research", "works_hearth_auerheim"))
 
 
 class _Seat:

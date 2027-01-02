@@ -78,12 +78,8 @@ def _drive(seats, answer):
 
 
 def _ranked(msg) -> list:
-    """What `take_ranked` takes, as a client can read it: every row in order but the last ones marked `line`, which a line of the person's holds back (`ED-IN-0606` D)."""
-    rows = msg["offer"]["rows"]
-    n = len(rows)
-    while n and rows[n - 1]["line"]:
-        n -= 1
-    return list(range(n))
+    """What `take_ranked` takes, as a client can read it: every row in order but the last `held`, which a line of the person's holds back (`ED-IN-0606` D) or which would not come to their mind (ED-IN-0656)."""
+    return list(range(len(msg["offer"]["rows"]) - msg["offer"]["held"]))
 
 
 def test_scripted_client_over_the_pipe_reaches_the_in_process_hash(reference):

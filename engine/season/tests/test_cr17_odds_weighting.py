@@ -82,6 +82,7 @@ def _ranked(person, arm, odds, monkeypatch, verb="argue"):
         seen["ranked"] = [c.verb for c in ranked]
         return []
     monkeypatch.setattr(CH, "pack_scenes", spy)
+    monkeypatch.setattr(CH, "thought_of", lambda *a: True)      # whether an arrest comes to mind at all is `test_stake.py`'s (ED-IN-0656)
     CH.make_chooser(_arms(arm), lambda *a: "act")(
         person, SimpleNamespace(question=SimpleNamespace(occasions=(), source=None, demand_adds=()), odds=odds), SimpleNamespace(), lambda: 1)
     assert "ranked" in seen, "the chooser never ranked: the falsifier did not run"

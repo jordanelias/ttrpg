@@ -933,7 +933,7 @@ class Pages:
     def _reasons(self) -> list:
         """What is said for each row of the offer (`set_apart` of all that speaks for it, `choose.reasons_for`), and the oath it would go against (`choose.between_oaths`)."""
         memo: dict = {}
-        apart = set_apart([reasons_for(self.p, r.candidate, r.terms, self.sheet.question, self.w.fixtures, memo) for r in self.off.rows])
+        apart = set_apart([reasons_for(self.p, r.candidate, r.terms, self.sheet.question, self.w.fixtures, memo, None if r.odds is None else lambda *_a, at=r.odds: at) for r in self.off.rows])
         return [[*said, *([OATH] if between_oaths(self.p, r.candidate, self.w.fixtures, memo) else [])] for said, r in zip(apart, self.off.rows)]
 
     def chance(self, odds: float) -> str:

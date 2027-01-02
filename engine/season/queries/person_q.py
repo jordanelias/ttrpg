@@ -56,9 +56,9 @@ from ..data.rosters import WARNING_KINDS, is_warrant
 from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, SUCCESSIONS, FOREIGN_CAST, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
-from ..data.rosters import BESIEGED_KINDS, CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, HINTS, OWN_WORTH, PLOT_PREDICATE, TAKEN_KINDS, TOWN_TAKEN, crowd_of, ERRAND_SEP
+from ..data.rosters import BESIEGED_KINDS, CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, HINTS, OWN_WORTH, RIGHT_PAPERS, PLOT_PREDICATE, TAKEN_KINDS, TOWN_TAKEN, crowd_of, ERRAND_SEP
 from ..data.rosters import ACCOUNT_FURTHER_KEY, ACCOUNT_SAID_KEY, ACCOUNT_TONGUE_KEY, UNKNOWN_HAND      # LITERATURE: what a paper says, and who by (`paper_words`)
-from ..data.rosters import FAULT_SCALE, WORD_FAULTS
+from ..data.rosters import FAULT_SCALE, ORDER_HARMS, WORD_FAULTS
 from ..data.rosters import NEVER_NEWS                        # v17 NEWS/2: what `said_of` never passes on
 from ..data.rosters import PROCLAIMED                       # the verbs that proclaim an order (`ORDER_GIVEN_KINDS`)
 from ..data.rosters import FORM_KEY                          # v12 B32.03: the content key naming an instrument's form (`kept`)
@@ -156,18 +156,33 @@ def tied_to(p: Person) -> set:
             | {c.subject for c in p.ledger if c.predicate.startswith(BOND_STEM)})
 
 
+def orders_refused(p: Person, x: str) -> int:
+    """How many of the orders `p` gave `x` alone `x` refused, by the newest word `p` has of each (ED-IN-0656). None, of somebody `p` takes to be of another house, who was asked and not bound. An order to bring men
+    (`fear_and_respect.harm_of`) counts twice from an officer of `p`'s own house, for a war waits on it."""
+    refused, mine = [c for charged, c in _answers(p) if c.predicate == COMPLIANCE_WITHHELD and tuple(charged) == (x,)], _houses(p)
+    if not refused or (theirs := FACTION_BY_PROP.get(house_of(p, x))) is not None and theirs not in mine:
+        return 0
+    twice = x in officers_named(p, mine)
+    return sum(2 if twice and order_read(p.ledger, c.subject).get("order") in ORDER_HARMS else 1 for c in refused)
+
+
 def answers_had(p: Person) -> dict:
-    """`{person: how often they obeyed `p`, less how often they refused}`, of the orders `p` gave, as `p` remembers: the paper in `p`'s own memory says who was charged, and the newest word of it how they answered."""
+    """`{person: how often they obeyed `p`, less how often they refused}`, of the orders `p` gave, as `p` remembers (`_answers`)."""
+    out: dict = {}
+    for charged, c in _answers(p):
+        for who in charged:
+            out[who] = out.get(who, 0) + (1 if c.predicate == COMPLIANCE_GIVEN else -1)
+    return out
+
+
+def _answers(p: Person) -> list:
+    """`[(whom `p` charged, the newest word of how it was answered), ...]`, of each order `p` gave that `p` has word of: the paper in `p`'s own memory says who was charged."""
     charged = {c.subject: addressees_of(said) for c in p.ledger if (said := content_said(c)) and said.get("by") == p.id}
     last: dict = {}
     for c in p.ledger:
         if c.subject in charged and c.predicate in (COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD) and (c.subject not in last or (c.when, c.lap) >= (last[c.subject].when, last[c.subject].lap)):
             last[c.subject] = c
-    out: dict = {}
-    for rid, c in last.items():
-        for who in charged[rid]:
-            out[who] = out.get(who, 0) + (1 if c.predicate == COMPLIANCE_GIVEN else -1)
-    return out
+    return [(charged[rid], c) for rid, c in last.items()]
 
 
 def sent_after(p: Person, tick: int) -> list:
@@ -458,15 +473,31 @@ def sentenced_deeds(p: Person, referent: str, regard_gain: float = 0.0) -> float
     return 0.0 - ltr_sum(worst.values())
 
 
+def _held_by_paper(p: Person) -> frozenset:
+    """THE PLACES SOME PAPER GIVES `p` (ED-IN-0656): what a charter, a commission or an immunity that names them is over, as they know it, so that what is done to such a place is done to something of theirs."""
+    return frozenset(said["terms"] for c in p.ledger if c.predicate == "content:dispensation" and isinstance(said := content_said(c), dict)
+                     and said.get(FORM_KEY) in RIGHT_PAPERS and p.id in (said.get("to") or ()) and isinstance(said.get("terms"), str))
+
+
+#: Kin of somebody in the cast who are not in it themselves: `kin_of:<person>`, as a memory names whom a deed was done to (ED-IN-0656).
+KIN_OF = "kin_of:"
+#: What a person remembers of asking, before the game began, that a wrong somebody did be put right: said of that somebody.
+ASKED_IN_VAIN = "asked_in_vain"
+
+
 def own_by(p: Person, x: str, then: Optional[int] = None, gone: bool = False) -> tuple:
     """`(what makes `x` `p`'s own, how much)` (ED-IN-0606; `rosters.yaml: own_worth`): the largest of kin, home (their house, quarter, town and its crowd), a place in their charge (one they hold, or that
     a seat they hold governs) and a friend, or `("", 0.0)`. `then` is a season: the ties that stood in it are read, and none made since; `gone` reads every tie there ever was to it, for one dead or razed is mourned
     whenever the news comes, a friend once given up among them. `p`'s own edges, and kin their ledger names (AX-2)."""
     if x == p.id:
         return "", 0.0
+    if x.startswith(KIN_OF):      # to whoever they are kin of, kin; to anybody else, whatever that one is to them
+        return ("kin", OWN_WORTH["kin"]) if (of := x.removeprefix(KIN_OF)) == p.id else own_by(p, of, then, gone)
     by = {"kin"} if x in _filed(p.ledger).kin_and_sworn[0] else set()
+    if not x.startswith("p_") and x in once_as_they_stand(p, "by_paper", lambda: _held_by_paper(p)):      # a paper is over a place, and a person is no place
+        by.add("right")
     for t in p.tenures:
-        if (t.live or gone or then is not None and t.until >= then) and (then is None or t.since <= then):
+        if (t.live or gone or then is not None and t.until >= then) and (then is None or t.since <= max(then, 0)):      # a tie the world opened with had stood before it
             if t.kind == "reside" and (x == t.object or x in t.places or any(crowd_of(r, x) for r in (t.object, *t.places))):
                 by.add("home")
             elif t.kind == "hold" and x in t.places:
@@ -666,10 +697,10 @@ def oaths_broken(p: Person, x: str) -> list:
     return out
 
 
-def _harms(p: Person, referent: str) -> tuple:
+def _harms(p: Person, referent: str, turned=None) -> tuple:
     """`(seen, told)`: WHAT `referent`'S HARMS TO `p` AND THEIRS COST THEM IN `p`'S EYES (ED-IN-0606), in stance steps at or below 0: for each kind of deed and each one it was done to, once, at its gravest,
     the kind's grade (`rosters.yaml: harm_grades`) by how dear that one was to `p` when it was done: 5 for `p` themself, else how much `p`'s own they were and how far liked (the written liking, never `regard`,
-    which reads this). The head of `p`'s own house taken from it counts as their lord does (`theirs_worth: sworn_lord`) at the least [ASSUMPTION; Jordan to correct]. Whom a deed was done to is what the claim itself says (`Claim.touched`), or a paired deed's patient; never the others of its day."""
+    which reads this). The head of `p`'s own house taken from it counts as their lord does (`theirs_worth: sworn_lord`) at the least [ASSUMPTION; Jordan to correct]. `turned`, where a reader gives it, says how much more or less what befell each one weighs with somebody of `p`'s nature. Whom a deed was done to is what the claim itself says (`Claim.touched`), or a paired deed's patient; never the others of its day."""
     if referent == p.id:          # nobody holds a wrong against themself
         return 0.0, 0.0
     worst: dict = {}
@@ -684,7 +715,7 @@ def _harms(p: Person, referent: str) -> tuple:
                     continue
             if kind in TAKING_NEWS and any(f in HEAD_SEAT and x in _sat(p, HEAD_SEAT[f], (c.when, c.lap)) for f in _houses(p)):      # whoever takes the head of a house wrongs everybody of it
                 worth = max(worth, THEIRS_WORTH["sworn_lord"])
-        cost = HARM_GRADES[kind] * how_dear(p, x, worth) * factor * relied_on(p, c.teller)
+        cost = HARM_GRADES[kind] * how_dear(p, x, worth) * factor * (1.0 if turned is None else turned(x)) * relied_on(p, c.teller)
         if cost > worst.get((kind, x), (0.0, True))[0]:
             worst[kind, x] = (cost, bool(c.firsthand))
     marks = forgiven_since(p, referent)
@@ -780,12 +811,12 @@ def _bears_on(p: Person, goal, house: str, doer: str, x: str, fx, before=None) -
 
 
 def _broke_first(p: Person, goal, house: str, x: str, fx, before) -> bool:
-    """HAD `x`, OR WHOEVER HEADS THEM, HURT THIS SAME AMBITION BEFORE (`before`, a `(when, lap)`; `None`, ever)? To answer a breach is no breach, nor is an answer one, nor what `p` has wholly forgiven."""
+    """HAD `x`, OR WHOEVER HEADS THEM, HURT THIS SAME AMBITION BEFORE (`before`, a `(when, lap)`; `None`, ever)? To answer a breach is no breach, nor is an answer one, nor what `p` has wholly forgiven, nor an old wrong from before the game began, which is between the two."""
     seat = HEAD_SEAT.get(FACTION_BY_PROP[x]) if x in FACTION_BY_PROP else x if x in SEAT_ROW_BY_ID else None
     for who in (x,) if seat is None else _sat(p, seat, before):
         for c, left in attributed_deeds(p.ledger, who, forgiven_since(p, who)):
             at = c.when, c.lap
-            if left and c.predicate in GOAL_DEEDS[goal.deeds]["hurts"] and (before is None or at < before) and (to := _touched_by(p, c)) is not None \
+            if left and c.when >= 0 and c.predicate in GOAL_DEEDS[goal.deeds]["hurts"] and (before is None or at < before) and (to := _touched_by(p, c)) is not None \
                     and _bears_on(p, goal, house, who, to, fx, at) and not _broke_first(p, goal, house, to, fx, at):
                 return True
     return False

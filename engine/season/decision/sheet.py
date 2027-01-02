@@ -358,6 +358,7 @@ class Offer:
     rows: tuple          # make_ranker's order
     withheld: tuple      # own-state declines only
     ruled_out: tuple = ()      # v19 OFFERS: ruled out by belief (`WithheldRow`, `unmet` the clause that stops it)
+    held: int = 0              # how many of the last rows they would not take of themself: a line of theirs holds them back, or the thing would not come to their mind (ED-IN-0656)
 
 
 def offer(p: PersonInterior, sheet: DevelopmentSheet, reach: Callable[..., Reach] = row_reach) -> Offer:
@@ -371,7 +372,7 @@ def offer(p: PersonInterior, sheet: DevelopmentSheet, reach: Callable[..., Reach
     rows = tuple(OfferRow(copy.deepcopy(c), _occasion_of(asked, c.subject), tuple(t),
                           None if odds is None else chance_well(p, c, odds), r, MET if r.calls else spends_form(r.form, c.verb), c.verb in sheet.lines)
                  for c, t, r in zip(sheet.candidates, sheet.terms, reaches, strict=True))
-    return Offer(rows, tuple(WithheldRow(*d) for d in dict.fromkeys(sheet.withheld)), tuple(WithheldRow(*d) for d in dict.fromkeys(sheet.ruled_out)))
+    return Offer(rows, tuple(WithheldRow(*d) for d in dict.fromkeys(sheet.withheld)), tuple(WithheldRow(*d) for d in dict.fromkeys(sheet.ruled_out)), sheet.held)
 
 
 # ACCOUNT (B34.03) -- what he has learned since a point, from his own ledger and nothing else. `AccountRow` and `account` live in `queries/person_q.py`

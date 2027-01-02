@@ -21,7 +21,7 @@
 #   offered_when the reason a person would draw it up, a closed name `decision/options.py::_form_fan` reads off what that person knows (FORMS, v19; decision C9):
 #                war_other_side: on a war they heard declared, to someone not of their side. head_accepting: they hold the highest head seat, `to` another head, for the
 #                house they speak for and on no other matter. demand_between: on a demand between a house they head and another, to its head. to_lower_unsworn: `to` stands lower and holds no seat of their faction. to_officer: `to` holds a seat of their faction. church_on_land: the
-#                maker heads the Church and the terms are the tithe's (who holds land is the fan's). never: not offered -- an immunity only answers a petition;
+#                maker heads the Church and the terms are the tithe's (who holds land is the fan's). never: not offered -- an immunity and a charter only answer a petition;
 #                leave to march (`passage`) is asked where a road needs it (`world_q.leave_to_ask`); a ward needs an age the game does not hold; a tribute and a surrender need to know who beat whom, and no claim says it (a beaten man holds `field.won` of himself).
 #                [ASSUMPTION; Jordan to correct; revert: drop the column]
 #   term         seasons the instrument runs from its making, or null (it runs while its making stands: a covenant while both keep their word, a writ while
@@ -215,6 +215,20 @@ forms:
     source:      "audits/15_INSTITUTIONS_COLONIAL.md §4.3 (capitulation)"
 
   # ---- SYN_A §1 "Six rows added": the one whose every clause this tree can read. ----
+  - id:          charter
+    made_by:     issue
+    in_person:   false
+    grantor_act: issue
+    offered_when: never           # ED-IN-0656: THE SOLE RIGHT TO A PLACE (a forge, a field, a market, a landing): drawn up only for somebody who asked for it over a place they named, and given there to one alone (`asks.yaml: grant_paper`,
+    term:        null             # `world_q.given_already`). The place is then their own (`person_q.own_by`), so what is done to it is done to them. It moves no land, which stays its lord's.
+    lapse:       reverts
+    due:         []
+    forbears:
+      - {by: grantor, kind: requisition.taken, over: grant_ground}
+      - {by: grantor, kind: rung.seized,       over: grant_ground}
+    grade:       assumption
+    source:      "audits/15_INSTITUTIONS_COLONIAL.md §4.3 (the charter)"
+
   - id:          commission
     made_by:     issue
     in_person:   false

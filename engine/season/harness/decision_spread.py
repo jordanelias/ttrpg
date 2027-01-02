@@ -418,10 +418,11 @@ def decision_question(referent: str) -> Question:
 def formed_set(w, p, q, foldable=None) -> list:
     """`p`'s opening set for `q`, formed as `corpus_run.py:958-960` forms it, narrowed to the verbs the
     fold resolves (the chooser's own `verbs=`; `foldable` where the caller already holds the set), then STRUCK BY HIS SCRUPLE as the chooser strikes it
-    (`choose.strike_scruples`, B10.24: the one function, on the realm's own draw), so the instrument scores the chooser's candidate set."""
+    (`choose.thought_of`, `choose.strike_scruples`, B10.24: the one function, on the realm's own draw), so the instrument scores the chooser's candidate set."""
     view = assemble(p, q, w.fixtures.get("view_k"))
     foldable = resolvable_verbs() if foldable is None else foldable
-    formed = [c for c in opening_set(p, view, q, w.fixtures) if c.verb in foldable]
+    memo = CH.deliberation_memo(p, w.fixtures)
+    formed = [c for c in opening_set(p, view, q, w.fixtures) if c.verb in foldable and CH.thought_of(p, c, w.fixtures, q, memo)]
     return CH.strike_scruples(p, formed, w.fixtures, draw_factory(w.world_seed, lambda: w.tick), lambda c: 0.0)[0]
 
 

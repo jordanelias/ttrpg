@@ -10038,16 +10038,16 @@ rows:
     source:    "workplan v19 part 13, OFFICE CARDS"
   - id:        H-2421
     tier:      1
-    hole:      "WHOM OR WHAT EACH PERSON'S OWN WANT IS ABOUT, FOR OR AGAINST, AND WHAT IT WEIGHS, ARE NOT GIVEN BY ANY DOCUMENT."
+    hole:      "WHAT EACH PERSON WANTS, WHAT THAT IS WORTH AND HOW MUCH A STEP TOWARD IT IS WORTH ARE NOT GIVEN BY ANY DOCUMENT."
     kind:      "UNSPECIFIED"
-    owner:     "Jordan: the rows of `npcs.yaml` and `Fixtures want_steps`"
+    owner:     "Jordan: the rows of `npcs.yaml: wants` and `engine/season/queries/want_q.py` STEP"
     grade:     "assumption"
-    default:   "[ASSUMPTION; Jordan to correct] (card `### WANTS`, workplan v19 part 3): the rows as `npcs.yaml` holds them; 1.5 valence steps"
-    site:      "DEFAULT_FIXTURES `own_wants`, `met_at_build`, `want_steps`: `engine/season/boot/realm.py` build_realm, `engine/season/queries/world_q.py` ambitions and want_state, `engine/season/decision/choose.py::want_term`"
-    sweep:     ["own_wants () and want_steps 0 (the control)", "the shipped rows and 1.5"]
+    default:   "[ASSUMPTION; Jordan to correct] the rows as `npcs.yaml` holds them; a thing at what `rosters.yaml: theirs_worth` gives its kind, a step half the one after it, a second want half the first"
+    site:      "DEFAULT_FIXTURES `own_wants`, `met_at_build`: `engine/season/boot/realm.py` build_realm, `engine/season/queries/want_q.py`, `engine/season/queries/world_q.py` ambitions, `engine/season/decision/choose.py::want_term`"
+    sweep:     ["own_wants () (the control)", "the shipped rows"]
     unblocks:  "a want that is about the person the sentence means, and that shows in what they do"
-    cite:      "`engine/season/tests/test_wants.py`. Kept because corpus check R5 (`harness/corpus_run.py`) halts a case that reads a fixture no register `site:` names."
-    source:    "workplan v19 part 3, WANTS"
+    cite:      "`engine/season/tests/test_wants.py`, `engine/season/tests/test_want_things.py`. Kept because corpus check R5 (`harness/corpus_run.py`) halts a case that reads a fixture no register `site:` names."
+    source:    "workplan v19 part 3, WANTS; ED-IN-0656"
   - id:        H-2423
     tier:      1
     hole:      "HOW MUCH A HOUSE'S AMBITION WEIGHS ON ITS PEOPLE'S CHOICES, AND HOW MUCH A DEED FOR OR AGAINST A SIDE OF THE REALM'S QUARRELS CHANGES WHAT PEOPLE THINK OF WHOEVER DID IT, ARE GIVEN BY NO DOCUMENT."
@@ -10085,6 +10085,19 @@ rows:
     unblocks:  "a dismissal that counts what it costs (ED-FA-0141)"
     cite:      "`engine/season/tests/test_emptied_posts.py` holds 0 against the shipped value."
     source:    "ED-FA-0141; the coordinating session, 2027-01-01"
+
+  - id:        H-2445
+    tier:      1
+    hole:      "HOW MUCH MORE MUST BE AT STAKE BEFORE SOMEBODY THINKS OF A GRAVE ACT THEY HOLD TO BE WRONG. `Fixtures.principle_steps`, in steps of feeling. Jordan's rule is that a principle holds about nine times in ten; the coordinator, 2027-01-02: of those with a real stake. No document gives a value."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.principle_steps` the one home"
+    grade:     "assumption"
+    default:   "5 -- SHIPPED [ASSUMPTION; Jordan to correct]: a wound's worth"
+    site:      "Fixtures principle_steps, read by `queries/stake_q.py::comes_to_mind`"
+    sweep:     [0, 5, 10]
+    unblocks:  "a principle weighed with the stake, and no longer drawn afterwards (ED-IN-0656)"
+    cite:      "`engine/season/tests/test_stake.py`"
+    source:    "ED-IN-0656; the coordinating session, 2027-01-02"
 
   - id:        H-2444
     tier:      1

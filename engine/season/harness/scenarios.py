@@ -58,7 +58,7 @@ from ..boot.realm import build_realm, place_person, seed_goals
 from ..gaps import Forbidden
 from ..loop.effects_migration import SET_OUT
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
-from ..queries import world_q
+from ..queries import want_q, world_q
 from ..state.attribution import actor_of, anchor_of, causing_act, event_by_id, live_cover
 from ..state.carriers import Act, Claim, Office, Proposition, Question, Rung, Tenure, generated_attributes
 from ..state.gate import DISPOSABLE_KINDS, UNDECLARED_DISPOSAL
@@ -555,13 +555,10 @@ def met_ambitions(w: World, pid: Optional[str]) -> list:
     p = w.persons.get(pid)
     if p is None:
         return []
-    now = world_q.ambitions(w, p)
-    gave_way = [x.prop for x in w.fixtures.get("own_wants") if x.holder == pid and x.after is None and x.prop not in now      # a won first want leaves `ambitions` for the second; a second still waiting is not yet theirs
-                and any(t.kind == "commit" and t.live and t.object == x.prop for t in p.tenures)]
-    def false_report(a):      # a want settled by a death wins a life only where the one is dead in fact
-        x = goals_data.want(a, w.fixtures)
-        return x is not None and x.met is None and x.about in w.persons
-    return [a for a in (*now, *gave_way) if world_q.aim_state(w, p, w.propositions[a]) == "met" and not world_q.met_at_build(w, a) and not false_report(a)]
+    mine = [x for x in w.fixtures.get("own_wants") if x.holder == pid and any(t.kind == "commit" and t.live and t.object == x.prop for t in p.tenures)]
+    after = any(want_q.state(p, x) == "open" and x.how in ("get", "done") and (x.thing or x.done) for x in mine)      # ED-IN-0656: while there is anything of their own left to win, a life goes on. [ASSUMPTION; Jordan to correct]
+    won = lambda a: world_q.aim_state(w, p, w.propositions[a]) == "met" and not world_q.met_at_build(w, a)
+    return [a for a in world_q.ambitions(w, p) if goals_data.want(a, w.fixtures) is None and won(a)] + [x.prop for x in mine if not after and won(x.prop)]
 
 
 def life_ending(w: World, pid: Optional[str], seasons_left: int) -> Optional[str]:

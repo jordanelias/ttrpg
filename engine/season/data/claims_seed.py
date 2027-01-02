@@ -2,6 +2,7 @@
 
 A row is one of three things put in the world as it is made, and `boot/realm.py::seed_content` reads all of them:
 - a CLAIM named people hold: `{id, holders: [<cast id>, ...], subject, predicate, value (optional), source}`;
+- an OLD WRONG they remember, a claim of what somebody did: `{id, holders, predicate: <a kind `rosters.yaml: harm_grades` grades>, doer: <cast id>, harmed: <cast id or a place's world id> or harmed_kin_of: [<cast id>, ...], years_ago, unknown_to, asked, source}`;
 - a DOCUMENT one person holds: `{id, holders: [<cast id>], record: {kind, content}, source}`;
 - a CLUE nobody holds, at a place: `{id, record: {kind, content}, place: {<rung kind>: <key>}, source}`.
 A key outside the schema, an id met twice and a holder the cast registry does not carry are refused by name. `kind` and `content` are
@@ -13,12 +14,13 @@ from dataclasses import dataclass
 from typing import Optional
 
 from . import cast, files
-from .rosters import read_fragments, roster_map
+from .rosters import HARM_GRADES, read_fragments, roster_map
 from ..gaps import Forbidden, Unspecified
 
 CLAIMS_DIR = files.CLAIMS_DIR
 _DEEDS = frozenset(roster_map("deed_touches", "rows"))
-_FIELDS = ("id", "holders", "subject", "predicate", "value", "source", "record", "place", "touched", "seasons_ago", "told_to")
+_FIELDS = ("id", "holders", "subject", "predicate", "value", "source", "record", "place", "touched", "seasons_ago", "told_to", "doer", "harmed", "harmed_kin_of", "years_ago", "unknown_to", "asked")
+_WRONG_KEYS = ("doer", "harmed", "harmed_kin_of", "years_ago", "unknown_to", "asked")
 _CLAIM_KEYS = ("subject", "predicate", "value", "touched", "seasons_ago", "told_to")
 _RECORD_KEYS = ("kind", "content")
 _LAW = "X0 -- a seeded claim says who holds what as the world is made, and why the row is written (`source:`)"
@@ -37,6 +39,12 @@ class SeedClaim:
     touched: Optional[str] = None    # ED-FA-0155, a card's alone: whom the deed `predicate` was done to, `subject` having done it; a wrong a quarrel can build on (`world_q.harms_between`)
     seasons_ago: Optional[int] = None      # and how long before the first season
     told_to: tuple = ()      # ED-FA-0171, a card's alone: cast ids who have had it from the first holder in a letter
+    doer: Optional[str] = None       # an old wrong: who did it (a cast id), to whom (a cast id or the place the harmed belong to, or kin of these who are not in the cast), and how long ago
+    harmed: tuple = ()
+    harmed_kin_of: tuple = ()
+    unknown_to: tuple = ()           # holders who know it was done and not by whom
+    asked: Optional[tuple] = None    # `(who was asked to put it right, "refused" or "ignored")`
+    years_ago: int = 0
 
 
 def claim_of(row) -> SeedClaim:
@@ -49,6 +57,18 @@ def claim_of(row) -> SeedClaim:
     if stray:
         raise Forbidden(f"seeded claim {cid!r} carries {stray}", where, needs="only " + ", ".join(_FIELDS), law=_LAW)
     record, place = row.get("record"), row.get("place")
+    wrong = {k: row[k] for k in _WRONG_KEYS if k in row}
+    if wrong:
+        kin, blind, asked = row.get("harmed_kin_of", []), row.get("unknown_to", []), row.get("asked")
+        if not {"doer", "years_ago"} <= set(wrong) or ("harmed" in row) is bool(kin) or "subject" in row or "value" in row or record is not None:
+            raise Unspecified(f"seeded claim {cid!r} tells of an old wrong by {sorted(wrong)}", where, needs="`doer:`, `years_ago:` and one of `harmed:` and `harmed_kin_of:`, and no `subject:`, `value:` or `record:`", law=_LAW)
+        if row.get("predicate") not in HARM_GRADES or any(cast.row(str(x)) is None for x in (wrong["doer"], *kin)) or type(wrong["years_ago"]) is not int or wrong["years_ago"] < 1 or not set(blind) <= set(row.get("holders") or ()):
+            raise Unspecified(f"seeded claim {cid!r}: {row.get('predicate')!r} by {wrong['doer']!r}, {wrong['years_ago']!r} years ago, unknown to {blind}", where,
+                              needs="a harm `rosters.yaml: harm_grades` grades, by one of the cast, whole years ago; `unknown_to:` names holders", law=_LAW)
+        if asked is not None and (set(asked) != {"of", "answer"} or cast.row(str(asked["of"])) is None or asked["answer"] not in ("refused", "ignored")):
+            raise Unspecified(f"seeded claim {cid!r}: `asked:` is {asked!r}", where, needs="`{of: <cast id>, answer: refused or ignored}`", law=_LAW)
+        wrong = {"doer": wrong["doer"], "years_ago": wrong["years_ago"], "harmed": (row["harmed"],) if "harmed" in row else (), "harmed_kin_of": tuple(kin), "unknown_to": tuple(blind), "asked": None if asked is None else (asked["of"], asked["answer"])}
+        row = {**row, "subject": wrong["doer"]}
     for key in (("source",) if "record" in row else ("subject", "predicate", "source")):
         if not isinstance(row.get(key), str) or not row[key].strip():
             raise Unspecified(f"seeded claim {cid!r} carries no `{key}:` string", where, needs=f"a non-empty `{key}:`", law=_LAW)
@@ -75,7 +95,7 @@ def claim_of(row) -> SeedClaim:
         told = tuple(row.get("told_to") or ())
         if set(told) & set(holders) or any(cast.row(h) is None for h in told):
             raise Unspecified(f"seeded claim {cid!r}: `told_to:` is {list(told)}", where, needs="cast ids, none of them a holder", law=_LAW)
-        return SeedClaim(cid, tuple(holders), row["subject"], row["predicate"], value, row["source"], touched=touched, seasons_ago=ago, told_to=told)
+        return SeedClaim(cid, tuple(holders), row["subject"], row["predicate"], value, row["source"], touched=touched, seasons_ago=ago, told_to=told, **wrong)
     stray = sorted(k for k in _CLAIM_KEYS if k in row)
     if stray:
         raise Forbidden(f"seeded record {cid!r} carries {stray}, which nothing reads beside a `record:`", where,

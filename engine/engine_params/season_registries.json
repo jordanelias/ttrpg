@@ -1046,7 +1046,9 @@
         "spare_year",
         "judge",
         "pardon",
-        "dismiss"
+        "dismiss",
+        "name_to_post",
+        "grant_paper"
       ],
       "asks": [
         {
@@ -1119,6 +1121,24 @@
           "id": "dismiss",
           "acts": [
             "revoke"
+          ],
+          "causes": [],
+          "form": null,
+          "deed": null
+        },
+        {
+          "id": "name_to_post",
+          "acts": [
+            "confer"
+          ],
+          "causes": [],
+          "form": null,
+          "deed": null
+        },
+        {
+          "id": "grant_paper",
+          "acts": [
+            "issue"
           ],
           "causes": [],
           "form": null,
@@ -1375,6 +1395,158 @@
             }
           },
           "source": "Whoever this names casts the town's vote in Parliament. ED-IN-0612. [ASSUMPTION; Jordan to correct: the person]"
+        },
+        {
+          "id": "commission_ehrenfeld",
+          "holders": [
+            "NPC-070"
+          ],
+          "record": {
+            "kind": "dispensation",
+            "content": {
+              "terms": "set_s_014",
+              "to": [
+                "p_npc_070"
+              ],
+              "at": null,
+              "force": null,
+              "form": "commission"
+            }
+          },
+          "source": "The King's father gave the Order the keeping of Ehrenfeld after the Secession; the Marshal says it was a loan. INVENTED, from the quarrel in deck/grievance.yaml card_whose_walls. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "charter_church_archives",
+          "holders": [
+            "NPC-039"
+          ],
+          "record": {
+            "kind": "dispensation",
+            "content": {
+              "terms": "b_s_036_scriptorium",
+              "to": [
+                "p_npc_039"
+              ],
+              "at": null,
+              "force": null,
+              "form": "charter"
+            }
+          },
+          "source": "The Confessor puts the scriptorium at Himmelenger and all it holds in the keeping of the Cardinal of Temperance. INVENTED. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "commission_palace_table",
+          "holders": [
+            "NPC-091"
+          ],
+          "record": {
+            "kind": "dispensation",
+            "content": {
+              "terms": "b_s_001_palace",
+              "to": [
+                "p_npc_091"
+              ],
+              "at": null,
+              "force": null,
+              "form": "commission"
+            }
+          },
+          "source": "Henning Brask buys for the palace table, by the King's hand. INVENTED, from his role in the registry. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "charter_river_wharf",
+          "holders": [
+            "NPC-095"
+          ],
+          "record": {
+            "kind": "dispensation",
+            "content": {
+              "terms": "b_s_001_wharf",
+              "to": [
+                "p_npc_095"
+              ],
+              "at": null,
+              "force": null,
+              "form": "charter"
+            }
+          },
+          "source": "The families who work the capital's wharf may order it among themselves; the King's grandfather sealed it and the wharf-mistress keeps it. INVENTED. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "commission_collection",
+          "holders": [
+            "NPC-108"
+          ],
+          "record": {
+            "kind": "dispensation",
+            "content": {
+              "terms": "b_s_031_collection",
+              "to": [
+                "p_npc_108"
+              ],
+              "at": null,
+              "force": null,
+              "form": "commission"
+            }
+          },
+          "source": "Halldora Ness keeps the Duke's Collection and answers to him for every book in it. INVENTED, from her role. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "commission_fjord_tally",
+          "holders": [
+            "NPC-112"
+          ],
+          "record": {
+            "kind": "dispensation",
+            "content": {
+              "terms": "b_s_031_wharf",
+              "to": [
+                "p_npc_112"
+              ],
+              "at": null,
+              "force": null,
+              "form": "commission"
+            }
+          },
+          "source": "The Duke names Liss Torv tally clerk of the fjord wharf, the first southerner to hold the place. INVENTED, from her role and goal. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "charter_spring",
+          "holders": [
+            "NPC-117"
+          ],
+          "record": {
+            "kind": "dispensation",
+            "content": {
+              "terms": "q_s_036_pilgrim_quarter",
+              "to": [
+                "p_npc_117"
+              ],
+              "at": null,
+              "force": null,
+              "form": "charter"
+            }
+          },
+          "source": "The Confessor lets the brothers keep the spring open to anyone who comes. INVENTED. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "commission_spring_guard",
+          "holders": [
+            "NPC-120"
+          ],
+          "record": {
+            "kind": "dispensation",
+            "content": {
+              "terms": "q_s_036_pilgrim_quarter",
+              "to": [
+                "p_npc_120"
+              ],
+              "at": null,
+              "force": null,
+              "form": "commission"
+            }
+          },
+          "source": "The Cardinal of Fortitude gives the guard of the spring to Commander Stahl's Templars. INVENTED, from his role. [ASSUMPTION; Jordan to correct]"
         }
       ]
     },
@@ -2000,6 +2172,423 @@
           "predicate": "is_compromised",
           "value": "partial_proof",
           "source": "npc_behavior_v30 \u00a72.3, moved from her beliefs (ED-FA-0144). [ASSUMPTION; Jordan to correct: the wording]"
+        },
+        {
+          "id": "wrong_krag_evictions",
+          "holders": [
+            "NPC-115",
+            "NPC-002",
+            "NPC-110"
+          ],
+          "predicate": "tenure.revoked",
+          "doer": "NPC-110",
+          "harmed_kin_of": [
+            "NPC-115"
+          ],
+          "years_ago": 4,
+          "asked": {
+            "of": "NPC-052",
+            "answer": "ignored"
+          },
+          "source": "Krag put tenants out of their farms in the south (row)"
+        },
+        {
+          "id": "wrong_reichard_treasury",
+          "holders": [
+            "NPC-037",
+            "NPC-071",
+            "NPC-072",
+            "NPC-050"
+          ],
+          "predicate": "tenure.revoked",
+          "doer": "NPC-050",
+          "harmed": "NPC-037",
+          "years_ago": 1,
+          "asked": {
+            "of": "NPC-020",
+            "answer": "refused"
+          },
+          "source": "the Duchess had Parliament give Reichard's treasury to her own lawyer"
+        },
+        {
+          "id": "wrong_pfister_son",
+          "holders": [
+            "NPC-121",
+            "NPC-120"
+          ],
+          "predicate": "person.died",
+          "doer": "NPC-120",
+          "harmed_kin_of": [
+            "NPC-121"
+          ],
+          "years_ago": 1,
+          "unknown_to": [
+            "NPC-121"
+          ],
+          "asked": {
+            "of": "NPC-040",
+            "answer": "ignored"
+          },
+          "source": "Stahl's men beat her son to death (row)"
+        },
+        {
+          "id": "wrong_skogheim_family",
+          "holders": [
+            "NPC-073",
+            "NPC-004",
+            "NPC-080"
+          ],
+          "predicate": "arrest.made",
+          "doer": "NPC-004",
+          "harmed": "set_s_027",
+          "years_ago": 5,
+          "asked": {
+            "of": "NPC-038",
+            "answer": "refused"
+          },
+          "source": "the Inquisitor took a family without a judge; Holdar asked his own brother and was refused (deck card)"
+        },
+        {
+          "id": "wrong_bread_unpaid",
+          "holders": [
+            "NPC-092",
+            "NPC-091",
+            "NPC-096"
+          ],
+          "predicate": "requisition.taken",
+          "doer": "NPC-091",
+          "harmed": "NPC-092",
+          "years_ago": 3,
+          "asked": {
+            "of": "NPC-009",
+            "answer": "ignored"
+          },
+          "source": "Brask took bread for the palace on paper (row); that it is three years is invented"
+        },
+        {
+          "id": "wrong_false_total",
+          "holders": [
+            "NPC-093",
+            "NPC-091"
+          ],
+          "predicate": "record.forged",
+          "doer": "NPC-091",
+          "harmed": "NPC-093",
+          "years_ago": 1,
+          "source": "Brask sent up a false sum over Nordholt's name"
+        },
+        {
+          "id": "wrong_armourer_promise",
+          "holders": [
+            "NPC-101",
+            "NPC-100",
+            "NPC-107"
+          ],
+          "predicate": "commitment.ended",
+          "doer": "NPC-100",
+          "harmed": "NPC-101",
+          "years_ago": 6,
+          "asked": {
+            "of": "NPC-050",
+            "answer": "ignored"
+          },
+          "source": "Hallberg promised her a place on the Roll for arming the watch, took the arms and forgot"
+        },
+        {
+          "id": "wrong_fish_stall",
+          "holders": [
+            "NPC-107",
+            "NPC-104"
+          ],
+          "predicate": "tenure.revoked",
+          "doer": "NPC-104",
+          "harmed": "NPC-107",
+          "years_ago": 2,
+          "asked": {
+            "of": "NPC-100",
+            "answer": "refused"
+          },
+          "source": "Grimm moved her stall from the quay after she talked"
+        },
+        {
+          "id": "wrong_almonry_money",
+          "holders": [
+            "NPC-116",
+            "NPC-013"
+          ],
+          "predicate": "requisition.taken",
+          "doer": "NPC-013",
+          "harmed": "b_s_036_almonry",
+          "years_ago": 2,
+          "asked": {
+            "of": "NPC-021",
+            "answer": "refused"
+          },
+          "source": "Tormann moved the endowment to the cathedral works (row)"
+        },
+        {
+          "id": "wrong_comptroller_vote",
+          "holders": [
+            "NPC-084",
+            "NPC-007",
+            "NPC-009"
+          ],
+          "predicate": "record.forged",
+          "doer": "NPC-007",
+          "harmed": "NPC-084",
+          "years_ago": 4,
+          "source": "Feldhaus counted the votes for Comptroller herself and would not show them"
+        },
+        {
+          "id": "wrong_borrowed_boots",
+          "holders": [
+            "NPC-009",
+            "NPC-052"
+          ],
+          "predicate": "lie.called",
+          "doer": "NPC-052",
+          "harmed": "NPC-009",
+          "years_ago": 9,
+          "source": "Vaynard told the court that Strand wore another man's boots to his oath"
+        },
+        {
+          "id": "wrong_shut_gate",
+          "holders": [
+            "NPC-036",
+            "NPC-070",
+            "NPC-005"
+          ],
+          "predicate": "commitment.ended",
+          "doer": "NPC-070",
+          "harmed_kin_of": [
+            "NPC-036"
+          ],
+          "years_ago": 12,
+          "asked": {
+            "of": "NPC-020",
+            "answer": "refused"
+          },
+          "source": "Ehrenwall kept the gate shut on a border raid with Voss's brother still outside it"
+        },
+        {
+          "id": "wrong_thales_messenger",
+          "holders": [
+            "NPC-033",
+            "NPC-004"
+          ],
+          "predicate": "confidence.broken",
+          "doer": "NPC-004",
+          "harmed": "NPC-033",
+          "years_ago": 2,
+          "source": "Haelgrund read out one of her messengers' letters at a hearing"
+        },
+        {
+          "id": "wrong_stopped_sermon",
+          "holders": [
+            "NPC-105",
+            "NPC-050"
+          ],
+          "predicate": "lie.called",
+          "doer": "NPC-050",
+          "harmed": "NPC-105",
+          "years_ago": 3,
+          "source": "the Duchess answered his sermon aloud from her seat"
+        },
+        {
+          "id": "wrong_false_descent_paper",
+          "holders": [
+            "NPC-050",
+            "NPC-038"
+          ],
+          "predicate": "record.forged",
+          "doer": "NPC-038",
+          "harmed": "NPC-050",
+          "years_ago": 5,
+          "asked": {
+            "of": "NPC-021",
+            "answer": "ignored"
+          },
+          "source": "Olafsson bought a paper against the Duchess's descent"
+        },
+        {
+          "id": "wrong_frontier_levy",
+          "holders": [
+            "NPC-089",
+            "NPC-011"
+          ],
+          "predicate": "commitment.ended",
+          "doer": "NPC-011",
+          "harmed": "NPC-089",
+          "years_ago": 2,
+          "source": "Laskaris sent her levy home when he had promised it"
+        },
+        {
+          "id": "wrong_first_schoolhouse",
+          "holders": [
+            "NPC-087",
+            "NPC-038",
+            "NPC-088"
+          ],
+          "predicate": "site.razed",
+          "doer": "NPC-038",
+          "harmed": "NPC-087",
+          "years_ago": 8,
+          "asked": {
+            "of": "NPC-073",
+            "answer": "refused"
+          },
+          "source": "the Cardinal's men burned his first schoolhouse, and the jarl of that country said nothing could be done"
+        },
+        {
+          "id": "wrong_the_book",
+          "holders": [
+            "NPC-109",
+            "NPC-052",
+            "NPC-108"
+          ],
+          "predicate": "requisition.taken",
+          "doer": "NPC-052",
+          "harmed": "NPC-109",
+          "years_ago": 12,
+          "source": "the Duke bought her people's book from a man who had no right to sell it"
+        },
+        {
+          "id": "wrong_struck_at_table",
+          "holders": [
+            "NPC-111",
+            "NPC-110"
+          ],
+          "predicate": "body.changed",
+          "doer": "NPC-110",
+          "harmed": "NPC-111",
+          "years_ago": 6,
+          "source": "Krag struck his son before the household for speaking up for a tenant"
+        },
+        {
+          "id": "wrong_the_miscount",
+          "holders": [
+            "NPC-112",
+            "NPC-114"
+          ],
+          "predicate": "lie.called",
+          "doer": "NPC-114",
+          "harmed": "NPC-112",
+          "years_ago": 1,
+          "source": "Aasen told a quay full of crews that she could not count"
+        },
+        {
+          "id": "wrong_free_spring",
+          "holders": [
+            "NPC-117",
+            "NPC-119"
+          ],
+          "predicate": "commitment.ended",
+          "doer": "NPC-119",
+          "harmed": "NPC-117",
+          "years_ago": 1,
+          "source": "Bruck promised the spring would stay free, then took a penny at the steps"
+        },
+        {
+          "id": "wrong_a_month",
+          "holders": [
+            "NPC-118",
+            "NPC-119"
+          ],
+          "predicate": "commitment.ended",
+          "doer": "NPC-119",
+          "harmed": "NPC-118",
+          "years_ago": 1,
+          "source": "her father said they would leave after a month"
+        },
+        {
+          "id": "wrong_salt_levy",
+          "holders": [
+            "NPC-081",
+            "NPC-072",
+            "NPC-071"
+          ],
+          "predicate": "requisition.taken",
+          "doer": "NPC-072",
+          "harmed": "set_s_020",
+          "years_ago": 3,
+          "asked": {
+            "of": "NPC-071",
+            "answer": "refused"
+          },
+          "source": "Geirson's garrison took a winter's salt as a loan and never repaid it"
+        },
+        {
+          "id": "wrong_law_overruled",
+          "holders": [
+            "NPC-074",
+            "NPC-052"
+          ],
+          "predicate": "commitment.ended",
+          "doer": "NPC-052",
+          "harmed": "NPC-074",
+          "years_ago": 7,
+          "source": "the Duke gave judgment against her reading of the law after asking for it"
+        },
+        {
+          "id": "wrong_false_line",
+          "holders": [
+            "NPC-099",
+            "NPC-100"
+          ],
+          "predicate": "record.forged",
+          "doer": "NPC-099",
+          "harmed": "set_s_018",
+          "years_ago": 35,
+          "source": "Amtmann wrote the false descent that made the Hallbergs burghers (row); the years are invented"
+        },
+        {
+          "id": "wrong_false_cure",
+          "holders": [
+            "NPC-119",
+            "NPC-118"
+          ],
+          "predicate": "lie.called",
+          "doer": "NPC-119",
+          "harmed": "q_s_036_pilgrim_quarter",
+          "years_ago": 2,
+          "source": "Bruck said his daughter was blind and then invented her cure (row). No kind for a lie told to a town"
+        },
+        {
+          "id": "wrong_night_barges",
+          "holders": [
+            "NPC-091",
+            "NPC-095",
+            "NPC-096",
+            "NPC-097",
+            "NPC-098"
+          ],
+          "predicate": "requisition.taken",
+          "doer": "NPC-091",
+          "harmed": "b_s_001_palace",
+          "years_ago": 1,
+          "source": "Brask sells on a share of what the palace takes (row)"
+        },
+        {
+          "id": "pledge_halvardshelm_hafenmark",
+          "holders": [
+            "NPC-050",
+            "NPC-072"
+          ],
+          "subject": "set_s_028",
+          "predicate": "pledged_for_grain",
+          "value": "the_pledge_fell_due",
+          "source": "Hafenmark says Varfell pledged the town for grain and the pledge fell due. INVENTED. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "pledge_halvardshelm_varfell",
+          "holders": [
+            "NPC-052",
+            "NPC-082"
+          ],
+          "subject": "set_s_028",
+          "predicate": "pledged_for_grain",
+          "value": "the_grain_was_repaid",
+          "source": "Varfell says the grain was repaid. INVENTED. [ASSUMPTION; Jordan to correct]"
         }
       ]
     },
@@ -5084,6 +5673,30 @@
           "source": "audits/15_INSTITUTIONS_COLONIAL.md \u00a74.3 (capitulation)"
         },
         {
+          "id": "charter",
+          "made_by": "issue",
+          "in_person": false,
+          "grantor_act": "issue",
+          "offered_when": "never",
+          "term": null,
+          "lapse": "reverts",
+          "due": [],
+          "forbears": [
+            {
+              "by": "grantor",
+              "kind": "requisition.taken",
+              "over": "grant_ground"
+            },
+            {
+              "by": "grantor",
+              "kind": "rung.seized",
+              "over": "grant_ground"
+            }
+          ],
+          "grade": "assumption",
+          "source": "audits/15_INSTITUTIONS_COLONIAL.md \u00a74.3 (the charter)"
+        },
+        {
           "id": "commission",
           "made_by": "issue",
           "in_person": false,
@@ -7144,7 +7757,9 @@
             "petition": [
               "cause",
               "asks",
-              "said"
+              "said",
+              "paper",
+              "whose"
             ],
             "account": [
               "to",
@@ -7323,10 +7938,16 @@
         "own_worth": {
           "source": "ED-IN-0606 (Jordan, 2026-12-30: the design of `proposals/2026-12-30-character-feeling/`, change A)",
           "note": "WHO IS A PERSON'S OWN, AND HOW MUCH, in steps of feeling (a written liking runs from -5 to 5, a few to 9). Where several apply the largest counts (`person_q.own_worth`). `self` is what a harm to oneself is weighed by. An oath is not here yet: it waits until an answer to an order reads what the order asks.",
+          "papers": [
+            "charter",
+            "commission",
+            "immunity"
+          ],
           "values": {
             "self": 5,
             "kin": 5,
             "home": 3,
+            "right": 3,
             "charge": 2,
             "friend": 2
           }
@@ -10804,6 +11425,59 @@
             "sibling"
           ]
         },
+        "grave_acts": {
+          "source": "ED-IN-0656 (the coordinator, 2027-01-02), on Jordan's ED-IN-0640 to 0643 and 0648; `proposals/2027-01-02-why-people-act/`, rule 2",
+          "note": "THE ACTS THAT COME TO MIND ONLY WITH AS MUCH AT STAKE AS THEY ARE GRAVE (`queries/stake_q.py`). `does`: the harm it does whoever it is done to, by `harm_grades`; `fault`: which of the faults of `word_faults` it is, whose weight (`person_q.fault_weight`) says how grave it is to do that to this person. `refusals`: how many of a lord's own orders somebody must have refused before the lord may answer it so: the post first, and the cell for doing it again (ED-IN-0649). An order to bring men counts twice (`fear_and_respect.harm_of`), so that refusing it may mean the cell at once; no other order of war is told apart yet. `openly`: it is done in the light of day, so it need not wait until the honest ways have been tried (rule 3). LEFT OUT: duels (held, Jordan, 2027-01-02) and the acts of war, which the war rules price. [ASSUMPTION; Jordan to correct]",
+          "acts": {
+            "conspire": {
+              "fault": "plot.laid",
+              "does": "tenure.revoked"
+            },
+            "forge": {
+              "fault": "record.forged"
+            },
+            "lie": {
+              "fault": "lied_of"
+            },
+            "revoke": {
+              "does": "tenure.revoked",
+              "openly": true,
+              "refusals": 1
+            },
+            "arrest": {
+              "does": "arrest.made",
+              "openly": true
+            },
+            "warrant": {
+              "does": "arrest.made",
+              "openly": true,
+              "refusals": 2
+            },
+            "capture": {
+              "does": "person.captured"
+            },
+            "fight": {
+              "does": "person.died"
+            }
+          },
+          "duties": [
+            "warrant",
+            "one_charged",
+            "done_in_your_name",
+            "recall",
+            "carried"
+          ],
+          "weighs": {
+            "rank": 0.5,
+            "nature": 0.5,
+            "follower": 0.5,
+            "joining": 0.5,
+            "trusted": 1,
+            "plotter": "off_lord_terr_T1",
+            "found_out": 0.25,
+            "way": 0.5
+          }
+        },
         "theirs_worth": {
           "source": "proposals/2026-12-30-character-feeling/03_design.md change A (ED-IN-0606): how much a tie is somebody's own, in steps of feeling; `post` is change E's ten for a post of one's own. `town`: v19 WAR AND PEACE.",
           "note": "WHAT A PERSON WEIGHS BEFORE GOING TO ANOTHER HOUSE (v19 JOINING; `decision/choose.py::leaving_term`): the oath to their house's head (nothing where they think ill of the head), each post of that house they would lay down, against kin of theirs they know to be in the other. And `town`, a town they rule, weighed by who is offered a peace that leaves it with the enemy (`peace_term`; what the war was for counts the same, if it is a person): dearer than an oath or kin, for it is part of their rule, and less than a post, the whole of it. Only the rows those readers take. [ASSUMPTION; Jordan to correct] `faith` (`person_q.faith_in`, -1 to 1 for a house): against, how much further the house they would join stands from their own faith than the one they leave; for, how far they share its faith, where the house they leave stands for a creed they no longer hold. Each point is worth what family there is worth. To share a house's faith is no reason to leave one's own, since nearly everybody shares the Church's.",
@@ -12690,6 +13364,7 @@
           },
           "petition_held": {
             "answered_by": [
+              "confer",
               "march",
               "covenant",
               "dispatch",

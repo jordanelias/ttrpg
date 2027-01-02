@@ -61,3 +61,36 @@ claims:
     holders: [NPC-052]
     record: {kind: dispensation, content: {terms: set_s_033, to: [p_npc_074], at: null, force: null, names_vote: true}}
     source: "Whoever this names casts the town's vote in Parliament. ED-IN-0612. [ASSUMPTION; Jordan to correct: the person]"
+  # ED-IN-0656: what eight of the cast have to keep. [ASSUMPTION; Jordan to correct: every paper, but for the role it rests on]
+  - id: commission_ehrenfeld
+    holders: [NPC-070]
+    record: {kind: dispensation, content: {terms: set_s_014, to: [p_npc_070], at: null, force: null, form: commission}}
+    source: "The King's father gave the Order the keeping of Ehrenfeld after the Secession; the Marshal says it was a loan. INVENTED, from the quarrel in deck/grievance.yaml card_whose_walls. [ASSUMPTION; Jordan to correct]"
+  - id: charter_church_archives
+    holders: [NPC-039]
+    record: {kind: dispensation, content: {terms: b_s_036_scriptorium, to: [p_npc_039], at: null, force: null, form: charter}}
+    source: "The Confessor puts the scriptorium at Himmelenger and all it holds in the keeping of the Cardinal of Temperance. INVENTED. [ASSUMPTION; Jordan to correct]"
+  - id: commission_palace_table
+    holders: [NPC-091]
+    record: {kind: dispensation, content: {terms: b_s_001_palace, to: [p_npc_091], at: null, force: null, form: commission}}
+    source: "Henning Brask buys for the palace table, by the King's hand. INVENTED, from his role in the registry. [ASSUMPTION; Jordan to correct]"
+  - id: charter_river_wharf
+    holders: [NPC-095]
+    record: {kind: dispensation, content: {terms: b_s_001_wharf, to: [p_npc_095], at: null, force: null, form: charter}}
+    source: "The families who work the capital's wharf may order it among themselves; the King's grandfather sealed it and the wharf-mistress keeps it. INVENTED. [ASSUMPTION; Jordan to correct]"
+  - id: commission_collection
+    holders: [NPC-108]
+    record: {kind: dispensation, content: {terms: b_s_031_collection, to: [p_npc_108], at: null, force: null, form: commission}}
+    source: "Halldora Ness keeps the Duke's Collection and answers to him for every book in it. INVENTED, from her role. [ASSUMPTION; Jordan to correct]"
+  - id: commission_fjord_tally
+    holders: [NPC-112]
+    record: {kind: dispensation, content: {terms: b_s_031_wharf, to: [p_npc_112], at: null, force: null, form: commission}}
+    source: "The Duke names Liss Torv tally clerk of the fjord wharf, the first southerner to hold the place. INVENTED, from her role and goal. [ASSUMPTION; Jordan to correct]"
+  - id: charter_spring
+    holders: [NPC-117]
+    record: {kind: dispensation, content: {terms: q_s_036_pilgrim_quarter, to: [p_npc_117], at: null, force: null, form: charter}}
+    source: "The Confessor lets the brothers keep the spring open to anyone who comes. INVENTED. [ASSUMPTION; Jordan to correct]"
+  - id: commission_spring_guard
+    holders: [NPC-120]
+    record: {kind: dispensation, content: {terms: q_s_036_pilgrim_quarter, to: [p_npc_120], at: null, force: null, form: commission}}
+    source: "The Cardinal of Fortitude gives the guard of the spring to Commander Stahl's Templars. INVENTED, from his role. [ASSUMPTION; Jordan to correct]"

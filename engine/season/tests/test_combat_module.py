@@ -473,6 +473,7 @@ def _forms_fight(w, monkeypatch) -> bool:
     table = {ax: {v: a for v, a in row.items() if v != "fight"} for ax, row in V.ALIGNMENT.items()}
     table.setdefault(_FIGHT_AXIS, {}).update({"fight": 1.0, _FIGHT_RIVAL: 0.7})
     monkeypatch.setattr(V, "ALIGNMENT", table)
+    monkeypatch.setattr(CH, "thought_of", lambda *a: True)      # whether a fight comes to mind at all is `test_stake.py`'s (ED-IN-0656); here, how its odds weigh
     person = Person(id=_A, name=_A)
     person.pursuits = {n: 1.0 for n in PURSUITS}                  # roster-exempt: TEST FIXTURE, one vector for both worlds
     assert CH.deliberation_memo(person, w.fixtures)[CH._AXIS_W][_FIGHT_AXIS] > 0, "the equal pursuits project to nothing"

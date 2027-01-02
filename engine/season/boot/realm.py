@@ -21,6 +21,7 @@ from dataclasses import replace
 import re
 import itertools
 from copy import deepcopy
+from dataclasses import replace
 from functools import cache
 from collections import Counter, defaultdict
 
@@ -30,12 +31,14 @@ from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
 from ..queries import world_q
-from ..queries.person_q import PROMISED_POST, stands_for, KIN_STEM, BOND_STEM, DUTY_TAKEN, CAPABILITY_CLAIM, skill_as_known, HELD_BY_PREDICATE, JOINED_KIND, SEAT_FOUNDING_KINDS, SELF_STEM, as_read, content_value, paper_words, holds_self_key, known_persons
-from ..queries.world_q import (WORD_SENT, neighbours, HUNGER_KIND, settlement_at as town_of_rung, townspeople, SITE_WORN_PREDICATE, worn_news, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
+from ..queries.person_q import ASKED_IN_VAIN, KIN_OF, PROMISED_POST, stands_for, KIN_STEM, BOND_STEM, DUTY_TAKEN, CAPABILITY_CLAIM, skill_as_known, HELD_BY_PREDICATE, JOINED_KIND, SEAT_FOUNDING_KINDS, SELF_STEM, as_read, content_value, paper_words, holds_self_key, known_persons
+from ..queries.world_q import (WORD_SENT, granting_seat, paper_seat, neighbours, HUNGER_KIND, settlement_at as town_of_rung, townspeople, SITE_WORN_PREDICATE, worn_news, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, rulers_known, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
+from ..data.instruments import INSTRUMENTS
+from ..queries.want_q import COMPLAINED_OF
 from ..data.fixtures import DEFAULT_FIXTURES, SITE_YIELD, endowment_for, training_for, works_plans
-from ..data.rosters import (CARDS_DEALT, DONE_TO_HOLDER, SEAT_ROW_BY_ID, ACCOUNT_KIND, AXIS_SIDES, GOAL_DEEDS, NEWCOMER_PREFIX, SHRINE_KIND, HEAD_SEAT, HEAD_SEATS, OPENLY_LED_BY, SECRET_SEATS, hidden_house, OPEN_LEADERS, CIRCLES, known_by_its_people, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
+from ..data.rosters import (seat_rank, CARDS_DEALT, DONE_TO_HOLDER, SEAT_ROW_BY_ID, ACCOUNT_KIND, AXIS_SIDES, GOAL_DEEDS, NEWCOMER_PREFIX, SHRINE_KIND, HEAD_SEAT, HEAD_SEATS, OPENLY_LED_BY, SECRET_SEATS, hidden_house, OPEN_LEADERS, CIRCLES, known_by_its_people, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
                             OFFICES_SEATS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, province_rung_id, territory_rung_id, title_domain)
@@ -50,7 +53,7 @@ from ..data.verbs import DEED_KINDS, VERB_TABLE
 from ..epistemic import CHANNEL_PREDICATES, claim_subjects
 from ..state.carriers import (Act, Claim, Event, Office, Person, Proposition, Record, Rung, Site, StateChange, Tenure,
                               generated_attributes, seed_pursuits)
-from ..state.gate import heads_parish, is_parish, NO_CHANGE, is_sworn_to, may_claim, may_dismiss, purview_reaches, seat_faction, sworn_to
+from ..state.gate import may_fill, heads_parish, is_parish, NO_CHANGE, is_sworn_to, may_claim, may_dismiss, purview_reaches, seat_faction, sworn_to
 from ..state.ids import H, ROOT, draw_factory
 from ..state.world import World
 
@@ -58,6 +61,27 @@ GEOGRAPHY = files.GEOGRAPHY_YAML.relative_to(files.REPO_ROOT).as_posix()  # the 
 VENUES = "engine/season/venues.yaml"
 VENUES_DIR = files.VENUES_DIR
 ROSTER = "engine/season/npcs.yaml"
+
+
+
+def who_could_grant(w: World, want, sits: dict) -> tuple:
+    """WHO COULD BRING `want` ABOUT FOR ITS HOLDER (ED-IN-0656), the nearest first and then whoever stands above them, so that one refused has somebody to go on to: whom the row names, and by what the world allows the seats that
+    may fill a post or dismiss whoever is in it, that may give a paper over the place, or that may judge the one complained of; for a deed of somebody else's, whoever is to do it. `sits`: who holds each seat. Seats by id, for who sits in
+    them changes."""
+    ranked = sorted(sits, key=lambda x: (seat_rank(x), x))
+    done = want.done or (None, None, None)
+    post = want.thing if want.how == "get" and want.thing in w.offices else next((x for x, h in sits.items() if h == done[2]), None) if done[0] == "tenure.revoked" else None
+    if post is not None:
+        found = [x for x in ranked if seat_rank(x) > seat_rank(post) and may_fill(w, sits[x], x, w.offices[post])]
+    elif want.how == "get" and want.thing in INSTRUMENTS:
+        found = [x for x in ranked if paper_seat(w, sits[x], want.place) == x]
+    elif want.how == "done" and done[0] in COMPLAINED_OF and done[2] in w.persons:
+        found = [x for x in ranked if sits[x] not in (done[2], *want.against) and granting_seat(w, sits[x], "open_case", want.holder, done[2]) == x]
+    else:
+        found = [done[1]] if want.how == "done" and done[1] is not None else []
+    first = [x for x in want.gives if x not in {sits[y] for y in found}] if want.gives else []
+    at = next((n for n, x in enumerate(found) if sits.get(x) in want.gives), 0)      # from whom the row names upward
+    return tuple(x for x in (*first, *found[at:]) if x != want.holder and sits.get(x) != want.holder)
 
 
 # ===========================================================================
@@ -1028,8 +1052,8 @@ def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> l
     source = CHANNEL_CLAIM_SOURCE["reach"]
     written = []
 
-    def tell(pid, cid, subject, predicate, value):
-        w.persons[pid].ledger.append(Claim(cid, pid, subject, predicate, value, when, source, conf, "own"))
+    def tell(pid, cid, subject, predicate, value, ago=0, **deed):
+        w.persons[pid].ledger.append(Claim(cid, pid, subject, predicate, value, when - ago, source, conf, "own", **deed))
         written.append(cid)
 
     for claim in claims_seed.claims():
@@ -1040,7 +1064,18 @@ def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> l
                     continue
                 raise Unspecified(f"seeded claim {claim.id!r} names the holder {holder!r}, who is not in the cast this realm built",
                                   "claims/*.yaml", needs="a holder from the built cast", law="X0 -- a holder is a case id in the cast")
-            if claim.record is None:
+            if claim.doer is not None:          # an old wrong: a deed somebody did, which weighs as one
+                world_id = lambda x: f"p_{_slug(x)}" if cast.row(x) is not None else x
+                by, ago = world_id(claim.doer), len(SEASONS_OF_YEAR) * claim.years_ago
+                for n, to in enumerate((*map(world_id, claim.harmed), *(KIN_OF + world_id(x) for x in claim.harmed_kin_of))):
+                    if {by, to.removeprefix(KIN_OF)} <= w.persons.keys() | w.rungs.keys():
+                        known = holder not in claim.unknown_to
+                        tell(pid, f"c_seed_{pid}_{claim.id}" + (f"_{n}" if n else ""), by if known else to, claim.predicate, True, ago, doer=by if known else None, touched=to)
+                    elif not partial:
+                        raise Unspecified(f"seeded claim {claim.id!r} is of {by} and {to}, and the realm built holds no such person or place", "claims/*.yaml", needs="two of the built cast, or one and a place", law="X0")
+                if claim.asked is not None and holder == claim.holders[0] and holder not in claim.unknown_to:      # whoever asked is named first
+                    tell(pid, f"c_seed_{pid}_{claim.id}_asked", by, ASKED_IN_VAIN, f"{claim.asked[1]} by {world_id(claim.asked[0])}", ago)
+            elif claim.record is None:
                 tell(pid, f"c_seed_{pid}_{claim.id}", claim.subject, claim.predicate, _as_heard(claim))
         if claim.record is None:
             continue
@@ -2600,17 +2635,16 @@ def build_realm(seed: int = 0, cap: int | None = None,
                         "authored": authored, "minted": minted, "unauthored": unauthored}
 
     # -- WHAT EACH PERSON WANTS, AND WHOM OR WHAT IT IS ABOUT ---------------------
-    # The sentence is the person's own written aim (K10: the first of their registry row's `goals:`, else of its `beliefs:`; the second want,
-    # the second of `goals:`). Whom or what it is about, and for or against, is `npcs.yaml`'s row (`concerns`, `stance`, `second`, `met`): written,
-    # never dealt. Each want is a person's own OUGHT and `commit`; the sides ride the world as `Fixtures own_wants` (`data/goals.py::wants_of_rows`),
-    # read person-side. Both wants are committed at the build and `world_q.ambitions` says which of the two a person holds now.
-    wants = goals_data.wants_of_rows(
-        {f"p_{_slug(str(c.get('id')))}": (roster.get(str(c.get("id"))), cast.row(str(c.get("id"))) or {}) for c in cases},
-        lambda x: x if x in w.rungs else f"p_{_slug(str(x))}")
-    held = []
+    # `npcs.yaml: wants`, each for a thing (ED-IN-0656): written, never dealt. Each is a person's own OUGHT and `commit`, and rides the world as `Fixtures own_wants`, read person-side. All are committed at the build, and
+    # `world_q.ambitions` says which of them a person is after now.
+    wants = goals_data.wants_of_rows({f"p_{_slug(str(c.get('id')))}": roster.get(str(c.get("id"))) for c in cases}, lambda x: x if x in w.rungs or x in w.offices else f"p_{_slug(str(x))}")
+    held, sits = [], {t.object: t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices}
     for want in wants:
-        if want.holder not in w.persons or (want.about not in w.persons and want.about not in w.rungs) or want.about == want.holder:
+        if want.about in w.offices:      # to keep a post nobody else is after is a matter of the ground it stands on
+            want = replace(want, about=w.offices[want.about].rung or want.holder)
+        if want.holder not in w.persons or (want.about not in w.persons and want.about not in w.rungs):
             continue
+        want = replace(want, gives=who_could_grant(w, want, sits))
         w.propositions[want.prop] = Proposition(want.prop, "OUGHT", want.about, want.text, True, 0)
         w.add_tenure(Tenure(f"t_{want.prop}_commit", want.holder, want.prop, "commit", 0))
         held.append(want)
@@ -2709,9 +2743,7 @@ def build_realm(seed: int = 0, cap: int | None = None,
     opening_purses(w)      # v19 MONEY: after the armies, whose keep the purses are counted in
     # WANTS: AND NOBODY WANTS SOMETHING OF A PERSON THEY HAVE NEVER HEARD OF: a holder none of whose claims names whom the want is about is made to know them.
     if acquaintances:
-        w._want_acquaintances = seed_acquaintances(w, sorted({(x.holder, x.about) for x in w.fixtures.get("own_wants") if x.about in w.persons
-                                      and not any(x.about in (c.subject, c.value) for c in w.persons[x.holder].ledger
-                                                                            if c.predicate != HELD_BY_PREDICATE)}))      # so that `seed_holders` adds its claims and changes nothing else
+        w._want_acquaintances = seed_acquaintances(w, sorted({(x.holder, y) for x in w.fixtures.get("own_wants") for y in (x.about, x.whose, *x.gives, *x.against, *(x.done or ())) if y in w.persons and y not in (x.holder, *known_persons(w.persons[x.holder].ledger, x.holder))}))
     w.fixtures = w.fixtures.sweep("met_at_build", seed_met(w))      # WANTS: after every hold and claim the world is made with
     write_common_knowledge(w, secrets)
     world_q.lend_common(w)

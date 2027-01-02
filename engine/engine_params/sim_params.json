@@ -3,14 +3,14 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 650,
-    "uncited": 528,
+    "total": 649,
+    "uncited": 527,
     "of_which_assumption_grade": 7
   },
-  "count": 650,
+  "count": 649,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 77,
+    "engine.season": 76,
     "mass_battle": 152,
     "characters": 5,
     "fieldwork": 15,
@@ -322,20 +322,6 @@
         1
       ],
       "kind": "vector",
-      "module": "engine.season",
-      "file": "engine/season/data/goals.py",
-      "note": "",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season._WANT_SIGNS",
-      "name": "_WANT_SIGNS",
-      "value": {
-        "for": 1,
-        "against": -1
-      },
-      "kind": "table",
       "module": "engine.season",
       "file": "engine/season/data/goals.py",
       "note": "",
@@ -4012,17 +3998,6 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.want_steps",
-      "name": "want_steps",
-      "value": 1.5,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-2421` # [CALIBRATED-DEBT: H-2421, no document gives the number; Jordan to correct]",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "engine.season.settings.question_aggregation_rule",
       "name": "question_aggregation_rule",
       "value": "first",
@@ -4884,6 +4859,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-475`, ruled",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.principle_steps",
+      "name": "principle_steps",
+      "value": 5.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2445`, swept 0 / 5 (SHIPPED) / 10",
       "citation": null,
       "citation_grade": null
     },

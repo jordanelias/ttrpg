@@ -298,7 +298,7 @@ rosters:
       dispensation: [form, warrant, order, amends, names_vote, by, touches, also, about]      # `order`: ORDERS, the kind a `dispatch` gives (`order_kinds.yaml`); `amends`: the order an upheld complaint gives, obeyed by being where it says
       # `names_vote` (v19 PARLIAMENT): the paper names who casts a town's vote and orders nothing; without it a paper about a town is an order
       case:         [offence, unheard] # v19 COURT NAMED: `unheard`, the sentence saying why no court can hear it, written only then. v17 CRT-1: the `offences.yaml` row the charge's deed is (`queries/person_q.py::charge_offence`), `None` for a charge that names none; `open_case` always writes it
-      petition:     [cause, asks, said]     # v19 PLEA: why a town is hungry and what the paper asks (`asks.yaml` ids); `said`, the wrong the asker holds against a man complained of, as something told
+      petition:     [cause, asks, said, paper, whose]     # v19 PLEA: why a town is hungry and what the paper asks (`asks.yaml` ids); `said`, the wrong the asker holds against a man complained of, as something told
       account:      [to, further, tongue]      # v17 NEWS/3: `to`, the person the account concerns, `said.subject` where that is a person and not its writer; `give` then forms to him. LITERATURE (ED-IN-0653): `further`, a list of the other things a longer writing says, each in `said`'s shape (`person_q.paper_words`); `tongue`, the one of `tongues` it is written in, absent where it is the common speech
       army:         [unpaid_read]      # v19 MONEY: the log position of the newest unpaid news an army act has taken with it (`world_q._unpaid_gone`)
 
@@ -550,7 +550,8 @@ rosters:
     note: >-
       WHO IS A PERSON'S OWN, AND HOW MUCH, in steps of feeling (a written liking runs from -5 to 5, a few to 9). Where several apply the largest counts (`person_q.own_worth`). `self` is what a harm to oneself
       is weighed by. An oath is not here yet: it waits until an answer to an order reads what the order asks.
-    values: {self: 5, kin: 5, home: 3, charge: 2, friend: 2}
+    papers: [charter, commission, immunity]      # the papers that give somebody a right in the place they are over
+    values: {self: 5, kin: 5, home: 3, right: 3, charge: 2, friend: 2}      # `right`: a place a paper gives them (ED-IN-0656) [ASSUMPTION; Jordan to correct: as much as home]
 
   worth_a_ride:
     source: "the coordinating session's word, 2027-01-01: whoever wants a thing badly enough from someone in another town may ride there to ask it or argue it"
@@ -4629,6 +4630,27 @@ rosters:
       bond CLAIM a person holds about another; this is the edge itself.
     values: [spouse, parent, child, sibling]
 
+  grave_acts:
+    source: "ED-IN-0656 (the coordinator, 2027-01-02), on Jordan's ED-IN-0640 to 0643 and 0648; `proposals/2027-01-02-why-people-act/`, rule 2"
+    note: >-
+      THE ACTS THAT COME TO MIND ONLY WITH AS MUCH AT STAKE AS THEY ARE GRAVE (`queries/stake_q.py`). `does`: the harm it does whoever it is done to, by `harm_grades`; `fault`: which of the faults of `word_faults` it
+      is, whose weight (`person_q.fault_weight`) says how grave it is to do that to this person. `refusals`: how many of a lord's own orders somebody must have refused before the lord may answer it so: the post first, and the cell for doing it again (ED-IN-0649). An order to bring men counts twice (`fear_and_respect.harm_of`), so that refusing it may mean the cell at once; no other order of war is told apart yet. `openly`: it is done in the light of day, so it need not wait until the honest ways have been tried (rule 3). LEFT OUT: duels (held, Jordan, 2027-01-02) and the acts of war, which the war rules price. [ASSUMPTION; Jordan to correct]
+    acts:
+      conspire: {fault: plot.laid, does: tenure.revoked}
+      forge:    {fault: record.forged}
+      lie:      {fault: lied_of}
+      revoke:   {does: tenure.revoked, openly: true, refusals: 1}
+      arrest:   {does: arrest.made, openly: true}
+      warrant:  {does: arrest.made, openly: true, refusals: 2}      # to have somebody taken is as grave as to take them
+      capture:  {does: person.captured}
+      fight:    {does: person.died}
+    duties: [warrant, one_charged, done_in_your_name, recall, carried]      # the prompts that make dismissing or taking somebody the business of a post
+    # HOW THEY ARE WEIGHED (`queries/stake_q.py`, `queries/want_q.py`). `rank`: an order refused is this much graver for each rank the one who gave it stands above whoever refused. `nature`: how far who
+    # somebody is turns a stake, up or down. `follower`: a house's aim to anybody but its head. `joining`: how grave it is to join a plot, against beginning one. `trusted`: how well, in steps, somebody not of one's own is liked before they are told
+    # of one. `plotter`: a seat of the lowest rank that may begin one against the head of a house. `found_out`: how likely one thinks it that what one did comes out (where `person_q.fear` begins, ED-FA-0147). `way`: each step on the way to a
+    # thing wanted is worth this much of the one after it, and a second want this much of the first. [ASSUMPTION; Jordan to correct: every number]
+    weighs: {rank: 0.5, nature: 0.5, follower: 0.5, joining: 0.5, trusted: 1, plotter: off_lord_terr_T1, found_out: 0.25, way: 0.5}
+
   theirs_worth:
     source: "proposals/2026-12-30-character-feeling/03_design.md change A (ED-IN-0606): how much a tie is somebody's own, in steps of feeling; `post` is change E's ten for a post of one's own. `town`: v19 WAR AND PEACE."
     note: >-
@@ -6072,7 +6094,7 @@ rosters:
     warrant:     {answered_by: [arrest]}     # Jordan, 2026-12-07: "warrant should be a thing" -- rostered over step 0's class (ii) reading of `warrants_heard`
     heir:        {answered_by: [succeed]}    # v14 B43.07: the seat he may claim and has heard empty (`heirs_named`: his own titles, his own ledger); `succeed`'s `subject` is the seat
     # v12 B25.05, v19 PLEA: a petition addressed to him that he holds and has not answered (`queries/world_q.py::pleas_held`), by its paper; the acts are those `asks.yaml`'s rows name, and the written no (checked at import).
-    petition_held: {answered_by: [march, covenant, dispatch, discharge_troops, issue, open_case, pardon, revoke, petition, "evade / defy"], slot: plea, asking: true}      # v19 PLEA: `slot: plea`, so only an answer naming the paper is worth it; `asking` marks a thing a person has put to him; it waits on him (`harness/play_surface.py::asked_of`)
+    petition_held: {answered_by: [confer, march, covenant, dispatch, discharge_troops, issue, open_case, pardon, revoke, petition, "evade / defy"], slot: plea, asking: true}      # v19 PLEA: `slot: plea`, so only an answer naming the paper is worth it; `asking` marks a thing a person has put to him; it waits on him (`harness/play_surface.py::asked_of`)
     # v19 RISING: a petition of their own refused or left a season unanswered; refusing their lord answers it (`decision/options.py::_opening_set`).
     petition_refused: {answered_by: ["evade / defy"], slot: rise}
     # v16 S-R04.c2.01 (`fable_rewrite.md` §F add (3)): a man a seat of his that may order commands, where there is a damaged work or a sitting to send him to

@@ -3,7 +3,7 @@
 # form: <the instrument an `issue` draws>, deed: <the order a `dispatch` carries>}.
 # A petition carries the rows of its matter that its reader's seats can grant, in this order; the FIRST answers its cause, and granting it ends the matter. [ASSUMPTION; Jordan to correct: every row and the order]
 # The strife master's "confirm our right in writing", "give up the paper" and "release this prisoner" are not here: no petition has such a matter today, so the rows would never be asked. Nor is "let us elect our mayor" (JOINING).
-ids: [open_road, mend, send_home, spare_year, judge, pardon, dismiss]
+ids: [open_road, mend, send_home, spare_year, judge, pardon, dismiss, name_to_post, grant_paper]
 asks:
   - {id: open_road, acts: [march, covenant], causes: ["cut off by war"], form: null, deed: null}
   - {id: mend, acts: [dispatch], causes: ["a harbour broken"], form: null, deed: mend}
@@ -12,3 +12,6 @@ asks:
   - {id: judge, acts: [open_case], causes: [], form: null, deed: null}
   - {id: pardon, acts: [pardon], causes: [], form: null, deed: null}      # v19 STRAWS: asked only by one who cares for a man the addressee holds (`world_q.petition_asks`)
   - {id: dismiss, acts: [revoke], causes: [], form: null, deed: null}
+  # ED-IN-0656, WHAT THE ASKER WANTS FOR THEMSELF OR ANOTHER (`world_q.petition_asks`): the paper's matter is the post, or the place with the form of the paper beside it
+  - {id: name_to_post, acts: [confer], causes: [], form: null, deed: null}
+  - {id: grant_paper, acts: [issue], causes: [], form: null, deed: null}

@@ -190,8 +190,8 @@ def test_the_three_rulers_like_each_other_little_and_each_wants_something_of_the
             if p is not x:
                 assert [row[1] * row[2] for row in p.stance if row[0] == x.id] == [-1]
                 assert -2 < PQ.regard(p, x.id, w.fixtures) < 0
-    wants = {x.holder: x for x in w.fixtures.get("own_wants") if x.after is None}
-    assert [(wants[p.id].about, wants[p.id].sign, wants[p.id].met) for p in three] == [("r_valoria", 1, None), (three[0].id, -1, "off_king"), (three[0].id, -1, "off_king")]
+    wants = {x.prop: x for x in w.fixtures.get("own_wants")}
+    assert [(wants[f"prop_{p.id[2:]}"].how, wants[f"prop_{p.id[2:]}"].thing) for p in three] == [("keep", "off_king"), ("get", "off_king"), ("get", "off_king")]
 
 
 def test_favour_follows_the_last_thing_done_and_turns_within_a_season(realm):

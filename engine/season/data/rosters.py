@@ -1865,6 +1865,7 @@ BESIEGED_KINDS = roster("besieged_kinds")
 PLACE_NEWS_KINDS = frozenset(TAKEN_KINDS) | frozenset(BESIEGED_KINDS)      # told by name, with the place
 OFFERED_ONCE = frozenset(roster("offered_once"))            # v19 WANTS: the verbs whose offer is not made twice
 CHALLENGE_WRONGS = frozenset(roster("challenge_wrongs"))     # v19 DUELS: the deeds that harm as done
+RIGHT_PAPERS = frozenset(roster_list("own_worth", "papers"))      # ED-IN-0656: the forms of paper that give a right in the place they are over
 OWN_WORTH = roster_map("own_worth", "values")      # ED-IN-0606: how much a person is one's own, by what makes them so
 PROMISE_SIGNS = {kind: frozenset(signs) for kind, signs in roster_map("promise_signs", "values").items()}      # ED-FA-0144: the news that makes each promise worth asking for
 QUARREL_GAINS = roster_map("quarrel_gains", "values")      # ED-FA-0144: how far each quiet gain on a house builds a quarrel
@@ -2899,6 +2900,9 @@ OPEN_LEADERS = frozenset(f"p_{slug(x)}" for cases in OPENLY_LED_BY.values() for 
 
 
 #: v19 JOINING: what a tie is worth against an offer (`rosters.yaml: theirs_worth`).
+GRAVE_ACTS = roster_map("grave_acts", "acts")          # ED-IN-0656: what comes to mind only with a stake to match it
+GRAVE_DUTIES = frozenset(roster_list("grave_acts", "duties"))
+GRAVE_WEIGHS = roster_map("grave_acts", "weighs")       # and how they are weighed
 THEIRS_WORTH = roster_map("theirs_worth", "worth")
 if set(THEIRS_WORTH) != roster("theirs_worth"):
     raise Unspecified("`rosters.yaml: theirs_worth` names a member with no worth, or a worth for no member", "rosters.yaml", needs="`worth:` keyed by `values:`", law="v19 JOINING")
