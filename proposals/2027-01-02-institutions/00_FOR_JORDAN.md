@@ -94,7 +94,7 @@ What holds rulers back is people: a justice who will not do it, a town that hide
 
 **The Church claims a tithe the town refuses.** The Cardinal of Prudence owes the Church its tithe; the lord owes the town its bread. The cardinal asks, and the lord must answer within the season: silence counts as a refusal. Then the cardinal may forgive it, ask the lord's ruler, or have the lord warned and then barred from the rites. Each side says its own court should judge, **and no law settles which.** If the town was hungry, barring its lord looks cruel; if it was fat, refusing looks like greed.
 
-**How this could go wrong.** Duties could crowd out everything else, so one sitting settles every plea that is waiting, and somebody with three posts owes like work once. A post could swallow the person, so its duties, hopes and fears stand beside kin, faith, old wrongs and likings, and no more than three acts in four should come from it. People could come to look alike, so each body pulls against others. And if nobody ever acts irregularly, it has failed.
+**How this could go wrong.** Duties could crowd out everything else, so most are paper and not meetings, and somebody with three posts owes like work once. A post could swallow the person, so its duties, hopes and fears stand beside kin, faith, old wrongs and likings, and no more than three acts in four should come from it. People could come to look alike, so each body pulls against others. And if nobody ever acts irregularly, it has failed.
 
 ## 8. For you
 
