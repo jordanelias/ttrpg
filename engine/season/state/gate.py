@@ -30,7 +30,7 @@ from ..data.geography import area_of, town_lands
 from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
 from ..data.rosters import PLOT_PREDICATE
-from ..data.rosters import (is_stand_in, seat_admits, ADMIT_ACT, PARISH, AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, SERVES, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES, territory_rung_id,
+from ..data.rosters import (is_stand_in, seat_admits, ADMIT_ACT, PARISH, AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, CAUSE_FACTIONS, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, SERVES, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES, territory_rung_id,
     ESTATE_HEIR_ORDER, SEAT_HEIR_ORDER, SEASONS_OF_YEAR, REGENT_FOR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
@@ -392,38 +392,57 @@ def _seat_grants(w: "World", actor: Optional[str], via: Optional[str], act: str)
     return holder is None or not in_custody(holder.tenures)
 
 
-def seat_faction(w: "World", via: Optional[str]) -> Optional[str]:
+def seat_faction(w: "World", via: Optional[str], besides: Optional[Tenure] = None) -> Optional[str]:
     """THE HOUSE BEHIND THE SEAT `via`, as its faction Proposition's id, or `None` for a `via` that is no office or a seat of no faction (Jordan, ED-IN-0652: there is no post without a faction behind it). The one reader
-    of it. A town's lord is of the house whose ruler holds the land NOW (`_land_holder`), so the post goes with the land; a post of the realm, which Parliament alone empties, is of the house whose share it is
-    (`_realm_house`; ED-IN-0608, ED-IN-0612); every other is of the faction written on its row, whatever happens."""
+    of it in the world. A town's lord is of the house that holds the land NOW (`_land_house`), so the post goes with the land; a post of the realm, which Parliament alone empties, is of the house whose share it is
+    (`_realm_house`; ED-IN-0608, ED-IN-0612); every other is of the faction written on its row, whatever happens. `besides` is a hold this very write opens, which the gate asks about after it is made.
+    ⚠ WHAT A PERSON TAKES A POST'S HOUSE TO BE is still the row's (`person_q.SEATS_OF_FACTION`), so nobody yet learns that a taken town's lord is another house's man."""
     office = w.offices.get(via)
     if office is None or not office.faction:
         return None
-    if _land_holder is not None:
-        if lord_seat(w, office):
-            return held_by_name(w, office.rung) and _land_holder(w, office.rung) or faction_prop_id(office.faction)      # land whose ruler has died and has no heir yet is still their house's
-        if office.revocation == COUNTED_BASIS:
-            return _realm_house(w, office)
-    return faction_prop_id(office.faction)
+    if lord_seat(w, office):
+        return _land_house(w, office)
+    return _realm_house(w, office, besides) if office.revocation == COUNTED_BASIS else faction_prop_id(office.faction)
 
 
-def _realm_house(w: "World", office: Office) -> str:
-    """WHOSE SHARE A POST OF THE REALM IS: while somebody of a house that rules land holds it, that house's; empty, the house furthest short of its share, the posts shared by the towns' lands each holds now, the largest
-    remainders first. So a share moves with the land, as posts fall empty, and nobody is dismissed for it. [ASSUMPTION; Jordan to correct: the rounding, and that ties go to who holds more land]"""
+def _headed(objects) -> list:
+    """The houses whose head seat is among `objects`; a cause (the Church, the Restoration) is no house that rules land."""
+    return [faction_prop_id(f) for f, seat in HEAD_SEAT.items() if seat in objects and f not in CAUSE_FACTIONS]
+
+
+def _land_house(w: "World", office: Office) -> str:
+    """WHICH HOUSE HOLDS A LORD'S TOWN: the one its ruler heads, whatever else they are sworn to; else, of an officer who holds it, the one they are of (`_land_holder`). A ruler dead and not yet followed: the house they
+    headed. The row's where nobody has held it."""
+    written = faction_prop_id(office.faction)
+    held = next((t for t in edges_to(w, "hold", office.rung) if t.live and not is_stand_in(t.subject)), None)
+    dead = last_dead_holder(w, office.rung) if held is None and w.estates else None
+    headed = _headed({t.object for t in edges_of(w, "hold", held.subject) if t.live} if held is not None else w.estates[dead]["objects"] if dead is not None else ())
+    if headed:
+        return written if written in headed else headed[0]
+    return held is not None and _land_holder is not None and _land_holder(w, office.rung) or written
+
+
+def _realm_house(w: "World", office: Office, besides: Optional[Tenure] = None) -> str:
+    """WHOSE SHARE A POST OF THE REALM IS: while somebody of a house that rules land holds it, that house's; else the house furthest short of its share, the posts shared by the towns' lands each holds now, the largest
+    remainders first. So a share moves with the land, as posts fall empty, and nobody is dismissed for it. [ASSUMPTION; Jordan to correct: the rounding, and that ties go to who holds more land. ED-IN-0608 says owned:
+    read title here once the world records it, ED-SE-0114]"""
     lands: dict = {}
     for o in w.offices.values():
-        if lord_seat(w, o) and (house := seat_faction(w, o.id)) is not None:
+        if lord_seat(w, o):
+            house = _land_house(w, o)
             lands[house] = lands.get(house, 0) + 1
-    posts = [o.id for o in w.offices.values() if o.revocation == COUNTED_BASIS]
-    held: dict = {}
-    for t in w.tenures:
-        if t.kind == "hold" and t.live and t.object in posts and not is_stand_in(t.subject) and t.subject in w.persons:
-            house = next((c.object for c in w.persons[t.subject].tenures if c.kind == "commit" and c.live and c.object in lands), None)
-            if t.object == office.id:
-                return house or faction_prop_id(office.faction)
-            held[house] = held.get(house, 0) + 1
     if not lands:
         return faction_prop_id(office.faction)
+    posts = [o.id for o in w.offices.values() if o.revocation == COUNTED_BASIS]
+    held: dict = {}
+    for t in (t for post in posts for t in edges_to(w, "hold", post)):
+        if t is not besides and t.live and t.subject in w.persons and not is_stand_in(t.subject):
+            own = w.persons[t.subject].tenures
+            house = next((h for h in (*_headed({x.object for x in own if x.kind == "hold" and x.live}), *(x.object for x in own if x.kind == "commit" and x.live)) if h in lands), None)
+            if house is not None:
+                if t.object == office.id:
+                    return house
+                held[house] = held.get(house, 0) + 1
     exact = {h: len(posts) * n / sum(lands.values()) for h, n in lands.items()}
     share = {h: int(x) for h, x in exact.items()}
     for h in sorted(exact, key=lambda h: (share[h] - exact[h], -lands[h], h))[:len(posts) - sum(share.values())]:
@@ -582,8 +601,7 @@ def seated_on_the_rung_above(w: "World", seat: Office, off: Office) -> bool:
     rungless seat has no rung above it, so NOBODY may strip it, nor may a rungless seat strip
     anyone; a seat on a TOP rung is strippable by nobody. Two readings are REJECTED: LAND (`in_holdings` -- who owns the parent rung) and THE NEAREST SAME-FACTION SEAT
     ABOVE (a walk, which is ruling (4)'s verb, `purview_reaches`, not ruling (3)'s)."""
-    # `Office.faction` is the RESOLVED faction -- `__post_init__` writes `office_faction`'s answer
-    # back, deriving it from `body` where there is one -- so it is compared as held.
+    # the houses behind the two seats (`seat_faction`), not the words on their rows: a town's lord goes with the land (ED-IN-0652)
     return seated_on_the_rung_above_structure(w, seat, off) and seat_faction(w, seat.id) == seat_faction(w, off.id)
 
 
@@ -960,8 +978,8 @@ def carried_seats(w: "World", dead: str, heads) -> tuple:
     """v19 DEPUTIES: THE LORD SEATS THAT GO WITH THE HEAD SEATS `heads`: those `dead` died holding of a claimed head seat's own house, still empty. A duchess who was also
     queen leaves each house its own towns; a seat handed to a deputy is the deputy's and goes nowhere. [ASSUMPTION; medium; Jordan to correct]"""
     held = w.estates[dead]["objects"] if dead in w.estates else ()
-    houses = {w.offices[o].faction for o in heads if o in HEAD_SEATS and o in held}
-    return tuple(o for o in held if o in w.offices and w.offices[o].faction in houses and lord_seat(w, w.offices[o])
+    houses = {seat_faction(w, o) for o in heads if o in HEAD_SEATS and o in held}
+    return tuple(o for o in held if o in w.offices and lord_seat(w, w.offices[o]) and seat_faction(w, o) in houses
                  and not held_by_name(w, o))
 
 
@@ -1180,7 +1198,7 @@ def may_fill(w: "World", actor: Optional[str], via: Optional[str], off: Office, 
             return False
     # ED-SC-0107, ED-IN-0652: A HOUSE'S POSTS ARE ITS OWN TO FILL WHILE SOMEBODY HEADS IT: the sovereign's officers act in every land, and the sovereign names no duke's. A house that serves theirs is theirs to fill. Whose
     # a post is, `seat_faction` says: a town's lord is of whoever holds the land now, a post of the realm of the house whose share it is.
-    house = seat_faction(w, off.id)
+    house = seat_faction(w, off.id, besides)
     name = FACTION_BY_PROP.get(house)
     if (head := HEAD_SEAT.get(name)) and seat_faction(w, via) not in (house, *(faction_prop_id(f) for f in (SERVES.get(name),) if f)) and held_by_name(w, head, besides):
         return False
@@ -1927,8 +1945,8 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
                   `add_tenure` enforcing strict ascent. CAUSATION-BOUND, the MIRROR OF `cascade`:
                   the cascade may close an edge through the death of what it names, and nothing
                   else; this may open the edge that places what was just born, and nothing else --
-                  not a second parent, not an edge from a thing that already existed, not any kind
-                  but `contain`. See the block at the clause for why it is a basis at all.
+                  not a second parent, not an edge from a thing that already existed, and no kind but `contain`,
+                  a person's home (`reside`) and the one house they are raised for (`commit`). See the block at the clause for why it is a basis at all.
 
     ⚠ JUDGED ON THE WORLD THE WRITE LEAVES. `World.write` asks this after `apply()`, so `T-o` and
     `conferral` read `seat_hold` -- is the actor seated in `via`? -- AFTER the effect ran. `04 §B.8`'s
@@ -2161,7 +2179,7 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     if opened and seat is not None and owner == actor and may_sit(w, t.subject) and lord_seat(w, seat) and w.estates:
         dead = last_dead_holder(w, seat.id, besides=t)
         if dead is not None and any(h.kind == "hold" and h.live and h.subject == actor and h.since == w.tick and h.object in HEAD_SEATS
-                                    and h.object in w.estates[dead]["objects"] and w.offices[h.object].faction == seat.faction for h in w.tenures):
+                                    and h.object in w.estates[dead]["objects"] and seat_faction(w, h.object) == seat_faction(w, seat.id) for h in w.tenures):
             return CLAIM
     if seat is None:
         return None

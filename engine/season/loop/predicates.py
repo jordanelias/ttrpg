@@ -199,11 +199,11 @@ def _req_confer(w: "World", a: "Act") -> Answer:
         return _refuse_at("nomination", f"{a.actor} via {a.via!r} on {obj!r} to {conferee!r}",
                           "a confer of a nominated seat with no resolution held naming it and the conferee, made through another seat")
     # B21.61 (`16_PESSIMIST_FA_B` edit 2, A-105): NO SELF-CONFERRAL ACROSS CHAINS OF SEATS. A conferrer seating HIMSELF on a seat of another
-    # faction than the seat he exercises is refused (`Office.faction`, the resolved faction); inside one chain it is admitted as before, and a
+    # faction than the seat he exercises is refused (`gate.seat_faction`, the house behind each), and so is anybody of a rival house (ED-IN-0652); inside one chain it is admitted as before, and a
     # conferral on another person across chains is priced, not refused (`rosters.yaml: obstacle_terms`' `cross_chain`).
     if of_a_rival_house(w, conferee, off) or (conferee == a.actor and across_chains(w, a.via, obj)):      # ED-FA-0117 holds for an appointment as for a joining
         return _refuse_at("self_across_chains", f"{a.actor} via {a.via!r} on {obj!r}",
-                          "a confer on himself of a seat of another chain of seats")
+                          "a confer on somebody of a rival house, or on himself of a seat of another chain of seats")
     if waits_on_claim(w, off):
         return _refuse_at("basis", f"{a.actor} on {obj!r}", "a confer of a dead duke's own seat before the duchy is taken")
     tenures = w.tenures                    # one view for the three scans below

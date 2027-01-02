@@ -320,3 +320,5 @@ def test_a_complaint_of_somebody_is_about_the_post_they_hold_and_not_those_they_
     monkeypatch.setattr(world_q, "petitions_held", lambda _w, p: (cardinal,) if p.id == head.id else ())
     about = {i for q in world_q.questions_for(w, head) for i, name in q.occasions if name == "plea_about"}
     assert "off_cardinal_fortitude" in about and post not in about, about
+    head.ledger = [c for c in head.ledger if c.id != "c_sits"]      # on news of the naming alone, which says not who was named and who named them
+    assert post not in {i for q in world_q.questions_for(w, head) for i, name in q.occasions if name == "plea_about"}

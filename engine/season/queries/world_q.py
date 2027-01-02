@@ -89,7 +89,7 @@ from .person_q import dispute_grounds, officers_named  # v19 STRAWS: `strawed`
 from ..data.rosters import TOWN_TAKEN, WARNING_KINDS
 from .person_q import RELEASE_KIND
 from .person_q import own_station
-from .person_q import kin_known, BOND_STEM, deed_doer, strongest_wrong   # v19 AFTERMATH: `bereaved_by`, and the reader handed to the gate
+from .person_q import kin_known, known_to_hold, BOND_STEM, deed_doer, strongest_wrong   # v19 AFTERMATH: `bereaved_by`, and the reader handed to the gate
 from ..data.rosters import seat_rank
 from .person_q import cited_said, held_cites, listed_wrong      # v17 OFFER/5: what he could cite
 from .person_q import commanded_read      # v16 S-R04.c2.01: the men a seat of his may order, as his own state names them (`errands`)
@@ -4281,18 +4281,7 @@ def leaders(w: World, faction: str) -> list[str]:
     the faction is the Proposition plus its commits, so leadership has to be read THROUGH
     membership rather than beside it.
 
-    ⚠ `Office.faction` IS DERIVED AT CONSTRUCTION from `body` (`Office.__post_init__`), so this
-    never re-derives it and cannot disagree with the constructor.
-
-    ⚠⚠ TWO IDENTIFIERS NAME ONE FACTION. `members` keys on the PROPOSITION ID
-    (`fac_hafenmark`) because that is what a `commit` edge points at; `Office.faction` carries the
-    FACTION NAME (`Hafenmark`) because that is what `rosters.yaml: factions` holds and what
-    `office_faction` validates against. So a translation is needed, and WHERE IT READS THE NAME
-    FROM is the whole question.
-
-    It reads `FACTION_BY_PROP`, which `data/rosters.py` DERIVES from the roster, so there is no
-    field to guess and no mood to dispatch on: `Proposition.subject` is the LEADER'S PERSON ID for
-    every faction that has a creed, and the name is in `value`. ⚠ A WRONG TRANSLATION IS
+    The house behind a seat is `gate.seat_faction`'s answer, a Proposition id as a `commit`'s object is, so the two are compared as they come (ED-IN-0652). ⚠ A WRONG ANSWER IS
     INVISIBLE: `[]` is a plausible answer for a faction with no office-holders, so nothing
     raises, and a test asserting `leaders <= members` is satisfied by the empty
     set. `test_leaders_are_found_for_every_faction_that_holds_a_seat` asserts the non-empty case."""
@@ -13169,7 +13158,7 @@ def inherited_from(w: World, actor: Optional[str], obj: str) -> Optional[str]:
                 obj in post_army(w, w.offices[o]) for o in objects if o in w.offices):      # v19 small offices: an army waits on its post
             continue
         heir = heir_of(w, dead, obj)
-        if heir == actor or (heir is None and any(seat_hold(w, actor, HEAD_SEAT.get(w.offices[o].faction)) is not None
+        if heir == actor or (heir is None and any(seat_hold(w, actor, HEAD_SEAT.get(FACTION_BY_PROP.get(seat_faction(w, o)))) is not None
                                                   for o in objects if o in w.offices)):
             return dead
     return None
@@ -14741,7 +14730,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     held_terms.append(("unsettled", tuple((u[0], "Proposition") for u in between)))      # ED-FA-0127: a demand the two heads may settle
     held_terms.append(("war_appeal", tuple((x, COMPLAINT_CLASS) for x in quarrel[1])))      # v19 WAR AND PEACE: a demand to be laid before the King
     held_terms.append(("plea_about", tuple((s, w.class_of(s)) for m in petitions_held(w, p) if m in w.persons     # v19 PLEA: the seats he knows the man complained of to hold, so a removal can form
-                                           for s in sorted(w.offices) if m == thought_to_hold(p, s))))      # ED-FA-0184: whom they take to sit there, and not whoever named them to it
+                                           for s in sorted(w.offices) if m == known_to_hold(p, s))))      # ED-FA-0184: whom they know to sit there, and not whoever named them to it
     refusers = tithe_refusers(w, p)
     held_terms.append(("tithe_refused", tuple((x, COMPLAINT_CLASS) for x, over in refusers if unfiled_matters(w, p, (x,), over))))     # v19 PARISH: the head carries a refused tithe to a lord over the refuser
     mine = short_here(w, p) if p.is_cohort else None

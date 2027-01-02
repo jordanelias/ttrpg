@@ -5333,6 +5333,12 @@ def thought_to_hold(p: Person, seat: str) -> Optional[str]:
     return believed_holder(p, seat) or next(iter(holders_named(p.ledger, seat)), None)
 
 
+def known_to_hold(p: Person, seat: str) -> Optional[str]:
+    """Whom `p` KNOWS to sit in `seat`: who they believe holds it, else the one their ledger names; `None` where it names two, since word of an appointment names whoever made it beside whoever was appointed (ED-FA-0184)."""
+    named = holders_named(p.ledger, seat)
+    return believed_holder(p, seat) or (named[0] if len(named) == 1 else None)
+
+
 #: The kinds that say somebody was taken.
 TAKING_NEWS = frozenset(("arrest.made", "person.captured", "person.taken"))
 
