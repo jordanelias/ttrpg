@@ -186,7 +186,7 @@ def test_a_wrong_is_remembered_while_its_case_waits_and_not_after():
     w.docket.append({"date": None, "matter": "p_a", "case": "rec:case"})
     kept = lambda: {who for who in ("p_a", "p_b", "p_c") if (who, "record.forged", "True") in witness.what_papers_rest_on(w)}
     assert kept() == {"p_a", "p_b"}
-    w.docket.pop()
+    w.docket[-1]["matter"] = None          # as a verdict leaves it
     w.log.append(Event(id="no", kind=world_q.TERMS_DECLINED, changes=[], causes=["ROOT"], emitted_at=0, observed=(Observation("rec:plea", world_q.PLEA_PREDICATE, world_q.REFUSED_PLEA),)))
     w.discard_caches()
     assert kept() == set()

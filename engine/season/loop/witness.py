@@ -708,7 +708,7 @@ def what_papers_rest_on(w) -> set:
     once decided its judgment is what is left of it; an account says what it says and keeps nobody's memory of it (ED-FA-0144: kept for good, they filled a memory by the seventh season and pushed out who heads each house)."""
     cited = set()
     terms_stem = RECORD_CONTENT.get("predicate")
-    open_files = {world_q.case_file_of(w, item) for item in w.docket}
+    open_files = {world_q.case_file_of(w, item) for item in w.docket if item.get("matter") is not None}      # a decided matter leaves its slot behind, emptied
     answered = world_q.pleas_answered(w)
     for r in w.records.values():
         content = r.subject_matter if isinstance(r.subject_matter, dict) else {}
