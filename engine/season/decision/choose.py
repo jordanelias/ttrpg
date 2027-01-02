@@ -2264,7 +2264,7 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
         if unthought and declined is not None:      # a player's own page: what did not come to mind is held with what their lines struck, and marked as breaking one where it does
             _scores.update({id(c): score(c) for c in unthought})
             struck += unthought
-            marked += [(c, 1.0, _scores[id(c)], True) for c in unthought if leans_as(c.verb, c.operands) in p.lines]
+            marked += [(c, 1.0, _scores[id(c)], False) for c in unthought if leans_as(c.verb, c.operands) in p.lines]      # crossed if they do it; nothing was given up by what never came to mind
         _, _held_scores, held, _ = settle_and_order(p, struck, {id(c): _scores[id(c)] for c in struck}, score, fx, draw, most) if struck else ((), {}, (), ())
         cands, _scores, ranked, sampled = settle_and_order(p, cands, _scores, score, fx, draw, most)
         _scores.update(_held_scores)         # a seated person may still choose what is held (`Ranked.held`)

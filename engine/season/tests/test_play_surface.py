@@ -764,7 +764,7 @@ def test_a_court_he_is_called_to_is_on_his_calendar_from_the_day_he_hears_and_st
 
 KING = "p_npc_020"
 #: One done at a meeting, one turned away, one long work: the three picks of the scripted seat.
-CHOSEN = (("create_record", "r_valoria"), ("confer", "off_investigator"), ("research", "works_hearth_auerheim"))
+CHOSEN = (("create_record", "p_npc_050"), ("confer", "off_investigator"), ("research", "works_hearth_auerheim"))
 
 
 class _Seat:
