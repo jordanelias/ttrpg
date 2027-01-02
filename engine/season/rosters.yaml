@@ -497,6 +497,7 @@ rosters:
       matter.voided: settlement
       date.scheduled: settlement
       office.unrecognised: settlement
+      deed.cleared: realm          # and its taking back
       town.kept_well: settlement      # ED-FA-0158: whoever lives there knows how their lord kept it; the seats over it read it as they read its stores
       town.kept_badly: settlement
       deed.condemned: realm        # ED-FA-0144: a judgment of the Church's is given out in its churches
@@ -589,12 +590,12 @@ rosters:
       HOW GRAVE A HARM EACH KIND OF DEED DOES TO THE ONE IT TOUCHES, and every kind that harms at all: a death 3, a seizure of a person, a post or land 2, a wound or a siege's hunger 1, anything else a third.
       `person_q._harms` weighs each by how much the one touched is the onlooker's own. Each must say whom it was done to: a paired deed, or a `deed_touches` row. LEFT OUT, because their claims name nobody harmed: a seized or destroyed paper, prisoners taken on a field. [ASSUMPTION; Jordan to correct: which grade each kind takes; revert: delete the member.]
     ends: [person.died, rung.razed]          # the harms that end the one they are done to
-    unsent: [plot.laid, record.forged, lie.called, confidence.broken, wrong.told]      # FORGERIES [ASSUMPTION; Jordan to correct]: nobody writes to the head of the house of a secret bargain or a false paper, which are found out, nor of a quarrel of words or of somebody told on
-    slights: [bond.refused]                  # a refusal that cools liking and is no wrong between two houses: it neither builds a quarrel nor carries a demand (`world_q.harms_between`; ED-FA-0127) [ASSUMPTION; Jordan to correct]
+    unsent: [plot.laid, record.forged, lie.called, confidence.broken, wrong.told, warning.given]      # FORGERIES [ASSUMPTION; Jordan to correct]: nobody writes to the head of the house of a secret bargain or a false paper, which are found out, nor of a quarrel of words or of somebody told on
+    slights: [bond.refused, confidence.broken, wrong.told, warning.given]                  # a refusal, being given away by somebody (FIELDWORK), or a warning given (ED-IN-0634), that cools liking and is no wrong between two houses: it neither builds a quarrel nor carries a demand (`world_q.harms_between`; ED-FA-0127) [ASSUMPTION; Jordan to correct]
     broken_oath: {homage: 2}          # ED-FA-0144: what either side of a homage swore not to do to the other, done all the same: as grave as a post or land taken, and done to them themself (`person_q.oaths_broken`) [ASSUMPTION; Jordan to correct]
     values: {person.died: 3, rung.razed: 3, person.captured: 2, arrest.made: 2, rung.seized: 2, tenure.revoked: 2, body.changed: 1, siege.pressed: 1, site.razed: 1, site.ravaged: 0.33, site.damaged: 0.33,
             requisition.taken: 0.33, commitment.ended: 0.33, bond.refused: 0.33,
-            plot.laid: 1, record.forged: 1, lie.called: 0.33, confidence.broken: 0.33, wrong.told: 0.33}      # FORGERIES [ASSUMPTION; Jordan to correct]: a bargain struck against one, a paper made to mislead one, being called a liar; and being given away by somebody one trusted or one wronged (FIELDWORK)
+            plot.laid: 1, record.forged: 1, lie.called: 0.33, confidence.broken: 0.33, wrong.told: 0.33, warning.given: 0.33}      # FORGERIES [ASSUMPTION; Jordan to correct]: a bargain struck against one, a paper made to mislead one, being called a liar; and being given away by somebody one trusted or one wronged (FIELDWORK)
 
   taken_kinds:
     source: "v19 AFTERMATH (card; decision D4: town-fall news to its lord uses the same riders)"
@@ -820,6 +821,13 @@ rosters:
       `values: []`, and an utterance passes its `said` on to nobody.]
       v17 NEWS/1 (W5): `interview.disclosed` left the roster -- the person interviewed is not handed the asker's own claim as news.
     values: [proposition.believed, argument.won, deed.condemned]     # v17 NEWS/4: a won argument leaves the point argued (`loop/witness.py::_told_items`)
+
+  warning_kinds:
+    source: "Jordan's standing rule as the coordinator put it, 2027-01-01 (ED-IN-0634): whoever knows of a plot may tell of it, face to face or by letter, the one it is against above all."
+    note: >-
+      THE DEED KINDS THAT ARE A WARNING TO WHOEVER THEY TOUCH (`Claim.touched`). Of somebody who did one, it is what a teller says first (`decision/options.py::_warning_first`), and the telling is weighed by who is threatened against who threatens
+      (`decision/choose.py::_toward_arm`). [ASSUMPTION; medium; Jordan to correct; revert: `values: []`.]
+    values: [plot.laid]
 
   referent_classes:
     source: "v9 IN-53 (H-207 'VACANCY AS NEED', DECISION 2026-10-13 D1)"
@@ -3372,7 +3380,7 @@ rosters:
       sacked, damaged or raised (each names its town and not the building).
     values: [rule, against, use, safe, shelter, keep, mend, take, unity, orthodoxy]
     rows:
-      rule:       {serves: [duty.taken, detention.ended, rung.ceded, succession.claimed], hurts: [person.died, person.captured, arrest.made, case.opened, challenge.issued, plot.laid, tenure.revoked, deed.condemned]}
+      rule:       {serves: [duty.taken, detention.ended, rung.ceded, succession.claimed, deed.cleared], hurts: [person.died, person.captured, arrest.made, case.opened, challenge.issued, plot.laid, tenure.revoked, deed.condemned]}
       against:    {serves: [person.captured, arrest.made, case.opened, plot.laid, tenure.revoked], hurts: [duty.taken, detention.ended]}      # no blow struck at them: to curb a rival is not to kill one
       use:        {follows: true, serves: [person.captured, arrest.made, case.opened, plot.laid, tenure.revoked], hurts: [duty.taken, detention.ended]}      # `against`, but it pulls the house's own only by what was last done to them
       safe:       {serves: [detention.ended], hurts: [person.died, body.changed, person.captured, arrest.made, case.opened, plot.laid]}
@@ -5475,7 +5483,7 @@ rosters:
       answering speech that fell would hold "the accused did" a failed impeachment it was the accuser who attempted. A member is deposited about the actor (the anchor), as a violent row's declared deed is
       (B42.09, `data/verbs.py::VIOLENT_DECLARED_KINDS`), so the judge who saw it holds the deed of the man who did it and `person_q.deeds_judged` reads it as his. Each member must be a deed kind the verb table emits
       (`data/verbs.py::_check_actor_deed_kinds`, refused at import). [ASSUMPTION; medium; Jordan to correct; revert: delete this roster, `data/rosters.py::ACTOR_DEED_KINDS`, its check and the exception in `claim_subjects`: the claim is about the accused]
-    values: ["impeachment.failed", "duty.declined", "plot.declined", "lie.called", "confidence.broken", "wrong.told"]    # BONDS/1 (W2): an oath or an invitation turned down is held against the one who asked, never the seat or the plot's target
+    values: ["impeachment.failed", "duty.declined", "plot.declined", "lie.called", "confidence.broken", "wrong.told", "warning.given"]    # BONDS/1 (W2): an oath or an invitation turned down is held against the one who asked, never the seat or the plot's target
 
   deed_touches:
     source: >-
@@ -5488,10 +5496,10 @@ rosters:
       his own full ally), `kindness` one term added (what the onlooker feels for him), `none` recorded and not weighed. `wrong: false`: nothing was attempted against the one touched (he was yielded to, forgiven, nursed), so it grounds no dispute. A KINDNESS IS WRITTEN BY HAND, BEGINNING WITH
       A POST GIVEN: no kind already weighed by its victim is one. `duty.declined` and every failed work that touches no one have no row.
       [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]
-    values: [deed.condemned, tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
+    values: [deed.condemned, deed.cleared, tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
              duel.yielded, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
              raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, men.levied, siege.pressed, person.captured,
-             confer.declined, approach.refused, army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called, confidence.broken, wrong.told, matter.determined, arrest.made, date.scheduled, record.forged]
+             confer.declined, approach.refused, army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called, confidence.broken, wrong.told, matter.determined, arrest.made, date.scheduled, record.forged, warning.given]
     rows:
       # ED-IN-0606: these say whom they touched so that an ambition can be seen served or hurt (`goal_deeds`); what was no wrong before is none by it
       army.arrived:        {doer: actor, touched: subject, weigh: none, patient: false}
@@ -5507,6 +5515,7 @@ rosters:
       challenge.issued:    {doer: actor, touched: subject, weigh: none, patient: false}
       plot.laid:           {doer: actor, touched: subject, weigh: none, patient: false}
       lie.called:          {doer: accuser, touched: actor, weigh: harm}       # LIES: calling somebody a liar is the accuser's deed, rightly or wrongly done
+      warning.given:       {doer: actor, touched: threatener, weigh: harm, patient: false}       # ED-IN-0634: whoever warned somebody of a plot, or of a warrant, crossed whoever laid the one or gave the other [ASSUMPTION; Jordan to correct: no graver than help given to the other side]
       record.forged:       {by: forge, doer: actor, touched: shown, weigh: harm, patient: false}       # FORGERIES: whom the paper was made to mislead
       confidence.broken:   {doer: actor, touched: confidence, weigh: none, patient: false}       # FIELDWORK: whoever passes on a confidence wronged whoever gave it them; weighed by `harm_grades`, as the next is
       wrong.told:          {doer: actor, touched: wrong, weigh: none, patient: false}            # and whoever answers a question with somebody's wrong, that somebody
@@ -5515,6 +5524,7 @@ rosters:
       rung.ceded:          {by: give, doer: actor, touched: to, weigh: none, patient: false, wrong: false}
       succession.claimed:  {doer: actor, touched: actor, weigh: none, patient: false, wrong: false}      # ED-FA-0144: done for whoever claims; no claim is stamped, `ambition_side` reads it
       matter.dismissed:    {by: determine, doer: actor, touched: accused, weigh: none, patient: false, wrong: false}      # ED-FA-0144: a judge who throws out a case has helped the accused
+      deed.cleared:        {by: utter, doer: actor, touched: subject, weigh: none, patient: false, wrong: false}
       deed.condemned:      {by: utter, doer: actor, touched: subject, weigh: none}      # ED-FA-0144: what one's house wants, and who was using the Church, weigh it (`goal_deeds`, `last_use`)
       tenure.opened:       {by: confer, doer: actor, touched: to, weigh: kindness}
       body.tended:         {doer: actor, touched: of_subject, weigh: kindness}
@@ -6006,6 +6016,9 @@ rosters:
     # agree, so they do where they think enough of the one asking to bear what the promise costs (`person_q.promise_cost`). [ASSUMPTION; Jordan to correct; revert: delete the row]
     # ED-FA-0144, A JUDGMENT ON A DEED: a wrong done by somebody in office that the head of the Church has heard of and not yet judged (`world_q.deeds_to_judge`). [ASSUMPTION; Jordan to correct: at the common worth]
     deed_to_judge: {answered_by: [utter], slot: condemns}
+    # A LIE SHOWN FALSE: a judgment they can say was not so (`world_q.judgments_to_deny`), and, for the head of the Church, one they no longer believe (`judgments_to_take_back`). [ASSUMPTION; Jordan to correct: at the common worth]
+    judged_falsely: {answered_by: [tell, lie], slot: denies}
+    judgment_to_take_back: {answered_by: [utter], slot: clears}
     asked_back:  {answered_by: [covenant], slot: answers, asking: true, steps: 0}
     leave:       {answered_by: [covenant], slot: answers, steps: 6}      # ED-SE-0127: a march of theirs would cross this house's land (`world_q.leave_to_ask`); only the letter that asks for it names the land. Worth: `field`'s, for the march waits on it. [ASSUMPTION; Jordan to correct]
     terms_held:  {answered_by: [commit, destroy_record, "evade / defy"], asking: true}      # v19 DECLINE: `evade / defy` is the no to one read by post (`person_q.REFUSING_ANSWERS`)
@@ -6096,6 +6109,8 @@ rosters:
     war_appeal:  {answered_by: [petition]}
     # ED-FA-0144: the quarrel would allow war but that two soft means have not been tried on that house (`world_q.means_owed`, by its head). [ASSUMPTION; Jordan to correct: at the common worth]
     war_means:   {answered_by: [petition, motion, open_case]}
+    # `unsettled` (`world_q.unsettled`): a demand between their house and another, either's: an agreement on it answers it. What it costs whoever made the demand is `choose.settling_term`'s. [ASSUMPTION; Jordan to correct: at the common worth]
+    unsettled:   {answered_by: [covenant]}
     # `demanded` (`world_q.demands_on`): a town of theirs another power has asked for; giving it up answers it and silence is a no. Worth less than most occasions: nobody gives up a town lightly.
     demanded:    {answered_by: [surrender], narrows: true, steps: 1}
     war_spent:   {answered_by: [covenant], steps: 6}
@@ -6115,6 +6130,9 @@ rosters:
     # v19 PRIVATE CARDS (workplan v19 part 13): each a moment only the person can see is theirs (`world_q.private_card`, which gives a person one at a time). `tie` names what the card may rest on
     # (`card_ties`, nearest first): a card whose moment rests on none of its own is not told. At the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     two_oaths:       {answered_by: [release, tell, speak], tie: [sworn]}
+    # a warrant out for them, which they have had word of (`world_q._card_wanted`): going elsewhere answers it, at `field`'s worth. And one out for somebody of theirs: telling them
+    wanted:          {answered_by: [move], tie: [kin], steps: 6}
+    warrant_heard:   {answered_by: [tell], tie: [kin, friend, sworn, bound], to_named: [tell], warns: true}      # said to anybody else it warns nobody
     ordered_against: {answered_by: [comply, "evade / defy", construe, tell], tie: [kin, friend, sworn]}
     secret_of_ours:  {answered_by: [tell, interview, petition, open_case, lie], tie: [kin, friend, sworn]}
     kin_held:        {answered_by: [petition, move, tell, march], tie: [kin, friend]}
@@ -6122,7 +6140,7 @@ rosters:
     friend:          {answered_by: [speak, petition, move, tell], tie: [kin, friend]}
     two_offers:      {answered_by: [commit, give, tell], tie: [kin, friend, sworn, bound]}
     plot_asked:      {answered_by: [tell, interview], tie: [kin, friend, sworn, bound]}
-    plot_heard:      {answered_by: [tell, interview], tie: [kin, friend, sworn, bound]}
+    plot_heard:      {answered_by: [tell, interview], tie: [kin, friend, sworn, bound], warns: true}      # anyone may be told; the nearest tie counts the one it is against and the head of their house (`world_q._to_warn`)
     word_due:        {answered_by: [tell, transfer, restore], tie: [kin, friend, sworn, bound]}
     last_order:      {answered_by: [comply, "evade / defy", construe, tell, move], tie: [kin, friend, sworn, bound]}
     # v19 OFFICE CARDS (workplan v19 part 13): each called by the post a person holds now (`world_q`'s `_card_*`), one card at a time with the private ones; an answer the post's powers do not allow is
@@ -6131,6 +6149,7 @@ rosters:
     # `tell` is listed only where the card list's row lists it. `once: true`: each answer is taken once a season for each id it is about (`choose.py::pack_scenes`, `occasion_of`), and a telling settles no office card
     # (`world_q.private_card`).
     # [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
+    # `warns:` what is said answers the card only where it is the warning itself (`person_q.gives_warning`): any other word about the same person is ordinary talk.
     # `to_named:` the verbs the card list's row puts to one person ("tell the accused"): each answers the card only said to whom the card's reader names (`Question.told_to`).
     one_charged:       {answered_by: [speak, tell, revoke, arrest, dispatch, determine], tie: [kin, friend, sworn, bound], once: true}
     whose_court:       {answered_by: [speak, tell, petition, open_case, determine], tie: [kin, friend, sworn, bound], once: true, to_named: [tell]}
@@ -7398,6 +7417,7 @@ tables:
         raze: null
         riot: null
         tell: -0.2    # WANTS (v19): every act says something about a person's nature [ASSUMPTION; Jordan to correct]
+        "deed:warning.given": 0.0    # ED-IN-0634 [ASSUMPTION; Jordan to correct]: having warned somebody is judged by whoever it crosses (`harm_grades`), and by nobody else
         interrogate: null
         recruit: null
         form_unit: null

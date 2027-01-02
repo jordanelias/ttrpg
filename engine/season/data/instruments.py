@@ -35,7 +35,7 @@ TITHE_FORM = "tithe"                            # the one form with no clause: M
 _DUE_KEYS = frozenset({"by", "kind", "every", "to"})
 _FORBEAR_KEYS = frozenset({"by", "kind", "over"})
 #: the reasons a form is offered; `decision/options.py::FORM_REASONS` reads each, and is held to this set where it is built
-OFFERED_WHEN = frozenset({"war_other_side", "war_other_side_here", "head_accepting", "to_lower_unsworn", "holds_land", "rules_a_place", "commands_men", "to_officer", "church_on_land", "never"})
+OFFERED_WHEN = frozenset({"war_other_side", "war_other_side_here", "head_accepting", "demand_between", "to_lower_unsworn", "holds_land", "rules_a_place", "commands_men", "to_officer", "church_on_land", "never"})
 MADE_BY = frozenset({"issue", "covenant"})           # the verbs whose mint may name a form (`rosters.yaml: choice_sourced` fans `form` on exactly these)
 SIDES = frozenset({"grantor", "grantee"})            # the instrument's maker; each person its `to` names
 DUE_PLACES = frozenset({"grantor_rung", "grant_ground"})
@@ -173,6 +173,7 @@ PEACE_FORMS = ("peace", PEACE_LETTER)          # the `instruments.yaml` rows who
 assert set(PEACE_FORMS) <= set(INSTRUMENTS), "instruments.yaml lost a peace row"
 ACCORD_FORM = "accord"                          # the one covenant that binds land (ACCORD, v17): `queries/world_q.py::bound_to`
 LEASE_FORM = "farm"
+SETTLEMENT_FORM = "settlement"                  # ED-FA-0127: a demand ended by agreement (`queries/world_q.py::settlement_answered`)
 HOMAGE_FORM, HOMAGE_PREDICATE = "homage", "homage"
 
 
@@ -193,7 +194,7 @@ def passage_of(asks: str, land: str) -> str:
 BETWEEN_TWO = (f"{HOMAGE_PREDICATE}:", f"{PASSAGE_PREDICATE}:")
 
 
-assert {ACCORD_FORM, LEASE_FORM, HOMAGE_FORM, PASSAGE_FORM} <= set(INSTRUMENTS), "instruments.yaml lost its `accord`, `farm`, `homage` or `passage` row"
+assert {ACCORD_FORM, LEASE_FORM, HOMAGE_FORM, PASSAGE_FORM, SETTLEMENT_FORM} <= set(INSTRUMENTS), "instruments.yaml lost its `accord`, `farm`, `homage`, `passage` or `settlement` row"
 
 #: ED-FA-0144, A YES ON A CONDITION: `UNLESS_KEY` is what a no says would have made it a yes, one more promise of the maker's, as the deed kind they would swear not to do to the one answering; `ALSO_KEY` is that
 #: promise written into the paper they send again (`rosters.yaml: record_kinds.optional`). Any promise a form here already has a maker make to the one it is made with may be asked.

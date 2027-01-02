@@ -36,7 +36,7 @@ from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the 
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE, WISH_STEM)
 from engine.substrate.descriptors import capability
-from ..data.verbs import VERB_CAPABILITY, VERDICT_VERBS, VOCATION_SOURCED, ASKED_KIND, KIND_VERB, CHALLENGE_OVER, EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, SCHEDULED_KIND, TERMS_DRAFTED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
+from ..data.verbs import LIE_VERBS, counterparty_of, VERB_CAPABILITY, VERDICT_VERBS, VOCATION_SOURCED, ASKED_KIND, KIND_VERB, CHALLENGE_OVER, EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, SCHEDULED_KIND, TERMS_DRAFTED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
 from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, MOTION_LAPSED, SITTING_PUT_OFF, SITTING_UNKEPT, VOTE_UNCAST, HINT_KEY, QUESTIONED_ABOUT, QUESTIONING_KEY
 # ⚠ `04:178` lists WITNESS's reads as the log, the presence cache, the channel predicates and the act
 # store. Refraction (v9 IN-15, H-201) is asker-first -- it grades what THIS holder believes -- so its rule lives
@@ -61,8 +61,8 @@ from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, trouble_q, world_q
 from ..data.instruments import UNLESS_KEY
 from ..queries.person_q import present_persons
-from ..data.verbs import CONDEMNED_KIND
-from ..queries.person_q import _filed, known_persons, FORGED_KIND, LIE_CALLED, distrusts, doubted, paper_word, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance, oaths_kept, RELEASE_KIND     # `content_value`: moved to person_q at B11.71, still importable from here
+from ..data.verbs import CONDEMNED_KIND, CLEARED_KIND, CLEARS_KEY, CONDEMNS_KEY
+from ..queries.person_q import is_offence, _filed, known_persons, FORGED_KIND, LIE_CALLED, distrusts, doubted, paper_word, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance, oaths_kept, RELEASE_KIND, judgments_kept     # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.containment import ancestry, edge_named
@@ -709,7 +709,7 @@ def forget(w, token, p, cap: int, cited) -> None:
     bear on, and the wrong held against them, are read before and after, and the difference is folded into `Person.remembered`."""
     fx, decay = w.fixtures, w.fixtures.claim_decay()
     house = world_q.faction_holding(w, p.id)
-    rank = held_longer(p, frozenset(cited) | world_q.harms_kept(w, p) | trouble_q.cards_kept(w, p) | oaths_kept(p), w.tick, world_q.wars_heard_over(w, p), _of_house(w, house) if house is not None else frozenset())
+    rank = held_longer(p, frozenset(cited) | world_q.harms_kept(w, p) | trouble_q.cards_kept(w, p) | oaths_kept(p) | judgments_kept(p), w.tick, world_q.wars_heard_over(w, p), _of_house(w, house) if house is not None else frozenset())
     going = ledgers.evict_over_cap(list(p.ledger), cap, w.tick, decay, rank)
     referents = [r for r in opinions_resting_on(p, going) if r in w.persons or r in FACTION_BY_PROP]
     rest = tuple(fx.get(k) for k in ("scar_weight_shift", "sworn_bond", "scar_hold", "scar_primary_mass",
@@ -1396,6 +1396,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if e.kind == LIE_CALLED and did is not None and subj == did[0] and did[1] not in (None, pid) and (_word := (_act.payload or {}).get("said")) is not None and any(
                     k.firsthand and (k.subject, k.predicate, k.value, k.touched) == (_word.subject, _word.predicate, _word.value, _word.touched) for k in p.ledger):
                 continue            # FORGERIES: who saw for themself that it was so makes nothing of its teller being called a liar
+            if doer == pid and _act is not None and _act.verb in LIE_VERBS and e.kind.startswith("news."):      # LIES: a liar remembers whom they lied to
+                touched = counterparty_of(_act.verb, _act.payload)
             c = Claim(cid, pid, subj, what, True, w.tick, src, conf, "own", e.day,
                       doer=doer, touched=touched)
             if refracting:
@@ -1527,7 +1529,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # `observed` (`loop/matter.py`, `19d`). What it records is a named rung's shortfall,
         # relative to no holder, and it is what anyone standing at the drained larder or holding it
         # saw. `none` is still the control and deposits nothing.
-        reads_all = obs_mode == "total" or actor is None or pid == actor or e.kind in (APPROACH_LAPSED, world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED, world_q.MEN_LEVIED)      # ORDERS: and a town how many were taken; v17 M.D3: either of the two learns who was missing, and why; v19 PLEA: the town learns its lord's answer
+        reads_all = obs_mode == "total" or actor is None or pid == actor or e.kind in (APPROACH_LAPSED, CONDEMNED_KIND, CLEARED_KIND, world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED, world_q.MEN_LEVIED)      # ORDERS: and a town how many were taken; v17 M.D3: either of the two learns who was missing, and why; v19 PLEA: the town learns its lord's answer
         reads = [o for o in e.observed if (o.subject == pid if o.predicate == LATE_STEM else reads_all)] if obs_mode != "none" else []      # v19 ROADS: why a road was long is told to whoever was late, an army's men as well as its commander
         if reads:
             seen_obs = seen_obs_by_pid.setdefault(pid, set())
@@ -1538,7 +1540,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             for o in reads:
                 if o.value is UNKNOWN or o.value is None:
                     continue
-                if pid != actor and e.kind in (world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED) and o.predicate not in (world_q.PLEA_PREDICATE, world_q.PLEA_WHY, UNLESS_KEY) and obs_mode != "total":
+                if pid != actor and e.kind in (CONDEMNED_KIND, CLEARED_KIND, world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED) and o.predicate not in (CONDEMNS_KEY, CLEARS_KEY, LIE_CALLED, world_q.PLEA_PREDICATE, world_q.PLEA_WHY, UNLESS_KEY) and obs_mode != "total":
                     continue      # v19 PLEA: of the answer's reads only the answer itself is his
                 if pid != actor and e.kind == world_q.MEN_LEVIED and o.predicate != world_q.LEVIED_STEM and obs_mode != "total":
                     continue
@@ -1607,8 +1609,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 # two reads OF ONE EVENT; it spans the pass now and is still strictly
                 # increasing, so no two ids collide.
                 oc = Claim(H(w.world_seed, w.tick, pid, f"obs:{e.id}:{len(seen_obs)}"),
-                           pid, o.subject, o.predicate, value, w.tick, src, conf, "own",
-                           e.day, doer=doer)   # `U2`: see the deposit above
+                           pid, o.subject, o.predicate, True if o.predicate == LIE_CALLED else value, w.tick, src, conf, "own",
+                           e.day, doer=doer, touched=value if o.predicate == LIE_CALLED else None)      # ED-FA-0144: who takes a judgment back calls its first teller a liar, as `lie.called` has it
+                # `U2`: see the deposit above
                 if refracting:
                     oc = _refract(oc, p, channel, gain, fx=cfx)
                 _deposit(p, oc, e)
@@ -1800,8 +1803,10 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 # two independent tellers come to outweigh one. The incoming chain is
                 # `_held.chain + (_act.actor,)`, so its origin is `_held.chain[0]`, else the teller.
                 _origin = _held.chain[0] if _held.chain else _act.actor
+                # LIES: BUT WHAT ONE IS TOLD OF A WRONG OF ONE'S OWN IS KEPT, THOUGH ONE KNEW IT: that they know of it, and who told (`person_q.asked_to_account`).
+                _mine = is_offence(_held)
                 if not any(c.value == _told_val and c.touched == _held.touched
-                           and (not c.chain or c.chain[0] == _origin)
+                           and (not c.chain and not (_mine and c.doer == pid) or c.chain and c.chain[0] == _origin)
                            and not (c.predicate in BESIEGED_KINDS and c.when < w.tick) for c in _filed(p.ledger).cell(_held.subject, _held.predicate)):      # an old siege's word does not stand for a new one
                     # ⚠ NO SECOND DEDUP SET HERE: `World.write` applies synchronously
                     # (`world.py:408`), so a deposit made earlier in this barrier is ALREADY in

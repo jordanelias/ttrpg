@@ -41,6 +41,14 @@ lanes:
         added: 1
         behaviour: >-
           one known for another house is held back from a yes, and one of an enemy's house further, beside what the one asked thinks of them; neither is barred, and somebody of no known house is not held back
+      - batch: a demand may be settled (ED-FA-0127, 2027-01-01)
+        added: 1
+        behaviour: >-
+          two heads settle a demand between them by an agreement both keep, or whoever made it lets it drop, and the wrongs before it build no quarrel after
+      - batch: a lie that hides is told to who has raised it (LIES, 2027-01-01)
+        added: 2
+        behaviour: >-
+          a wrong of one's own is put on somebody else only to whoever has told one of it and named nobody, once to each; what one is told of a wrong of one's own is kept
       - batch: FORGERIES (workplan v19 part 4, 2027-01-01)
         added: 10
         behaviour: >-
@@ -62,6 +70,10 @@ lanes:
         added: 1
         behaviour: >-
           of the deeds whose doer they do not know, people look into the harms and not the gossip, save what touches an aim of theirs
+      - batch: FIELDWORK, a part of the truth (`ED-FI-0061`, 2027-01-01)
+        added: 6
+        behaviour: >-
+          a witness may say that a deed was done and keep back whose doing it was, where the name would cost them, and is as uneasy as if they had kept it all; one who knows the name finds that it does not fit; where it costs nothing the name is told with the deed; to have seen somebody at it gives them away as the name would
       - batch: FIELDWORK, hints (`ED-FI-0061`, 2027-01-01)
         added: 9
         behaviour: >-
@@ -225,6 +237,10 @@ lanes:
         added: 5
         behaviour: >-
           a lord who has forgotten who sits where still orders the commander he knows of, who drills because he was told and is then asked nothing more; five reasons nobody is told; a refusal gives no reason to drill; a town's lord orders who lives there and the crown does not; the Empire is feared where its passes open
+      - batch: warning somebody of a plot or a warrant (`ED-IN-0634`, 2027-01-01)
+        added: 6
+        behaviour: >-
+          of somebody who laid a plot the plot is said first, and where there is none to tell what would have been said is said; the warning is the more wanted the better they think of the one threatened and the worse of who threatens; one who hears of a warrant for them may go where their own are or else to the last other town they had word of, and a warning is answered by the warning alone; whoever is known to have warned somebody is held to it by whoever laid the plot
       - batch: the seat in words (`ED-IN-0634`, 2027-01-01)
         added: 16
         behaviour: >-
@@ -257,6 +273,14 @@ lanes:
         added: 4
         behaviour: >-
           a motion carried, a judgment found and a lord won away build the quarrel of a ruler who has heard, laid to whoever brought them, tip no war and move no feeling; war is open only to a head who has tried two soft means on that house, or whose ground it has attacked
+      - batch: churchmen remember a judgment (ED-FA-0144)
+        added: 2
+        behaviour: >-
+          a churchman thinks less of whoever the Confessor judged, for each judged wrong that stands, until it is put right or forgiven, though the Confessor is dead; and a wrong put right is not judged, nor the next one called the same again
+      - batch: a lie shown false (ED-FA-0144)
+        added: 4
+        behaviour: >-
+          whoever was judged for what they did not do tells the judge so; believed, the judgment is taken back before the people and the lie falls on its first teller, for those who hear it; not trusted, they are not cleared; who did it can only lie, and who saw another do it can say so; and it goes by letter to whoever heads the Church now
       - batch: the first strife cards told as news (`ED-WR-0126`, `ED-WR-0136`, 2027-01-01)
         added: 5
         behaviour: >-
@@ -277,6 +301,18 @@ lanes:
         added: 1
         behaviour: >-
           a lord's failing health is told by name to their kin and those sworn to them and to nobody else, and told again when they mend; and a death ends it unsaid
+      - batch: a paper is read before it is carried out (2027-01-01)
+        added: 4
+        behaviour: >-
+          what is done alone with a paper waits until the long reading of it ends, in the same stretch or a later one; what is done with another paper is still done beside the reading
+      - batch: every ruler knows who heads each other house (ED-FA-0144)
+        added: 1
+        behaviour: >-
+          whoever heads a house starts out knowing who heads each other one, so what they feel about a rival counts when they weigh an act against that house
+      - batch: what one shares with a strife, shown (`ED-WR-0138`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          a player's page says what its reader has in common with a strife they have heard of, by what they themselves know and no more; the record says who else took a part in a trouble, and what they share with it
       - batch: leave to march (`ED-SE-0127`, 2027-01-01)
         added: 5
         behaviour: >-

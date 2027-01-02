@@ -89,11 +89,13 @@ Three things, and no others:
 
 1. **It plays the card** when a state crosses its line, as the adopted decks have it. Playing it writes one event, which is the news.
 2. **It presses the seat that must answer**, by the deadline that deck already has.
-3. **It draws people together** over what they share.
+3. **It shows people** what they share with a strife. (It was to draw them together over it; see below.)
 
 Accidents (weather, sickness, a letter from abroad) go on being drawn as now, at most three a season.
 
-**Drawing together.** Most strifes today are lonely. In three worlds at the third season, 11 strifes stood open in each, and more than half had one person in them. Yet 25 to 30 of some 70 named people had heard of a strife they were not in and shared a town, a tie or a wrong with it.
+**Drawing together: BUILT, COUNTED AND DROPPED on 1 January 2027 (`ED-WR-0138`).** It failed the test in section 6, played for four seasons of the eight it asks. People who share something with a strife already act on it twice as often as those who share nothing (35 in 100 against 16; a link, not shown to be the cause), and being offered it as one more reason moved them no more than it moved strangers. What one shares with a strife is **shown** instead: on a player's page, by what their character knows, and in the Chronicle, for everyone who took a part. No card, no weight and no limit is built. What follows is kept as the design that was tried.
+
+**As it was designed.** Most strifes today are lonely. In three worlds at the third season, 11 strifes stood open in each, and more than half had one person in them. Yet 25 to 30 of some 70 named people had heard of a strife they were not in and shared a town, a tie or a wrong with it.
 
 - **What makes two matters alike:** the same town; a tie to someone in it (kin, friend, sworn); a wrong by the same person; a plea or case of their own waiting on the same seat. Belonging to the same house is not enough, or every war would take in everyone.
 - **What it does.** A person who has heard of such a strife is shown it beside their own matters, with everything they share with it: "Your plea waits on the lord this town has turned against." They may ask on its behalf, speak when it is heard, or go on as before. A plea or case of their own before the same seat is marked as touching the strife.
@@ -169,7 +171,7 @@ STRIFE DECK, DENSITY, GATHERINGS, CLOSINGS, the private and office cards and the
 
 1. Two repairs to adopted work: a trouble always records its end, and a post's beginning and end name its holder. Then the list, beginning with a sweep for any line it lacks, and the season's reading.
 2. The whole view, and the two old reports deleted.
-3. The decks' first cards, as already planned. Then drawing together, with its test.
+3. The decks' first cards (built). Then drawing together, with its test (dropped, `ED-WR-0138`; what one shares is shown).
 4. The character's view and the first page.
 5. Laws, regimes and the other era questions, as the work they wait on lands.
 
