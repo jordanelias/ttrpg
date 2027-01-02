@@ -23,7 +23,7 @@ from engine.substrate import composition
 from ..data.arrangements import ARRANGEMENTS, RITES, adjourns, kind_at, kinds_of
 from ..data.content import untried         # v19 SENTENCE: what the offence list gives a court
 from ..data.days import FIRST_DAY
-from ..data.instruments import ACCORD_FORM, LEASE_FORM, SETTLEMENT_FORM, ALSO_KEY, INSTRUMENTS, PEACE_FORMS, PROMISES, HOMAGE_FORM, HOMAGE_PREDICATE, homage_to     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
+from ..data.instruments import ACCORD_FORM, SETTLEMENT_FORM, ALSO_KEY, INSTRUMENTS, PEACE_FORMS, PROMISES, TIE_FORMS, tie_of     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import DEMAND_ID, SHOWN_KEY
 from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
@@ -50,7 +50,7 @@ from ..queries.inputs import (ACCEPTED_STAGE, ADJOURNED_STAGE, ANSWERED_STAGE, D
                               is_dismissed, is_failed)
 from ..seam.ladder import degree_of
 from ..seam.wrappers.sigma import _rank_gap_of, _witnesses_of
-from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, serious_wrong, held_cites, listed_wrong, PAIRED_KINDS, PERSON_SUBJECT_KINDS, lossy_copy, peace_letters, posted_claims
+from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, cares_at_issue, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, serious_wrong, held_cites, listed_wrong, PAIRED_KINDS, PERSON_SUBJECT_KINDS, lossy_copy, peace_letters, posted_claims
 from ..queries.world_q import admitted_to, faction_props, headed_houses, members      # v19 JOINING: the one reading of a joining, asked again where the act names its admitter
 from ..queries.world_q import names_town
 from ..queries.world_q import (asker_of, works_under_way,
@@ -473,23 +473,23 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     unless he already holds a live one, the terms are a war, or they are a faction's creed."""
     terms = _operand(a, "subject")
     form, on_a_war, creed = a.payload.get(FORM_KEY) if isinstance(a.payload, dict) else None, w.propositions[terms].mood == WAR_MOOD, is_faction_proposition(terms, w.propositions[terms])
-    # BONDS/4: a peace is drawn up on a war and on nothing else. An accord on neither a war nor a creed: to give one's word to it would be to join the war against him, or his faction, and not to accept him.
+    # BONDS/4: a peace is drawn up on a war and on nothing else. An accord is drawn up on a house, or again on its own tie, and on no other matter (ED-FA-0144): a yes to some other thing would have bound the giver's land.
     if form in PEACE_FORMS and on_a_war:      # v19 WAR AND PEACE: a peace is made between the two sides' heads and nobody else
         war, to = w.propositions[terms], next(iter(addressees_of(_addressed(_content_of(a, "dispensation")))), None)
         if not any(world_q.speaks_for(w, a.actor, x) and world_q.speaks_for(w, to, y) for x, y in ((war.subject, war.value), (war.value, war.subject))):
             return NO_CHANGE
-    if form == SETTLEMENT_FORM and not any(d == terms and world_q.head(w, other) in addressees_of(_addressed(_content_of(a, "dispensation"))) for d, other, *_ in world_q.unsettled(w, w.persons[a.actor])):      # ED-FA-0127: a demand is settled between the two heads
+    man = next(iter(addressees_of(_addressed(_content_of(a, "dispensation")))), None)
+    if form == SETTLEMENT_FORM and not any(d == terms and world_q.head(w, other) == man for d, other, *_ in world_q.unsettled(w, w.persons[a.actor])):      # ED-FA-0127: a demand is settled between the two heads
         return NO_CHANGE
-    if (form in PEACE_FORMS and not on_a_war) or (form in (ACCORD_FORM, LEASE_FORM) and (on_a_war or creed or terms.startswith((f"{PLOT_PREDICATE}:", f"{HOMAGE_PREDICATE}:", DEMAND_ID)))):      # ED-FA-0144: nor is a lease: to take one would be to join that house, or that plot, or to take on another's oath; and a demand is ended by its settlement alone
+    if (form in PEACE_FORMS and not on_a_war) or (form == ACCORD_FORM and not creed and terms != tie_of(form, a.actor, man)):
         return NO_CHANGE
-    sworn = None          # ED-FA-0144: homage on a house is done to whoever takes it, and is a tie between the two: nobody leaves their house, or joins one, by it
-    if form == HOMAGE_FORM and creed:
-        man = next(iter(addressees_of(_addressed(_content_of(a, "dispensation")))), None)
+    sworn = None          # ED-FA-0144: homage and an accord are made with whoever offers them, a tie between the two: nobody leaves their house, or joins one, by it
+    if form in TIE_FORMS and creed:
         if man is None:
             return NO_CHANGE
-        terms, creed = homage_to(a.actor, man), False
+        terms, creed = tie_of(form, a.actor, man), False
         if terms not in w.propositions:
-            sworn = Proposition(terms, HOLDS_MOOD, a.actor, HOMAGE_PREDICATE, man, w.tick)
+            sworn = Proposition(terms, HOLDS_MOOD, a.actor, form, man, w.tick)
     made = _mint_dispensation(w, a, None, {"terms": terms})
     # His word opens only where it is a word of his own to give: not a war (`at_war` reads a live commit as waging it, so offering terms on a war would join him to it), and not a
     # faction's creed, rostered or founded in play (`is_faction_proposition` -- a drafted paper enrols nobody; a member already holds his `commit`).
@@ -1417,9 +1417,8 @@ def _eff_argue(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
     G4 -- WHAT IT NAMES: THE PERSON MOVED, read as his `pursuits` alone; it earns every kind the band declares
     (`argument.won` or `argument.lost`, and `pursuit.moved`), because the only change the band makes IS the
-    moved pursuit. An argument that moves nothing (the mover already where the other stands, no pursuit held,
-    or `pursuit_shift` or, at Failure, `argue_backstep` 0) is `NO_CHANGE` -> `argument.moot` at its write
-    (F9): an Event over an unmoved mind would be a deed that did not happen.
+    moved pursuit. An argument that moves no care (it bears on none, `person_q.cares_at_issue`; the mover already stands where the other does) is `NO_CHANGE`, and is won or lost all the same
+    (`rosters.yaml: write_optional`): what was argued is still passed on.
 
     B24p.20 -- UNDER A `hearers` CLOSE (an address to a crowd, the rally) THE EFFECT RUNS ONCE PER VERDICT, AT THAT HEARER'S OWN BAND: each man of the
     cohort who heard is moved by what his own draw read, and none the sitting did not carry; a hearer whose own draw read `Failure` moves the ARGUER
@@ -1520,14 +1519,13 @@ def _argued(w: "World", hearer, arguer, degree, topic, pending: "Optional[dict]"
     is the arguer's loss, and he is the one who moves (B27.07): `argued_pursuits(arguer, hearer, abs(step) * argue_backstep, gain)`, the
     same rule with the two persons exchanged, sized by `Fixtures.argue_backstep` (`H-695`). `Partial` (step 0) moves nobody: the position
     held. `pending` is the pursuits already moved earlier in THIS act, keyed by person id (a `hearers` close: see `_eff_argue`); a mover
-    found there moves on from where the earlier verdict left him, never from his stored map. `topic` is passed on and read by nobody:
-    `[ASSUMPTION: which pursuits a topic bears on is B27.05's edit; this item delivers the operand it needs]`."""
+    found there moves on from where the earlier verdict left him, never from his stored map. Only the pursuits `topic` bears on move (`person_q.cares_at_issue`)."""
     step = DEGREE_STEP.get(degree, 0)
     if step == 0:
         return None, None
     mover, toward, steps = (hearer, arguer, step) if step > 0 else (arguer, hearer, abs(step) * w.fixtures.get("argue_backstep"))
     start = replace(mover, pursuits=pending[mover.id]) if pending and mover.id in pending else mover   # a copy to read from; the person returned is the stored one
-    return mover, argued_pursuits(start, toward, steps, w.fixtures.get("pursuit_shift"))
+    return mover, argued_pursuits(start, toward, steps, w.fixtures.get("pursuit_shift"), cares_at_issue(topic, w.fixtures))
 
 
 def _disposal(w: "World", a: "Act", party: str, seat: str, kind: str,
@@ -2354,7 +2352,7 @@ def _eff_declare(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     if pid in w.propositions:
         return NO_CHANGE
     prop, held = _mint_utterance(w, a.actor, pid, WAR_MOOD, own, "", target)
-    prop = replace(prop, scope=aim)      # what the war is for
+    prop = replace(prop, scope=world_q.war_scope(w, own, target, aim))      # what the war is for
     edge = _commit_edge(w, a.actor, pid, a.id)
 
     def perform() -> None:

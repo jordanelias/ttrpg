@@ -234,11 +234,11 @@ def test_whoever_is_argued_with_and_gives_no_ground_practises_answering(monkeypa
     from ..loop.driver import mint_token
     from ..state.gate import WriteClass
 
-    def after(degree, verb="argue", crowd=False, **payload):
+    def after(degree, verb="argue", crowd=False, knows=3, **payload):
         w = _world()
         w.step = Step.RESOLVE
         p = w.persons["p_mid"]
-        p.capability = {"rebut": 3}
+        p.capability = {"rebut": knows} if knows else {}
         if crowd:
             monkeypatch.setattr(type(p), "is_cohort", property(lambda _self: True))
         monkeypatch.setattr(world_q, "practice_index", lambda _w: {(x, "rebut"): set(range(7)) for x in ("p_low", "p_mid")})
@@ -246,10 +246,11 @@ def test_whoever_is_argued_with_and_gives_no_ground_practises_answering(monkeypa
         act = Act("a1", "p_low", verb, payload={"to": "p_mid", "subject": "m1", **payload})
         w.acts.append(act)
         _learns_by_doing(w, mint_token(w, WriteClass.ACTS), act, degree)
-        out = p.capability["rebut"], "rebut" in (w.persons["p_low"].capability or {})
+        out = p.capability.get("rebut", 0), "rebut" in (w.persons["p_low"].capability or {})
         monkeypatch.undo()
         return out
     assert after("Failure") == (4, False)
+    assert after("Failure", knows=1) == (2, False) and after("Failure", knows=0) == (0, False), "not to be moved taught somebody to answer who had never answered"
     assert after("Partial") == after("Success") == after("Failure", "tell") == after("Failure", crowd=True) == after("Failure", quiet=True) == (3, False)
 
 

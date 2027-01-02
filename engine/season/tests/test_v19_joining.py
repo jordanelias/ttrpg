@@ -8,7 +8,7 @@ from copy import copy
 from dataclasses import replace
 from types import SimpleNamespace
 
-from ..data.rosters import NEWCOMER_PREFIX, SEEN_PREDICATE, is_stand_in
+from ..data.rosters import one_bench, NEWCOMER_PREFIX, SEEN_PREDICATE, is_stand_in
 from ..boot.realm import build_realm
 from ..data.days import MET, WROTE
 from ..data.matrix import Step, WriteClass
@@ -221,7 +221,7 @@ def test_a_post_empty_a_season_is_kept_by_a_stand_in_who_gives_way():
     assert is_stand_in(standing) and w.persons[standing].name.startswith("the acting "), w.persons[standing].name
     assert "tenure.opened" not in [e.kind for e in w.log]      # nobody is told the post is filled
     named = next(p for p in sorted(world_q.members(w, "fac_valorsmark")) if p != king and not world_q.holds_a_town(w, p) and not w.persons[p].is_cohort
-                 and not world_q.sits_for_a_rival(w, p, w.offices[seat]))
+                 and not world_q.sits_for_a_rival(w, p, w.offices[seat]) and not any(one_bench(t.object, seat) for t in w.seat_holds(p)))      # nor whoever judges there already
     w.step, w.frozen = Step.RESOLVE, False
     for n in range(12):
         kinds = [e.kind for e in d.resolve(mint_token(w, WriteClass.ACTS), [Act(id=f"give{n}", actor=king, verb="confer", via="off_king", payload={"subject": seat, "to": named})],
@@ -278,7 +278,7 @@ def test_a_letter_of_homage_asks_for_a_yes_that_leaves_them_in_their_own_house()
     """ED-FA-0144. A Cardinal's offer of homage, put in the hand of a leader of the Restoration: he may say yes or no whatever he thinks of the Church, and a yes leaves him in the Restoration. CONTROL: nothing in the letter asks him to
     join the Church."""
     from .test_in10_record_operands import _resolve
-    from ..data.instruments import homage_to
+    from ..data.instruments import tie_of
     church, who, cardinal = "fac_church_of_solmund", "p_npc_041", "p_npc_013"
     w = build_realm(1)
     w.step, w.frozen = Step.RESOLVE, False
@@ -290,7 +290,7 @@ def test_a_letter_of_homage_asks_for_a_yes_that_leaves_them_in_their_own_house()
     w.add_tenure(type(held)("t_letter", who, "rec:letter", "hold", w.tick))
     w.discard_caches()
     d.witness(mint_token(w, WriteClass.INTERIOR), [e for e in w.log if e.kind == "covenant.offered"])
-    tie = homage_to(cardinal, who)
+    tie = tie_of("homage", cardinal, who)
     assert set(world_q.terms_in_hand(w, p)) == {tie, "rec:letter"}
     house = world_q.faction_of(w, who)
     assert "commitment.made" in [e.kind for e in _resolve(w, d, Act(id="yes", actor=who, verb="commit", payload={"subject": tie}))]
@@ -330,6 +330,7 @@ def test_whoever_is_asked_to_take_somebody_in_weighs_whose_they_are():
     duke = world_q.hold_force(w, "off_duke_varfell").subject
     assert house_standing(confessor, duke, w.fixtures) == -2
     assert house_standing(_told(confessor, [replace(word, id="c_cause", subject=duke)]), duke, w.fixtures) == -6, "a lord known to have joined the movement was weighed by his own seat alone"
+    first = next(p for p in sorted(w.persons) if p not in (nobody, confessor.id) and not w.persons[p].is_cohort and not w.seat_holds(p) and house_named(confessor.ledger, p) is None)      # on no bench
     give = lambda to: Candidate("confer", "off_cardinal_prudence", {"to": to})
 
     def given(*cands, met, confessor=confessor):
@@ -337,10 +338,10 @@ def test_whoever_is_asked_to_take_somebody_in_weighs_whose_they_are():
         offers.leans = lambda c: True
         packed = pack_scenes(confessor, offers, Allowance(met, wrote=5, day=1, last=90, end=90), w.fixtures, lambda *a: ":".join(map(str, a)))
         return [a.payload["to"] for sc in packed for a in sc.acts if a.verb == "confer"]
-    assert given(give("p_npc_041"), give("p_npc_004"), met=5) == ["p_npc_041"], "one he has reason enough to put first was barred for whose he is"
+    assert given(give("p_npc_041"), give(first), met=5) == ["p_npc_041"], "one he has reason enough to put first was barred for whose he is"
     sitting = lambda who: Candidate("argue", who, {"to": who})
-    assert given(sitting("p_npc_041"), give("p_npc_004"), give("p_npc_041"), met=1) == [], "an enemy was given the post for being in the room, before the one put first was asked"
-    assert given(sitting(nobody), give("p_npc_004"), give(nobody), met=1) == [nobody], "control: anybody else may be"
+    assert given(sitting("p_npc_041"), give(first), give("p_npc_041"), met=1) == [], "an enemy was given the post for being in the room, before the one put first was asked"
+    assert given(sitting(nobody), give(first), give(nobody), met=1) == [nobody], "control: anybody else may be"
     raised = f"{NEWCOMER_PREFIX}off_cardinal_prudence"      # nor does one in the room keep somebody from being sent for
     for who, liked, to in (("p_npc_041", 0, raised), (nobody, 0, raised), (nobody, 5, nobody)):      # unless they think enough of them to make up for the house (ED-FA-0158)
         here = _told(confessor, [Claim(f"c_here_{who}", confessor.id, "r_valoria", SEEN_PREDICATE, Seen(who=who), 2, "firsthand", 100, "own", 1)])

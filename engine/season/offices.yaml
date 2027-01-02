@@ -135,37 +135,36 @@ parish:
   shrine:     shrine
   post:       "Parish Priest"
   faction:    "Church of Solmund"
+  # who may name a priest beside the Church's head, who alone may take the post away again; `confer` on these seats' rows is for this and nothing else (`state/gate.py::may_fill`)
+  named_by:   [off_cardinal_fortitude, off_cardinal_justice, off_cardinal_prudence, off_cardinal_temperance]
   # v19 PARISH: THE TWO QUESTIONS THE CHURCH SPEAKS ON BESIDE ITS CREED, made at the world's making as Propositions the head seat's rung is the subject of. `tithe` is what a tithe
   # agreement gives one's word to (`instruments.yaml: tithe`; a creed would make giving it a joining); `torn` is what a priest says where torn ground borders his territory.
   questions:
     tithe: {id: church_tithe, predicate: "is owed a tithe of the land", value: true}
     torn:  {id: church_torn, predicate: "reads the torn ground as a judgment", value: true}
 
-# WHO MAY HOLD A POST AND WHO GIVES IT (ED-IN-0645, ED-FA-0178), by the post's name in `seats:`, for each post with a rule of its own; any other is filled by its `conferral` and by whoever's ground it stands on.
-#   from:     whom it is filled from: `parish`, those who live in its old map area or were raised for it, and nobody who names priests; `clergy`, those who already hold a lesser post of the same Church, and nobody raised as a stranger.
-#   given_by: who names somebody to it beside the head of its house, wherever it stands; their `confer` is for this and nothing else (`state/gate.py::may_fill`). Only the head takes a priest's post away again.
-#   owes:     what the post owes each season, by somebody in particular to somebody in particular (ED-IN-0647; `loop/duties.py`): `pleas`, each answered by the end of the season after it came; `posts`, not to
-#             let one of theirs to give stand empty a whole season and fill none; `prisoners`, nobody held a whole season unheard; `worship`, speaking on the faith to
-#             the people of their own town; `drill`, a season's drill for soldiers they command; `pay`, the house's soldiers paid. How a lord keeps the town is judged apart (`loop/keeping.py`), and so is an order obeyed or refused.
-#             [ASSUMPTION; Jordan to correct: every row]
-# Change a cell and whom a hopeful must win changes with it: no rule in code names a post.
+# WHAT A POST OWES EACH SEASON (ED-IN-0645, ED-IN-0647), by the post's name in `seats:`: merit is duty done, by somebody in particular to somebody in particular (`loop/duties.py` reads each off what has happened).
+#   pleas:     each answered by the end of the season after it came.           posts:     not to let one of theirs to give stand empty a whole season and fill none.
+#   prisoners: nobody held a whole season unheard.                             worship:   speaking on the faith to the people of their own town.
+#   drill:     a season's drill for soldiers they command.                     pay:       the house's soldiers paid.
+# How a lord keeps the town is judged apart (`loop/keeping.py`), and so is an order obeyed or refused. A post with no row owes nothing anybody could judge. [ASSUMPTION; Jordan to correct: every row]
 posts:
   King:                   {owes: [pleas, posts, prisoners, pay]}
   Duke:                   {owes: [pleas, posts, prisoners, pay]}
   Duchess:                {owes: [pleas, posts, prisoners, pay]}
   Confessor:              {owes: [pleas, posts, prisoners, pay]}
   Lord:                   {owes: [pleas, prisoners, drill]}
-  Parish Priest:          {owes: [worship], from: parish, given_by: [off_cardinal_fortitude, off_cardinal_justice, off_cardinal_prudence, off_cardinal_temperance]}
-  Cardinal of Fortitude:  {from: clergy, owes: [pleas, prisoners]}
-  Cardinal of Justice:    {from: clergy, owes: [pleas, prisoners]}
-  Cardinal of Prudence:   {from: clergy, owes: [pleas, prisoners]}
-  Cardinal of Temperance: {from: clergy, owes: [pleas, prisoners]}
+  Parish Priest:          {owes: [worship]}
+  Cardinal of Fortitude:  {owes: [pleas, prisoners]}
+  Cardinal of Justice:    {owes: [pleas, prisoners]}
+  Cardinal of Prudence:   {owes: [pleas, prisoners]}
+  Cardinal of Temperance: {owes: [pleas, prisoners]}
   Royal Marshal:          {owes: [pleas, drill]}
+  Lord Treasurer:         {owes: [pleas]}
+  Lord Steward:           {owes: [pleas]}
   Grand Master:           {owes: [drill]}
   Military Commander:     {owes: [drill]}
   Military Jarl:          {owes: [drill]}
-  Lord Treasurer:         {owes: [pleas]}
-  Lord Steward:           {owes: [pleas]}
 
 # WHAT EACH POST ASKS FOR (ED-FA-0158; Jordan's "aptitudes for different aspects of their post", ED-FA-0143): the skill its work mostly turns on (`main`) and those it also calls for (`also`), by the post's
 # name (a seat's `post:`). Whoever fills a post weighs what they believe a candidate can do at it, half from `main` and half from the mean of `also` (`decision/choose.py::fit_term`), and a newcomer is good at
@@ -176,7 +175,7 @@ post_kinds:
   ruler:      {main: argue, also: [management, law, command], posts: [King, Duke, Duchess, Confessor]}
   keeper:     {main: management, also: [law], posts: [Lord Treasurer, Lord Steward, Guild Comptroller, Kommerkiarios, Cardinal of Prudence, Clerk of Accounts]}
   commander:  {main: command, also: [management], posts: [Royal Marshal, Grand Master, Military Jarl, Military Commander, Cardinal of Fortitude, Katepano]}
-  judge:      {main: law, also: [copying, rebut], posts: [Cardinal of Justice, Chief Parliamentary Clerk, Legal Advisor to Baralta, Senior Jarl of the Western Highlands, Jarl of the southern farms, Skald-Chief, Knight of the Peace]}
+  judge:      {main: law, also: [copying, rebut], posts: [Cardinal of Justice, Justice of the Crown, Justice of Varfell, Chief Parliamentary Clerk, Legal Advisor to Baralta, Senior Jarl of the Western Highlands, Jarl of the southern farms, Skald-Chief, Knight of the Peace]}
   finder:     {main: inquiry, also: [deceit, law], posts: ["Crown's Spymaster", Senior Inquisitor, Royal Investigator]}
   agent:      {main: deceit, also: [arms, inquiry], posts: [Riskbreaker, Riskbreaker Commander]}
   spokesman:  {main: argue, also: [rebut], posts: ["Archbishop's Representative", Guild Leader, Commune Representative (Banneret), Leader]}
@@ -186,7 +185,7 @@ post_kinds:
 unasked: [Queen, Prince (Heir Apparent), Princess, Warden-Chief]
 
 meta:
-  source: "engine/season/offices.yaml -- the governance ladder's titles, and the authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 14 lord seats at v19 OFFICIALS, the 16 priest posts at v19 PARISH, two of the four cities' people at ED-WR-0130)."
+  source: "engine/season/offices.yaml -- the governance ladder's titles, and the authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 14 lord seats at v19 OFFICIALS, the 16 priest posts at v19 PARISH, two of the four cities' people at ED-WR-0130, two justices at ED-SC-0110)."
   derivation: "proposals/2026-09-16-term-ownership/offices_draft.yaml, per r2 03_SEATS_AND_CONTENT.md §A.13-§A.15, with conferral/revocation recomputed against ED-IN-0256 (see the header above)"
   rule: "one seat = one row. `rung` is an ANCHOR (never an id), resolved at load against the world being built -- `CLAUDE.md` §5's hand-transcription hazard, one layer earlier."
   # A row of `seats:` or `foreign_seats:` MAY carry `larder_reach: report | residence` (B12c.30, A-116; `rosters.yaml: larder_reaches`); absent reads `report`
@@ -636,6 +635,23 @@ seats:
     source:     "references/npc_registry.yaml NPC-093 (`Crown (Ministry)`, `Clerk of Accounts`)"
     note:       "[LIVE], `proposed` status. ED-WR-0130."
 
+  # ED-SC-0110 (Jordan): the King's justice hears the cases the King brings, which the King may not (`queries/world_q.py::own_case`). Named and dismissed as any officer is, and judging over all the ground the King does.
+  # [ASSUMPTION; medium; Jordan to correct: the holder, and that the post may judge any other case there too]
+  - id:         off_justice_crown
+    post:       "Justice of the Crown"
+    rung:       {territory: "T1"}
+    scope:      {realm: true}
+    body:       "Ministries"
+    faction:    null
+    remit_acts: [determine]
+    modifier:   minor   # a bench seat (`off_king`'s note)
+    conferral:  appointed
+    revocation: rung_above_same_faction
+    holder:     "NPC-008"
+    obligees:   []
+    source:     "ED-SC-0110"
+    note:       "[LIVE]. Peder Almstedt: the most learned in law of the Crown's people, and lord of no land."
+
   - id:         off_guard_captain
     post:       "Royal Guard Captain"
     rung:       {territory: "T1"}
@@ -767,9 +783,11 @@ seats:
   - id:         off_legal_advisor_hm
     post:       "Legal Advisor to Baralta"
     rung:       {territory: "T8"}
+    scope:      {duchy: "Hafenmark"}
     body:       "Inner Council"
     faction:    null
-    remit_acts: []
+    remit_acts: [determine]   # ED-SC-0110 (Jordan): the Duchess's justice, who hears the cases she brings (`queries/world_q.py::own_case`) [ASSUMPTION; medium; Jordan to correct: that her legal advisor is; revert: `[]`, no `scope:`, no `modifier:`]
+    modifier:   minor   # a bench seat (`off_king`'s note)
     conferral:  appointed
     revocation: rung_above_same_faction
     holder:     "NPC-071"
@@ -873,6 +891,23 @@ seats:
     source:     "faction_politics_v30.md; ED-638 rename to Ingrid Stenskald"
     note:       "[LIVE]. `determine` remit is canon: the draft's own note -- \"any Deed-Claim succession in Varfell needs the Skald-Chief's endorsement\"."
 
+  # ED-SC-0110 (Jordan): the Duke of Varfell's justice hears the cases the Duke of Varfell brings, which the Duke of Varfell may not (`queries/world_q.py::own_case`). Named and dismissed as any officer is, and judging over all the ground the Duke of Varfell does.
+  # [ASSUMPTION; medium; Jordan to correct: the holder, and that the post may judge any other case there too]
+  - id:         off_justice_varfell
+    post:       "Justice of Varfell"
+    rung:       {territory: "T12"}
+    scope:      {duchy: "Varfell"}
+    body:       "Jarl Council"
+    faction:    null
+    remit_acts: [determine]
+    modifier:   minor   # a bench seat (`off_king`'s note)
+    conferral:  appointed
+    revocation: rung_above_same_faction
+    holder:     "NPC-108"
+    obligees:   []
+    source:     "ED-SC-0110"
+    note:       "[LIVE]. Halldora Ness, who keeps the Duke's Collection and answers to him alone. [ASSUMPTION; Jordan to correct]"
+
   # B21.52 (A-58, C3-L7): anchored on `T12` (Sigurdshelm): its `revocation:` is `rung_above_same_faction`, not `holder_of_rung`, so a
   # seizure of this territory alone does not carry this seat; it passes with the ducal seat.
   - id:         off_military_jarl
@@ -968,7 +1003,7 @@ seats:
     note:       "[NEW]. r2 03 §A.15 flags this as the weakest row: canon gives the movement no organ and no territory, so `body: null` is honest and the rung (T15 Askeheim, the one realm territory no faction holds) is authored. `revocation: null` follows from canon's own \"informal\"."
 
 # v19 PARISH: ONE PRIEST'S POST PER OLD MAP AREA WITH A CHURCH, ON ITS CHIEF TOWN'S LAND, built EMPTY: none appears unraised, save where a row's
-# `raised_by:` names who had somebody of the place put in it before the game began (`boot/realm.py::seat_the_raised`; ED-SE-0119). The Church's head or a cardinal fills it (`posts:` above, `state/gate.py::may_fill`) with somebody who lives in that
+# `raised_by:` names who had somebody of the place put in it before the game began (`boot/realm.py::seat_the_raised`; ED-SE-0119). The Church's head or a cardinal fills it (`parish.named_by`, `state/gate.py::may_fill`) with somebody who lives in that
 # area (`loop/predicates.py::_req_confer`). No remit: a priest speaks and tends, which are anybody's own acts that the post opens to them (`world_q.flock`). The
 # Church's head alone takes the post away again (`revocation: head_of_the_house`). [ASSUMPTION; Jordan to correct: the post's name, that it grants nothing and that a priest is a local]
   - {id: off_priest_terr_T1, post: "Parish Priest", rung: {territory: "T1"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: head_of_the_house, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}

@@ -23,14 +23,14 @@ from engine.substrate import composition
 from ..gaps import InstrumentDefect
 from ..data.arrangements import ARRANGEMENTS, counted
 from ..data.fixtures import SITE_YIELD
-from ..data.rosters import (WRITTEN_TELLINGS, BED_VERBS, CUSTODY_REFUSED_BY_ROW, CUSTODY_VERBS, DETAIN_KIND, WHERE_REFUSED, SICKBED_VERBS, CONVICTION_MOVED, CRISIS_ARMS, DECLARED, UNOPPOSED, WON, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
+from ..data.rosters import (WRITTEN_TELLINGS, BED_VERBS, CUSTODY_REFUSED_BY_ROW, CUSTODY_VERBS, DETAIN_KIND, WHERE_REFUSED, SICKBED_VERBS, CONVICTION_MOVED, CRISIS_ARMS, DECLARED, UNOPPOSED, WON, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, BIRTH_REFUSED, FOR_BIRTH_KEY, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
                             ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, MARGIN_ENDING, STANCE_BANDS, STANCE_DECIDED,
                             SCAR_HOLDS, SCAR_SEASON_CAPS, SCAR_VINDICATIONS, RESTRAINT_KINDS, OCCASION_ANSWERS, STANDING_OCCASION_OPENED_BY, STRATA, UNROUTED_BAND, collection_class,
                             require_member, require_use_site, task_share)
 
 from types import SimpleNamespace
 from typing import Any, Optional
-from ..data.days import LATER, LETTERS, MET, ROAD, SMALL, YES
+from ..data.days import LATER, LETTERS, MET, NO, ROAD, SMALL, YES
 from ..data.rosters import seat_opens, FORM_KEY, GAVE_AWAY_KEY, HINT_KEY, MISFIT, UNEASY, PRESS, QUESTIONING_KEY, pressed
 from ..data.instruments import PEACE_FORMS
 from ..data.matrix import Step, matrix_row
@@ -41,7 +41,7 @@ from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
 from ..state.carriers import in_custody, interior_of
 from ..decision.questions import assemble
 from ..decision.choose import REFUSED as WILL_NOT_SAY, UNKNOWN as KNOWS_NOTHING, _payload_of as payload_of, occasion_of, what_they_answer, on_second_thoughts, answer_request, FollowUp, named_in, patience_for, presses
-from ..data.verbs import ASKED_KIND, KIND_VERB, TOPIC_OPERAND, refusal_key
+from ..data.verbs import ASKED_KIND, ASKED_NO, KIND_VERB, TOPIC_OPERAND, refusal_key
 from ..loop.effects import EFFECTS
 from ..loop.predicates import REQUIRES_PREDICATES, office_named_by
 from ..loop.sides import _contests_of, seat_named_by, sides_of    # `_contests_of` lives in sides.py (B10-08 close)
@@ -1086,6 +1086,8 @@ def _fold(self, w: "World", token: Token, a: Act,
     _caller = _lie_called_by(w, a) if LIE_CALLED in kinds else None
     kinds = tuple(k for k in kinds if k != LIE_CALLED or _caller is not None)
     _against = (warns(w.persons[a.actor], a.payload.get("said"), a.payload.get("to")) or (None, None))[1] if WARNING_GIVEN in kinds else None      # ED-IN-0634: a warning against nobody known crosses nobody
+    if CONFIDENCE_BROKEN in kinds and (a.payload.get(GAVE_AWAY_KEY) or {}).get("confidence") == _against:      # told them in confidence by whoever it is against: the breach of it is the wrong
+        _against = None
     kinds = tuple(k for k in kinds if k != WARNING_GIVEN or _against is not None)
     kinds = tuple(k for k in kinds if k != WRONG_TOLD or _against is None or a.payload[GAVE_AWAY_KEY]["wrong"] != _against)      # one deed, held once: to warn of their plot is to tell of it
     kinds = (*kinds, IMPEACHMENT_FAILED) if _impeached else kinds
@@ -1306,6 +1308,7 @@ def _learns_by_doing(w: "World", token: Token, a: Act, degree) -> None:
     """A RANK COMES OF THE WORK (ED-FA-0158): an act that was practice in a skill for somebody (`world_q.practised`) raises their rank in it by one, where the good results `practice` credits them in that
     skill (the closed year's) and this one are as many as the rank being reached (`Fixtures rise_by_use` for each), or, where lessons would serve, as the first rank
     past them (to learn alone is slow), and nothing has raised them within the year (`rose_lately`).
+    Whoever was argued with and gave no ground gets better at answering where they know something of it, and never their first step: not to be moved is no lesson in it (ED-FA-0180).
     Written by the act, through the gate, and told to nobody, as a scar is."""
     each = w.fixtures.get("rise_by_use")
     for who, key in world_q.practised(a, degree) if each else ():
@@ -1313,6 +1316,8 @@ def _learns_by_doing(w: "World", token: Token, a: Act, degree) -> None:
         if p is None or p.is_cohort:
             continue
         reached = ((p.capability or {}).get(key) or 0) + 1
+        if reached == 1 and who != a.actor:
+            continue
         if len(world_q.practice_index(w).get((p.id, key), ())) + 1 < max(reached, w.fixtures.get("lesson_ceiling") + 1) * each or rose_lately(w, p.id):
             continue
         raised = raised_capability(p, key)
@@ -1918,11 +1923,14 @@ def _follow_ups(self, w: "World", token: Token, a: Act, done: list, sc: Any = No
                 note(self.act_of[events[0].id], events)
                 more += events
             continue
-        if taken.above and not _sees_them(self, w, a, taken):
+        seen, for_birth = _sees_them(self, w, a, taken) if taken.above else (True, False)
+        if not seen:
             at_door = _next_question(w, a, taken.who, taken.on, sc)
             events = _act_events(self, w, at_door, (APPROACH_REFUSED,), formed_by=a.id)
             for e in events:
                 self.act_of[e.id], self._asked[e.id] = at_door, taken.who
+            if for_birth:
+                events += _for_birth(self, w, at_door)
             note(at_door, events)
             more += events
             q, events = _at_the_door(self, w, token, at_door, taken.who, sc, {*turned_away, *(x for x, t in asked if t == taken.on),
@@ -1957,14 +1965,17 @@ def _put(self, w: "World", token: Token, q: Act, a: Act, seen_in: bool = False) 
     return events
 
 
-def _sees_them(self, w: "World", a: Act, call: FollowUp) -> bool:
-    """FIELDWORK: WHETHER SOMEBODY ABOVE WHOEVER IS GOING ROUND THE TOWN (`a`) SEES THEM THERE AND THEN: they have room for another caller that day, and say yes, as to anyone who comes to them."""
+def _sees_them(self, w: "World", a: Act, call: FollowUp) -> tuple:
+    """FIELDWORK: WHETHER SOMEBODY ABOVE WHOEVER IS GOING ROUND THE TOWN (`a`) SEES THEM THERE AND THEN: they have room for another caller that day, and say yes, as to anyone who comes to them; and whether a no was for the caller's birth (ED-FA-0176)."""
     who, asking = call.who, Act(f"door:{a.id}:{call.who}", a.actor, KIND_VERB[ASKED_KIND], payload={"subject": call.who, TOPIC_OPERAND: call.on}, day=a.day, form=SMALL)
     answer = self._answer or (lambda p, v, x: answer_request(p, v, x, w.fixtures, draw_factory(w.world_seed, lambda: w.tick)))
-    if self._heard.get((who, a.day), 0) >= world_q.callers_heard(w, who) or answer(me := interior_of(w.persons[who], w.tick, w.fixtures.claim_decay()), assemble(me, None, w.fixtures.get("view_k")), asking) != YES:
-        return False
+    if self._heard.get((who, a.day), 0) >= world_q.callers_heard(w, who):
+        return False, False
+    me = interior_of(w.persons[who], w.tick, w.fixtures.claim_decay())
+    if (said := answer(me, assemble(me, None, w.fixtures.get("view_k")), asking)) != YES:
+        return False, said == NO and self._for_birth is not None and self._for_birth(me, asking)
     self._heard[who, a.day] = self._heard.get((who, a.day), 0) + 1
-    return True
+    return True, False
 
 
 def _at_the_door(self, w: "World", token: Token, a: Act, who: str, sc: Any, spent: Any = ()) -> tuple:
@@ -1978,7 +1989,7 @@ def _at_the_door(self, w: "World", token: Token, a: Act, who: str, sc: Any, spen
     return q, _put(self, w, token, q, a, seen_in=True)
 
 
-ASKED_ANSWERS = {WILL_NOT_SAY: "interview.declined", KNOWS_NOTHING: "interview.unknown"}
+ASKED_ANSWERS = {WILL_NOT_SAY: ASKED_NO, KNOWS_NOTHING: "interview.unknown"}
 
 
 def _contest(self, w: "World", token: Token, a: Act, contests: list,
@@ -2441,7 +2452,7 @@ def resolve(self, token: Token, acts: list[Act],
                                        observed=_verdict.observed if _verdict else ())
                 for _e in produced:
                     self.act_of[_e.id] = a
-                out.extend(produced)
+                out.extend([*produced, *_for_birth(self, w, a, by_letter=True)])
                 continue
             # S39.2 line 2 onward: dispatch to the seam, or defer to ENCOUNTER, and fold at the
             # degree either one decides. Extracted to `_contest` (M4, `ED-IN-0279` clause (a))
@@ -2457,6 +2468,7 @@ def resolve(self, token: Token, acts: list[Act],
             # left. SEQUENCE, NOT SIMULTANEITY -- and NO ACT NEEDS TO KNOW ANOTHER EXISTED.
             _chosen = a.verb in CHOSEN_ANSWERS and not put_off(a.payload)         # ED-IN-0614: chosen is done; handed, as an offer's yes or no is
             produced = self._fold(w, token, a, Resolution(_HANDED_BAND, {}) if _carried or _chosen else _debated(self, w, a) or _sitting(self, w, a))
+            produced = [*produced, *_for_birth(self, w, a, by_letter=True)]
         if self._host is not None and self._host.ended is not None:
             self._host.ended(a, produced)
         # ⚠ `W-E`: THE TWO PATHS SHARE THE BOOKKEEPING BELOW (§8): duplicating those three loops
@@ -2597,6 +2609,19 @@ def _put_off(self, w: "World", token: Token, a: Act, sc) -> list:
     events = _act_events(self, w, a, (kind,), observed=lapse_reads(missing))
     for e in events:
         self.act_of[e.id], self._asked[e.id] = a, sc.asked.who
+    if kind == APPROACH_REFUSED and sc.asked.for_birth:
+        events += _for_birth(self, w, a)
+    return events
+
+
+def _for_birth(self, w: "World", a: Act, by_letter: bool = False) -> list:
+    """ED-FA-0176: THE NO THAT SAYS WHY. Beside the no, that it was for the asker's birth: a deed of whoever said it, done to whoever was refused, seen by those who were there.
+    `by_letter`: only where a written asking was answered so (`loop/deliberate.py::_settle_approaches`)."""
+    if by_letter and not (isinstance(a.payload, dict) and a.payload.get(FOR_BIRTH_KEY)):
+        return []
+    events = _act_events(self, w, a, (BIRTH_REFUSED,))
+    for e in events:
+        self.act_of[e.id] = a
     return events
 
 

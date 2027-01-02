@@ -20,7 +20,7 @@ from ..data.requires import VIA
 from ..queries.person_q import held_cites, sentenced_deeds
 from ..seam.wrappers import sigma
 from ..state.carriers import Act, Claim, Event, Office, Question, Rung, Said, Tenure, Underway, View
-from .test_u7_remit import DUKE, JUDGE, OPENS, PARTY, _act, _determine, _move, _fold, _kinds, _open, _world, _wronged
+from .test_u7_remit import _judge_no_ruler, DUKE, JUDGE, OPENS, PARTY, _act, _determine, _move, _fold, _kinds, _open, _world, _wronged
 
 VICTIM = "p_other"
 SEEN_HAND = dict(stratum="contested_physical", who=PARTY)
@@ -227,6 +227,7 @@ def test_the_accused_knows_a_sentence_for_a_harm_and_a_dismissal_for_a_help():
         assert last(w, "p_low") == 0
     for k in range(60):
         w, d = _world()
+        _judge_no_ruler(w)
         _wronged(w, DUKE, PARTY)
         _move(w, PARTY, world_q.place_of(w, DUKE))
         opened = _fold(w, d, _open("oc", arrangement="tribunal", said=Said(PARTY, "record.forged", True, 100, ())))
@@ -237,6 +238,7 @@ def test_the_accused_knows_a_sentence_for_a_harm_and_a_dismissal_for_a_help():
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     assert "matter.dismissed" in _kinds(out) and last(w) == 1
     w, _ = _world()
+    _judge_no_ruler(w)
     for kind, subject, value in (("matter.determined", PARTY, True), ("held_by", "off_dicastery", PARTY), ("seen", PARTY, Seen(stratum="binding_decision", who=DUKE))):
         w.persons[PARTY].ledger.append(Claim(f"c_given_{kind}", PARTY, subject, kind, value, 0, "firsthand", 100, "own"))
     assert last(w) == 0

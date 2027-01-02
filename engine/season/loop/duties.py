@@ -70,7 +70,7 @@ def _posts(w, seat: str, holder: str, last: int):
                     filled.add((t.object, e.id))
     held = {t.object for t in w.tenures if t.kind == "hold" and t.live}
     empty = [o for o in sorted(w.offices) if o not in held and emptied.get(o, (-1, None))[0] < last and may_fill(w, holder, seat, w.offices[o])
-             and any(world_q.may_hold(w, p, w.offices[o]) for p in w.persons)]
+             and any(world_q.of_the_parish(w, p, w.offices[o]) for p in w.persons)]
     house = seat_faction(w, seat)
     if house is None or not (empty or filled):
         return

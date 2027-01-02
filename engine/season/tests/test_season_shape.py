@@ -4080,7 +4080,7 @@ def test_r7_two_persons_hold_different_things_and_at_total_they_cannot():
 def test_r7_a_silent_seat_change_moves_no_candidate():
     """R-07 (`08_FI_01` edit 8; v12 B11.08): `questions_for` hands a person no referent read from ANOTHER's or a seat's current state. Two
     persons are asked (the `r08_probe.py` P1 and P2, `build_realm(0)`, tick 0): `p_npc_088`, whose goal is about whoever holds
-    `off_cardinal_justice` (a `seat_holders` referent), and `p_npc_020`, the King, who may fill `off_archbishops_rep` (a vacancy). A hold
+    `off_cardinal_justice` (a `seat_holders` referent), and `p_npc_020`, the King, who may fill `off_clerk_of_accounts` (a vacancy). A hold
     is edited on the World with no Event and no WITNESS -- the subject's ledger and own tenures are byte-identical -- and his candidates
     (`opening_set` over every question he is given) must not move; the same seat released through the real fold and the real WITNESS must
     move them; an unrelated seat changing hands silently is the control."""
@@ -4120,7 +4120,7 @@ def test_r7_a_silent_seat_change_moves_no_candidate():
 
     base = build_realm(0)
     moved = 0
-    for who, seat, unrelated in (("p_npc_088", "off_cardinal_justice", "off_grand_master"), ("p_npc_020", "off_archbishops_rep", "off_confessor")):
+    for who, seat, unrelated in (("p_npc_088", "off_cardinal_justice", "off_grand_master"), ("p_npc_020", "off_clerk_of_accounts", "off_confessor")):
         c0 = cands(base, who)
         assert c0[0] and c0[1], who
         silent, control, told = build_realm(0), build_realm(0), build_realm(0)
@@ -10804,7 +10804,7 @@ def test_a_telling_is_formed_toward_each_known_hearer_and_only_with_something_to
     try:
         with monkeypatch.context() as m:
             from ..decision import options as O
-            m.setattr(O, "forms_made_by", lambda verb, granted: ("charter",))     # v19 FORMS: one form, so a writ is one bag per person as this case reads; no decree is blank
+            m.setattr(O, "forms_made_by", lambda verb, granted: ("immunity",))     # v19 FORMS: one form, so a writ is one bag per person as this case reads; no decree is blank
             _case_t4_petition_and_issue_bind_to_and_contest_exactly_as_before()
     except (AssertionError, pytest.fail.Exception) as e:
         failures.append(("t4_petition_and_issue_bind_to_and_contest_exactly_as_before", str(e)))

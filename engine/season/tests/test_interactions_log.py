@@ -158,6 +158,8 @@ def test_the_re_read_table_is_the_choosers(season_one):
                 and not ((a := w.acts.get(r["act"])).prompt and (q := w.acts.get(a.prompt)) is not None and q.verb == "interview" and a.actor in (q.payload["subject"], a.verb == q.verb and q.actor))]      # or the same question, heard at the door by one of theirs (`loop/resolve.py::_at_the_door`)
     # and the pressing of somebody who would not answer, which is part of the asker's own visit (`loop/resolve.py::_press`): it names the act the visit was made for
     unchosen = [r for r in unchosen if not ((a := w.acts.get(r["act"])).payload.get(QUESTIONING_KEY) == PRESS and (q := w.acts.get(a.prompt)) is not None and q.actor == a.actor)]
+    # and a call on whoever they rode to see, made as they come in (`driver.call_on_them`): it was chosen when they chose the ride, which it names
+    unchosen = [r for r in unchosen if not (r["verb"] == "interview" and (ride := w.acts.get(w.acts.get(r["act"]).prompt)) is not None and (ride.verb, ride.actor) == ("move", r["actor"]))]
     # v19 MOTION: and what the calendar puts on the floor on a motion's day (`loop/calendar.py::_motions`): the count, only against the holder a day was named for
     moved_against = {dt["against"] for dt in w.dates.values() if "motion" in dt}
     # v19 ARREST: and an officer who obeys a warrant arrests the person it names on arriving (`driver.serve_warrants`): their arrest was chosen when they chose to obey

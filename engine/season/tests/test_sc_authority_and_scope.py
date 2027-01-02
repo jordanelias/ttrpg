@@ -55,10 +55,13 @@ def test_a_church_seat_opens_a_case_outside_t9():
 
 
 def test_the_realm_gives_the_church_bench_seats_a_wider_scope_than_rung():
-    """`build_realm(0)`: the three church seats granting `determine` sit in the realm and act in T9; the Senior Jarl of the Western Highlands sits in the Varfell duchy (Jordan, 2026-12-17, H-1601); every other seat's scope is its rung."""
+    """`build_realm(0)`: the three church seats granting `determine` sit in the realm and act in T9; the Senior Jarl of the Western Highlands sits in the Varfell duchy (Jordan, 2026-12-17, H-1601); the rulers' justices sit over their rulers' ground; every other seat's scope is its rung."""
     from ..boot.realm import build_realm
     w = build_realm(0)
     wide = sorted(o.id for o in w.offices.values() if o.scope_rung != o.rung)
+    justices = {"off_justice_crown": "r_valoria", "off_justice_varfell": "duchy_varfell", "off_legal_advisor_hm": "duchy_hafenmark"}      # ED-SC-0110: each judges over the ground of the ruler who named them
+    assert {i: w.offices[i].scope_rung for i in wide if i in justices} == justices
+    wide = [i for i in wide if i not in justices]
     assert wide == ["off_cardinal_justice", "off_confessor", "off_senior_inquisitor", "off_senior_jarl_west"], wide
     church = [i for i in wide if i != "off_senior_jarl_west"]
     assert {w.offices[i].scope_rung for i in church} == {w.offices["off_king"].rung} and {w.offices[i].rung for i in church} == {"terr_T9"}

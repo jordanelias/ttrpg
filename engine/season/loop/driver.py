@@ -19,19 +19,19 @@ from typing import Any, Callable, Optional
 
 from ..data import load_all
 from ..data.matrix import WriteClass
-from ..data.days import ROAD, YES, season_days, stretch_days
+from ..data.days import LATER, MET, NO, ROAD, YES, season_days, stretch_days
 from ..data.rosters import APPROACH_KINDS, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, is_warrant
-from ..data.verbs import VERB_TABLE, WRITE_OPTIONAL, counterparty_of, opportunity_key, refusal_key
+from ..data.verbs import ASKED_KIND, KIND_VERB, TOPIC_OPERAND, VERB_TABLE, WRITE_OPTIONAL, counterparty_of, opportunity_key, refusal_key
 from ..gaps import Forbidden, Unspecified
 from ..state.attribution import a_stage_unmatured, causing_act
-from ..state.carriers import DETAIN_KIND, Act, Event, put_off, subject_of
+from ..state.carriers import DETAIN_KIND, Act, Asked, Event, Scene, put_off, subject_of
 from ..state.containment import file_edges, home_map
 from ..state.gate import WARRANT_ACT, Token, may_warrant, warrant_reaches
 from ..state.world import World
 from ..queries import cache, world_q
 from ..queries.states_q import season_reading
 from ..queries.person_q import ABOUT_KEYS, COMPLIANCE_GIVEN, addressees_of
-from ..state.ids import H
+from ..state.ids import H, draw_factory
 from ..queries.world_q import held_in_place, questions_for, restrained
 # `EFFECTS` and `REQUIRES_PREDICATES` are read below; importing these two modules is also what
 # registers the `@effect_for` bodies and the `@requires_predicate` entries.
@@ -43,7 +43,7 @@ from ..loop.predicates import REQUIRES_PREDICATES
 from .. import seam  # noqa: F401  -- registers the providers: importing `seam.wrappers` is what does it
 from ..seam.wrappers import sigma
 from .. import decision
-from ..decision.choose import answer_request
+from ..decision.choose import answer_request, lets_in, refused_for_birth
 from ..trace_log import TRACE
 
 
@@ -190,6 +190,8 @@ class SeasonDriver:
         self._minds: dict = {}
         self._follow: Optional[Callable] = None   # FIELDWORK: a played person's own hand for what they ask next, by person id, this season's
         self._answer: Optional[Callable] = None   # the chooser's second entry, this season's
+        self._born = lambda person, a: refused_for_birth(person, a, self.w.fixtures, draw_factory(self.w.world_seed, lambda: self.w.tick))
+        self._for_birth: Optional[Callable] = self._born      # and its third, whether a no was for the asker's birth (ED-FA-0176); `None` where the chooser answers and gives no reason
         self.w = w
         # THE `data/` LOADERS BEHIND ONE ENTRY (`04:131`, *"the ONE loader"*). Every run constructs
         # a driver, so a loader's refusal (a `SystemExit` naming its row, or `Unspecified` for a lazy
@@ -400,6 +402,42 @@ class SeasonDriver:
             out.extend(self._serve(a.actor, writ, e.id, depth, arriving=True))
         return out
 
+    def call_on_them(self, rode_in: list, taken: set) -> list:
+        """FIELDWORK, TRAVELLING TO SOMEBODY: THE VISIT OF EACH PERSON OF `rode_in` (`(the act that brought them, the Event of their coming in)`) who has cause to call on somebody in the town they have come to (`world_q.calls_on_arrival`), today if they have nothing else on (`taken`: who has)
+        and a meeting left of their five; else they keep for another day of this stretch. One day and one of their five, like any visit, with its one press. They are not asked again whether to call, as an officer come in on a warrant is not; whoever
+        they call on may turn them away, as anybody may, or put them off, and then nothing comes of it. A played person chooses whom to call on for themselves. Those dealt with are taken out of `rode_in`."""
+        w, out = self.w, []
+        for a, came in list(rode_in):
+            p = w.persons.get(a.actor)
+            if p is None or "serving" in a.payload or p.under_way is not None or held_in_place(w, p.id) or (self._follow is not None and self._follow(p.id) is not None):
+                rode_in.remove((a, came))
+                continue
+            if p.id in taken or self.day in self._busy.get(p.id, ()):
+                continue
+            rode_in.remove((a, came))
+            me = deepcopy(p)
+            left = decision.budget(me, decision.assemble(me, None, w.fixtures.get("view_k")), w.fixtures.get("scene_budget"), w.fixtures) - self._spent.get((p.id, MET), 0)
+            if left - sum(b["asker"] == p.id for b in w.booked) - world_q.courts_called(w, p.id) <= 0 or (found := world_q.calls_on_arrival(w, p)) is None:
+                continue
+            q, calls = found
+            sc = Scene(H(w.world_seed, w.tick, p.id, f"scene:rode:{a.id}"), p.id, [], occasion=q, day=self.day, days=1, visit=True)
+            for who, on in calls.items():
+                x = Act(H(w.world_seed, w.tick, p.id, f"calls_on:{a.id}:{who}"), p.id, KIND_VERB[ASKED_KIND], payload={"subject": who, TOPIC_OPERAND: on}, day=self.day, form=MET, scene=sc.id, prompt=a.id)      # it was chosen when they chose to ride
+                said = self._asks(x, rode=True) if who in w.persons and world_q.in_the_same_town(w, p.id, who) else YES      # one who is not there says nothing, and the fold finds it out
+                if said == LATER:
+                    continue
+                if said != YES:
+                    sc.noes[who] = Asked(who, NO, None, 1, world_q.gathered(w, world_q.place_of(w, p.id)))
+                sc.acts.append(x)
+                self._why[x.id] = [came]
+            if not sc.acts:
+                continue
+            out.append(sc)
+            for form, n in sc.spends.items():
+                self._spent[p.id, form] = self._spent.get((p.id, form), 0) + n
+            self._busy.setdefault(p.id, set()).add(self.day)
+        return out
+
     def pursue_warrants(self, depth: Optional[int]) -> list:
         """v19 ARREST: A WARRANT IS FOR A PERSON, NOT A TOWN. Until it ends (a stage still to ripen), an officer who obeyed it goes where their own ledger last puts the person, whenever
         that is somewhere else; where they stand there already they arrest them if present, and otherwise wait to hear."""
@@ -425,10 +463,15 @@ class SeasonDriver:
         """THE ONE WANTED IS ASKED, as anybody come to is (`choose.answer`: a player's own callback answers for them): `YES` goes with the officer, anything else resists. Nobody rolls to choose it."""
         w = self.w
         act = Act(H(w.world_seed, w.tick, officer, f"serve:asks:{wanted}:{self.day}"), officer, "arrest", payload={**payload, "company": world_q.company_counts(w, officer, wanted)}, day=self.day)
-        p = w.persons[wanted]
-        me = deepcopy(p)
-        answer = self._answer or (lambda person, view, a: answer_request(person, view, a, w.fixtures))
-        return answer(me, decision.assemble(me, None, w.fixtures.get("view_k")), act) == YES
+        return self._asks(act) == YES
+
+    def _asks(self, act: Act, rode: bool = False) -> str:
+        """WHAT WHOEVER `act` IS DONE TO SAYS TO IT THERE AND THEN, a player by their own callback. `rode`: whoever does it has come in from the road to speak to them (`choose.lets_in`)."""
+        me = deepcopy(self.w.persons[subject_of(act)])
+        if rode and me.id not in self.seats:
+            return lets_in(me, act.actor, self.w.fixtures)
+        answer = self._answer or (lambda person, view, a: answer_request(person, view, a, self.w.fixtures))
+        return answer(me, decision.assemble(me, None, self.w.fixtures.get("view_k")), act)
 
     def _serve(self, officer: str, writ, cause: Optional[str], depth: Optional[int], arriving: bool) -> list:
         """ONE OFFICER ON ONE WARRANT. In the town their knowledge points to (or, on arriving, the town they came to): a `move` to the person within it, which a shut door refuses, and an
@@ -536,6 +579,7 @@ class SeasonDriver:
         DELIBERATE's per-person map, which must not depend on the order it visits persons
         (`loop/deliberate.py::deliberation_order`)."""
         self._answer = getattr(choose, "answer", None)
+        self._for_birth = self._born if self._answer is None else getattr(choose, "for_birth", None)
         self._reply = getattr(choose, "reply", None)
         self._follow = getattr(choose, "follow", None)
         self._host = host
@@ -596,6 +640,7 @@ class SeasonDriver:
             # exists so a Tenure added before its subject Person existed still reaches its owner;
             # `person_side_eligible` and `questions_for` read `p.tenures` directly (`budget` reads none since B43.01).
             happened: list = self.happen(self.arrivals(mint_token(w, WriteClass.ACTS)))      # v17 M.D1: who arrives on the stretch's first day is there to be asked
+            rode_in = [(a, e.id) for e in happened if e.kind == MOVED and (a := self.act_of.get(e.id)) is not None and a.verb == "move"]
             happened.extend(self.happen(self.serve_warrants(list(happened), contest_max_depth)))
             happened.extend(self.happen(self.pursue_warrants(contest_max_depth)))
             w._rehome()
@@ -624,6 +669,9 @@ class SeasonDriver:
                         self._heard[sc.asked.who, given] = self._heard.get((sc.asked.who, given), 0) + 1
                     for pid in (sc.actor, *((sc.asked.who,) if sc.asked is not None else ())):     # v19 MOTION: a count asks nobody
                         self._busy.setdefault(pid, set()).update(range(self.day, self.day + sc.days))
+                rode_in.extend((a, e.id) for e in came if e.kind == MOVED and (a := self.act_of.get(e.id)) is not None and a.verb == "move")
+                for sc in self.call_on_them(rode_in, {sc.actor for sc in todays.values()}):      # FIELDWORK: and whoever rode here to see somebody calls on them, the first day they can
+                    todays[sc.id] = sc
                 planned = todays
                 todays, ended, self._given = work_due(w, mint_token(w, WriteClass.ACTS), self.day, planned, self._lent)     # v17 M.D8: long work that ends today is folded today
                 for sid in planned.keys() - todays.keys():

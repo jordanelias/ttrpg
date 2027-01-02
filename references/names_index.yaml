@@ -450,7 +450,6 @@ entries:
   event.approach.refused: {canonical: "visitor turned away", category: event_kind, enforce: warn}
   event.argument.held: {canonical: "argument held its ground", category: event_kind, enforce: warn}
   event.argument.lost: {canonical: "argument lost", category: event_kind, enforce: warn}
-  event.argument.moot: {canonical: "argument moot", category: event_kind, enforce: warn}
   event.argument.refused: {canonical: "argument refused", category: event_kind, enforce: warn}
   event.argument.won: {canonical: "argument won", category: event_kind, enforce: warn}
   event.army.arrived: {canonical: "army arrived", category: event_kind, enforce: warn}
@@ -476,6 +475,7 @@ entries:
   event.hunger.ended: {canonical: "hunger ended", category: event_kind, enforce: warn}
   event.motion.carried: {canonical: "motion carried", category: event_kind, enforce: warn}
   event.motion.failed: {canonical: "motion failed", category: event_kind, enforce: warn}
+  event.heir.named: {canonical: "heir named", category: event_kind, enforce: warn}
   event.throne.censured: {canonical: "throne censured", category: event_kind, enforce: warn}
   event.motion.lapsed: {canonical: "motion not counted", category: event_kind, enforce: warn}
   event.motion.refused: {canonical: "motion refused", category: event_kind, enforce: warn}
@@ -488,6 +488,7 @@ entries:
   event.ban.ended: {canonical: "ban lifted", category: event_kind, enforce: warn}
   event.body.changed: {canonical: "body changed", category: event_kind, enforce: warn}
   event.body.tended: {canonical: "body tended", category: event_kind, enforce: warn}
+  event.birth.refused: {canonical: "turned away for their birth", category: event_kind, enforce: warn}
   event.bond.formed: {canonical: "bond formed", category: event_kind, enforce: warn}
   event.bond.refused: {canonical: "bond refused", category: event_kind, enforce: warn}
   event.build.failed: {canonical: "building fell short", category: event_kind, enforce: warn}
