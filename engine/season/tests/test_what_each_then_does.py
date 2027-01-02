@@ -11,6 +11,8 @@ from ..queries.world_q import had_it_out_with
 from ..state.carriers import Act, Scene, View
 from .test_fieldwork_follow_up import _script
 from .test_fieldwork_offers_had_out import DUKE, HAD_OUT, OTHER, _fold, _turned_down, _visit
+from .test_command_basis import _move
+from .test_v19_war_last_resort import _harmed
 from .test_in12_covenant import give_at_success  # noqa: F401
 
 pytestmark = pytest.mark.usefixtures("give_at_success")
@@ -38,13 +40,20 @@ def test_whoever_was_pressed_first_and_then_whoever_pressed_them_one_thing_each(
     grudge = (DUKE, -1, 3)
     w.persons[OTHER].stance.append(grudge)
     assert "tie" not in _offered(w, OTHER), "nobody makes friends of somebody they think ill of for having had it out with them"
+    assert not _offered(w, OTHER), "nor is there anything to do about it for somebody merely disliked"
+    wrong = _harmed(w, OTHER, DUKE, "body.changed", w.tick, touched=OTHER)
+    _move(w, DUKE, world_q.place_of(w, OTHER))
+    assert _offered(w, OTHER) == {"challenge"}, "one who did them a wrong besides may be called out for it"
     w.persons[OTHER].stance.remove(grudge)
+    w.persons[OTHER].ledger[:] = [x for x in w.persons[OTHER].ledger if x.id != wrong]
     tie = Act("a_tie", OTHER, "tie", payload={"subject": DUKE, "to": DUKE}, day=3, scene="s_tie")
     q = next(q for q in world_q.questions_for(w, w.persons[OTHER]) if (DUKE, "parted_well") in q.occasions)
     out = _fold(w, d, [tie], scenes={"s_tie": Scene("s_tie", OTHER, [tie], occasion=q, day=3)})
-    assert had_it_out_with(w, OTHER) == {} and had_it_out_with(w, DUKE) == {OTHER: meeting}
+    assert had_it_out_with(w, OTHER) == {} == had_it_out_with(w, DUKE), "one thing; and the other, who has not been told of it, does not act on it"
     assert meeting in next(e for e in out if "a_tie" in e.causes).causes, "and it is told as one story"
-    _fold(w, d, [Act("a_tie_back", DUKE, "tie", payload={"subject": OTHER, "to": OTHER}, day=4)])
+    w.today = 40
+    assert had_it_out_with(w, DUKE) == {OTHER: meeting}
+    _fold(w, d, [Act("a_tie_back", DUKE, "tie", payload={"subject": OTHER, "to": OTHER}, day=40)])
     assert had_it_out_with(w, DUKE) == had_it_out_with(w, OTHER) == {}, "it is over"
 
 

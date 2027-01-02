@@ -10906,32 +10906,25 @@ _ANSWERED_IT = frozenset(k for v in _ANSWERS_IT for k in VERB_TABLE[v].emits)
 
 
 def had_it_out_with(w: World, pid: str) -> dict:
-    """HAVE IT OUT, WHAT EACH THEN DOES ABOUT IT: `{whom: the Event of it}`, those `pid` has had a matter out with, this season or last, and has yet to do something about: whoever was pressed first, and whoever pressed them once the other has
-    done theirs, or has let a stretch go by. One thing each (`_ANSWERS_IT`), for that meeting or against it; what, if anything, is theirs to choose. Read once off the log. [ASSUMPTION; Jordan to correct]"""
+    """HAVE IT OUT, WHAT EACH THEN DOES ABOUT IT: `{whom: the Event of it}`, those `pid` has had a matter out with, this season or last, and has yet to do something about: whoever was pressed from then on, and whoever pressed them once a
+    stretch has gone by, so that the other is first. One thing each (`_ANSWERS_IT`), for that meeting or against it; what, if anything, is theirs to choose. Of their own doings alone, read once off the log. [ASSUMPTION; Jordan to correct]"""
     def build() -> dict:
-        met: dict = {}          # `{(who pressed, whom): [the Event, its day, who has done something since]}`, the last such meeting of each two
+        met: dict = {}          # `{person: {whom: (the Event, its season and day, did they press)}}`, the last such meeting of each two they have done nothing about
         for _i, e in w.log.of_kinds((PRESSED_KIND, *_ANSWERED_IT)):
             a = causing_act(w, e) if e.emitted_at >= w.tick - 1 else None
             if a is None:
                 continue
             other = subject_of(a)
             if e.kind == PRESSED_KIND:
-                met.pop((other, a.actor), None)
-                met[a.actor, other] = [e.id, (e.emitted_at, a.day or 0), set()]
-            elif a.verb in _ANSWERS_IT and (row := met.get((a.actor, other)) or met.get((other, a.actor))) is not None:
-                row[2].add(a.actor)
+                for who, whom in ((a.actor, other), (other, a.actor)):
+                    met.setdefault(who, {})[whom] = (e.id, (e.emitted_at, a.day or 0), who == a.actor)
+            elif a.verb in _ANSWERS_IT and not (isinstance(a.payload, dict) and a.payload.get("plea")):         # sending up somebody else's plea is the office's business
+                met.get(a.actor, {}).pop(other, None)
         return met
     key = f"had_it_out:{len(w.log)}"
     met = kept if (kept := w.barrier_cache_get(key)) is not None else build() if w._in_parallel_map else w.cache_at_barrier(key, build)
     stretch = season_days(w.fixtures) // int(w.fixtures.get("season_laps"))
-    now = max((e.day or 0 for e in w.log[-1:] if e.emitted_at == w.tick), default=0)
-    out = {}
-    for (pressed_by, whom), (eid, (season, day), done) in met.items():
-        if pid == whom and whom not in done:
-            out[pressed_by] = eid
-        elif pid == pressed_by and pid not in done and (whom in done or (w.tick - season) * season_days(w.fixtures) + now - day >= stretch):
-            out[whom] = eid
-    return out
+    return {whom: eid for whom, (eid, when, pressed) in met.get(pid, {}).items() if not pressed or day_from(w.fixtures, when[0], (w.tick, w.today)) - when[1] >= stretch}
 
 
 def worth_going_to_see(w: World, p: Person, q: Question) -> dict:
@@ -15006,8 +14999,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
             if not out:
                 out.append(Question(f"q:need:{name}:{p.id}", "need", (), p.id))
             out[0] = _stamped(out[0], (), w, named=tuple((next(x for x in row if ERRAND_SEP in x), name) for row in rows) + tuple((ERRAND_SEP.join(row), f"{name}_by") for row in rows))
-    if out and (met := {x: e for x, e in had_it_out_with(w, p.id).items() if x in w.persons}):       # FIELDWORK: and whom they have had it out with, to do something about it
-        out[0] = _stamped(out[0], tuple(met), w, (), tuple((x, "parted_ill" if regard(p, x, w.fixtures) < 0 else "parted_well") for x in met))
+    if out and (met := tuple(x for x in had_it_out_with(w, p.id) if x in known_persons(p.ledger, p.id))):       # FIELDWORK: and whom they have had it out with, to do something about it; one who is a friend already has nothing to be asked for
+        out[0] = _stamped(out[0], met, w, (), tuple((x, "parted_ill" if ill else "parted_well") for x in met if (ill := regard(p, x, w.fixtures) < 0) or not tie_live(w, p.id, x)), frozenset(met))
     if out and (told_no := matters_to_have_out(w, p)):       # FIELDWORK: and whom they have a no to have out with
         out[0] = _stamped(out[0], tuple(told_no), w, (), tuple((x, "had_out") for x in told_no), frozenset(told_no))
     if out and (yields := tuple(i for i, n in out[0].occasions if n == "siege")):      # ED-SE-0123: and how many reasons they have to yield each town shut in

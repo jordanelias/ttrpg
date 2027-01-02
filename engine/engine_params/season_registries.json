@@ -11854,14 +11854,16 @@
             "answered_by": [
               "tie",
               "forgive"
-            ]
+            ],
+            "once": "any"
           },
           "parted_ill": {
             "answered_by": [
               "challenge",
               "conspire",
               "petition"
-            ]
+            ],
+            "once": "any"
           },
           "ride_to": {
             "answered_by": [
