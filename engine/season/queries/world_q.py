@@ -14161,7 +14161,7 @@ def standing_crossed(w: World, p: Person, since: Optional[tuple] = None) -> Opti
     tellers: list = []
     for c in p.ledger:
         if c.chain and w.last_emission_of("claim.deposited", c.id) in causes:
-            tellers.extend(t for t in c.chain if t != p.id and t not in tellers)
+            tellers.extend(t for t in c.chain if t not in (p.id, UNKNOWN_HAND) and t not in tellers)
     return Question(f"q:claim:{xid}", "claim_landed", tuple(tellers), xid) if tellers else None
 
 

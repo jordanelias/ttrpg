@@ -286,7 +286,8 @@ def _told_items(w, e: Event, act, conf) -> tuple:
             else:
                 rec = w.records.get(cid)
                 if rec is not None and rec.subject_matter is not None:
-                    items.append(Said(rec.id, f"{stem}:{rec.kind}", content_value(rec.subject_matter), conf))
+                    said_of_it = as_read(w.persons[act.actor], rec.subject_matter) if act.actor in w.persons else rec.subject_matter      # LITERATURE: nobody reads out what they cannot read
+                    items.append(Said(rec.id, f"{stem}:{rec.kind}", content_value(said_of_it), conf))
     return tuple(items)
 
 
@@ -1588,7 +1589,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 # lossy-copy rule (`_told_value`, the same hash-keyed selection a told copy takes, spending no draw). A GATING read (the row's own cell's) is
                 # no look: its stem is none of `observes:`'s (`data/verbs.py::_build_looks` refuses the overlap), so it is deposited at every band as before.
                 if o.predicate == f"{content_stem}:{ACCOUNT_KIND}":      # LITERATURE: what they could read of it
-                    o = replace(o, value=content_value(as_read(p, w.records[o.subject].subject_matter)))
+                    o = replace(o, value=content_value(as_read(p, dict(o.value))))
                 value = o.value
                 if str(o.predicate).partition(":")[0] in looks:
                     if str(o.predicate).partition(":")[0] not in FINDING_TERMS.get(e.degree, ()):
@@ -1618,7 +1619,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 if refracting:
                     oc = _refract(oc, p, channel, gain, fx=cfx)
                 _deposit(p, oc, e)
-                if o.predicate == f"{content_stem}:{ACCOUNT_KIND}":
+                if o.predicate == f"{content_stem}:{ACCOUNT_KIND}" and o.subject in w.records:      # not one burned since, the same days
                     consulted.append((pid, w.records[o.subject]))
         # B11.73 (`08_FI_03` §3 act 1; FRES §7 (2); `19_LACUNA_conclusion_is_a_committed_assertion` R-19-04): THE CONCLUSION A WINNING `reconstruct` REACHED IS DEPOSITED
         # TO ITS MAKER ALONE -- one claim, `(the one the deed was done to, concluded:<deed kind>, doer)`, source `inferred` (`FOUND_CHANNEL`'s: known from the business, not
@@ -2034,7 +2035,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     for pid, papers in learned.items():
         p = w.persons[pid]
         for rid, e in papers:
-            words = paper_words(w.records[rid].subject_matter) if rid in w.records else ()
+            words = paper_words(as_read(p, w.records[rid].subject_matter)) if rid in w.records else ()
             fooled = [c for c in p.ledger if c.chain and any(rests_on_paper(c, word) for word in words)]
             for c in fooled:
                 w.write("claim_ledger", token, lambda c=c: p.ledger.remove(c), record_kind="Person", fieldname="claim_ledger", driver="Event")

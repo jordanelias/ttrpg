@@ -555,7 +555,7 @@ def takes_back(p: Person, key: str, fx, tick: int) -> Optional[tuple]:
     story = max(told, key=weigh, default=None)
     if best is None or weigh(best) <= (0.0 if story is None else weigh(story)):
         return None
-    return best, next(iter(story.chain), None) if story is not None else None
+    return best, next((t for t in story.chain[:1] if t != UNKNOWN_HAND), None) if story is not None else None
 
 
 def oaths_kept(p: Person) -> frozenset:

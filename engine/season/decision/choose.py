@@ -54,7 +54,7 @@ from ..data.verbs import (
     LIE_VERBS, counterparty_of, leans_as, PLEADER_KEY, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
-from ..data.rosters import ERRAND_SEP, RELIEF_ACTS, SHOWN_KEY
+from ..data.rosters import ERRAND_SEP, RELIEF_ACTS, SHOWN_KEY, UNKNOWN_HAND
 from ..data.rosters import FORM_KEY
 from ..gaps import Forbidden, Unspecified
 from ..data.matrix import Step
@@ -1281,7 +1281,7 @@ def patience_for(p: Person, asker: str, fx: "Fixtures") -> int:
 def named_in(said: Any) -> tuple:
     """WHAT AN ANSWER NAMES BESIDE WHAT WAS ASKED ABOUT, in the order heard: whose hand it was, who or what it touched, what it was said to be, and whom the speaker had it from."""
     hand = getattr(said.pairing, "who", None)
-    return tuple(dict.fromkeys(x for x in (hand, said.touched, said.value, *reversed(said.chain)) if isinstance(x, str) and x != said.subject))
+    return tuple(dict.fromkeys(x for x in (hand, said.touched, said.value, *reversed(said.chain)) if isinstance(x, str) and x not in (said.subject, UNKNOWN_HAND)))
 
 
 def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick: Optional[Callable] = None, landed: Optional[float] = None) -> Any:
