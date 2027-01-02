@@ -41,6 +41,10 @@ lanes:
         added: 1
         behaviour: >-
           one known for another house is held back from a yes, and one of an enemy's house further, beside what the one asked thinks of them; neither is barred, and somebody of no known house is not held back
+      - batch: a demand may be settled (ED-FA-0127, 2027-01-01)
+        added: 1
+        behaviour: >-
+          two heads settle a demand between them by an agreement both keep, or whoever made it lets it drop, and the wrongs before it build no quarrel after
       - batch: FORGERIES (workplan v19 part 4, 2027-01-01)
         added: 10
         behaviour: >-
