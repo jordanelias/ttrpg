@@ -974,7 +974,7 @@ def may_put_off(p: Person, cands: list, fx: "Fixtures", memo: dict, q: Question)
     """THE THIRD ANSWER TO AN ORDER (ED-FA-0172): word that it must wait, for each order in `cands` that somebody is against and is afraid to refuse, and has not put off before; never in the last season they could answer it (`Question.closing`)."""
     out = []
     for c in cands:
-        if c.verb in REFUSING_ANSWERS or c.subject in q.closing or not _orders(p, c) or COMPLIANCE_DEFERRED not in VERB_TABLE[c.verb].emits:
+        if c.verb in REFUSING_ANSWERS or not _orders(p, c) or c.subject in q.closing or COMPLIANCE_DEFERRED not in VERB_TABLE[c.verb].emits:
             continue
         weighed = order_weighed(p, c.subject, c.operands[ISSUER_SEAT_KEY], fx, memo, q.over)
         if weighed["fear"] > 0 and _against(weighed) <= 0.0 - FEELING_WORTH["half_step"] and not any(x.subject == c.subject and x.predicate == COMPLIANCE_DEFERRED and x.doer == p.id for x in p.ledger):
