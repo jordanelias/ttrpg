@@ -149,7 +149,7 @@ npcs:
   name: Gustav Linder
   age_years: 47   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Archbishop's Representative / Father
   institution: Church
-  home: b_s_036_cathedral
+  home: b_s_001_cathedral   # the four-towns session, 2027-01-02: he lives in the capital, by the court his post is at [ASSUMPTION; Jordan to correct; revert: b_s_036_cathedral]
   concerns: NPC-021
   stance: for
   second: {concerns: NPC-020, stance: for}

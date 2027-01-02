@@ -332,13 +332,13 @@ def forgiveness_mark(p: Person, referent: str, factor: float, tick: int) -> tupl
     wrong forgiven: WITNESS deposits after each lap's RESOLVE, so everything he holds when the effect runs landed before it. The effect cannot read the lap itself
     (`SeasonDriver.lap` is a driver local)."""
     held = [*attributed_deeds(p.ledger, referent), *_filed(p.ledger).bested.get(referent, ())]
-    when, lap = max(((c.when, c.lap) for c in held), default=(tick, -1))
+    when, lap = max([*((c.when, c.lap) for c in held), *(at for _made, at in posts_denied(p, referent))], default=(tick, -1))
     return (referent, 0.0, 0.0, when, float(factor), lap)
 
 
 def holds_mark(p: Person, referent: str) -> bool:
-    """DOES `p` STILL CARRY A CONTEST `referent` BEAT HIM IN (`rosters.yaml: contest_marks`), not yet forgiven whole: a thing to let go, though no wrong."""
-    lost = _filed(p.ledger).bested.get(referent)
+    """DOES `p` STILL CARRY A CONTEST `referent` BEAT HIM IN (`rosters.yaml: contest_marks`), or a post they promised him and did not give (ED-FA-0188), not yet forgiven whole: a thing to let go, though no wrong."""
+    lost = [*_filed(p.ledger).bested.get(referent, ()), *(replace(made, when=at[0], lap=at[1]) for made, at in posts_denied(p, referent))]
     if not lost:
         return False
     marks = forgiven_since(p, referent)
@@ -567,22 +567,34 @@ PROMISED_POST = "promised_post"      # ED-FA-0188: `promised_post:<post>`, a cla
 
 def posts_promised(p: Person) -> tuple:
     """ED-FA-0188: `((who promised it, the post, whom to, the claim), ...)`: each promise of a post `p` made or was made, as they remember it."""
-    return tuple((c.subject, c.predicate.partition(":")[2], c.value, c) for c in p.ledger if c.predicate.startswith(f"{PROMISED_POST}:"))
+    return tuple((c.subject, c.predicate.partition(":")[2], c.value, c) for c in _filed(p.ledger).promised)
 
 
 def promise_state(p: Person, maker: str, post: str, to: str, made) -> tuple:
-    """ED-FA-0188: WHAT BECAME, AS `p` HAS HEARD, OF `maker`'S WORD THAT `to` SHOULD HAVE `post`: `("kept", None)` once `to` is named to it, for good; `("broken", (season, lap))` where `maker` has named somebody else, or
-    nobody has sat there for a year since the word was given or the post fell empty, though `maker` could have filled it (they hold a post that fills others; the year is told by the newest thing `p` knows); else `("waits", None)`. Read off what `p` holds, and stored nowhere."""
-    filed = _filed(p.ledger)
-    named = [(key, who) for key, who in filed.seated.get(post, ()) if key >= (made.when, made.lap)]
-    if any(to in who for _key, who in named):
+    """ED-FA-0188: WHAT BECAME, AS `p` HAS HEARD, OF `maker`'S WORD THAT `to` SHOULD HAVE `post`: `("kept", None)` once `to` is named to it, for good; `("declined", None)` once `to` has turned it down; `("broken", (season, lap))`
+    where `maker` has named somebody else, or `p` knows it to have stood empty for a year since the word was given or the post fell empty, though `maker` could have filled it (they hold a post that fills others; the
+    year is told by the newest thing `p` knows); else `("waits", None)`. A post of which they have heard nothing is not taken to be empty. Read off what `p` holds, and stored nowhere."""
+    filed, now = _filed(p.ledger), thought_to_hold(p, post)
+    given = lambda who, x: x in who and (len(who) == 1 or now == x)      # of several posts given in one moment, this one is whoever's they take it to be
+    named = [(key, who) for key, who in filed.seated.get(post, ()) if key > (made.when, made.lap)]
+    if any(given(who, to) for _key, who in named):
         return "kept", None
-    gave = [(c.when, c.lap) for c in p.ledger if c.subject == maker and c.predicate in SEAT_OPENING_KINDS and any(key == (c.when, c.lap) and c.touched in who for key, who in named)]
+    if any(c.subject == post and c.predicate in POST_DECLINED_KINDS and c.touched == to for c in p.ledger):
+        return "declined", None
+    gave = [(c.when, c.lap) for c in p.ledger if c.subject == maker and c.predicate in SEAT_OPENING_KINDS and any(key == (c.when, c.lap) and given(who, c.touched) for key, who in named)]
     if gave:
         return "broken", min(gave)
-    year = max(made.when, filed.emptied.get(post, (made.when, 0))[0]) + len(SEASONS_OF_YEAR)
-    idle = thought_to_hold(p, post) is None and year <= max(c.when for c in p.ledger) and any("confer" in (row.get("remit_acts") or ()) and maker in holders_named(p.ledger, s) for s, row in SEAT_ROW_BY_ID.items())
+    said = believed_holder_claim(p, post)
+    if now is not None or not (vacant_named(p.ledger, post) or said is not None and said.value is None):
+        return "waits", None
+    year = max(0, made.when, *(key[0] for key in filed.emptied.get(post, ()))) + len(SEASONS_OF_YEAR)
+    idle = year <= max(c.when for c in p.ledger) and any("confer" in (row.get("remit_acts") or ()) and maker in holders_named(p.ledger, s) for s, row in SEAT_ROW_BY_ID.items())
     return ("broken", (year, 0)) if idle else ("waits", None)
+
+
+def posts_denied(p: Person, x: str) -> list:
+    """ED-FA-0188: `[(the promise, when it was broken), ...]`: the posts `x` promised `p` and, as `p` has heard, did not give."""
+    return [(made, at) for maker, post, to, made in posts_promised(p) if maker == x and to == p.id and (at := promise_state(p, maker, post, to, made)[1]) is not None]
 
 
 def oaths_broken(p: Person, x: str) -> list:
@@ -633,10 +645,8 @@ def _harms(p: Person, referent: str) -> tuple:
         cost = grade * OWN_WORTH["self"] * _mark_factor(c, marks)
         if cost > worst.get((c.predicate, _done_to(c)), (0.0, True))[0]:
             worst[c.predicate, _done_to(c)] = (cost, bool(c.firsthand))
-    for maker, post, to, made in posts_promised(p):
-        if maker == referent and to == p.id and (at := promise_state(p, maker, post, to, made)[1]) is not None:
-            cost = BROKEN_OATH[PROMISED_POST] * OWN_WORTH["self"] * _mark_factor(replace(made, when=at[0], lap=at[1]), marks)
-            worst[made.predicate, p.id] = (cost, True)
+    for made, (when, lap) in posts_denied(p, referent):
+        worst[made.predicate, p.id] = (BROKEN_OATH[PROMISED_POST] * OWN_WORTH["self"] * _mark_factor(replace(made, when=when, lap=lap), marks), True)
     judged = [HARM_GRADES[kind] * OWN_WORTH["friend"] * factor for kind, _to, factor in judged_wrongs(p, referent)]          # ED-FA-0144: each deed their own house has judged and that still stands weighs as if done to a friend
     return tuple(0.0 - ltr_sum([*(cost for cost, seen in worst.values() if seen is half), *(judged if not half else ())]) for half in (True, False))
 
@@ -1852,6 +1862,11 @@ class _Filed:
         for c in claims:
             out.setdefault(c.subject, []).append(c)
         return out
+
+    @_part(lambda c: c.predicate.startswith(f"{PROMISED_POST}:"))
+    def promised(self, claims) -> list:
+        """The posts promised, by the holder or to them (`posts_promised`)."""
+        return claims
 
     @_part(lambda c: c.predicate == CLEARS_KEY)
     def cleared(self, claims) -> dict:

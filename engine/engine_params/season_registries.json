@@ -25064,6 +25064,12 @@
               }
             ]
           },
+          "promised_post": [
+            {
+              "to": "NPC-034",
+              "post": "off_priest_terr_T1"
+            }
+          ],
           "goals": [
             "Root out heresy wherever it is found",
             "Extend the Church's care to every territory"

@@ -1232,10 +1232,13 @@ def seed_kin(w: World, kin) -> list:
 
 
 def seed_promises(w: World, promised) -> None:
-    """ED-FA-0188: EACH POST PROMISED BEFORE THE GAME OPENS, `(maker, to, post)`, as both of them remember it."""
+    """ED-FA-0188: EACH POST PROMISED BEFORE THE GAME OPENS, `(maker, to, post)`, as both of them remember it, dated as `seed_held_by`'s claims are so that it is no news; and, where nobody sits there, that it stands empty."""
+    when, conf = landing_floor(w)[0] - 1, w.fixtures.get("confidence_default")
     for maker, to, post in promised:
+        empty = not any(t.kind == "hold" and t.object == post and t.live for t in w.tenures)
         for who in (maker, to):
-            w.persons[who].ledger.append(Claim(f"c_promised_{maker}_{post}_{to}_{who}", who, maker, f"{PROMISED_POST}:{post}", to, 0, "firsthand", w.fixtures.get("confidence_default"), "own"))
+            w.persons[who].ledger += [Claim(f"c_promised_{maker}_{post}_{to}_{who}", who, maker, f"{PROMISED_POST}:{post}", to, when, "firsthand", conf, "own"),
+                                      *([Claim(f"c_empty_{who}_{post}", who, post, HELD_BY_PREDICATE, None, when, "firsthand", conf, "own")] if empty else [])]
 
 
 def seed_self_knowledge(w: World, unaware=None) -> list:
@@ -2100,9 +2103,6 @@ def build_realm(seed: int = 0, cap: int | None = None,
                  for to, role in cast.kin_of(cast.row(cid) or {})
                  if f"p_{_slug(cid)}" in w.persons and f"p_{_slug(to)}" in w.persons])
 
-    seed_promises(w, [(f"p_{_slug(cid)}", f"p_{_slug(to)}", post) for cid in (str(c.get("id")) for c in cases) for to, post in cast.promised_posts_of(cast.row(cid) or {})
-                      if f"p_{_slug(cid)}" in w.persons and f"p_{_slug(to)}" in w.persons])
-
     # -- WHO BELONGS TO WHAT ----------------------------------------------------
     #
     # §14.2, verbatim: **"A faction IS a Proposition plus its `commit` edges."** §15's cardinality
@@ -2570,6 +2570,8 @@ def build_realm(seed: int = 0, cap: int | None = None,
     # `seed_holders=False` is the control arm.
     if seed_holders:
         seed_held_by(w)
+    seed_promises(w, [(f"p_{_slug(cid)}", f"p_{_slug(to)}", post) for cid in (str(c.get("id")) for c in cases) for to, post in cast.promised_posts_of(cast.row(cid) or {})
+                      if f"p_{_slug(cid)}" in w.persons and f"p_{_slug(to)}" in w.persons])
     seed_worn_sites(w)
     seed_grievance(w, tension.seeds if tension is not None else (), {str(c.get("id")): f"p_{_slug(str(c.get('id')))}" for c in cases})
     # v14 B43.08 (c_war BS-1; A-32 by precedent): AND WHICH PARTIES THE REALM HOLDS, as its seated persons heard their creeds -- beside the seat news.

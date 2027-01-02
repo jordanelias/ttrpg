@@ -580,15 +580,15 @@ def fit_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = Non
     if standing == STRANGER_STANDING and to.startswith(NEWCOMER_PREFIX) and not _holds_a_post(p, to, c.subject, memo):
         standing = 0.0      # ED-FA-0141: nor is somebody sent for before, for whatever post, who still has none
     value = weight * fit + able_at(p, to, c.subject) + standing
-    # ED-FA-0188: A POST THEY GAVE THEIR WORD ON: naming the one they promised it to keeps it and naming another breaks it, either way for what that one is worth to them, and never less than a friend is (`telling_costs`' measure of a confidence).
-    value += ltr_sum((1.0 if to == owed else -1.0) * max(how_dear(p, owed), OWN_WORTH["friend"]) for maker, post, owed, made in posts_promised(p)
-                     if maker == p.id and post == c.subject and not believed_dead(p, owed, fx) and promise_state(p, maker, post, owed, made)[0] == "waits")
     # v19 JOINING: WHO ALREADY HOLDS A POST DOES NOT BEAT A STRANGER FOR A SECOND (the coordinator, 2026-12-30): ranked below one; somebody known and without a post may still beat one.
     answering = memo is not None and memo.get(_ANSWERING)     # asked to accept a post, the one asking is nobody's candidate
+    # ED-FA-0188: A POST THEY GAVE THEIR WORD ON: naming the one they promised it to keeps it and naming another breaks it, either way for what that one is worth to them, and never less than a friend is (`telling_costs`' measure of a confidence).
+    word = ltr_sum((1.0 if to == owed else -1.0) * max(how_dear(p, owed), OWN_WORTH["friend"]) for maker, post, owed, made in posts_promised(p)
+                   if maker == p.id and post == c.subject and not believed_dead(p, owed, fx) and promise_state(p, maker, post, owed, made)[0] == "waits")
     if answering or _raised_for(to, c.subject) or not _holds_a_post(p, to, c.subject, memo):
-        return value
+        return value + word
     # below a stranger and no lower, so the post is still offered to them where nobody else takes it; and among themselves by liking and ability, as anybody is (ED-FA-0158)
-    return min(value, 0.0) - _BEHIND_A_STRANGER / (1.0 + max(value, 0.0))
+    return min(value, 0.0) - _BEHIND_A_STRANGER / (1.0 + max(value, 0.0)) + word
 
 
 def able_at(p: Person, to: str, seat: str) -> float:

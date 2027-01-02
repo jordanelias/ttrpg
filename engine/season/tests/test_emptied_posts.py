@@ -19,7 +19,7 @@ from ..loop.driver import SeasonDriver
 from ..loop.predicates import _req_confer
 from ..data.rosters import APPROACH_REFUSED, church_creed
 from ..queries import world_q
-from ..queries.person_q import PROMISED_POST, declined_post, held_longer, holders_named, oaths_kept, posts_promised, promise_state, stands_for, vacant_named
+from ..queries.person_q import POST_DECLINED_KINDS, PROMISED_POST, declined_post, held_longer, holders_named, oaths_kept, posts_promised, promise_state, stands_for, vacant_named
 from ..state.carriers import Act, Candidate, Claim, Scene
 from ..decision import assemble
 from .test_v19_decline import _answers
@@ -197,22 +197,30 @@ def test_whoever_comes_forward_is_good_at_a_part_of_the_post_and_whoever_sent_fo
 POST, CONFESSOR = "off_priest_terr_T1", "p_npc_021"
 
 
-@pytest.mark.parametrize("then, state", [("nothing", "waits"), ("named", "kept"), ("another", "broken"), ("a_year", "broken"), ("a_year_without_the_see", "waits")])
+@pytest.mark.parametrize("then, state", [("nothing", "waits"), ("named", "kept"), ("another", "broken"), ("a_year", "broken"), ("a_year_without_the_see", "waits"), ("turned_down", "declined"), ("left_by_another", "waits")])
 def test_a_post_promised_is_kept_or_broken_as_the_one_promised_hears_it(then, state):
-    """ED-FA-0188. The Confessor has promised the capital's priesthood to somebody of its parish. Naming them keeps it; naming another breaks it, and so does leaving it empty a year, once he could have filled it. Broken, it is held against him, and forgiven as any wrong is; the promise itself is never forgotten."""
+    """ED-FA-0188. The Confessor has promised the capital's priesthood to somebody of its parish. Naming them keeps it; naming another breaks it, and so does leaving it empty a year, once he could have filled it. Broken, it is held against him, and is forgiven by the
+    ordinary act, whole; the promise itself is never forgotten. To turn the post down ends it, and a post that somebody else held and has left is empty a year from then."""
     w = build_realm(0)
     d = SeasonDriver(w)
     owed, other = [x for x in sorted(w.persons) if not w.persons[x].is_cohort and not w.seat_holds(x) and world_q.of_the_parish(w, x, w.offices[POST])][:2]
     seed_promises(w, [(CONFESSOR, owed, POST)])
     w.discard_caches()
     p = w.persons[owed]
-    (promise,) = posts_promised(p)
+    (promise,) = posts_promised(p)      # Linder's own, which ships, is another's
     before, liked = promise_state(p, *promise), world_q.regard(p, CONFESSOR, w.fixtures)
     assert before[0] == "waits" and (CONFESSOR, f"{PROMISED_POST}:{POST}") in oaths_kept(p)
     if then in ("named", "another"):
         act = Act("a_name", CONFESSOR, "confer", payload={"subject": POST, "to": owed if then == "named" else other}, via="off_confessor", day=1)
         assert "tenure.opened" in [e.kind for e in _answers(w, d, act)]
         p.ledger.extend(replace(c, id=f"{c.id}_told", holder=owed) for c in w.persons[CONFESSOR].ledger if c.predicate == "tenure.opened" and c.when == w.tick and c.subject in (POST, CONFESSOR, other, owed) and c not in p.ledger)
+    elif then == "turned_down":
+        p.ledger.append(Claim("c_no", owed, POST, sorted(POST_DECLINED_KINDS)[0], True, 1, "firsthand", 100, "own", touched=owed))
+        w.tick += 5
+    elif then == "left_by_another":
+        w.tick += 5
+        p.ledger += [Claim(f"c_{n}", owed, POST, kind, True, when, "told_by", 100, "own") for n, (kind, when) in enumerate((("tenure.opened", 1), ("tenure.closed", 3)))]
+        p.ledger.append(Claim("c_who", owed, other, "tenure.opened", True, 1, "told_by", 100, "own"))
     elif then.startswith("a_year"):
         w.tick += 4
         p.ledger.append(Claim("c_now", owed, owed, "present_at", 1, w.tick, "firsthand", 100, "own"))
@@ -222,7 +230,7 @@ def test_a_post_promised_is_kept_or_broken_as_the_one_promised_hears_it(then, st
     assert promise_state(p, *promise)[0] == state
     assert (world_q.regard(p, CONFESSOR, w.fixtures) < liked) == (state == "broken")
     if state == "broken":
-        p.stance = [*(p.stance or []), (CONFESSOR, 0.0, 0.0, w.tick, 0.0, 99)]
+        assert [e.kind for e in _answers(w, d, Act("a_let_go", owed, "forgive", payload={"subject": CONFESSOR}, day=2))] != ["forgive.refused"]
         w.discard_caches()
         assert world_q.regard(p, CONFESSOR, w.fixtures) == liked
 
