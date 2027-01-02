@@ -5,11 +5,12 @@ from ..boot.realm import build_realm
 from ..data.matrix import WriteClass
 from ..data.rosters import chosen_by
 from ..state.gate import NotYours
+from ..decision import choose as CH
 from ..loop.calendar import _choosings
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q as q
 from ..state import gate as G
-from ..state.carriers import Act, Claim, Tenure, Underway
+from ..state.carriers import Act, Candidate, Claim, Tenure, Underway
 
 SEAT, CARDINAL = "off_confessor", "off_cardinal_prudence"
 CONFESSOR, JUSTICE, PRUDENCE, FORTITUDE, TEMPERANCE = (f"p_npc_{n}" for n in ("021", "038", "013", "040", "039"))
@@ -80,6 +81,13 @@ def test_the_second_to_stand_is_chosen_where_the_cardinals_prefer_them():
     w, d, day = _called((LINDER, INQUISITOR))
     assert day["due_at"] == w.tick + 1 and day["standing"] == (LINDER, INQUISITOR) and not _sits(w)
     assert not q.may_stand(w, LINDER, SEAT) and not q.may_stand(w, KING_MAN, SEAT)
+    stands = lambda: CH.score_terms(w.persons[TEMPERANCE], Candidate("succeed", SEAT, {}), w.fixtures, CH.deliberation_memo(w.persons[TEMPERANCE], w.fixtures))[1]
+    _likes(w, TEMPERANCE, LINDER, -1.0)
+    before = stands()
+    w.persons[TEMPERANCE].ledger.append(Claim("c_stood", TEMPERANCE, LINDER, "succession.stood", True, 0, "firsthand", 1.0, "own"))
+    assert stands() == before, "somebody they do not want there holds them back"
+    _likes(w, TEMPERANCE, LINDER, 1.0)
+    assert stands() < before, "they stand as readily against somebody they would sooner see there"
     for x in COLLEGE[:3]:
         _likes(w, x, INQUISITOR), _likes(w, x, LINDER, -1.0)
     _likes(w, TEMPERANCE, LINDER), _likes(w, TEMPERANCE, INQUISITOR, -1.0)
