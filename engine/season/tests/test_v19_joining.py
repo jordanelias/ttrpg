@@ -21,6 +21,7 @@ from ..loop.predicates import _req_confer
 from ..queries.person_q import house_named
 from ..queries import person_q, world_q
 from ..state.carriers import Act, Claim, Scene, Tenure
+from ..state.gate import may_fill, may_revoke, seat_faction
 
 GUILDS = "fac_guilds"
 
@@ -197,15 +198,14 @@ def test_no_post_crosses_to_a_rivals_man_and_no_oath_goes_downward():
     crown_post = w.offices["off_guard_captain"]
     assert world_q.of_a_rival_house(w, duke, crown_post)                 # a Varfell post, and a Crown one asked
     assert not world_q.of_a_rival_house(w, duke, w.offices["off_lord_terr_T4"])      # two posts of one house may stand
-    # ED-IN-0652: nor to somebody sworn to another house who holds no post; a house that serves this one is no other; a post of the realm is anybody's, and its holder keeps their house
+    # ED-IN-0652: nor to somebody sworn to another house who holds no post; a house that serves this one is no other
     of = lambda house: next(p for p, q in sorted(w.persons.items()) if not q.is_cohort and not w.seat_holds(p) and faction_prop_id(house) in {t.object for t in q.tenures if t.kind == "commit" and t.live})
     guildsman, knight, noble = of("Guilds"), of("Löwenritter"), of("Hafenmark")
     inquiry = w.offices["off_investigator"]
     assert world_q.of_a_rival_house(w, guildsman, inquiry) and world_q.of_a_rival_house(w, guildsman, w.offices["off_cardinal_justice"])
     assert not world_q.of_a_rival_house(w, knight, crown_post) and not world_q.of_a_rival_house(w, guildsman, w.offices["off_guild_leader"])
-    assert not world_q.of_a_rival_house(w, noble, w.offices["off_lord_treasurer"])
-    treasurer = holder("off_lord_treasurer")
-    assert not world_q.of_a_rival_house(w, treasurer, w.offices["off_lord_terr_T11"]) and world_q.of_a_rival_house(w, treasurer, crown_post), "a post of the realm made its holder the Crown's"
+    assert not world_q.of_a_rival_house(w, noble, w.offices["off_lord_treasurer"]) and world_q.of_a_rival_house(w, noble, crown_post), "the Treasurer's is the Duchess's share of the realm's posts"
+    assert not world_q.of_a_rival_house(w, holder("off_lord_treasurer"), w.offices["off_lord_terr_T11"])
     give = Act("a", holder("off_king"), "confer", via="off_king", payload={"subject": crown_post.id, "to": guildsman})
     assert not _req_confer(w, give).ok and _req_confer(w, give).clause == "self_across_chains", _req_confer(w, give)
     raised = f"{NEWCOMER_PREFIX}off_knight_of_the_peace"
@@ -442,3 +442,28 @@ def test_a_known_house_is_forgotten_when_word_comes_that_the_member_left_it():
     assert person_q.house_named(ledger, "p_member") == GUILDS
     ledger.append(heard("c_left", person_q.RELEASE_KIND, 1))
     assert person_q.house_named(ledger, "p_member") is None
+
+
+def test_a_lords_post_goes_with_the_land_and_a_post_of_the_realm_with_the_share():
+    """ED-IN-0652. FALSIFIERS: a town taken by the Duke still has the King's post on it; the King fills or empties a post on another ruler's land; the Treasurer's post stays the Crown's."""
+    w = build_realm(0)
+    king, duke, duchess = (world_q.hold_force(w, s).subject for s in ("off_king", "off_duke_varfell", "off_duchess_hafenmark"))
+    post = w.offices["off_lord_terr_T5"]
+    may = lambda who, seat: (may_fill(w, who, seat, post), may_revoke(w, who, seat, post))
+    assert seat_faction(w, post.id) == "fac_valorsmark" and may(king, "off_king") == (True, True) and may(duke, "off_duke_varfell") == (False, False)
+    lord = world_q.hold_force(w, post.id).subject
+    assert not world_q.of_a_rival_house(w, lord, post)
+    world_q.hold_force(w, post.rung).until = w.tick
+    w.add_tenure(Tenure("t_taken", duke, post.rung, "hold", w.tick))
+    w.discard_caches()
+    assert seat_faction(w, post.id) == "fac_varfell" and may(king, "off_king") == (False, False) and may(duke, "off_duke_varfell") == (True, True)
+    assert world_q.of_a_rival_house(w, lord, post), "the old lord's people are still the town's"
+    assert not may_fill(w, king, "off_king", w.offices["off_lord_terr_T11"]) and may_fill(w, duchess, "off_duchess_hafenmark", w.offices["off_lord_terr_T11"])
+    # the realm's four, shared by land: each empty one is its giver's again
+    w = build_realm(0)
+    realm = {o: seat_faction(w, o) for o in sorted(w.offices) if w.offices[o].revocation == "parliament"}
+    assert sorted(realm.values()) == ["fac_hafenmark", "fac_valorsmark", "fac_valorsmark", "fac_varfell"]
+    world_q.hold_force(w, "off_lord_treasurer").until = w.tick
+    w.discard_caches()
+    treasury = w.offices["off_lord_treasurer"]
+    assert seat_faction(w, treasury.id) == "fac_hafenmark" and may_fill(w, duchess, "off_duchess_hafenmark", treasury) and not may_fill(w, king, "off_king", treasury)

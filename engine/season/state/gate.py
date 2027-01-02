@@ -401,7 +401,7 @@ def seat_faction(w: "World", via: Optional[str]) -> Optional[str]:
         return None
     if _land_holder is not None:
         if lord_seat(w, office):
-            return _land_holder(w, office.rung) or faction_prop_id(office.faction)
+            return held_by_name(w, office.rung) and _land_holder(w, office.rung) or faction_prop_id(office.faction)      # land whose ruler has died and has no heir yet is still their house's
         if office.revocation == COUNTED_BASIS:
             return _realm_house(w, office)
     return faction_prop_id(office.faction)
@@ -412,7 +412,7 @@ def _realm_house(w: "World", office: Office) -> str:
     remainders first. So a share moves with the land, as posts fall empty, and nobody is dismissed for it. [ASSUMPTION; Jordan to correct: the rounding, and that ties go to who holds more land]"""
     lands: dict = {}
     for o in w.offices.values():
-        if lord_seat(w, o) and (house := _land_holder(w, o.rung)) is not None:
+        if lord_seat(w, o) and (house := seat_faction(w, o.id)) is not None:
             lands[house] = lands.get(house, 0) + 1
     posts = [o.id for o in w.offices.values() if o.revocation == COUNTED_BASIS]
     held: dict = {}

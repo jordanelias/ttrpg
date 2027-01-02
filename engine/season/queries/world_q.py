@@ -4728,7 +4728,7 @@ def town_votes(w: World) -> dict:
             continue
         head, seat = vote_holder(w, town), next((lords[r] for r in over if r in lords), None)      # a holder dead and not yet followed: their lords vote on
         lord = hold_force(w, seat) if seat is not None and (head is None or seat_faction(w, seat) == faction_holding(w, head)) else None
-        if lord is not None and is_stand_in(lord.subject):      # ED-FA-0126: a stand-in has no vote, so the town has no lord
+        if lord is not None and (is_stand_in(lord.subject) or of_a_rival_house(w, lord.subject, w.offices[seat])):      # ED-FA-0126: a stand-in has no vote, so the town has no lord; nor has the lord of a house the land is no longer held by
             lord = None
         own = lord is None or lord.subject == head
         named = own and (head is None or head in crowned)
