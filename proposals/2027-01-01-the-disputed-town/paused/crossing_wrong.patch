@@ -1,0 +1,332 @@
+diff --git a/engine/season/data/rosters.py b/engine/season/data/rosters.py
+index 0a4b44a73..e033aac9e 100644
+--- a/engine/season/data/rosters.py
++++ b/engine/season/data/rosters.py
+@@ -1123,7 +1123,7 @@ def check_logged_kinds(mapping: dict) -> dict:
+     logged_kinds`): the keys are a closed set (the ones `loop/matter.py` reads) and
+     each value a `<noun>.<verb>` kind, or the load refuses naming the row. A function, so a test can plant
+     a drifted mapping."""
+-    wanted = frozenset(("standing_crossed", "hunger_began", "hunger_ended", "dearth_began", "dearth_ended", "army_unpaid", "kept_well", "kept_badly", "army_passed"))
++    wanted = frozenset(("standing_crossed", "hunger_began", "hunger_ended", "dearth_began", "dearth_ended", "army_unpaid", "kept_well", "kept_badly", "army_passed", "land_crossed", "capital_crossed"))
+     bad = sorted(k for k, v in mapping.items() if not is_event_kind(v))
+     if set(mapping) != wanted or bad:
+         raise SystemExit(
+@@ -1140,6 +1140,8 @@ HUNGER_BEGAN, HUNGER_ENDED, DEARTH_BEGAN, DEARTH_ENDED = (LOGGED_KINDS[_k] for _
+ ARMY_UNPAID = LOGGED_KINDS["army_unpaid"]
+ KEPT_WELL, KEPT_BADLY = LOGGED_KINDS["kept_well"], LOGGED_KINDS["kept_badly"]      # ED-FA-0158
+ ARMY_PASSED = LOGGED_KINDS["army_passed"]      # v19 A TOWN CAN FALL
++LAND_CROSSED, CAPITAL_CROSSED = LOGGED_KINDS["land_crossed"], LOGGED_KINDS["capital_crossed"]      # ED-SE-0127: and crosses a ruler's land, or their capital, without leave
++ROAD_KINDS = frozenset({ARMY_PASSED, LAND_CROSSED, CAPITAL_CROSSED})      # what an army on its road does at a town it does not stop in: at the town, done by whoever marches, and seen by everyone there
+ KEPT_KINDS = frozenset({KEPT_WELL, KEPT_BADLY})
+ RUNG_KINDS = roster("rung_kinds", ordered=True)
+ # v12 B24a.01 (CR-58): THE RUNG KINDS WHOSE CESSION OR REQUISITION NEEDS A COUNCIL'S COUNT (`rosters.yaml: consent_acts`), read by the one stem
+diff --git a/engine/season/data/verbs.py b/engine/season/data/verbs.py
+index 94f457f76..ae30c8250 100644
+--- a/engine/season/data/verbs.py
++++ b/engine/season/data/verbs.py
+@@ -42,7 +42,7 @@ from .rosters import (MOVE_SKILLS,
+     CHALLENGE_KIND,
+     CHALLENGE_TERMS, STAKES_KEY,                    # B28.06: `challenge`'s `stakes` choice (`CHOICE_RANGES`)
+     FORM_KEY,                                       # v12 B32.05: `issue`'s and `covenant`'s `form` choice (`CHOICE_CARRIER`), `record_kinds.optional`'s key
+-    ACTOR_DEED_KINDS, ARMY_COMMAND_KEYS, ARMY_VERBS, AMOUNT_SHARE_KEY, AMOUNT_SHARES, QUESTIONING_KEY, QUESTIONING_LEVELS, COHORT_MOVES, COMMANDER_ACTION_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS, SEALED_PAPERS,
++    LAND_CROSSED, CAPITAL_CROSSED, ACTOR_DEED_KINDS, ARMY_COMMAND_KEYS, ARMY_VERBS, AMOUNT_SHARE_KEY, AMOUNT_SHARES, QUESTIONING_KEY, QUESTIONING_LEVELS, COHORT_MOVES, COMMANDER_ACTION_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS, SEALED_PAPERS,
+     RESTRAINT_KINDS, FABRIC_NEWS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
+     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind,
+     RECORD_CLASS, STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, WORKS_VERBS, collection_class, load_yaml, record_qualifier, require_member, roster,
+@@ -2285,8 +2285,8 @@ check_clock_kinds(EMITTED_KINDS)     # B21d.02: a clock feeder of a kind no verb
+ # (`queries/person_q.py::is_deed`).
+ REFUSAL_KINDS = frozenset(k for r in VERB_TABLE.values() for k in r.emits_on_refusal)
+ 
+-# Every kind a DEED claim can carry: emitted, and by no row on refusal (`is_deed`'s set).
+-DEED_KINDS = EMITTED_KINDS - REFUSAL_KINDS
++# Every kind a DEED claim can carry: emitted, and by no row on refusal (`is_deed`'s set); and a ruler's land crossed without leave, which a march does on its road and no row can emit (ED-SE-0127).
++DEED_KINDS = EMITTED_KINDS - REFUSAL_KINDS | {LAND_CROSSED, CAPITAL_CROSSED}
+ 
+ 
+ def _check_deed_kinds(kinds, deed_kinds, message, where, law) -> frozenset:
+diff --git a/engine/season/epistemic.py b/engine/season/epistemic.py
+index 61003f315..970e619fd 100644
+--- a/engine/season/epistemic.py
++++ b/engine/season/epistemic.py
+@@ -43,7 +43,7 @@ from typing import Optional
+ 
+ 
+ from .data.matrix import MATRIX
+-from .data.rosters import ARMY_PASSED, HARM_GRADES, SHOWN_KEY, UNSENT_HARMS, GAVE_AWAY_KEY, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
++from .data.rosters import CAPITAL_CROSSED, LAND_CROSSED, ROAD_KINDS, HARM_GRADES, SHOWN_KEY, UNSENT_HARMS, GAVE_AWAY_KEY, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
+ from .state.gate import TENURE_CLOSED
+ from .data.rosters import (
+     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
+@@ -273,7 +273,7 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
+         # told" does not describe a blow: `fight.declared` wrote nothing, so its referent was the struck man, and
+         # `person_q.attributed_deeds` reads a claim's subject as the doer (H-192 (a)), so every witness held the VICTIM as the
+         # wrongdoer. Such an Event keeps the actor (`out` above), which is the doer.
+-        if (not any(c.subject for c in e.changes) and any(refs or ()) and e.kind not in VIOLENT_DECLARED_KINDS and e.kind not in ACTOR_DEED_KINDS and e.kind != ARMY_PASSED):
++        if (not any(c.subject for c in e.changes) and any(refs or ()) and e.kind not in VIOLENT_DECLARED_KINDS and e.kind not in ACTOR_DEED_KINDS and e.kind not in ROAD_KINDS):
+             out = [r for r in (refs or ()) if r]
+         # ED-FA-0059: AN ANSWER IS ALWAYS ABOUT ITS ORDER. A `comply` that opens no new obedience and moves only the man would leave no claim on the writ, so he could answer again and
+         # would be counted as silent. The act's referents are added beside what the changes name.
+@@ -621,7 +621,7 @@ def _ch_co_located(w: "World", e, pid) -> bool:
+     if act is not None and pid in (act.actor, None if asking is None else asking.actor):
+         return True                             # FIELDWORK: they were where they did it, wherever they stood before and after
+     then = w.places_on(e)                       # v17 M.C: who stood there on the Event's own day; the index is of now
+-    if e.kind == ARMY_PASSED:                   # v19: soldiers going by are seen from every house in the town
++    if e.kind in ROAD_KINDS:                   # v19: soldiers going by are seen from every house in the town
+         at = then.get(pid) if then is not None else world_q.place_of(w, pid)
+         return at is not None and world_q.settlement_at(w, at) == place
+     return then.get(pid) == place if then is not None else pid in cache.presence_index(w).get(place, ())
+@@ -1021,6 +1021,9 @@ def told_of(w: "World", e) -> frozenset:
+         if e.kind in BESIEGED_KINDS and side is not None and world_q.holder_faction_of(w, place) == side:
+             return frozenset()      # sitting down before their own town, to have it back from whoever stands in it, takes nothing
+         out = lords = _lords_of(w, place, e.emitted_at, act.actor, side)
++    elif e.kind in (LAND_CROSSED, CAPITAL_CROSSED):      # ED-SE-0127: as a siege is, to the lords of the town it was done at and the head of their house
++        act = causing_act(w, e)
++        out = lords = _lords_of(w, e.observed[0].subject, e.emitted_at, act.actor, world_q.seat_faction(w, act.via))
+     elif e.kind in world_q.GOODS_LOST_KINDS:      # v19 TRANSFER: the sender hears, wherever they are, that their goods did not arrive
+         act = causing_act(w, e)
+         out = {act.actor} if act is not None else set()
+@@ -1426,7 +1429,7 @@ def observers_for(w: "World", e: "Event", mode: str, everyone: list) -> list:
+     live = live_channels(mode)
+     if mode == "total":
+         return [(pid, WITNESS_CHANNELS[0]) for pid in everyone]
+-    order = [c for c in WITNESS_CHANNELS if c in live and (e.kind != ARMY_PASSED or c in (WITNESS_CHANNELS[0], WATCH_CHANNEL))]      # v19: an army going by is seen by those in the town or watching it, and is in no post's papers
++    order = [c for c in WITNESS_CHANNELS if c in live and (e.kind not in ROAD_KINDS or c in (WITNESS_CHANNELS[0], WATCH_CHANNEL))]      # v19: an army going by is seen by those in the town or watching it, and is in no post's papers
+     with w.reading():                # nobody's witnessing writes anything, so what each asks of the one Event is answered once
+         found = ((pid, next((c for c in order if CHANNEL_PREDICATES[c](w, e, pid)), None)) for pid in everyone)
+         return [(pid, ch) for pid, ch in found if ch is not None]
+diff --git a/engine/season/loop/calendar.py b/engine/season/loop/calendar.py
+index 016558973..d66788185 100644
+--- a/engine/season/loop/calendar.py
++++ b/engine/season/loop/calendar.py
+@@ -367,6 +367,10 @@ def _passing(self) -> list:
+         men = world_q.host_men(w, [x.id for x in w.persons.values() if (on := world_q.marching(x)) is not None and on.id == a.id], seat_faction(w, a.via))
+         out.append(Event(eid, ARMY_PASSED, [], [a.id], w.tick, observed=(Observation(town, f"{world_q.PASSING_STEM}:{a.id}", world_q.one_figure(men)),)))
+         self.act_of[eid] = a
++        # ED-SE-0127: AND THE WRONG, where it crosses without leave: once a march for each ruler's land, and once for their capital
++        if (wrong := world_q.crossing_wrong(w, a, town)) is not None and w.log.by_id(eid := H(w.world_seed, 0, a.actor, f"{wrong[0]}:{a.id}:{wrong[1]}")) is None and eid not in self.act_of:
++            out.append(Event(eid, wrong[0], [], [a.id], w.tick, observed=(Observation(town, wrong[0], wrong[1]),)))
++            self.act_of[eid] = a
+     return out
+ 
+ 
+diff --git a/engine/season/loop/witness.py b/engine/season/loop/witness.py
+index 057842e86..145f2b8c4 100644
+--- a/engine/season/loop/witness.py
++++ b/engine/season/loop/witness.py
+@@ -25,7 +25,7 @@ from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_
+ from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
+ from ..data.instruments import INSTRUMENTS
+ from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FABRIC_NEWS, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
+-from ..data.rosters import (ARMY_PASSED, HARM_GRADES, 
++from ..data.rosters import (ROAD_KINDS, HARM_GRADES, 
+     ABSENT_PREDICATE, WRITTEN_TELLINGS, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
+     KEPT_KINDS, capability_rows, BESIEGED_KINDS, PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, SEALED_PAPERS, WRITTEN_AS, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
+     WITNESS_CHANNELS, require_member, roster,
+@@ -1527,7 +1527,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
+         # `observed` (`loop/matter.py`, `19d`). What it records is a named rung's shortfall,
+         # relative to no holder, and it is what anyone standing at the drained larder or holding it
+         # saw. `none` is still the control and deposits nothing.
+-        reads_all = obs_mode == "total" or actor is None or pid == actor or e.kind in (APPROACH_LAPSED, world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED, world_q.MEN_LEVIED, ARMY_PASSED)      # ORDERS: and a town how many were taken; v17 M.D3: either of the two learns who was missing, and why; v19 PLEA: the town learns its lord's answer
++        reads_all = obs_mode == "total" or actor is None or pid == actor or e.kind in (APPROACH_LAPSED, world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED, world_q.MEN_LEVIED, *ROAD_KINDS)      # ORDERS: and a town how many were taken; v17 M.D3: either of the two learns who was missing, and why; v19 PLEA: the town learns its lord's answer
+         reads = [o for o in e.observed if (o.subject == pid if o.predicate == LATE_STEM else reads_all)] if obs_mode != "none" else []      # v19 ROADS: why a road was long is told to whoever was late, an army's men as well as its commander
+         if reads:
+             seen_obs = seen_obs_by_pid.setdefault(pid, set())
+diff --git a/engine/season/queries/world_q.py b/engine/season/queries/world_q.py
+index 5ff301a25..000596f9d 100644
+--- a/engine/season/queries/world_q.py
++++ b/engine/season/queries/world_q.py
+@@ -51,7 +51,7 @@ from ..data.requires import (ARMY_STATE_STEMS, SPELL_STEM,
+ from ..data.rosters import (CHANNEL_CLAIM_SOURCE, is_stand_in, FAITH_CREEDS, cohort_sides, MATERIALS, FALSIFYING_KINDS,
+     ABSENT_PREDICATE, SEEN_PREDICATE, WHERE_REFUSED, WRITTEN_TELLINGS, WORD_KEY, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
+     CAUSE_FACTIONS, FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
+-    ARMY_PASSED, DECLARED, GROWN_KINDS, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
++    ROAD_KINDS, CAPITAL_CROSSED, LAND_CROSSED, DECLARED, GROWN_KINDS, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
+     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
+     BODY_FACTION, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH, RESTRAINT_KINDS, RUNG_KINDS, SCRUPLE_OVERRIDDEN, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS, FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id, territory_rung_id, MOTION_QUORUM, NO_NAMED_VOTE_SEATS, PARLIAMENT_SITTING,
+     CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, CROSSING_PRICE, ARRIVAL_ONLY_KINDS, REALM_RUNG,
+@@ -1954,7 +1954,7 @@ def event_place(w: World, e, homes: Optional[dict] = None) -> Optional[str]:
+     homes = then or homes
+     a = causing_act(w, e)
+     who = a.actor if a is not None else anchor_of(w, e)
+-    if e.kind == ARMY_PASSED:
++    if e.kind in ROAD_KINDS:
+         return e.observed[0].subject      # v19: the town the army is passing, whose commander stands in no place
+     if a is not None and a.at is not None:
+         return a.at                 # FIELDWORK: where the one they called on was, or where the question was put
+@@ -4510,17 +4510,31 @@ def marches_for(w: World, p: Person) -> Optional[str]:
+     return next((f for v in _muster_seats(w, p) if (f := seat_faction(w, v)) is not None), None)
+ 
+ 
++def _leave_is_owed(w: World, own: str, power: Optional[str]) -> bool:
++    """MUST `own` ASK LEAVE TO CROSS THE LAND OF `power`: another ruling house (a cause has no duchy to cross). Nobody asks leave of an enemy, of themself, where one person heads both, nor where an accord stands between the two, which
++    is leave already (`_under_accord`)."""
++    return (power not in (None, own) and FACTION_BY_PROP.get(power) in HEAD_SEAT and FACTION_BY_PROP[power] not in CAUSE_FACTIONS and not at_war(w, own, power)
++            and (head(w, own) is None or head(w, own) != head(w, power)) and power not in accords_in_force(w, own) and own not in accords_in_force(w, power))
++
++
++def crossing_wrong(w: World, a: Act, town: str) -> Optional[tuple]:
++    """ED-SE-0125 (1), 0127: `(Event kind, house wronged)` WHERE THE ARMY OF THE MARCH `a`, COME TO `town` ON ITS ROAD, CROSSES A RULER'S LAND WITHOUT LEAVE, as things stand that day; `None` where it has leave or needs none. The grave
++    kind in that ruler's capital."""
++    own, power = seat_faction(w, a.via), holder_faction_of(w, town)
++    if own is None or power == holder_faction_of(w, subject_of(a)) or not _leave_is_owed(w, own, power) or passage_granted(w, own, power, power):
++        return None
++    return CAPITAL_CROSSED if town in geo_data.capitals() else LAND_CROSSED, power
++
++
+ def lands_crossed(w: World, own: Optional[str], origin: Optional[str], target: str) -> dict:
+-    """`{power: is its capital on the road}`: WHOSE LAND AN ARMY OF `own` CROSSES FROM `origin` TO `target`, by the road it takes (`army_roads`), neither end counted: each ruling house's (a cause has no duchy to cross) but
+-    its own and that of whoever holds `target`. Nobody asks leave of an enemy, so a house `own` is at war with is left out; nor of themself, where one person heads both; nor where an accord stands between the two, which is leave
+-    already (`_under_accord`)."""
++    """`{power: is its capital on the road}`: WHOSE LAND AN ARMY OF `own` CROSSES FROM `origin` TO `target`, by the road it takes (`army_roads`), neither end counted: each house's that is owed the asking of
++    leave (`_leave_is_owed`) but that of whoever holds `target`."""
+     road = min(army_roads(w, origin, target), default=None) if own is not None else None
+     found = route(w, road[1], road[2]) if road is not None else None
+     out: dict = {}
+     for town in found[0][1:-1] if found is not None else ():
+         power = holder_faction_of(w, town)
+-        if power not in (None, own, holder_faction_of(w, target)) and FACTION_BY_PROP.get(power) in HEAD_SEAT and FACTION_BY_PROP[power] not in CAUSE_FACTIONS and not at_war(w, own, power) \
+-                and (head(w, own) is None or head(w, own) != head(w, power)) and power not in accords_in_force(w, own) and own not in accords_in_force(w, power):
++        if power != holder_faction_of(w, target) and _leave_is_owed(w, own, power):
+             out[power] = out.get(power, False) or town in geo_data.capitals()
+     return out
+ 
+diff --git a/engine/season/rosters.yaml b/engine/season/rosters.yaml
+index 2e20b3d33..dbeb18dd1 100644
+--- a/engine/season/rosters.yaml
++++ b/engine/season/rosters.yaml
+@@ -592,7 +592,8 @@ rosters:
+     unsent: [plot.laid, record.forged, lie.called, confidence.broken, wrong.told]      # FORGERIES [ASSUMPTION; Jordan to correct]: nobody writes to the head of the house of a secret bargain or a false paper, which are found out, nor of a quarrel of words or of somebody told on
+     slights: [bond.refused]                  # a refusal that cools liking and is no wrong between two houses: it neither builds a quarrel nor carries a demand (`world_q.harms_between`; ED-FA-0127) [ASSUMPTION; Jordan to correct]
+     broken_oath: {homage: 2}          # ED-FA-0144: what either side of a homage swore not to do to the other, done all the same: as grave as a post or land taken, and done to them themself (`person_q.oaths_broken`) [ASSUMPTION; Jordan to correct]
+-    values: {person.died: 3, rung.razed: 3, person.captured: 2, arrest.made: 2, rung.seized: 2, tenure.revoked: 2, body.changed: 1, siege.pressed: 1, site.razed: 1, site.ravaged: 0.33, site.damaged: 0.33,
++    values: {capital.crossed: 1, land.crossed: 0.33,      # ED-SE-0125 (Jordan): without leave, a duchy crossed is a small wrong and its capital a grave one
++            person.died: 3, rung.razed: 3, person.captured: 2, arrest.made: 2, rung.seized: 2, tenure.revoked: 2, body.changed: 1, siege.pressed: 1, site.razed: 1, site.ravaged: 0.33, site.damaged: 0.33,
+             requisition.taken: 0.33, commitment.ended: 0.33, bond.refused: 0.33,
+             plot.laid: 1, record.forged: 1, lie.called: 0.33, confidence.broken: 0.33, wrong.told: 0.33}      # FORGERIES [ASSUMPTION; Jordan to correct]: a bargain struck against one, a paper made to mislead one, being called a liar; and being given away by somebody one trusted or one wronged (FIELDWORK)
+ 
+@@ -2140,6 +2141,9 @@ rosters:
+       kept_badly: "town.kept_badly"
+       # v19 A TOWN CAN FALL (`loop/calendar.py::arrivals`): an army on its march comes to a town on its road, caused by the march.
+       army_passed: "army.passed"
++      # ED-SE-0127: and crosses a ruler's land, or goes through their capital, without leave.
++      land_crossed: "land.crossed"
++      capital_crossed: "capital.crossed"
+ 
+   # B04.04 (U1 §1): the skills, by the `pursuit_axes` precedent -- this row POINTS at the one owner
+   # (`references/descriptor_registry.yaml: capabilities`, read through `engine/substrate/descriptors.py::CAPABILITIES`)
+@@ -5467,7 +5471,7 @@ rosters:
+       unless a change names him, so the one subject is the doer and the claim reads as any unpaired deed's. Each member must be a deed kind
+       the verb table emits (`data/verbs.py::DEED_KINDS`; refused at import, `data/verbs.py::_check_doer_subject_kinds`).
+       [ASSUMPTION; medium; Jordan to correct; revert: delete this roster and its three readers (`PAIRED_KINDS`, `claim_subjects`, the import check); a yield is paired again and its cells are read for the act's actor]
+-    values: [lie.called, "duel.yielded"]
++    values: [land.crossed, capital.crossed, lie.called, "duel.yielded"]
+   kinds_about_the_actor:
+     source: >-
+       B27.29 (H-672): the deed kinds an Event writes NOTHING for, whose deposit is nonetheless about the one who ACTED and not about what the act named.
+@@ -5493,10 +5497,12 @@ rosters:
+     values: [deed.condemned, tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
+              duel.yielded, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
+              raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, men.levied, siege.pressed, person.captured,
+-             confer.declined, approach.refused, army.arrived, army.passed, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called, confidence.broken, wrong.told, matter.determined, arrest.made, date.scheduled, record.forged]
++             confer.declined, approach.refused, army.arrived, army.passed, land.crossed, capital.crossed, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called, confidence.broken, wrong.told, matter.determined, arrest.made, date.scheduled, record.forged]
+     rows:
+       # ED-IN-0606: these say whom they touched so that an ambition can be seen served or hurt (`goal_deeds`); what was no wrong before is none by it
+       army.arrived:        {doer: actor, touched: subject, weigh: none, patient: false}
++      land.crossed:        {doer: actor, touched: passed, weigh: harm, patient: false}      # ED-SE-0127: done to the town, and so to whoever holds it, by whoever ordered the march
++      capital.crossed:     {doer: actor, touched: passed, weigh: harm, patient: false}
+       army.passed:         {doer: actor, touched: passed, weigh: none, patient: false, wrong: false}      # v19: soldiers go by; whether they had leave is not weighed here
+       # ED-FA-0141: who said no to a post, so that somebody else is asked the next time (`person_q.declined_post`): said on the claim about the POST, or two refusals of one day could not be told apart
+       confer.declined:     {by: confer, doer: subject, touched: to, weigh: none, patient: false, wrong: false}
+diff --git a/engine/season/telling.yaml b/engine/season/telling.yaml
+index 83bf2459e..edf16fbe8 100644
+--- a/engine/season/telling.yaml
++++ b/engine/season/telling.yaml
+@@ -92,6 +92,8 @@ sentences:
+   army.disbanded: "{who} broke up {whom}"
+   army.discharged: "{who} sent men of {whom} home"
+   army.passed: "{who} led an army past {whom}"
++  land.crossed: "{who} marched an army past {whom} without leave to cross that land"
++  capital.crossed: "{who} marched an army through {whom}, where its ruler sits, without leave"
+   army.unpaid: "{whom} went unpaid"
+   army.formed: "{who} formed a unit in {whom}"
+   army.ordered: "{who} gave orders to {whom}"
+@@ -657,6 +659,8 @@ weights:
+   town.kept_badly: 15
+   town.kept_well: 10
+   army.passed: 50
++  land.crossed: 50
++  capital.crossed: 70
+   army.unpaid: 50
+   dearth.began: 50
+   card.drawn: 50
+@@ -781,6 +785,8 @@ unattributed:
+   tie.refused: "{whom} was not befriended"
+   army.arrived: "an army reached {whom}"
+   army.passed: "an army passed {whom}"
++  land.crossed: "an army crossed the land at {whom} without leave"
++  capital.crossed: "an army went through {whom}, where its ruler sits, without leave"
+   travel.blocked: "{whom} was stopped on the road"
+   travel.moved: "{whom} arrived"
+   travel.set_out: "{whom} set out on the road"
+diff --git a/engine/season/tests/test_crossing.py b/engine/season/tests/test_crossing.py
+new file mode 100644
+index 000000000..1eee6212a
+--- /dev/null
++++ b/engine/season/tests/test_crossing.py
+@@ -0,0 +1,56 @@
++"""ED-SE-0125 (1), 0127: an army that crosses a ruler's land without leave does their house a wrong, a small one, or a grave one in their capital; the King is held to it as anyone is."""
++from __future__ import annotations
++
++from ..boot.realm import build_realm
++from ..data.matrix import WriteClass
++from ..data.rosters import HARM_GRADES
++from ..epistemic import told_of
++from ..loop.driver import SeasonDriver, mint_token
++from ..queries import world_q as W
++from ..queries.person_q import regard
++from ..state.carriers import Act
++from .test_leave_to_march import CROWN, DUKE, FAR, KING, VARFELL, _letter, _war, _yes
++from .test_war_by_day import _on
++
++DUKES, CAPITAL = "set_s_026", "set_s_031"      # Grauwald, and Sigurdshelm behind it
++
++
++def _marched(leave: bool):
++    """The King, at war with the Duchess, marches on Halvardshelm; `(the world, the driver, the Events of the towns he goes by)`, seen and sent."""
++    w = build_realm(0)
++    d = SeasonDriver(w)
++    _war(w, d)
++    if leave:
++        _yes(w, d, _letter(w, d))
++    _on(d, 1, Act("m1", KING, "march", payload={"subject": FAR}, via="off_king", day=1))
++    for day, _town, _a in W.passes(w):
++        _on(d, day)
++    passed = [e for e in w.log if e.kind in W.ROAD_KINDS]
++    d.witness(mint_token(w, WriteClass.INTERIOR), passed)
++    return w, d, passed
++
++
++def test_crossing_without_leave_wrongs_the_ruler_gravely_in_their_capital_and_with_leave_does_not():
++    """He and his lords are written to, those in the towns see it, he thinks worse of the King, and it builds his quarrel with the King's house at the grade of a last straw. CONTROL: the same march by leave."""
++    w, d, passed = _marched(leave=False)
++    assert [(e.kind, W.event_place(w, e)) for e in passed if W.event_place(w, e) != "set_s_014"] == [
++        ("army.passed", DUKES), ("land.crossed", DUKES), ("army.passed", CAPITAL), ("capital.crossed", CAPITAL)], "and nothing at the King's own Ehrenfeld"
++    wrongs = [e for e in passed if e.kind != "army.passed"]
++    assert all(DUKE in told_of(w, e) for e in wrongs)
++    assert any(c.predicate == "land.crossed" and c.touched == DUKES for c in w.persons["cohort_set_s_026"].ledger)
++    duke = w.persons[DUKE]
++    ((_when, grade, _id),) = W.harms_between(w, duke, VARFELL, CROWN)      # he stood in his capital; word from Grauwald is still on its way
++    assert grade >= W.WAR_STRAW_GRADE > HARM_GRADES["land.crossed"]
++    assert _on(d, passed[-1].day) == [], "once"
++    by_leave, _d, seen = _marched(leave=True)
++    assert {e.kind for e in seen} == {"army.passed"} and W.harms_between(by_leave, by_leave.persons[DUKE], VARFELL, CROWN) == ()
++    assert regard(duke, KING, w.fixtures) < regard(by_leave.persons[DUKE], KING, by_leave.fixtures) - 1
++
++
++def test_an_enemys_land_is_crossed_with_no_wrong():
++    w = build_realm(0)
++    d = SeasonDriver(w)
++    _war(w, d)
++    _war(w, d, on=VARFELL, key="war2")
++    _on(d, 1, Act("m1", KING, "march", payload={"subject": FAR}, via="off_king", day=1))
++    assert [W.crossing_wrong(w, a, town) for _day, town, a in W.passes(w)] == [None, None, None]
