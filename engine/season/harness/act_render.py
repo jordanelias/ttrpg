@@ -16,7 +16,7 @@ from ..data.rosters import MARGIN_ENDING, SEASONS_OF_YEAR, SEEN_PREDICATE, WRITT
 from ..data.states import TROUBLE_KINDS
 from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
 from ..queries import world_q
-from ..queries.person_q import DEED_TOUCHES, PAIRED_KINDS, deed_doer
+from ..queries.person_q import PROMISED_POST, DEED_TOUCHES, PAIRED_KINDS, deed_doer
 from ..queries.trouble_q import OVER, STANDS, STRIFE_STEM, STRIFE_TOLD, card_named
 from ..state.attribution import causing_act
 from ..state.carriers import subject_of
@@ -476,6 +476,8 @@ class Words:
             return (self.t.stems["present_at"] if value else self.t.stems["absent"]).format(whom=v, value=whom)
         if stem == "card" and value:
             v = next((c.text for c in tensions_data.deck() if c.id == rest), "something befell the place")
+        if stem == PROMISED_POST:
+            v = f"{v} {self.name(rest)}"
         if stem == UNLESS_KEY:
             v = self.t.promises.get(value, v)
         if stem in (CONDEMNS_KEY, CLEARS_KEY, NOT_SO):

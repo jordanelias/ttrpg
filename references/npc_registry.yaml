@@ -30,7 +30,8 @@
 
 schema:
   required: [id, faction, role, status]
-  optional: [heritage, lifepath, ts, stats, convictions, affiliations, title, capabilities, resonant_style, manner, relations, kin, unaware, goals, beliefs]
+  optional: [heritage, lifepath, ts, stats, convictions, affiliations, title, capabilities, resonant_style, manner, relations, kin, promised_post, unaware, goals, beliefs]
+  # `promised_post:` (ED-FA-0188) is a list of `{to: <registry case id>, post: <an `engine/season/offices.yaml` id>}`: whom this person had promised which post before the game opens (`cast.py::promised_posts_of`).
   # B04.12: `engine/season/data/cast.py` reads `required` + `optional` as the keys a row may carry THAT A READER TAKES BY NAME, and
   # REFUSES any other, except the keys it declares unread (`cast.UNREAD_KEYS`, the one list: authored prose and threadwork's tracks
   # that no engine code reads -- `first_name`, `last_name`, `age`, `birthplace`, `territory`, `notes`, `source`, `certainty`,

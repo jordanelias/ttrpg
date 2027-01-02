@@ -413,6 +413,7 @@ stems:
   seen: "{value} was seen at it with {whom}"
   paper.written: "{value} wrote a paper"      # ED-IN-0639: what the room holds of a private paper, no Event kind
   held_by: "{whom} is held by {value}"
+  promised_post: "{whom} promised {value}"                         # ED-FA-0188: whom, and which post
   kept_well: "{value} kept {whom} well"                            # ED-FA-0158: the season's ordinary work
   kept_badly: "{value} kept {whom} badly: grain rotted and dues went astray"
   stores: "{whom} has {value} in store"

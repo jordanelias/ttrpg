@@ -26,7 +26,7 @@ from ..data import cast, claims_seed, files
 from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
-from ..queries.person_q import stands_for, BOND_STEM, DUTY_TAKEN, CAPABILITY_CLAIM, skill_as_known, HELD_BY_PREDICATE, JOINED_KIND, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
+from ..queries.person_q import PROMISED_POST, stands_for, BOND_STEM, DUTY_TAKEN, CAPABILITY_CLAIM, skill_as_known, HELD_BY_PREDICATE, JOINED_KIND, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
 from ..queries.world_q import (neighbours, HUNGER_KIND, settlement_at as town_of_rung, townspeople, SITE_WORN_PREDICATE, worn_news, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, rulers_known, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
@@ -1231,6 +1231,13 @@ def seed_kin(w: World, kin) -> list:
     return [w.add_tenure(Tenure(f"t_kin_{holder}_{other}", holder, other, "kin", 0, payload=role)).id for holder, other, role in kin]
 
 
+def seed_promises(w: World, promised) -> None:
+    """ED-FA-0188: EACH POST PROMISED BEFORE THE GAME OPENS, `(maker, to, post)`, as both of them remember it."""
+    for maker, to, post in promised:
+        for who in (maker, to):
+            w.persons[who].ledger.append(Claim(f"c_promised_{maker}_{post}_{to}_{who}", who, maker, f"{PROMISED_POST}:{post}", to, 0, "firsthand", w.fixtures.get("confidence_default"), "own"))
+
+
 def seed_self_knowledge(w: World, unaware=None) -> list:
     """SEED WHAT EACH PERSON BELIEVES OF HIMSELF (B10.65; `U5a_CHAR_self_knowledge_is_a_belief` edit 3, the one seeder). For every person in the world and every
     key of `data/rosters.py::SELF_BELIEVED` he holds (`queries/person_q.py::holds_self_key`: a pursuit he has a weight on, the gated gift's field authored) that his
@@ -2092,6 +2099,9 @@ def build_realm(seed: int = 0, cap: int | None = None,
                  for cid in (str(c.get("id")) for c in cases)
                  for to, role in cast.kin_of(cast.row(cid) or {})
                  if f"p_{_slug(cid)}" in w.persons and f"p_{_slug(to)}" in w.persons])
+
+    seed_promises(w, [(f"p_{_slug(cid)}", f"p_{_slug(to)}", post) for cid in (str(c.get("id")) for c in cases) for to, post in cast.promised_posts_of(cast.row(cid) or {})
+                      if f"p_{_slug(cid)}" in w.persons and f"p_{_slug(to)}" in w.persons])
 
     # -- WHO BELONGS TO WHAT ----------------------------------------------------
     #

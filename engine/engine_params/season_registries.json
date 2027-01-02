@@ -6637,7 +6637,8 @@
             "warning.given"
           ],
           "broken_oath": {
-            "homage": 2
+            "homage": 2,
+            "promised_post": 1
           },
           "values": {
             "person.died": 3,
@@ -23396,6 +23397,7 @@
           "manner",
           "relations",
           "kin",
+          "promised_post",
           "unaware",
           "goals",
           "beliefs"

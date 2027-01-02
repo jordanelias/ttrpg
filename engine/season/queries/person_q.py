@@ -558,8 +558,31 @@ def takes_back(p: Person, key: str, fx, tick: int) -> Optional[tuple]:
 
 
 def oaths_kept(p: Person) -> frozenset:
-    """ED-FA-0144: what nobody forgets of a homage of theirs that stands: that it was sworn."""
-    return frozenset((t.object, "commitment.made") for t in p.tenures if t.kind == "commit" and t.live and t.object.startswith(f"{HOMAGE_FORM}:"))
+    """ED-FA-0144: what nobody forgets of a homage of theirs that stands: that it was sworn; nor of a post promised (ED-FA-0188), by them or to them."""
+    return frozenset((c.subject, c.predicate) for _maker, _post, _to, c in posts_promised(p)) | frozenset((t.object, "commitment.made") for t in p.tenures if t.kind == "commit" and t.live and t.object.startswith(f"{HOMAGE_FORM}:"))
+
+
+PROMISED_POST = "promised_post"      # ED-FA-0188: `promised_post:<post>`, a claim about whoever gave their word, its value whom they promised it to
+
+
+def posts_promised(p: Person) -> tuple:
+    """ED-FA-0188: `((who promised it, the post, whom to, the claim), ...)`: each promise of a post `p` made or was made, as they remember it."""
+    return tuple((c.subject, c.predicate.partition(":")[2], c.value, c) for c in p.ledger if c.predicate.startswith(f"{PROMISED_POST}:"))
+
+
+def promise_state(p: Person, maker: str, post: str, to: str, made) -> tuple:
+    """ED-FA-0188: WHAT BECAME, AS `p` HAS HEARD, OF `maker`'S WORD THAT `to` SHOULD HAVE `post`: `("kept", None)` once `to` is named to it, for good; `("broken", (season, lap))` where `maker` has named somebody else, or
+    nobody has sat there for a year since the word was given or the post fell empty, though `maker` could have filled it (they hold a post that fills others; the year is told by the newest thing `p` knows); else `("waits", None)`. Read off what `p` holds, and stored nowhere."""
+    filed = _filed(p.ledger)
+    named = [(key, who) for key, who in filed.seated.get(post, ()) if key >= (made.when, made.lap)]
+    if any(to in who for _key, who in named):
+        return "kept", None
+    gave = [(c.when, c.lap) for c in p.ledger if c.subject == maker and c.predicate in SEAT_OPENING_KINDS and any(key == (c.when, c.lap) and c.touched in who for key, who in named)]
+    if gave:
+        return "broken", min(gave)
+    year = max(made.when, filed.emptied.get(post, (made.when, 0))[0]) + len(SEASONS_OF_YEAR)
+    idle = thought_to_hold(p, post) is None and year <= max(c.when for c in p.ledger) and any("confer" in (row.get("remit_acts") or ()) and maker in holders_named(p.ledger, s) for s, row in SEAT_ROW_BY_ID.items())
+    return ("broken", (year, 0)) if idle else ("waits", None)
 
 
 def oaths_broken(p: Person, x: str) -> list:
@@ -610,6 +633,10 @@ def _harms(p: Person, referent: str) -> tuple:
         cost = grade * OWN_WORTH["self"] * _mark_factor(c, marks)
         if cost > worst.get((c.predicate, _done_to(c)), (0.0, True))[0]:
             worst[c.predicate, _done_to(c)] = (cost, bool(c.firsthand))
+    for maker, post, to, made in posts_promised(p):
+        if maker == referent and to == p.id and (at := promise_state(p, maker, post, to, made)[1]) is not None:
+            cost = BROKEN_OATH[PROMISED_POST] * OWN_WORTH["self"] * _mark_factor(replace(made, when=at[0], lap=at[1]), marks)
+            worst[made.predicate, p.id] = (cost, True)
     judged = [HARM_GRADES[kind] * OWN_WORTH["friend"] * factor for kind, _to, factor in judged_wrongs(p, referent)]          # ED-FA-0144: each deed their own house has judged and that still stands weighs as if done to a friend
     return tuple(0.0 - ltr_sum([*(cost for cost, seen in worst.values() if seen is half), *(judged if not half else ())]) for half in (True, False))
 
