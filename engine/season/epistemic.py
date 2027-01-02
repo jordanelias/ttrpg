@@ -42,6 +42,7 @@ from dataclasses import dataclass, fields as _dc_fields
 from typing import Optional
 
 
+from .data.instruments import is_tie
 from .data.matrix import MATRIX
 from .data.rosters import ARMY_PASSED, HARM_GRADES, JOURNEY_VERBS, SHOWN_KEY, UNSENT_HARMS, GAVE_AWAY_KEY, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
 from .state.gate import TENURE_CLOSED
@@ -61,7 +62,7 @@ from .state.ids import ROOT, draw_factory
 from .state.gate import TENURE_CLOSED
 from .queries import cache, trouble_q, world_q
 from .queries.person_q import LIE_CALLED_BY, WARNED_AGAINST
-from .queries.person_q import DEED_TOUCHES, DUEL_FOUGHT, GIVEN_UP_KINDS, RELEASE_KIND, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts, claims_by_id, DUTY_OATHS, addressees_of, denial_sent   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
+from .queries.person_q import DEED_TOUCHES, DUEL_FOUGHT, GIVEN_UP_KINDS, JOINED_KIND, RELEASE_KIND, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts, claims_by_id, DUTY_OATHS, addressees_of, denial_sent   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
 from .state.carriers import OBEYED_WRIT, Event, Person, subject_of
 from .state.world import World, register_snapshot_type
 
@@ -415,11 +416,12 @@ def contest_mark(w: "World", e: "Event", act, actor: Optional[str]) -> Optional[
 
 def released_as_heard(w: "World", p: "Person", e: "Event", subjects: list) -> list:
     """NEWS (v19): the subjects of a release as `p` hears it. What was let go is named only to one it touches -- it is `p`, or `p` is committed, sworn, seated or tied to it, so it is nothing they did not know
-    (`person_q._released_touching`); to anyone else the edge stays its own opaque id (`H-71`: nobody has ruled an oath witnessable). Whom it was promised to they do learn (`deed_touch`), not on what terms."""
-    if e.kind != RELEASE_KIND:
+    (`person_q._released_touching`); to anyone else the edge stays its own opaque id (`H-71`: nobody has ruled an oath witnessable). Whom it was promised to they do learn (`deed_touch`), not on what terms.
+    ED-FA-0144: so too a word given to a homage or an accord, to the two it is between: else neither would know it was sworn, and nobody could break it (`person_q.oaths_broken`)."""
+    if e.kind not in (RELEASE_KIND, JOINED_KIND):
         return subjects
     mine = {p.id} | {t.object for t in p.tenures if t.live and t.kind in GIVEN_UP_KINDS}
-    return list(dict.fromkeys(t.object if (t := edge_named(w, s)) is not None and t.kind in GIVEN_UP_KINDS and t.object in mine else s for s in subjects))
+    return list(dict.fromkeys(t.object if (t := edge_named(w, s)) is not None and t.kind in GIVEN_UP_KINDS and t.object in mine and (e.kind == RELEASE_KIND or is_tie(t.object)) else s for s in subjects))
 
 
 def non_anchor_subjects(subj, anchor) -> list:

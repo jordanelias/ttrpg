@@ -49,8 +49,8 @@ from ..data import affiliations as _aff
 from ..data.content import gravity, offences              # v17 CRT-1: the offence rows a charge is read against; v19 SENTENCE: which is graver
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
-from ..data.instruments import ACCORD_FORM, ALSO_KEY, PEACE_LETTER, PROMISED_DEED, forborne, owed, HOMAGE_PREDICATE
-from ..data.rosters import AT_STEM, GROWN_KINDS, PROMISE_SIGNS, SEASONS_OF_YEAR, WHERE_REFUSED, BROKEN_OATH, THEIRS_WORTH
+from ..data.instruments import ACCORD_FORM, ALSO_KEY, PEACE_LETTER, PROMISED_DEED, forborne, owed, HOMAGE_FORM
+from ..data.rosters import AT_STEM, GROWN_KINDS, PROMISE_SIGNS, SEASONS_OF_YEAR, WHERE_REFUSED, territory_rung_id, BROKEN_OATH, THEIRS_WORTH
 from ..data.rosters import WARNING_KINDS, is_warrant
 from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
@@ -576,7 +576,7 @@ def takes_back(p: Person, key: str, fx, tick: int) -> Optional[tuple]:
 
 def oaths_kept(p: Person) -> frozenset:
     """ED-FA-0144: what nobody forgets of a homage of theirs that stands: that it was sworn."""
-    return frozenset((t.object, "commitment.made") for t in p.tenures if t.kind == "commit" and t.live and t.object.startswith(f"{HOMAGE_PREDICATE}:"))
+    return frozenset((t.object, "commitment.made") for t in p.tenures if t.kind == "commit" and t.live and t.object.startswith(f"{HOMAGE_FORM}:"))
 
 
 def oaths_broken(p: Person, x: str) -> list:
@@ -2729,11 +2729,19 @@ def _lean(axis_w: dict, kind: str) -> float:
     return ltr_sum(axis_w[ax] * _verbs.align_kind(kind, ax) for ax in _AXES)
 
 
+def house_lands(p: Person) -> frozenset:
+    """ED-FA-0144: THE TERRITORIES OF `p`'S OWN HOUSE AS THEY KNOW THEM: those they hold, and those they take one of their house to hold. Own state and ledger only."""
+    mine = {x for t in p.tenures if t.kind == "hold" and t.live for x in (t.object, *t.places) if x.startswith(territory_rung_id(""))}
+    ours = {t.object for t in p.tenures if t.kind == "commit" and t.live and t.object in FACTION_BY_PROP}
+    heard = {c.subject for c in p.ledger if isinstance(c.subject, str) and c.subject.startswith(territory_rung_id(""))} - mine
+    return frozenset(mine | {x for x in heard if (h := thought_to_hold(p, x)) not in (None, p.id) and faction_named(p.ledger, h) in ours})
+
+
 def terms_worth(p: Person, content, predicate, maker, fx) -> float:
     """WHAT THE TERMS OF AN OFFER ARE WORTH TO `p` (v19 ASKED): what is given him less what is asked of him, each deed weighed by how they lean on it (`_lean`, the reading the draw made of a
     sworn Proposition's `predicate`, kept here as it was). `content` is what they read of the paper; its form's clauses say the rest (`instruments.yaml`): ASKED, each `due` of the grantee's,
     counted once however often it falls (by the year, rent made refusal the commoner answer to a lease); GIVEN, each deed the grantor forbears. A deed they lean toward weighs less to give; one they lean against is worth more to be spared.
-    ED-FA-0144: A PROMISE COSTS WHAT IT COMMITS THE GIVER TO. An `accord` binds the giver's land to its `maker`'s house, which no clause says, so it is weighed as land made over; and whatever is asked is weighed
+    ED-FA-0144: A PROMISE COSTS WHAT IT COMMITS THE GIVER TO. An `accord` binds all the giver's land to its `maker`'s house, which no clause says, so it is weighed as land made over, and by each territory it binds (`house_lands`), as dear as a place in their charge, or as their liking of it; and whatever is asked is weighed
     too by what it would do for or against the aims of `p`'s house, done for the maker (`ambition_pull`). `0.0` for a paper of no form. [ASSUMPTION; medium; Jordan to correct -- no amount is written into an instrument, so a clause counts and is priced neither by size nor by how often it falls; revert: return `0.0`.]"""
     form = INSTRUMENTS.get((content or {}).get(FORM_KEY))
     if form is None:
@@ -2743,7 +2751,8 @@ def terms_worth(p: Person, content, predicate, maker, fx) -> float:
     def weighs(kind: str) -> float:
         return max(0.0, 1.0 - _lean(axes, kind))
     asks = [c.kind for c in form.due if c.by == "grantee"] + [LAND_BOUND] * (form.id == ACCORD_FORM)
-    asked = ltr_sum(map(weighs, asks)) - ambition_pull(p, frozenset(asks), (maker,), fx)
+    land = house_lands(p) if form.id == ACCORD_FORM else ()
+    asked = ltr_sum([*map(weighs, asks), *(max(stance_toward(p, x), OWN_WORTH["charge"]) for x in sorted(land))]) - ambition_pull(p, frozenset(asks), (maker,), fx)
     given = ltr_sum(weighs(c.kind) for c in (*forborne(form, content), *(c for c in owed(form, content) if c not in form.due)) if c.by == "grantor")
     against = max(0.0, -_lean(axes, predicate)) if isinstance(predicate, str) else 0.0
     return given - asked - against
