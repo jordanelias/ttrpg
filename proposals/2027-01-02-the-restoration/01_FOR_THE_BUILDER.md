@@ -1,6 +1,6 @@
 # The Restoration: for whoever builds it
 
-## Status: PROPOSED with `00_FOR_JORDAN.md`. Reference; resolves nothing at runtime. Not built. Code read at `9b646a4ce`; line numbers are that commit's.
+## Status: APPROVED IN PART with `00_FOR_JORDAN.md`, by the coordinating session. Reference; resolves nothing at runtime. Piece 1 is being built, in two pull requests (`ED-IN-0659`, then the seat); the rest is not. Code read at `9b646a4ce`; line numbers are that commit's.
 
 Rulings answered: `ED-IN-0651` (the request), `ED-IN-0607`, `0608`, `0611`, `0612`; beside them `ED-FA-0173` (burial, the no that says why, payment for the rites), `ED-FA-0163` (Hann and Uln married in secret from the Duke). [GAP: `ED-IN-0640` to `0651` are on no branch I could read on 2 January 2027; I had them in the coordinator's summary only.]
 
@@ -73,12 +73,17 @@ What goes with it: Hann's oath to the seat (his regard for Vossen carries it); t
 
 **Two occasions added** (rows of `occasion_answers`, each read by one short function beside `world_q.py:13262`)
 
-1. **Somebody I trust has a wrong nobody has answered.** To a member who knows of it. Answers: tell them in confidence that one belongs; or argue, tend, petition for them; or nothing. The hearer then knows a member, and may ask to join by the act that exists, once the last two mends above are in. So no act of recruiting is added. **The wrong must weigh in the joining itself.** Today joining turns on opinion of the house alone (`joinable`), which a lost farm does not move; it comes with `ED-IN-0652`. The one trusted may live in another town, so a circle starts where a member's kin are. What stops a member is the danger, when `fears_exposure` and `fear(p, x)` land from the lies and liking sessions. Until then only regard holds them back, and it will recruit too freely: **piece 2 waits for those.**
+1. **Somebody I trust has a wrong nobody has answered.** To a member who knows of it. Answers: tell them in confidence that one belongs; or argue, tend, petition for them; or nothing. The hearer then knows a member, and may ask to join by the act that exists, once the last two mends above are in. So no act of recruiting is added. **Joining against one's oath is a grave act** and comes to mind only with a stake to match: a wrong, a faith, or kin, never a friend's asking alone. It is one case of the motives session's rule and not a second rule. Somebody already sworn who belongs as well is then torn between two oaths (`two_oaths`, `world_q.py:13262`, exists), and the account of their choices says so. **The wrong must weigh in the joining itself.** Today joining turns on opinion of the house alone (`joinable`), which a lost farm does not move; it comes with `ED-IN-0652`. The one trusted may live in another town, so a circle starts where a member's kin are. What stops a member is the danger, when `fears_exposure` and `fear(p, x)` land from the lies and liking sessions. Until then only regard holds them back, and it will recruit too freely: **piece 2 waits for those.**
 2. **One of ours.** To a member, when somebody of their circle has died, is hunted, held, sick or turned out, or when a text has come to hand. Answers: keep the rite, read aloud (the literature session's), tend, shelter, copy, carry, warn, or **ask somebody of rank they think well of** to hide, warn or speak for the one in trouble. That last is how a protector is found. Not by a clock.
 
-**Things to ask for** (`asks.yaml`, for a town's southern crowd or one named person): *hear us as you hear others*; *leave for the rites* (the four issues' own). *Give back the farm* waits: no act hands land to anybody who is not a lord. The petition names its askers, as any does. Not rows alone: `petition_asks` returns nothing about a place without a cause of hunger (`world_q.py:3213`), so it needs a second kind of cause. Refusing the lord afterwards is allowed already (`grievance_unmet`), for a crowd and about a place; but such a rising would end by itself after two seasons with no hunger on the log (`_rising_end`), so **it must end when the thing asked is granted, or the movement in the town gives up**. Burial stays one family's plea, the four issues', and raises no town.
+**Things to ask for** (`asks.yaml`, for a town's southern crowd or one named person): *hear us as you hear others*; *leave for the rites* (the four issues' own). *Give us leave to work the farm* waits for the form and the act above. The petition names its askers, as any does. Not rows alone: `petition_asks` returns nothing about a place without a cause of hunger (`world_q.py:3213`), so it needs a second kind of cause. Refusing the lord afterwards is allowed already (`grievance_unmet`), for a crowd and about a place; but such a rising would end by itself after two seasons with no hunger on the log (`_rising_end`), so **it must end when the thing asked is granted, or the movement in the town gives up**. Burial stays one family's plea, the four issues', and raises no town.
 
-**Forbidding and allowing**, as the institutions session has it: unrecognized unless somebody with the power has said so. To forbid is an order that the body not meet, made known; meeting after that is the offence that exists, `defying_order`. To allow is the `charter` form that exists. Added: one order kind. Withdrawing a charter is the breach that exists.
+**Forbidding and allowing**, as the institutions session has it: unrecognized unless somebody with the power has said so. To forbid is an order that the body not meet, made known; meeting after that is the offence that exists, `defying_order`. To allow is a written leave. **The `charter` form will not serve**: pull request 1271 deletes it, with `farm`, because neither named a place nor gave anybody anything. What remains and fits is the shape of `immunity`, a paper drawn up only in answer to a petition. So: one order kind, one form.
+
+**A farm, by the same shape** (the coordinator's question, whether a form can carry a family's leave to work a named farm):
+1. *The leave:* yes, as a form like `immunity`, answering *give us leave to work it*, and naming a croft, which is a place the game has.
+2. *Breaking it:* not yet. A form can forbear only a deed that exists, and no act turns a family out of where they live. That act is the one thing to add, and it would be a wrong with or without a paper.
+3. *Uses of the land stay with the lord*, and nothing is owned: the paper gives a family its place there and no more.
 
 **Not added:** a meter, a stage, a clock, a faction kind, a cell, a password, a purse, an offence of belonging, a card, a hidden place. (Hidden places exist in code with no content. The lodge at Grauwald could be the first, later, if a circle proves too easy to find.)
 
@@ -96,7 +101,7 @@ Its goal names the holder of the leader's seat. Without a seat it should name **
 | 2 | *Somebody I trust has a wrong* | the lies and liking sessions' fear; the motives session's wrong as a source of its own (`ED-IN-0652`) |
 | 3 | *One of ours* | the rite (the four issues), the texts (literature) |
 | 4 | The two things to ask for; how such a rising ends; the one they follow, and each member's side on the throne | 1. Halvardshelm would use it first |
-| 5 | Forbidding, and the charter as leave | the institutions page |
+| 5 | Forbidding, and written leave | the institutions page |
 
 **What causes each step**
 
@@ -106,7 +111,7 @@ Its goal names the holder of the leader's seat. Without a seat it should name **
 | several towns | occasion 1, where the one trusted lives elsewhere | 2 |
 | asking openly | a southern crowd's petition | 4 |
 | protectors | an answer of occasion 2; what the protector gains is their own ordinary choice | 3 |
-| a lawful place | the charter | 5 |
+| a lawful place | a ruler's written leave | 5 |
 | rising | the petition ignored | 4 |
 | it dies | no living member, or none free who would ask anybody. Anyone who then takes it up founds it again (`admitted_to`) | 1 |
 | it divides | two people followed; the side on the throne | 4 |

@@ -1,6 +1,6 @@
 # The Restoration: how it hides and how it grows
 
-## Status: PROPOSED, for Jordan's approval. Nothing here is built. It answers `ED-IN-0651`. Three worked lives are in `02_THREE_LIVES.md`; sources, costs and what the game does today are in `01_FOR_THE_BUILDER.md`.
+## Status: APPROVED IN PART, provisionally, by the coordinating session on 2 January 2027, and not by Jordan, who may overturn any of it. Only the first step, hiding, is being built. It answers `ED-IN-0651`. Three worked lives are in `02_THREE_LIVES.md`; sources, costs and what the game does today are in `01_FOR_THE_BUILDER.md`.
 
 The movement has no membership roll, no office and no hall. It is people who have each given their word to one other person. *What is marked ° is invented, for you to correct.*
 
@@ -94,16 +94,20 @@ Four worlds, one year each.
 
 In the order it could come: the movement **hides**; then it **grows**, by somebody trusted asking somebody wronged; then it **looks after its own**; then it can **ask openly**; then a ruler can **forbid or license** it. Four things above wait on other work:
 
-- **The farm itself.** Only lords hold land in the game today. The turned-out can ask for a hearing, and nobody can yet hand a farm back.
+- **The farm itself.** Land stays with the lord, who can give a family written leave to work a named farm. That leave, and the deed of turning a family out, have still to be made; until then the turned-out can only ask for a hearing.
 - **Punishment that feeds it.** People must first count a wrong done to their kin as their own, which the session on motives is designing.
 - **Fear of being found out**, which two sessions are building. Growth waits for it, or the movement would recruit without a thought.
 - **Buying it off.** Somebody whose wrong is put right needs a reason to stop; it comes with the same work on motives.
 
-## For you
+## Three answers taken for now, yours to overturn
 
-1. **Is Hann known from the first day, and Vossen hidden?** *Recommended: yes.* The older design has both as its visible leaders, so this changes it. The Church then has somebody to watch, and is wrong about who leads. If both are hidden, there is nobody to speak for a Restoration in the first seasons. If both are known, as now, it does not hide.
-2. **May somebody belong in secret while sworn to a lord, or serving the Church itself?** *Recommended: yes.* A clerk, a guard or a priest may then be one of them, and nobody can be quite sure of anybody. If not, only people with no post and no oath can join, and it stays small and weak.
-3. **Is the leader simply whoever they follow, or is there a day when they choose?** *Recommended: whoever they follow.* It needs no meeting, nobody can interrupt it, and it can split without anyone deciding to split it. A choosing would make a strong scene, and fits the Farm Law, where farms choose their headman; but the circles must then all send somebody to one place, where one informer ends the movement.
+*These are the coordinating session's answers and not your words.*
+
+1. **Hann is known from the first day, and Vossen is hidden.** The older design has both as its visible leaders, so this changes it. The Church has somebody to watch, and is wrong about who leads. If both were hidden, nobody would speak for a Restoration in the first seasons. If both were known, as now, it would not hide.
+2. **Somebody may belong in secret while sworn to a lord, or serving the Church itself.** A clerk, a guard or a priest may be one of them, and nobody can be quite sure of anybody. Two limits follow from what you ruled on loyalty:
+   - it breaks an oath, which is a grave thing to do, so it takes a stake of that size: a wrong, a faith, or kin. A friend's asking is never enough by itself;
+   - it weighs on them afterwards. They are torn between two oaths, and the account of their choices says so.
+3. **The leader is whoever they follow.** It needs no meeting, and it can split without anyone deciding to split it. A day of choosing would make a strong scene, and fits the Farm Law, where farms choose their headman; but the circles would all have to send somebody to one place, where one informer ends the movement.
 
 **Taken unless you say otherwise**
 - Nothing makes it win or lose. We expect it to be alive in most worlds after eight seasons and to have asked for something openly in many; a lawful place or a rising should come in a few, and in some it should be dead. If play shows otherwise, we tell you and mend the causes.

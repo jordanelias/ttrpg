@@ -1,6 +1,6 @@
 # Three lives in the Restoration
 
-## Status: PROPOSED with `00_FOR_JORDAN.md`. Each is one way a life could run under this design, written by hand. None was played. *° marks what is invented.*
+## Status: approved in part with `00_FOR_JORDAN.md`. Each is one way a life could run under this design, written by hand. None was played. *° marks what is invented.*
 
 ## A labourer: Eirik Moen°, southern, at Sigurdshelm
 
@@ -52,4 +52,4 @@ Njal commands men for the Duke and sits on his council. He is northern born. He 
 - *He offers the schoolteacher's safety and nothing else.* Ragnfrid thanks him and does not ask again. The town rises without him, and the Duke sends him to put it down.
 - *The Duke hears first*, is pleased, and tells Njal to go on, and to report who they are. Now Njal is either the Duke's spy or a liar to the Duke.
 
-*Two of the people these lives lean on are written otherwise today: Mette Skov has no tie to Ragnfrid, and nobody wants the schoolteacher at Sundfjord. Nothing here changes their rows. And no lord can yet give Eirik the farm: that waits on private land (`01_FOR_THE_BUILDER.md`, section 4).*
+*Two of the people these lives lean on are written otherwise today: Mette Skov has no tie to Ragnfrid, and nobody wants the schoolteacher at Sundfjord. Nothing here changes their rows. And no lord can yet give Eirik leave to work the farm: that waits on a written form (`01_FOR_THE_BUILDER.md`, section 2).*
