@@ -571,7 +571,8 @@ class Words:
         war = world_q.war_told(self.w, own, subject_of(act), when)
         if war is None:
             return ""
-        foe = self.name(war.value if war.subject == own else war.subject)
+        held = world_q.held_then(self.w, subject_of(act), when)
+        foe = self.name(war.value if war.subject == own or war.subject not in held else war.subject)
         return self.t.page["quarrel.over" if war.scope else "quarrel"].format(who=foe, what=self.name(war.scope) if war.scope else "")
 
     def foe(self, act, event) -> str:

@@ -212,6 +212,9 @@ def test_a_town_taken_by_force_is_no_war_by_itself(monkeypatch):
     told = CH.Words(w, CH.telling(), {})
     march = Act("a_march", DUCHESS, "march", payload={"subject": town}, via=SEATS[HAF])
     assert told.quarrel(march, w.tick) == f" with {told.name(CROWN)}, over {told.name(war.scope)}" and told.quarrel(march, war.when - 1) == "", "an army's reason does not say whose quarrel it is"
+    w.propositions["war:other"] = replace(war, id="war:other", subject=VAR, value=HAF, scope=None)      # a newer war of hers with another house is not what this march was for
+    assert told.quarrel(march, w.tick) == f" with {told.name(CROWN)}, over {told.name(war.scope)}" and Q.war_told(w, VAR, town, w.tick) is war, "another war was named, or an ally's march told as their own"
+    del w.propositions["war:other"]
     (war,) = _wars(w)
     with monkeypatch.context() as m:
         m.setattr(Q, "_taken_from", lambda w_, o, t: "set_s_001")

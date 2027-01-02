@@ -6067,10 +6067,11 @@ rosters:
     # `canon/03_canonical_timeline.md:120-121` (238-245 AG: militarised routes, arms sold to all sides); the P-01..P-15 rows are silent on war.
     # Measured shipped: `march` formed 4, offered 4, attempted 0 (seed 0, two seasons).
     field:       {answered_by: [march], steps: 6}
-    # the other reasons to march (`world_q.march_reasons`), which `field` held until ED-IN-0640: a town of theirs shut in; one that will not answer them; ground a power from outside holds. At the same worth. [ASSUMPTION; Jordan to correct]
+    # the other reasons to march (`world_q.march_reasons`), which `field` held until ED-IN-0640: a town of theirs shut in; one that will not answer them; ground a power from outside holds; land nobody holds. At the same worth. [ASSUMPTION; Jordan to correct]
     relief:      {answered_by: [march], steps: 6}
     rising:      {answered_by: [march], steps: 6}
     foreign_hold: {answered_by: [march], steps: 6}
+    ungoverned:  {answered_by: [march], steps: 6}
     # `occupation` (B23.04's `places_occupied`): a place his seat's men stand in after a field; `seize_place` takes title to it. Measured shipped:
     # `seize_place` formed 15, offered 15, attempted 0. Precedent: the same as `field`'s.
     occupation:  {answered_by: [seize_place], steps: 6}

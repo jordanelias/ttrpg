@@ -387,4 +387,4 @@ def test_an_army_at_drill_leaves_it_to_relieve_a_town_of_its_own():
     army["units"][0]["drilled"] = w.tick
     w.discard_caches()
     assert world_q.army_at_drill(w, king)
-    assert goes(CROWN_TOWN) and not goes(HAF_TOWN) and world_q.fields_in_reach(w, king) == (CROWN_TOWN,)
+    assert goes(CROWN_TOWN) and not goes(HAF_TOWN) and world_q.march_reasons(w, king) == {CROWN_TOWN: "relief"}

@@ -7781,10 +7781,10 @@ def speaks_for(w: World, pid: Optional[str], faction: Optional[str]) -> bool:
 
 
 def war_told(w: World, own: Optional[str], place: str, when: int) -> Optional[Proposition]:
-    """THE WAR A MARCH OF `own`'S ON `place` IN THE SEASON `when` WAS PART OF: the newest declared by then between it and who held the place, or, where it was their own, between it and anybody; or `None`."""
-    wars = [x for x in w.propositions.values() if x.mood == WAR_MOOD and own in (x.subject, x.value) and x.when <= when]
-    foes = held_then(w, place, when) if place in w.rungs else frozenset()
-    return next((x for x in reversed(wars) if {x.subject, x.value} - {own} & set(foes)), wars[-1] if wars else None)
+    """THE WAR A MARCH OF `own`'S ON `place` IN THE SEASON `when` WAS PART OF: the newest declared by then with whoever held the place, one of `own`'s before one they only joined; or `None`, where the place was nobody else's and nothing says which."""
+    foes = held_then(w, place, when) - {own} if place in w.rungs else frozenset()
+    wars = [x for x in w.propositions.values() if x.mood == WAR_MOOD and x.when <= when and not foes.isdisjoint((x.subject, x.value))]
+    return next((x for x in reversed(wars) if own in (x.subject, x.value)), wars[-1] if wars else None)
 
 
 def _still_theirs(w: World, aim: Optional[str], target: str) -> bool:
@@ -10042,8 +10042,8 @@ def _reliefs(w: World, p: Person, mine: set) -> set:
 
 def march_reasons(w: World, p: Person, named: Optional[frozenset] = None) -> dict:
     """`{place: why}`: THE PLACES `p` MAY MARCH ON (B22.29; [ASSUMPTION; medium; Jordan to correct]), each for a reason in the world, by its occasion's name: `relief`, a town of their side they know is shut in (ED-WR-0124); `rising`, one they have heard will not
-    answer them; `field`, the enemy's in a war their side is in (`war_fields`, which names enemy towns their ledger never did, and `field_occasions`); `foreign_hold`, ground a power from outside holds that they claim, or whose holder they bear a grudge.
-    Nothing else: land nobody holds, where their men stand already, is theirs to take and there is nothing to march for (ED-IN-0640: nobody does a thing for the sake of it). Stamped by `questions_for` as `Field`, occasion-only, so `places_named`' own `Rung` stamp
+    answer them; `field`, the enemy's in a war their side is in (`war_fields`, which names enemy towns their ledger never did, and `field_occasions`); `foreign_hold`, ground a power from outside holds that they claim, or whose holder they bear a grudge;
+    `ungoverned`, land in their purview that nobody at all holds, where people of theirs live: soldiers must come to it before it can be taken (`occupying_faction`). Not land whose lord is of no one house, which has a lord, and may be the marcher's own (ED-IN-0640: nobody does a thing for the sake of it). Stamped by `questions_for` as `Field`, occasion-only, so `places_named`' own `Rung` stamp
     never reaches `march`. Empty for who holds no seat granting `MUSTER_ACT` and is party to no war."""
     ready = [at_drill(w, f, host) for f, host in _hosts(w, p) if may_march(w, f, host)]
     if not ready:
@@ -10060,6 +10060,7 @@ def march_reasons(w: World, p: Person, named: Optional[frozenset] = None) -> dic
     out |= {r: "field" if why == "war" else "foreign_hold" for r, why in field_occasions(w, p, named).items() if r not in out}
     seats = _muster_seats(w, p)
     out |= {march_place(w, town): "rising" for town, _asks, _when in shut_heard(w, p) if shut_to(w, town, seat_faction(w, seats[0]) if seats else None)}      # v19 RISING: a town they have HEARD will not answer them
+    out |= {r: "ungoverned" for r in uncontrolled_in_purview(w, p) if r not in out and governing_hold(w, r) is None}
     return out | shut_in
 
 
@@ -10178,7 +10179,7 @@ def field_occasions(w: World, p: Person, named: Optional[frozenset] = None) -> d
     """`{rung: occasion}` -- THE PLACES `places_named` READS FROM `p`'S OWN LEDGER THAT HE MAY MARCH ON, AND ON WHICH OCCASION (B23.12; B22.29's war arm, generalised):
     for each, a live seat of his granting `MUSTER_ACT` gets a `field_defender` (someone defends the ground against that seat), and the first member of `rosters.yaml:
     march_occasions`, in its order, whose reader (`MARCH_OCCASION_READERS`) holds against that defender names the occasion. A place nobody defends against him is not
-    here (`war_fields` reaches its own). `{}` for a man who holds no such seat.
+    here (`uncontrolled_in_purview` and `war_fields` reach their own). `{}` for a man who holds no such seat.
     BETWEEN POWERS OF THE REALM ONLY A WAR IS AN OCCASION (v19 WAR AND PEACE, WAR-106): war is the last resort, and no lord begins one with his own soldiers over a claim or a quarrel. The other
     two are for ground held by a power from outside, on whom no war is declared. [ASSUMPTION; Jordan to correct]"""
     seats = _muster_seats(w, p)
@@ -13872,7 +13873,7 @@ def private_card(w: World, p: Person, writs: tuple, asking: tuple, owed: tuple) 
 # fourteen producers B48.02's step 0 considered (the rostered ones are the rows of `rosters.yaml: rosters.occasion_answers`) -- `vacancy`, `recall`, `writ`, `challenge`, `warrant`, `matter`, `works`, `crossed`, `holding`, `war_field`, `war_target`,
 # `grievance_creed`, `claim_creed`, `detainee` -- and every other term by its producer's noun in the singular. `Question.occasions` carries these.
 #: why a place may be marched on (`march_reasons`), each an occasion of its own
-MARCH_REASONS = ("field", "relief", "rising", "foreign_hold")
+MARCH_REASONS = ("field", "relief", "rising", "foreign_hold", "ungoverned")
 OCCASION_TERMS = (
     *ARMY_STATE_STEMS,      # what an army he commands has for an order to do (`army_needs`)
     "asked", "vacancy", "recall", "seat", "writ", "challenge", "warrant", "record", "place", "matter", "larder", "holding", "territory",

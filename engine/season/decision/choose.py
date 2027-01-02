@@ -699,8 +699,8 @@ def settling_term(c: Candidate, fx: "Fixtures", q: Optional[Question]) -> float:
 
 
 def haste_term(p: Person, c: Candidate, fx: "Fixtures", q: Optional[Question]) -> float:
-    """ED-FA-0174 (Jordan, 2027-01-01): WHAT WEIGHS AGAINST A WAR ON A HOUSE ON WHICH TWO SOFT MEANS HAVE NOT BEEN TRIED (`world_q.means_untried`): as much as the quarrel itself is a reason for it (`occasion_answers: war_aim`), so that only what
-    else drives them, their feeling and their ambitions, can carry it. `0.0` once two have been, and no bar. Somebody who heads two powers weighs it on the war of the one through whose seat they would declare. [ASSUMPTION; Jordan to correct: how much]"""
+    """ED-FA-0174 (Jordan, 2027-01-01): WHAT WEIGHS AGAINST A WAR ON A HOUSE ON WHICH TWO SOFT MEANS HAVE NOT BEEN TRIED (`world_q.means_untried`): as much as the quarrel itself is a reason for it (`occasion_answers: war_aim`), so that what
+    else drives them must carry it: their feeling, their ambitions, and a demand long refused (`world_q.presses`). `0.0` once two have been, and no bar. Somebody who heads two powers weighs it on the war of the one through whose seat they would declare. [ASSUMPTION; Jordan to correct: how much]"""
     if q is None or c.verb not in OCCASION_ANSWERS["war_aim"]["answered_by"]:
         return 0.0
     hasty = [own for i, name in q.occasions if name == "untried" for own, _, target in (i.partition(ERRAND_SEP),) if target == c.subject]
