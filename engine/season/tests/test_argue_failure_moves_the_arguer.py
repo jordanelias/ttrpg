@@ -137,7 +137,8 @@ def test_a_rally_lost_to_two_hearers_moves_the_arguer_once_for_each():
     first, then from THERE toward the second (verdict order), and neither lost verdict overwrites the other. FALSIFIER: moves keyed by the mover's id
     with the second computed from his stored map (B27.05's shape) leaves only the move toward the second hearer, from his start."""
     w = _world()
-    a, b, aim = "honour", "stability", "goal_crown_peninsular_sovereignty"
+    aim = "goal_crown_peninsular_sovereignty"
+    a, b, *_ = sorted(cares_at_issue(aim, P.DEFAULT_FIXTURES))
     w.persons["p_low"].pursuits = {a: 1.0, b: 0.0}
     w.persons["p_mid"].pursuits = {a: 0.2, b: 0.8}
     w.persons["p_other"].pursuits = {a: 0.1, b: 0.4}

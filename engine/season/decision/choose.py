@@ -1292,6 +1292,13 @@ def refused_for_birth(p: Person, act: Act, fx: "Fixtures", draw=None) -> bool:
     return heritage_regard(p, act.actor, fx) < 0 and answer_request(p, None, act, _birth_aside(fx), draw) == YES
 
 
+def lets_in(p: Person, rider: str, fx: "Fixtures") -> str:
+    """FIELDWORK, TRAVELLING TO SOMEBODY: WHAT `p` SAYS TO ONE WHO HAS RIDDEN FROM ANOTHER TOWN TO SPEAK TO THEM: `NO` where they think ill of `rider` by a whole step of regard, as they would give their word no credit (`distrusts`), else `YES`, if only
+    to hear what it is. A passing coolness does not shut the door on somebody who has come days for it, nor does whether `p` likes asking questions, which `answer_request` weighs of anybody's call. What they then say is another matter
+    (`what_they_answer`). [ASSUMPTION; Jordan to correct: one step]"""
+    return NO if regard(p, rider, fx) <= MEMBER_BAND else YES
+
+
 def _answer_arrest(p: Person, act: Act, fx: "Fixtures") -> str:
     """v19 ARREST: WHAT `p` SAYS TO AN OFFICER COME TO TAKE THEM: `YES` goes with them, `NO` resists. It is the ranking of obeying: resisting only where they would rather defy the warrant
     than obey it, with their regard for the officer and for whoever issued it on the side of going; and where more stand with the officer than with them, only against an issuer they

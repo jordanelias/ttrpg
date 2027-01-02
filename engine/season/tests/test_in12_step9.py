@@ -51,6 +51,7 @@ from ..gaps import Forbidden
 from ..harness import probes as P
 from ..loop import resolve as _resolve_mod
 from ..loop.driver import SeasonDriver, mint_token
+from ..data.goals import goal
 from ..queries import person_q as PQ
 from ..seam.wrappers import pool, sigma
 from ..state.carriers import Act, Claim, Person, Proposition, Question, StateChange
@@ -216,10 +217,10 @@ def _argue_world(shift=None):
     """An argument over an aim of the Crown's, which bears on the two cares the two of them weigh the other way about (`person_q.cares_at_issue`)."""
     fx = P.DEFAULT_FIXTURES if shift is None else P.DEFAULT_FIXTURES.sweep("pursuit_shift", shift)
     w, d = _world(fx)
-    a, b = "honour", "stability"
+    aim = "goal_crown_peninsular_sovereignty"
+    a, b, *_ = sorted(PQ.cares_at_issue(aim, fx))
     w.persons[ARGUER].pursuits = {a: 0.9, b: 0.1}
     w.persons[HEARER].pursuits = {a: 0.1, b: 0.9}
-    aim = "goal_crown_peninsular_sovereignty"
     w.propositions[aim] = Proposition(aim, "OUGHT", ARGUER, "held_by", ARGUER, 0)
     return w, d, aim, (a, b)
 
@@ -279,7 +280,7 @@ def test_an_argument_moves_only_the_cares_its_subject_bears_on():
     """ED-FA-0181. Through the fold: lost or won over an aim, the cares that aim serves move and the rest stand; over what somebody is said to have done, nobody cares for anything differently and the argument is won or lost all the same. A house's
     creed bears on what that house's aims serve. And nobody is argued out of a care by somebody who has nothing to say for it."""
     fx = P.DEFAULT_FIXTURES
-    assert PQ.cares_at_issue("goal_crown_peninsular_sovereignty", fx) == {"stability", "honour", "stewardship"} <= PQ.cares_at_issue("fac_valorsmark", fx) and PQ.cares_at_issue("homage:a:b", fx) == frozenset()
+    assert PQ.cares_at_issue("goal_crown_peninsular_sovereignty", fx) == set(goal("goal_crown_peninsular_sovereignty", fx).pursuits) <= PQ.cares_at_issue("fac_valorsmark", fx) and PQ.cares_at_issue("homage:a:b", fx) == frozenset()
     seen = set()
     for i in range(12):
         for topic in ("aim", "fact"):

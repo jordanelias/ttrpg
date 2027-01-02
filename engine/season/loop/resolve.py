@@ -41,7 +41,7 @@ from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
 from ..state.carriers import in_custody, interior_of
 from ..decision.questions import assemble
 from ..decision.choose import REFUSED as WILL_NOT_SAY, UNKNOWN as KNOWS_NOTHING, _payload_of as payload_of, occasion_of, what_they_answer, on_second_thoughts, answer_request, FollowUp, named_in, patience_for, presses
-from ..data.verbs import ASKED_KIND, KIND_VERB, TOPIC_OPERAND, refusal_key
+from ..data.verbs import ASKED_KIND, ASKED_NO, KIND_VERB, TOPIC_OPERAND, refusal_key
 from ..loop.effects import EFFECTS
 from ..loop.predicates import REQUIRES_PREDICATES, office_named_by
 from ..loop.sides import _contests_of, seat_named_by, sides_of    # `_contests_of` lives in sides.py (B10-08 close)
@@ -1989,7 +1989,7 @@ def _at_the_door(self, w: "World", token: Token, a: Act, who: str, sc: Any, spen
     return q, _put(self, w, token, q, a, seen_in=True)
 
 
-ASKED_ANSWERS = {WILL_NOT_SAY: "interview.declined", KNOWS_NOTHING: "interview.unknown"}
+ASKED_ANSWERS = {WILL_NOT_SAY: ASKED_NO, KNOWS_NOTHING: "interview.unknown"}
 
 
 def _contest(self, w: "World", token: Token, a: Act, contests: list,

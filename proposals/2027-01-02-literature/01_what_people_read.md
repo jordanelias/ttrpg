@@ -7,7 +7,7 @@
 
 A writing is a paper that somebody holds, as papers already are, which **says a few things**. Whoever reads it comes to know that it says them. What they make of it depends on who gave it to them, who wrote it, and what they already believe. Reading alone hardly ever changes anybody's faith.
 
-There are **ten writings**, each of which matters to people already in the game. Powers want each one open, closed, burnt or rewritten **for what it says**, so a duke who loves old books may find one he would rather nobody read. **The first, the Farm Law, would be built alone as the trial**; the other nine follow only if it proves itself.
+There are **ten writings**, each of which matters to people already in the game. Powers want each one open, closed, burnt or rewritten **for what it says**, so a duke who loves old books may find one he would rather nobody read. **The first, the Farm Law, would be built alone as the trial**; the other nine follow only if it proves itself. *(Tried on 2 January 2027: it did not. Nobody in the game can yet want a book or ask for one. What would change that: `03_for_the_builder.md`, section 4.)*
 
 ## 1. What a writing is
 

@@ -922,7 +922,7 @@ def test_a_rally_moves_each_carried_hearer_and_no_other():
     (the man the act names, `to`, is one the sitting did not carry and does not move); the two not carried do not. CONTROL: the same band under any
     other close moves the one named, at the act's band. FALSIFIER: an effect that moved the named man at the act's band moves p_mid and not p_other."""
     from ..loop.effects import EFFECTS
-    a, b = "honour", "stability"          # what the aim argued bears on (ED-FA-0181)
+    a, b, *_ = sorted(person_q.cares_at_issue("goal_crown_peninsular_sovereignty", PR.DEFAULT_FIXTURES))          # what the aim argued bears on (ED-FA-0181)
     heard = ("p_mid", "p_other", "p_high", "p_king")
 
     def stage(close):

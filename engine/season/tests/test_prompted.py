@@ -185,6 +185,8 @@ def test_in_a_season_no_prompt_names_a_later_event_and_standing_wants_name_none(
         if q is not None and q.source == "need":
             if p is None:
                 wants += 1
+            elif p in w.acts:       # FIELDWORK: a call on whoever they rode to see is prompted by their own ride, and a pressing by their own visit; no Event opened either
+                assert (w.acts.get(p).actor, a.verb) == (a.actor, "interview") and w.acts.get(p).verb in ("move", "interview"), (a.verb, p)
             else:
                 # a want may be prompted only by the Event that opened a thing the act names: the Event's receipts name one of the act's operands
                 named = {v for v in a.payload.values() if isinstance(v, str)} if isinstance(a.payload, dict) else set()

@@ -3496,6 +3496,7 @@ if MATTER_CLASS not in REFERENT_CLASSES:
 # `requires_operands` member: `decision/options.py::_derive_operand`); the man who asked rides that question as `ASKER_CLASS` (`Governor`'s shape, no collection),
 # over which a row whose `to` must be with him fans (`decision/options.py::operand_bags`). Each is refused at import if the table or a roster lacks it.
 ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND = "interview.asked", "asked", "Asker", "on"
+ASKED_NO, PRESSED_KIND = "interview.declined", "interview.pressed"      # FIELDWORK: they would not answer; and were had it out with
 if ASKER_CLASS not in REFERENT_CLASSES or ASKED_SOURCE not in roster("question_sources") or KIND_VERB.get(ASKED_KIND) is None:
     raise Forbidden(f"{ASKER_CLASS!r}, {ASKED_SOURCE!r} or {ASKED_KIND!r} is not a `referent_classes` value, a `question_sources` member or a kind a row emits",
                     "rosters.yaml", needs="the asker class, the asked source and the asking kind, each where its owner declares it",

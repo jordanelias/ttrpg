@@ -880,10 +880,10 @@ seats:
     modifier:   minor   # a bench seat (`off_king`'s note)
     conferral:  appointed
     revocation: rung_above_same_faction
-    holder:     "NPC-074"
+    holder:     "NPC-108"
     obligees:   []
     source:     "ED-SC-0110"
-    note:       "[LIVE]. Ingrid Stenskald, who keeps Varfell's oral law."
+    note:       "[LIVE]. Halldora Ness, who keeps the Duke's Collection and answers to him alone. [ASSUMPTION; Jordan to correct]"
 
   # B21.52 (A-58, C3-L7): anchored on `T12` (Sigurdshelm): its `revocation:` is `rung_above_same_faction`, not `holder_of_rung`, so a
   # seizure of this territory alone does not carry this seat; it passes with the ducal seat.

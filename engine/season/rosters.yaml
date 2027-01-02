@@ -551,6 +551,13 @@ rosters:
       is weighed by. An oath is not here yet: it waits until an answer to an order reads what the order asks.
     values: {self: 5, kin: 5, home: 3, charge: 2, friend: 2}
 
+  worth_a_ride:
+    source: "the coordinating session's word, 2027-01-01: whoever wants a thing badly enough from someone in another town may ride there to ask it or argue it"
+    note: >-
+      THE OCCASIONS THAT ARE CAUSE TO RIDE TO SOMEBODY (`world_q.worth_the_road`), and to call on them on coming in: they said no, they spoke against one, or a harm was done them by nobody knows whom. Not a plot, which is
+      no business to be seen riding about. [ASSUMPTION; Jordan to correct]
+    values: [had_out, spoken_of, lead]
+
   relief_acts:
     source: "ED-IN-0606 (what one feels for a place weighs on what is done to it; the coordinating session's word, 2026-12-30)"
     note: >-
@@ -6029,6 +6036,10 @@ rosters:
     tithe_refused: {answered_by: [petition], steps: 6}
     # v19 COURT (D2): a matter he brought, or that is about him, at a court of this stretch (`world_q.suits_before`); `speak` answers it, at the judge's worth. [ASSUMPTION; Jordan to correct; revert: delete the row and the `suit` term]
     suit:        {answered_by: [speak], steps: 6}
+    # FIELDWORK, TRAVELLING TO SOMEBODY: one who turned down an offer of theirs, or would not answer them, is called on again (`world_q.matters_to_have_out`); and whoever they have an occasion to call on and last heard of in
+    # another town is ridden to, the less the longer the road (`world_q.worth_the_road`). At the common worth. [ASSUMPTION; Jordan to correct; revert: delete both rows and their terms]
+    had_out:     {answered_by: [interview]}
+    ride_to:     {answered_by: [move]}
     # `siege`: a besieged town a seat of his may give up, hungry, after a season with no help or once neither it nor its common stores hold grain (`world_q.towns_to_yield`); `surrender` FORMS only on these, and it is worth its `steps` once for each reason there is (`world_q.reasons_to_yield`, ED-SE-0123).
     # [ASSUMPTION; medium; Jordan to correct; revert: delete the row and the `siege` term] Worth: `field`'s.
     siege:       {answered_by: [surrender], narrows: true, steps: 6}
