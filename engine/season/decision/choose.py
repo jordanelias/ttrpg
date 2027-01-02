@@ -65,7 +65,7 @@ from ..queries.person_q import (named_lately, listed_wrong, thought_to_hold, tel
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_joined, house_of,                      # v19 OWN DEED: `house_standing`
     SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, opening_kinds, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, answers_had, sent_after, giver_named, giver_seen, gives_warning, warns,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
-    declined_post, grievance_against, known_persons, officers_named, order_read, present_persons, tied_to,                                             # ED-FA-0141: whom there is to put in a post
+    declined_post, grievance_against, known_persons, officers_named, order_read, present_persons, ties_to,                                             # ED-FA-0141: whom there is to put in a post
     DEED_TOUCHES, DONE_FOR_SELF, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
     content_said, heritage_regard, offer_weighed, promise_cost, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, REFUSING_ANSWERS, WRIT_ANSWERED_KINDS,       # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
@@ -1042,7 +1042,7 @@ def against_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> float:
         weight, done_to = 0.0, [x for x in said.get("touches") or () if x != p.id]
         giver = stance_referent(p, c, fx, memo) if done_to else None
         ours = officers_named(p, office_factions(p)) if done_to else {}
-        known = {*known_persons(p.ledger, p.id), *ours, *tied_to(p)} if done_to else ()      # an order's paper may name a town beside people
+        known = {*known_persons(p.ledger, p.id), *ours, *(x for x in done_to if ties_to(p, x))} if done_to else ()      # an order's paper may name a town beside people
         for x in done_to:
             if x not in known or x == giver:
                 continue
