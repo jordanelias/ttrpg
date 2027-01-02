@@ -27,7 +27,7 @@ stats, reach and roles they refer to are `troop_types/registry.py` and `config.p
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Optional, Tuple
 
 from modules.mass_battle.armies import DEPLOY_GAP, ENVELOP_WING_GAP, UNIT_CAP, _centered_line_cols, _spec_span, build_army
@@ -493,16 +493,28 @@ def _posts_for(classes: list, explicit: list, formation: str) -> list:
     return names
 
 
-def line_width(oob: OrderOfBattle) -> int:
-    """How many files an army's first line covers, its units side by side, the horse beside it among them."""
+def first_line(oob: OrderOfBattle) -> list:
+    """How many files wide each unit of an army's first line stands, the horse beside it among them; 0 for a unit posted behind it."""
     frame = _troops.formation(oob.formation)['posts']
     names = _posts_for([class_of(sf.troop_type) for sf in oob.units], [sf.post for sf in oob.units], oob.formation)
-    return sum(hi - lo + 1 for lo, hi in (_spec_span(_spec_for(sf, oob.strategy)) for sf, name in zip(oob.units, names) if frame[name]['rank_line'] == 0))
+    spans = [_spec_span(_spec_for(sf, oob.strategy)) for sf in oob.units]
+    return [hi - lo + 1 if frame[name]['rank_line'] == 0 else 0 for (lo, hi), name in zip(spans, names)]
+
+
+def manned(garrison: OrderOfBattle, storm: OrderOfBattle) -> OrderOfBattle:
+    """The garrison as it stands on its wall against `storm`. Whoever attacks comes at as much of the wall as his first line is wide, so the garrison's first line holds as much, in the ranks it always keeps (a width or depth its orders
+    name gives way to this) and with as many fewer men at each place; those posted behind stand as they would in the field. It never draws in, and no line is wider than the field. How long the whole wall is, is not asked: three hundred men
+    would have some 1,900 metres of it, which takes some 30,000 to fill (the coordinating session, 2027-01-02, `ED-MB-0196`)."""
+    wide = first_line(garrison)
+    stretch = min(sum(first_line(storm)), _MAX_COL - _MIN_COL + 1) / sum(wide)
+    if stretch <= 1.0:
+        return garrison
+    return replace(garrison, units=tuple(replace(sf, width=max(n, int(n * stretch)), depth=_rows_of(_spec_for(sf, garrison.strategy))) if n else sf for sf, n in zip(garrison.units, wide)))
 
 
 def _waves(specs: list, first: list, wall: int) -> list:
-    """The line of a storm each unit goes up in, 0 the first. The units of the first line (`first`, in the army's order) are dealt into as many lines as they need, each as near the width of the enemy's own first line (`wall`) as its units allow:
-    nobody can go round a wall, so men who stand past its ends stand idle, and whoever is behind goes up when those before him are spent (the coordinating session, 2027-01-01, `ED-MB-0193`)."""
+    """The line of a storm each unit goes up in, 0 the first. The garrison stands as wide as the storm (`manned`), so the units of the first line (`first`, in the army's order) go up in one, but for a storm wider than the field, where men would
+    stand in one another: they are dealt into as many lines as they need, each as near the width of the enemy's own first line (`wall`) as its units allow, and whoever is behind goes up when those before him are spent (`ED-MB-0193`, `ED-MB-0196`)."""
     waves, wave, front = [0] * len(specs), 0, 0
     for i in first:
         lo, hi = _spec_span(specs[i])

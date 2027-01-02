@@ -518,6 +518,7 @@ class Unit:
 
     def __post_init__(self):
         self._astray = {}   # the men gone round the enemy's end (`_round_the_end`)
+        self._forsaken = set()   # the places left empty at the end of a tick (`close_ranks`)
         # Construction-time validation: turn the cryptic
         # KeyError (invalid tier/shape) and silent off-grid placement into clear errors at the
         # point of construction, so resolution never sees a malformed atom. Valid in-bounds
@@ -901,6 +902,10 @@ class Unit:
     def troop_total(self):
         return sum(self.cell_troops.values())
 
+    def emptied(self, cid):
+        """Whether the men of cell `cid` have all fallen or gone forward (`close_ranks`): its place bars nobody and touches nobody."""
+        return self.cell_troops.get(cid, 1.0) <= 0.0
+
     def close_ranks(self):
         """[ED-MB-0028, task #29; Jordan 2026-07-23] Cell-level closing-ranks — the internal-subunit
         version of rotating troops. After casualties, redistribute the subunit's LIVING troops so the
@@ -943,7 +948,8 @@ class Unit:
         # each unit had one hollow file at one end however its losses fell, and the same men in more units had more of them.
         files = {}
         for pid in ct:
-            files.setdefault(pid[1], []).append(pid)
+            if pid not in self._forsaken:
+                files.setdefault(pid[1], []).append(pid)
         for col, pids in files.items():
             rem = sum(ct[p] for p in pids)
             pids.sort(key=lambda pid: (_depth(pid), pid[0]))
@@ -952,13 +958,14 @@ class Unit:
                 ct[pid] = take
                 rem -= take
             ct[pids[0]] += rem   # float remainder only
+        self._forsaken = {pid for pid in ct if self.emptied(pid)}   # from here on others may walk over such a place, so nobody steps back into it: whoever is behind walks up
 
     def _init_node_state(self):
         """Node-relational cohesion (step 2): cells are nodes at live positions, held in formation by
         relational offsets read off the spawn layout. The shape lays them out once; thereafter the
         formation translates (later wheels/deforms) while the relational offsets maintain cohesion.
         [arch: shapes = initial layout; cohesion = node relational-distance, not re-imposed pattern.]"""
-        self._facing = (float(self.advance_dir), 0.0); self.cell_turn = {}; self._astray = {}   # deployed square: the front is the first rank, its normal the way it advances
+        self._facing = (float(self.advance_dir), 0.0); self.cell_turn = {}; self._astray = {}   # `_astray`: the men gone round the enemy's end (`_round_the_end`); deployed square: the front is the first rank, its normal the way it advances
         pos = {}
         for orig_r, orig_c, or_r, or_c in _oriented(self):
             pos[(orig_r, orig_c)] = (float(self.starting_position[0] + or_r),
@@ -1079,6 +1086,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             self.cell_felled = {pid: felled[pid] for pid in new_ids if pid in felled}
             self.panic_seen = frozenset()
         self.cell_troops = new_troops
+        self._forsaken = set()
 
         def _mean(d, default=0.0):
             vals = [v for v in d.values()]
@@ -2404,7 +2412,7 @@ def _meet(cells_a, cells_b):
     going = [w != (0.0, 0.0) for w in v]
     top = max((fmath.hypot(*w) for w in v), default=0.0)
     pairs = [(i, j, D - (_SAME_UNIT_SLACK if cells[i].atom is cells[j].atom else 0.0), (i < n_a) != (j < n_a))
-             for i, j in _pairs_within(s, D + 2.0 * top + eps) if (going[i] or going[j]) and not _slips(cells[i].atom, cells[j].atom)]
+             for i, j in _pairs_within(s, D + 2.0 * top + eps) if (going[i] or going[j]) and not _slips(cells[i].atom, cells[j].atom) and not any(cells[k].atom.emptied(cells[k].cid) for k in (i, j))]
 
     def at(k, t):
         t = min(t, stop[k])

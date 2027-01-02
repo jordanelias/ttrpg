@@ -733,11 +733,13 @@ def _find_contacts_standoff(unit_a, unit_b):
             eng_a, eng_b = {}, {}
             link_a, link_b = {}, {}   # which engaged cell touches which, by index (ED-MB-0167)
             for ia, ((ar, ac), body_a) in enumerate(zip(fa, bodies_a)):
+                if atom_a.emptied(ids_a[ia]):   # no man stands there to touch or be touched
+                    continue
                 for ib, ((br, bc), body_b) in enumerate(zip(fb, bodies_b)):
                     # Cheap reject: a's reach body reaches b's body only if their centres are within the two radii plus
                     # the longer reach (exact bound, never skips a pair that engages). Far pairs skip the test in O(1).
                     _lim = 2.0 * _u.CELL_RADIUS + max(body_a.reach_front, body_b.reach_front)
-                    if (ar - br) * (ar - br) + (ac - bc) * (ac - bc) >= _lim * _lim:
+                    if (ar - br) * (ar - br) + (ac - bc) * (ac - bc) >= _lim * _lim or atom_b.emptied(ids_b[ib]):
                         continue
                     if reach_reaches(body_a, body_b):
                         eng_a.setdefault(ia, body_a)

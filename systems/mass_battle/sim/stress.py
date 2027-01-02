@@ -174,6 +174,8 @@ def _nodes(det: dict, side: str) -> list:
         if sum(n[2] for n in s['nodes']) < 1.0:
             continue   # no man left of it: no body (`Unit.present`)
         for n in s['nodes']:
+            if n[2] <= 0:
+                continue   # nor of this place (`Unit.emptied`)
             out.append((side, si, n[0], n[1], tuple(n[3]) if n[3] else dflt, n[2]))
     return out
 
