@@ -936,7 +936,7 @@ class Unit:
 
         def _depth(pid):   # rounded so float noise inside one rank never outranks the label
             if pid in self._astray:   # gone round the enemy's end, his file follows its front man there
-                return round(-self.advance_dir * self._node_rel[pid][0], 9)
+                return round(-self.advance_dir * self._node_rel[pid][0], 9)   # [canonical: epsilon: float noise floor for rank ties]
             p = pos[pid]
             return round(-(p[0] * fr + p[1] * fc), 9)   # [canonical: epsilon: float noise floor for rank ties]
         # A file is refilled from behind ITSELF: walked over the whole unit in label order, every loss of the unit was charged to its last file, so
