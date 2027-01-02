@@ -36,7 +36,7 @@ from ..data.matrix import Step
 from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of, deck
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.rosters import ANSWERING_SKILL, AMENDS_KEY, STANDING_OCCASION_OPENED_BY, ARMY_UNPAID, BESIEGED_KINDS, BEYOND_BORDER, FOREIGN_CAST, HEAD_SEATS, JOURNEY_VERBS, PLANNABLE, SHOWN_KEY, WORKS_NEEDS, church_faction
-from ..data.rosters import PARISH, SHRINE_KIND, TITHE_PROP, TORN_PROP, church_creed, church_faction, old_faith   # v19 HOLY PLACES, PARISH
+from ..data.rosters import CALLINGS, PARISH, PARISHIONERS, filled_from, chosen_by, given_by, SHRINE_KIND, TITHE_PROP, TORN_PROP, church_creed, church_faction, old_faith   # v19 HOLY PLACES, PARISH
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WORK, WROTE, Reach, after_work_on, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import CLEARS_KEY, DENIES_KEY, CONDEMNED_KIND, CONDEMNS_KEY, LIE_VERBS, SITS, aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
@@ -82,7 +82,7 @@ from .person_q import harms_known, instrument_ground, instrument_parties, kept, 
 from .person_q import stands_for       # v19 DIVIDED TOWNS: what a crowd stands for, `creed_divide`
 from .person_q import conviction_stand    # v19 SIDES: how a creed judges what is heard, `crowd_side`
 from ..data.verbs import WISH_STEM
-from .person_q import believed_dead, believed_gone, shown_false, gave_up, heard_captive, heard_dead
+from .person_q import able_at, believed_dead, believed_gone, shown_false, gave_up, heard_captive, heard_dead
 from .person_q import deed_valence, projected_axes     # v19 STRAWS: `talked_of`
 from ..data.rosters import REALM_HOUSES
 from .person_q import dispute_grounds, officers_named  # v19 STRAWS: `strawed`
@@ -172,7 +172,7 @@ from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in, t
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
 from ..state.gate import across_chains, is_parish
 from ..state.gate import NAMING, REGENT_FOR, SEAT_HEIR_ORDER, SUCCESSIONS, named_heir      # ED-FA-0186
-from ..state.gate import BENCH_BASIS, CONCURRED_BASES, CONFIRMED_BASES, PARLIAMENT_BASES, SEAT_DISPOSAL, ban_reaches, claim_titles, commands_within, claimable_seats, heir_of, may_determine, may_dismiss, may_elect, may_fill, holds_a_town, lord_seat, may_revoke, may_sit, may_warrant, post_army, purview_of, provide_land_holder, provide_quarrel_reader, purview_reaches, scope_reaches, seat_hold, sits_over, provide_shut_reader
+from ..state.gate import BENCH_BASIS, CONCURRED_BASES, CONFIRMED_BASES, PARLIAMENT_BASES, SEAT_DISPOSAL, ban_reaches, claim_titles, commands_within, claimable_seats, electors, heir_of, held_by_name, may_claim, titles_held, may_determine, may_dismiss, may_elect, may_fill, holds_a_town, lord_seat, may_revoke, may_sit, may_warrant, post_army, purview_of, provide_land_holder, provide_quarrel_reader, purview_reaches, scope_reaches, seat_hold, sits_over, provide_shut_reader
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
 from ..state.gate import MUSTER_ACT, held_ruler, keeps_for, may_keep, holdings_of, in_holdings, seat_faction, seat_on_parent_of, provide_occupier
 # ⚠ AND `sworn_to` BY THE SAME ROUTE (v9 IN-40, `H-101`): THE QUERY OF THE LIVE `oblige` EDGES SWORN
@@ -2022,7 +2022,7 @@ def demanded_person(w: World, a) -> Optional[str]:
     s = b.get("subject")
     if a.verb == "confer":      # v19 JOINING (C4): or "someone of the place", raised to an empty seat by whoever may fill it
         off, s = w.offices.get(s), b.get("to")
-        if off is None or off.conferral in CONFIRMED_BASES or not (isinstance(s, str) and s.split("#")[0] == f"{NEWCOMER_PREFIX}{off.id}") or not ((h := hold_force(w, off.id)) is None or is_stand_in(h.subject) or h.subject == a.actor) or not may_fill(w, a.actor, a.via, off):
+        if off is None or off.conferral in CONFIRMED_BASES or not (isinstance(s, str) and s.split("#")[0] == f"{NEWCOMER_PREFIX}{off.id}") or not ((h := hold_force(w, off.id)) is None or is_stand_in(h.subject) or h.subject == a.actor) or not may_fill(w, a.actor, a.via, off) or not may_hold(w, s, off):
             return None
         if sum(1 for x in w.persons if x.startswith(NEWCOMER_PREFIX)) >= w.fixtures.get("newcomers_max"):      # no room in the cast: nobody is asked for, so the appointer is not held to them
             return None
@@ -6803,7 +6803,7 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
             r = r._replace(misses=keeps_from(w, p.id, r.form, verb, payload, opening(w), r.days, days_ahead))
         # v19 DEPUTIES: NO TOWN IS OFFERED TO ONE BARRED FROM IT, NOR TO ONE WHO ALREADY SITS AS LORD OF A TOWN. [ASSUMPTION: world-read, as `governors_named` reads what a seat may truly do]
         off = w.offices.get(payload.get("subject")) if verb == "confer" and isinstance(payload, dict) else None
-        if off is not None and (restrained(w, to := payload.get("to"), BAN_KIND, at=off.rung) or sits_for_a_rival(w, to, off) or not of_the_parish(w, to, off) or is_stand_in(to)      # nor any seat to one barred, sworn to a rival's post, from outside a priest's area, or standing in
+        if off is not None and (restrained(w, to := payload.get("to"), BAN_KIND, at=off.rung) or sits_for_a_rival(w, to, off) or not may_hold(w, to, off) or is_stand_in(to)      # nor any seat to one barred, sworn to a rival's post, from outside a priest's area, or not of the calling, or standing in
                                 or (lord_seat(w, off) and to != p.id and holds_a_town(w, to))):      # one may always take their own town back
             return r._replace(shut=True)
         if verb in ("covenant", "oblige") and isinstance(payload, dict) and is_stand_in(payload.get("to")):      # ED-FA-0126: nobody courts a stand-in
@@ -7393,7 +7393,7 @@ def days_called(w: World, pid: str) -> set:
 def courts_called(w: World, pid: str) -> int:
     """How many of `pid`'s five meetings of this season are courts he called: those still to sit, and those he came to."""
     now = opening(w)
-    return sum(1 for d in w.dates.values() if d.get("caller") == pid and d["due_at"] == w.tick and not d.get("closed") and not d.get("motion")
+    return sum(1 for d in w.dates.values() if d.get("caller") == pid and d["due_at"] == w.tick and not d.get("closed") and not d.get("motion") and not d.get("choosing")
                and ((w.tick, due_day(d)) >= now or in_court(w, pid, d["venue"], w.places_at(due_day(d)))))
 
 
@@ -8921,16 +8921,27 @@ def vacancies(w: World, p: Person) -> tuple:
     return tuple(out)
 
 
-def of_the_parish(w: World, person, off) -> bool:
-    """v19 PARISH: A PRIEST IS A LOCAL. True for every other post; for a priest's, of whoever lives in its old map area, or was raised for that very post (`NEWCOMER_PREFIX`: somebody of its place). Asked of an appointment when it is offered and when it is made."""
-    if not is_parish(off):
+def may_hold(w: World, person, off) -> bool:
+    """IS `person` ONE OF THOSE THE POST OF `off` IS FILLED FROM (`offices.yaml: posts`, `from:`)? True for a post with no rule of its own. Asked of an appointment when it is offered and when it is made, and of whoever stands for a seat.
+    `parish` (v19 PARISH): whoever lives in its old map area, or was raised for that very post (`NEWCOMER_PREFIX`), and nobody who names priests, who has a greater charge. A CALLING (ED-FA-0178): whoever holds or has held a post of its faction or is written
+    as one of it, and who is that faction's still and nobody else's: they hold no other faction's post, serve none by oath and are sworn to none. Nobody is sent for from nowhere to fill it."""
+    source, p = filled_from(off.id), w.persons.get(person)
+    if source is None:
         return True
-    if person in w.persons and any(t.object in PARISH["named_by"] or t.object == HEAD_SEAT.get(off.faction) for t in w.seat_holds(person)):      # nor one who names priests: they have a greater charge
+    if source == PARISHIONERS:
+        if p is not None and any(t.object in given_by(off.id) for t in w.seat_holds(person)):
+            return False
+        if isinstance(person, str) and person.split("#")[0] == f"{NEWCOMER_PREFIX}{off.id}":
+            return True
+        home = lives_in(p) if p is not None else None
+        return home is not None and area_rung(w, home) == area_rung(w, off.rung)
+    if p is None:
         return False
-    if isinstance(person, str) and person.split("#")[0] == f"{NEWCOMER_PREFIX}{off.id}":
-        return True
-    home = lives_in(w.persons[person]) if person in w.persons else None
-    return home is not None and area_rung(w, home) == area_rung(w, off.rung)
+    faction, written = CALLINGS[source]
+    posts = [(t.live, w.offices[t.object].faction) for t in p.tenures if t.kind == "hold" and t.object in w.offices]
+    sworn = {t.object for t in p.tenures if t.kind == "commit" and t.live and is_faction_proposition(t.object, w.propositions.get(t.object))}
+    theirs = {f for live, f in posts if live and f} | {w.offices[t.object].faction for t in p.tenures if t.kind == "oblige" and t.live and not t.imposed and t.object in w.offices and w.offices[t.object].faction}
+    return not theirs - {faction} and not sworn - {faction_prop_id(faction)} and bool(theirs or sworn) and (person in written or any(f == faction for _, f in posts))
 
 
 def sits_for_a_rival(w: World, person: str, off) -> bool:
@@ -12556,16 +12567,106 @@ def canvassing(w: World, p: Person) -> tuple:
     """ED-FA-0144: WHAT `p` WOULD SAY TO THOSE WHO VOTE, BEFORE THE DAY: `((person the question is between, members to be told of them), ...)` for each question still to be counted that `p` has brought, or whose land or
     post it is about and who has heard of it. A vote turns on what the member holds of those people (`motion_side`), so word of them is what counts. Who sits is public; how each would vote is theirs, and is not read.
     A member `p` has already told of that person this season is not gone to again."""
-    asked = [(d, between) for did, d, between in questions_open(w) if p.id == d["caller"] or p.id in between and any(tells_of_sitting(w, c, did) for c in p.ledger)] if not p.is_cohort else []
+    asked = [(members_of(w), between) for did, d, between in questions_open(w) if p.id == d["caller"] or p.id in between and any(tells_of_sitting(w, c, did) for c in p.ledger)] if not p.is_cohort else []
+    asked += [(electors(w, d["choosing"]), d["standing"]) for d in choosings(w) if p.id in d["standing"]]      # ED-FA-0178: whoever stands for a seat speaks to those who choose, of themself and of the others who stand
     if not asked:
         return ()
     told = {(act.payload.get("subject"), act.payload.get("to")) for c in p.ledger if c.doer == p.id and c.when == w.tick
             and (act := _act_behind(w, c)) is not None and act.verb == "tell" and isinstance(act.payload, dict)}
     out: dict = {}
-    for _d, between in asked:
+    for voters, between in asked:
         for x in between:
-            out.setdefault(x, {}).update(dict.fromkeys(m for m in members_of(w) if m != p.id and m not in between and (x, m) not in told))
+            out.setdefault(x, {}).update(dict.fromkeys(m for m in voters if m != p.id and m not in between and (x, m) not in told))
     return tuple((x, tuple(ms)) for x, ms in out.items() if ms)
+
+
+# -- ED-FA-0178: A SEAT WHOSE HOLDER IS CHOSEN BY VOICES (`offices.yaml: posts`, `given_by: {voices:}`): the Confessor's, by the cardinals ------------------------------------
+def choosings(w: World) -> list:
+    """THE EMPTY SEATS SOMEBODY IS TO BE CHOSEN FOR, each by its Date: its seat (`choosing`), who stands for it (`standing`), and from the day on who was chosen (`chosen`) till they take it. Over, it is `closed`, and the electors may be called again."""
+    return [d for d in w.dates.values() if d.get("choosing") and not d.get("closed")]
+
+
+def choosings_owed(w: World) -> list:
+    """`[(seat, who calls them), ...]`: THE EMPTY SEATS WHOSE ELECTORS HAVE NOT YET BEEN CALLED TOGETHER. Custom fixes the day and not whoever moves first, so it is called as soon as any of them knows the seat is empty, by the one who has sat longest of
+    those who know and are free."""
+    out, called = [], {d["choosing"] for d in choosings(w)}
+    for seat in HEAD_SEATS:
+        if seat not in w.offices or seat in called or not chosen_by(seat) or held_by_name(w, seat):
+            continue
+        caller = next((x for x in electors(w, seat) if not in_custody(w.persons[x].tenures) and place_of(w, x) is not None and vacant_named(w.persons[x].ledger, seat)), None)
+        if caller is not None:
+            out.append((seat, caller))
+    return out
+
+
+def may_stand(w: World, pid: str, seat: Optional[str]) -> bool:
+    """MAY `pid` SAY THEY WANT `seat`: its electors are called, `pid` is not yet of those who stand, and holds a post that may claim it (`gate.may_claim`), is of the calling it asks for, and is not barred from it."""
+    return (any(d["choosing"] == seat and "chosen" not in d and pid not in d["standing"] for d in choosings(w)) and electable(w, pid, seat))
+
+
+def seats_to_stand_for(w: World, p: Person) -> tuple:
+    """THE SEATS `p` HAS HEARD EMPTY AND MAY SAY THEY WANT (`may_stand`): a hope and no right, so an occasion of its own beside `heirs_named`."""
+    return tuple(d["choosing"] for d in choosings(w) if vacant_named(p.ledger, d["choosing"]) and may_stand(w, p.id, d["choosing"]))
+
+
+def electable(w: World, pid: str, seat: str) -> bool:
+    """COULD `pid` TAKE `seat` TODAY IF CHOSEN: what the write gate will ask of them (`gate.may_claim`), that they are one of those it is filled from, and that they are not barred."""
+    return pid in w.persons and may_claim(w, pid, w.offices[seat], titles_held(w, pid), standing=True) and may_sit(w, pid) and may_hold(w, pid, w.offices[seat]) and not restrained(w, pid, BAN_KIND, at=w.offices[seat].rung)
+
+
+def by_voices(w: World, a: Act) -> bool:
+    """IS `a` SOMEBODY STANDING FOR A SEAT WHOSE HOLDER IS CHOSEN, OR TAKING IT WHEN CHOSEN: nobody stands against either, so neither is drawn. While its holder lives in custody the seat is not empty, and whoever keeps it for them claims it as anywhere else (`gate.held_ruler`)."""
+    seat = a.payload.get("subject") if a.verb == "succeed" and isinstance(a.payload, dict) else None
+    return isinstance(seat, str) and seat in w.offices and bool(chosen_by(seat)) and not held_by_name(w, seat) and bool(electors(w, seat))
+
+
+def the_choice(w: World, did: str) -> tuple:
+    """`(who is chosen or None, {elector: whom they gave their voice to}, {elector: why})` ON THE DAY `did`. Each elector who is there, knew of it and is free has one voice, for whoever they think best of those who stand, by what a voter in Parliament weighs:
+    nobody who has wronged them or left them unheard, if there is another (`wronged_or_unheard`); then what they feel for each and any oath to their post (`voter_weighs`), and how able they take each to be at the seat (`able_at`). One who stands is for
+    themself. Where nobody stands, any elector there may be chosen. Most voices is chosen. Level: they speak again at once, and nobody may be for themself; level again: the voice of the longest-sitting elector decides, or, where theirs is not among those level, whom of these they think best of, themself left out.
+    WHY is the reason that told most between the one they chose and the next: `themself`, `only` (there was no other), `wronged`, `feeling`, `oath`, `able`, or `nothing`, and then a keyed draw settled it. [ASSUMPTION; Jordan to correct: how level voices are settled]"""
+    d = w.dates[did]
+    seat = d["choosing"]
+    there = [x for x in electors(w, seat) if motion_present(w, x, did)]
+    names = [x for x in d["standing"] if electable(w, x, seat)] or [x for x in there if electable(w, x, seat)]
+    if not there or not names:
+        return None, {}, {}
+
+    def thinks(x: str, of: str) -> tuple:
+        p = w.persons[x]
+        sworn = any(x in sworn_men(w, t.object) for t in w.seat_holds(of))
+        parts = (*((0.0, 0.0) if x == of else voter_weighs(w, p, of, sworn)), able_at(p, of, seat))
+        return x == of or not wronged_or_unheard(w, p, of), sum(parts), H(w.world_seed, w.tick, x, f"voice:{of}"), parts
+
+    def speak(x: str, names: list) -> tuple:
+        """`(whom x is for, why)` among `names`."""
+        ranked = sorted(((thinks(x, n), n) for n in names), reverse=True)
+        (best, chosen), nexts = ranked[0], ranked[1:]
+        if not nexts:
+            return chosen, "only"
+        other = nexts[0][0]
+        if best[0] != other[0]:
+            return chosen, "wronged"
+        gaps = [a - b for a, b in zip(best[3], other[3])]
+        if best[1] == other[1]:
+            return chosen, "nothing"
+        return chosen, ("feeling", "oath", "able")[gaps.index(max(gaps))]
+
+    for again in (False, True):
+        said = {}
+        for x in there:
+            if not again and x in d["standing"] and x in names:
+                said[x] = x, "themself"
+            elif others := [n for n in names if n != x or (not again and not d["standing"])]:
+                said[x] = speak(x, others)
+        said = said or {there[0]: (names[0], "only")}
+        count = Counter(n for n, _ in said.values())
+        level = [n for n in names if count[n] == max(count.values())]
+        if len(level) == 1:
+            break
+    theirs = said.get(there[0], (None,))[0]
+    chosen = level[0] if len(level) == 1 else theirs if theirs in level else speak(there[0], [n for n in level if n != there[0]])[0]
+    return chosen, {x: n for x, (n, _) in said.items()}, {x: why for x, (_, why) in said.items()}
 
 
 def _old_quarrels_of(p: Person) -> dict:
@@ -12667,6 +12768,12 @@ def debate_of(w: World, did: str) -> tuple:
     return parties, tuple(x for x in parties if x in w.persons and can(x)), tuple(x for x in sorted(votes_held(w)) if motion_present(w, x, did))
 
 
+def voter_weighs(w: World, p: Person, of: str, sworn: bool = False) -> tuple:
+    """WHAT SOMEBODY WHO VOTES, `p`, WEIGHS OF ONE OF THOSE THE VOTE IS BETWEEN: `(what they feel for them, the pull of an oath to their post)`. The one reading, for Parliament's questions (`motion_side`) and for the choosing of somebody to a seat (`the_choice`);
+    a wrong done the voter comes before both (`wronged_or_unheard`)."""
+    return regard(p, of, w.fixtures), w.fixtures.get("duty_weight") if sworn else 0.0
+
+
 def motion_side(w: World, pid: str, did: str, moved: float = 0.0) -> Optional[str]:
     """v19 MOTION: HOW `pid` VOTES ON THE MOTION `did`: "for", "against", or `None` (no vote). The one owner of a voter's side. On a post that is not Parliament's, the plot is for and the holder's sworn
     against, by coming. PARLIAMENT'S (`ED-IN-0612`) is answered by its members alone, by the first of these that applies: whoever asks is for, and whoever has their land or post at stake against (no house has a line); one the
@@ -12693,7 +12800,7 @@ def motion_side(w: World, pid: str, did: str, moved: float = 0.0) -> Optional[st
     if d["leave"] == NAMING:      # ED-FA-0186: between the one named and the best they think of among those passed over; an oath to the ruler who asks weighs for it
         sworn = pid in sworn_men(w, d["against"])
         return "for" if (margin := regard(p, d["heir"], w.fixtures) - max((regard(p, x, w.fixtures) for x in stake), default=0.0) + (w.fixtures.get("duty_weight") if sworn else 0.0) + moved) > 0 else "against" if margin < 0 else None
-    margin = regard(p, asker, w.fixtures) - (regard(p, stake[0], w.fixtures) if stake else 0.0) - (w.fixtures.get("duty_weight") if sworn else 0.0) + moved
+    margin = sum(voter_weighs(w, p, asker)) - (sum(voter_weighs(w, p, stake[0], sworn)) if stake else 0.0) + moved
     return "for" if margin > 0 else "against" if margin < 0 else None
 
 
@@ -14361,7 +14468,7 @@ OCCASION_TERMS = (
     *ARMY_STATE_STEMS,      # what an army he commands has for an order to do (`army_needs`)
     "asked", "vacancy", "recall", "seat", "writ", "challenge", "warrant", "record", "place", "matter", "larder", "holding", "territory",
     "own_referent", "works", "crossed", "joinable", "war_target", "war_aim", "war_appeal", "war_means", "demand_refused", "war_spent", "unsettled", "demanded", "redress_owed", "post_owed", "homeward", "inherited", "standing", "stage", "wounded", "conclusion", "peace_offered", "flow_stake",
-    "grievance_creed", "war_field", "claim_creed", "tally", "heir",
+    "grievance_creed", "war_field", "claim_creed", "tally", "heir", "may_stand",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "settlement", "haven",
     "complaint", "governor", "supplanted", "petition_held", "petition_refused", "plea_about", "plea_ask", "pardon_at", "war_foe", "untried", "terms_held", "terms_to_hand", *MARCH_REASONS, "camp", "way_home", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
@@ -15169,6 +15276,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              # v14 B43.07 (c_succ BS-2; [ASSUMPTION; medium; Jordan to correct; revert: drop this term and the `heir` row of `occasion_answers`]), APPENDED LAST:
              # THE SEATS HE MAY CLAIM BY A TITLE HE HOLDS AND HAS HEARD EMPTY (`heirs_named`), as the class `World.class_of` gives each -- `succeed` forms on them already; the name is the occasion.
              ("heir", heirs_named(w, p)),
+             ("may_stand", seats_to_stand_for(w, p)),
              # v12 B25.05 (v14 D-21 (d) [ASSUMPTION; medium; Jordan to correct; revert: drop the term and its `occasion_answers` row]), APPENDED LAST: THE PETITIONS
              # ADDRESSED TO HIM THAT HE HOLDS AND HAS NOT ANSWERED (`pleas_held`), each as its Record -- the occasion
              # `petition_held`, which the acts its asks name and a written no answer (v19 PLEA). `()` for a man who holds no petition.

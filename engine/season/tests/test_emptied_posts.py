@@ -194,7 +194,7 @@ def test_nobody_is_named_to_a_second_seat_on_one_bench():
     assert not [(a, b, x) for a, x in seats.items() for b, y in seats.items() if x == y and one_bench(a, b)], "somebody starts twice on one bench"
     for t in [t for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_cardinal_justice"]:
         t.until = w.tick
-    other = next(x for x in sorted(w.persons) if x.startswith("p_npc_") and not w.seat_holds(x))
+    other = next(x for x in sorted(w.persons) if x.startswith("p_npc_") and not w.seat_holds(x) and world_q.may_hold(w, x, w.offices["off_cardinal_justice"]))
     for to, ok in ((sits, False), (other, True)):
         answer = _req_confer(w, Act(f"a_{to}", head, "confer", payload={"subject": "off_cardinal_justice", "to": to}, via="off_confessor"))
         assert answer.ok is ok, (to, answer)
@@ -318,7 +318,7 @@ def test_a_post_promised_is_kept_or_broken_as_the_one_promised_hears_it(then, st
     ordinary act, whole; the promise itself is never forgotten. To turn the post down ends it, and a post that somebody else held and has left is empty a year from then."""
     w = build_realm(0)
     d = SeasonDriver(w)
-    owed, other = [x for x in sorted(w.persons) if not w.persons[x].is_cohort and not w.seat_holds(x) and world_q.of_the_parish(w, x, w.offices[POST])][:2]
+    owed, other = [x for x in sorted(w.persons) if not w.persons[x].is_cohort and not w.seat_holds(x) and world_q.may_hold(w, x, w.offices[POST])][:2]
     seed_promises(w, [(CONFESSOR, owed, POST)])
     w.discard_caches()
     p = w.persons[owed]
@@ -354,7 +354,7 @@ def test_a_promise_weighs_on_whoever_gave_it_until_it_is_kept():
     """ED-FA-0188. To name the one promised is worth more than it was, and to name another less, by what that one is worth to them and no less than a friend. CONTROL: another post of his weighs as before."""
     w = build_realm(0)
     he = w.persons[CONFESSOR]
-    owed, other = [x for x in sorted(w.persons) if not w.persons[x].is_cohort and not w.seat_holds(x) and world_q.of_the_parish(w, x, w.offices[POST])][:2]
+    owed, other = [x for x in sorted(w.persons) if not w.persons[x].is_cohort and not w.seat_holds(x) and world_q.may_hold(w, x, w.offices[POST])][:2]
     worth = lambda who, post: CH.fit_term(he, Candidate("confer", post, {"to": who}), w.fixtures, {})
     was = {(x, s): worth(x, s) for x in (owed, other) for s in (POST, "off_priest_terr_T2")}
     seed_promises(w, [(CONFESSOR, owed, POST)])

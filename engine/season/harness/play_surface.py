@@ -1100,7 +1100,8 @@ class Pages:
                 continue
             vote = f"; they would vote {r['vote']} the motion" if r.get("vote") else ""
             if r["what"] == "sitting":
-                what = f"a court sits at {name(r['subject'])}{vote}"
+                seat = self.w.dates.get(next((c.subject for c in self.person.ledger if c.id == r["claim"]), None), {}).get("choosing")
+                what = f"those called choose who holds {name(seat)}, at {name(r['subject'])}" if seat else f"a court sits at {name(r['subject'])}{vote}"
             elif r["what"] == "motion":
                 what = f"the votes are counted on {name(r['with'])}'s motion about {name(r['subject'])}{vote}"
             elif r["mark"] == OWN:

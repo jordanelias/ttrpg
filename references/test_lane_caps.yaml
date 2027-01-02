@@ -9,15 +9,20 @@ lanes:
   season_loop:
     base: 4196
     warrants:
+      - batch: the cardinals choose the Confessor, and the Confessor alone names cardinals, from the clergy (ED-FA-0178, 2027-01-02)
+        added: 9
+        behaviour: >-
+          nobody but the Confessor names a cardinal and nobody outside the clergy is one; on a day in the season after the seat empties whoever most cardinals think best has it, whoever stood first; level voices are given again for others;
+          no claim opens it while a cardinal of name lives; where nobody stood a cardinal is chosen, and a day nobody kept is called again; one chosen on the road takes the seat when they come in, and where the chosen cannot take it the cardinals are called again; a priest made cardinal leaves the parish; a Confessor held prisoner is stood in for and not chosen over
+      - batch: births, sides, and the no that says why (ED-FA-0175, ED-FA-0176, 2027-01-01)
+        added: 4
+        behaviour: >-
+          everybody of name has a birth, and a side on the caste that is theirs before their house's; a no that somebody's birth decided says so, and no other no does; whoever was refused and whoever was there remember it (one of the three is the new harm's own case of a test over every harm)
       - batch: written orders to people named in play, and posts neither stripped for nothing nor heaped (`ED-FA-0141`, 2027-01-01)
         added: 7
         behaviour: >-
           a lord may write orders to whoever they last heard was named to a post under them, and no longer to the one who left; taking a post from somebody weighs the enemy it makes and the officer it loses, less where a petition says its holder is wrongly there;
           each post somebody has weighs against giving them another, and nobody has two seats on one bench; nobody is dismissed by one who has not heard who they are; a house's posts are filled by that house while somebody heads it (`ED-SC-0107`)
-      - batch: births, sides, and the no that says why (ED-FA-0175, ED-FA-0176, 2027-01-01)
-        added: 4
-        behaviour: >-
-          everybody of name has a birth, and a side on the caste that is theirs before their house's; a no that somebody's birth decided says so, and no other no does; whoever was refused and whoever was there remember it (one of the three is the new harm's own case of a test over every harm)
       - batch: a refused demand presses, and the last straw (ED-FA-0127, 2027-01-01)
         added: 2
         behaviour: >-

@@ -12,6 +12,7 @@ import pytest
 
 from engine.substrate import composition
 
+from ..data import rosters
 from ..data.matrix import WriteClass
 from ..data.verbs import VERB_TABLE
 from ..boot.realm import build_realm
@@ -96,10 +97,11 @@ def test_cross_chain_term_reads_zero_at_control():
     assert {k: v for k, v in across.items() if k != "cross_chain"} == within, "the step moved a term other than its own"
 
 
-def test_self_conferral_across_chains_refused():
+def test_self_conferral_across_chains_refused(monkeypatch):
     """G2: the King (`off_crown`, a Crown seat) confers an unheld seat of another faction (`off_confessor`, the Church's) on
     HIMSELF: `confer.refused`, nothing opened. CONTROL: he confers a seat of his own chain (`off_reeve`, Crown) on himself --
     admitted as today -- and the same Church seat on another person is admitted too (the rule is about the conferrer's own chain)."""
+    monkeypatch.delitem(rosters._OFFICES_DOC["posts"], "Confessor")      # the post's own row (ED-FA-0183) would refuse both, whatever the chain
     w, d = _church_world()
     kinds = _confer_on(w, d, CHURCH_SEAT, CONFERRER, "elig_self_across")
     assert "confer.across_chains" in kinds and "tenure.opened" not in kinds, kinds      # B21.80: the `self_across_chains` clause's kind

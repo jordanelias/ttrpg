@@ -637,6 +637,8 @@ entries:
   event.order_unit.refused: {canonical: "unit order refused", category: event_kind, enforce: warn}
   event.pardon.refused: {canonical: "pardon refused", category: event_kind, enforce: warn}
   event.impeachment.failed: {canonical: "impeachment failed", category: event_kind, enforce: warn}
+  event.voice.against: {canonical: "chose somebody else", category: event_kind, enforce: warn}
+  event.voice.for: {canonical: "chose them", category: event_kind, enforce: warn}
   event.vote.against: {canonical: "voted against", category: event_kind, enforce: warn}
   event.vote.deny: {canonical: "voted to refuse leave", category: event_kind, enforce: warn}
   event.vote.for: {canonical: "voted for", category: event_kind, enforce: warn}
@@ -738,6 +740,7 @@ entries:
   event.stores.changed: {canonical: "stores changed", category: event_kind, enforce: warn}
   event.succession.claimed: {canonical: "succession claimed", category: event_kind, enforce: warn}
   event.succession.contested: {canonical: "succession contested", category: event_kind, enforce: warn}
+  event.succession.stood: {canonical: "stood for a post", category: event_kind, enforce: warn}
   event.succession.refused: {canonical: "succession refused", category: event_kind, enforce: warn}
   event.surrender.refused: {canonical: "surrender refused", category: event_kind, enforce: warn}
   event.surrender.unauthorized: {canonical: "surrender without authority", category: event_kind, enforce: warn}

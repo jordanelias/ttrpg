@@ -181,7 +181,7 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
     # act-caused Event anchors on its ACTOR, a MATTER write on the THING WRITTEN, and a reader does not
     # have to infer which it received from whether the id happens to name a person.
     if e.kind in VOTE_KINDS:      # v19 MOTION: a side's Event is about everyone who took that side, read off the motion's own Date
-        side = "for" if e.kind in (VOTE_FOR_KIND, GRANT_KIND) else "against"
+        side = "for" if e.kind in (VOTE_FOR_KIND, GRANT_KIND, "voice.for") else "against"
         return [x for c in e.changes for x, s in w.dates.get(c.subject, {}).get("votes", {}).items() if s == side]
     if e.kind == HEIR_NAMED_KIND:      # ED-FA-0186: about the ruler who asked, and not whoever counted
         return [w.dates[c.subject]["caller"] for c in e.changes if c.subject in w.dates]
@@ -1057,7 +1057,9 @@ def told_of(w: "World", e) -> frozenset:
         act = causing_act(w, e)
         about, did = act.payload.get("subject"), act.payload.get(world_q.MOTION_KEY)
         out = {about} & set(w.persons)
-        if w.dates[did]["leave"] is not None:      # v19 PARLIAMENT: where something was asked of it, to whoever asked
+        if w.dates[did].get("choosing"):      # ED-FA-0182: to those who stood and those who chose
+            out = {*w.dates[did]["standing"], *w.dates[did]["voices"]}
+        elif w.dates[did]["leave"] is not None:      # v19 PARLIAMENT: where something was asked of it, to whoever asked
             out.add(w.dates[did]["caller"])
     elif e.kind == "news.told" and (reader := denial_sent(causing_act(w, e))) is not None:      # ED-FA-0144: a denial sent by letter
         out = {reader}

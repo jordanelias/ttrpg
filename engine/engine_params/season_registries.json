@@ -5232,12 +5232,6 @@
         "shrine": "shrine",
         "post": "Parish Priest",
         "faction": "Church of Solmund",
-        "named_by": [
-          "off_cardinal_fortitude",
-          "off_cardinal_justice",
-          "off_cardinal_prudence",
-          "off_cardinal_temperance"
-        ],
         "questions": {
           "tithe": {
             "id": "church_tithe",
@@ -5249,6 +5243,66 @@
             "predicate": "reads the torn ground as a judgment",
             "value": true
           }
+        }
+      },
+      "callings": {
+        "clergy": {
+          "faction": "Church of Solmund",
+          "written": [
+            "NPC-094",
+            "NPC-105",
+            "NPC-113",
+            "NPC-116",
+            "NPC-117",
+            "NPC-120"
+          ]
+        }
+      },
+      "posts": {
+        "Confessor": {
+          "from": "clergy",
+          "given_by": {
+            "voices": [
+              "Cardinal of Fortitude",
+              "Cardinal of Justice",
+              "Cardinal of Prudence",
+              "Cardinal of Temperance"
+            ]
+          }
+        },
+        "Cardinal of Fortitude": {
+          "from": "clergy",
+          "given_by": [
+            "Confessor"
+          ]
+        },
+        "Cardinal of Justice": {
+          "from": "clergy",
+          "given_by": [
+            "Confessor"
+          ]
+        },
+        "Cardinal of Prudence": {
+          "from": "clergy",
+          "given_by": [
+            "Confessor"
+          ]
+        },
+        "Cardinal of Temperance": {
+          "from": "clergy",
+          "given_by": [
+            "Confessor"
+          ]
+        },
+        "Parish Priest": {
+          "from": "parish",
+          "given_by": [
+            "Confessor",
+            "Cardinal of Fortitude",
+            "Cardinal of Justice",
+            "Cardinal of Prudence",
+            "Cardinal of Temperance"
+          ]
         }
       },
       "post_kinds": {
@@ -13028,6 +13082,12 @@
             "answered_by": [
               "motion"
             ]
+          },
+          "may_stand": {
+            "answered_by": [
+              "succeed"
+            ],
+            "steps": 1
           },
           "unvoiced": {
             "answered_by": [
@@ -22008,7 +22068,8 @@
             "Success": [
               "Tenure.until",
               "Tenure.since",
-              "Person.stance"
+              "Person.stance",
+              "Date.standing"
             ],
             "Partial": [
               "Tenure.until",
@@ -22018,7 +22079,7 @@
             ],
             "Failure": []
           },
-          "writes_note": "v17 L6 (verb design, change 5; ED-FA-0080 rules that an heir may inherit, not how) [ASSUMPTION; medium; Jordan to correct]: a Partial takes each seat for `provisional_term` and KEEPS the title, so it writes no `Tenure.until` and earns no `tenure.closed` (the column keeps both for the control, `provisional_term` none, where a Partial is a Success). B32.33 (v14 D-26): `Person.stance` -- a landed claim writes one grudge row `(winner, -1.0, field_grudge_weight)` on every OTHER living holder of a `successions` title of a seat it opens (`_eff_succeed`), the lost field's grudge; the `(Person, stance)` pair is a `write_matrix.yaml` row (`[RES, ENC]`). DEGREE-KEYED since B21.14 (edit 7): Overwhelming and Success take every claimable seat and lay the title down; Partial takes each seat termed (`_provisional_term`, `loop/effects_governance.py::_eff_succeed`), the title still held licensing the termed opening (`state/gate.py`, the claim basis); at the control, `provisional_term` None, a Partial takes the seat as a Success does. Failure writes nothing: the seat stays vacant, the title held, and the claim may form again. v10 IN-61: ONE ACT, ONE WRITE (`loop/effects_governance.py::_eff_succeed`): at Success it opens the claimant's `hold` on EVERY vacant seat whose `successions` title is the one he claims by (`state/gate.py::claimable_seats`) -- `Tenure.since`, the write gate's claim basis -- and closes his `hold` on that title -- `Tenure.until`, `T-m`. The claim basis is licensed by that closure in the same write, so the two cannot be split. The opened `hold` is a literal `Tenure(..., \"hold\")`, so `data/verbs.py::_derive_openers_from_effects` lists `succeed` among `hold`'s openers and `world_q.endings_reached` credits a seat taken by claim. It writes no `succeed` Tenure: that kind (`rosters.yaml: tenure_kinds`) keeps no opener.",
+          "writes_note": "ED-FA-0178: `Date.standing` -- who stands for a seat others choose the holder of, and the voices given on the day, are written on that day's Date; neither is drawn, so both fold at Success. v17 L6 (verb design, change 5; ED-FA-0080 rules that an heir may inherit, not how) [ASSUMPTION; medium; Jordan to correct]: a Partial takes each seat for `provisional_term` and KEEPS the title, so it writes no `Tenure.until` and earns no `tenure.closed` (the column keeps both for the control, `provisional_term` none, where a Partial is a Success). B32.33 (v14 D-26): `Person.stance` -- a landed claim writes one grudge row `(winner, -1.0, field_grudge_weight)` on every OTHER living holder of a `successions` title of a seat it opens (`_eff_succeed`), the lost field's grudge; the `(Person, stance)` pair is a `write_matrix.yaml` row (`[RES, ENC]`). DEGREE-KEYED since B21.14 (edit 7): Overwhelming and Success take every claimable seat and lay the title down; Partial takes each seat termed (`_provisional_term`, `loop/effects_governance.py::_eff_succeed`), the title still held licensing the termed opening (`state/gate.py`, the claim basis); at the control, `provisional_term` None, a Partial takes the seat as a Success does. Failure writes nothing: the seat stays vacant, the title held, and the claim may form again. v10 IN-61: ONE ACT, ONE WRITE (`loop/effects_governance.py::_eff_succeed`): at Success it opens the claimant's `hold` on EVERY vacant seat whose `successions` title is the one he claims by (`state/gate.py::claimable_seats`) -- `Tenure.since`, the write gate's claim basis -- and closes his `hold` on that title -- `Tenure.until`, `T-m`. The claim basis is licensed by that closure in the same write, so the two cannot be split. The opened `hold` is a literal `Tenure(..., \"hold\")`, so `data/verbs.py::_derive_openers_from_effects` lists `succeed` among `hold`'s openers and `world_q.endings_reached` credits a seat taken by claim. It writes no `succeed` Tenure: that kind (`rosters.yaml: tenure_kinds`) keeps no opener.",
           "emits": {
             "Overwhelming": [
               "succession.claimed",
@@ -22026,7 +22087,10 @@
             ],
             "Success": [
               "succession.claimed",
-              "tenure.closed"
+              "tenure.closed",
+              "succession.stood",
+              "voice.for",
+              "voice.against"
             ],
             "Partial": [
               "succession.claimed",
@@ -23717,6 +23781,17 @@
           "social": "true",
           "by": "W2 -- CAL struck. `due_at` is written ONLY by acts: `convene` (Part E), and `determine` adjourning at ENCOUNTER (v19 COURT, `_held_over`). V2 marked the row `true at RES` on a column L4 calls a STATIC SCHEMA COLUMN. A per-step `social:` is not a static column",
           "emits": "`date.scheduled`"
+        },
+        {
+          "kind": "Date",
+          "field": "standing",
+          "steps": [
+            "RES"
+          ],
+          "class": "ACTS",
+          "social": "true",
+          "by": "ED-FA-0178: who stands for a seat whose holder others choose, and on the day the voices given (`succeed`)",
+          "emits": "`succession.stood` \u00b7 `voice.for` \u00b7 `voice.against`"
         },
         {
           "kind": "Date",

@@ -135,13 +135,27 @@ parish:
   shrine:     shrine
   post:       "Parish Priest"
   faction:    "Church of Solmund"
-  # who may name a priest beside the Church's head, who alone may take the post away again; `confer` on these seats' rows is for this and nothing else (`state/gate.py::may_fill`)
-  named_by:   [off_cardinal_fortitude, off_cardinal_justice, off_cardinal_prudence, off_cardinal_temperance]
   # v19 PARISH: THE TWO QUESTIONS THE CHURCH SPEAKS ON BESIDE ITS CREED, made at the world's making as Propositions the head seat's rung is the subject of. `tithe` is what a tithe
   # agreement gives one's word to (`instruments.yaml: tithe`; a creed would make giving it a joining); `torn` is what a priest says where torn ground borders his territory.
   questions:
     tithe: {id: church_tithe, predicate: "is owed a tithe of the land", value: true}
     torn:  {id: church_torn, predicate: "reads the torn ground as a judgment", value: true}
+
+# WHO MAY HOLD A POST AND WHO GIVES IT (ED-IN-0645, ED-FA-0178, ED-FA-0183), by the post's name in `seats:`, for each post with a rule of its own; any other is given as its seat's `conferral:` says, to anybody who may sit. Change a cell and whom a hopeful must win
+# changes with it: no rule in code names a post.
+#   from:     whom it is filled from: `parish`, those who live in its old map area or were raised for it, and nobody who names priests; or one of `callings:`, and then no stranger is sent for.
+#   given_by: the posts whose holders name somebody to it, and nobody else may, whoever's ground it stands on (`state/gate.py::may_fill`); their `confer` is for these posts and nothing else, unless they head a house.
+#             Or `{voices: [posts]}`: the posts whose holders choose its holder by their voices, on a day fixed by custom in the season after it falls empty (`queries/world_q.py::the_choice`); no claim opens it while any of them lives.
+# A CALLING: whoever holds or has held a post of `faction`, or is `written` as one of them; and who belongs to that faction still: holds a post of it or is sworn to it, and holds, serves or is sworn to no other. [ASSUMPTION; Jordan to correct: who is written as clergy, the Templar commander among them]
+callings:
+  clergy:     {faction: "Church of Solmund", written: [NPC-094, NPC-105, NPC-113, NPC-116, NPC-117, NPC-120]}
+posts:
+  Confessor:              {from: clergy, given_by: {voices: [Cardinal of Fortitude, Cardinal of Justice, Cardinal of Prudence, Cardinal of Temperance]}}
+  Cardinal of Fortitude:  {from: clergy, given_by: [Confessor]}
+  Cardinal of Justice:    {from: clergy, given_by: [Confessor]}
+  Cardinal of Prudence:   {from: clergy, given_by: [Confessor]}
+  Cardinal of Temperance: {from: clergy, given_by: [Confessor]}
+  Parish Priest:          {from: parish, given_by: [Confessor, Cardinal of Fortitude, Cardinal of Justice, Cardinal of Prudence, Cardinal of Temperance]}
 
 # WHAT EACH POST ASKS FOR (ED-FA-0158; Jordan's "aptitudes for different aspects of their post", ED-FA-0143): the skill its work mostly turns on (`main`) and those it also calls for (`also`), by the post's
 # name (a seat's `post:`). Whoever fills a post weighs what they believe a candidate can do at it, half from `main` and half from the mean of `also` (`decision/choose.py::fit_term`), and a newcomer is good at
@@ -970,7 +984,7 @@ seats:
 # ED-IN-0660: THE RESTORATION HAS NO SEAT. Its leader is whoever most of it follow, and there is no post for an outsider to fill (`rosters.known_by_its_people`).
 
 # v19 PARISH: ONE PRIEST'S POST PER OLD MAP AREA WITH A CHURCH, ON ITS CHIEF TOWN'S LAND, built EMPTY: none appears unraised, save where a row's
-# `raised_by:` names who had somebody of the place put in it before the game began (`boot/realm.py::seat_the_raised`; ED-SE-0119). The Church's head or a cardinal fills it (`parish.named_by`, `state/gate.py::may_fill`) with somebody who lives in that
+# `raised_by:` names who had somebody of the place put in it before the game began (`boot/realm.py::seat_the_raised`; ED-SE-0119). The Church's head or a cardinal fills it (`posts:` above, `state/gate.py::may_fill`) with somebody who lives in that
 # area (`loop/predicates.py::_req_confer`). No remit: a priest speaks and tends, which are anybody's own acts that the post opens to them (`world_q.flock`). The
 # Church's head alone takes the post away again (`revocation: head_of_the_house`). [ASSUMPTION; Jordan to correct: the post's name, that it grants nothing and that a priest is a local]
   - {id: off_priest_terr_T1, post: "Parish Priest", rung: {territory: "T1"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: head_of_the_house, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
