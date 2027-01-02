@@ -85,7 +85,7 @@ from .person_q import believed_dead, believed_gone, shown_false, gave_up, heard_
 from .person_q import deed_valence, projected_axes     # v19 STRAWS: `talked_of`
 from ..data.rosters import REALM_HOUSES
 from .person_q import dispute_grounds, officers_named  # v19 STRAWS: `strawed`
-from ..data.rosters import TOWN_TAKEN
+from ..data.rosters import TOWN_TAKEN, WARNING_KINDS
 from .person_q import RELEASE_KIND
 from .person_q import own_station
 from .person_q import _kin, BOND_STEM, deed_doer, strongest_wrong   # v19 AFTERMATH: `bereaved_by`, and the reader handed to the gate
@@ -130,7 +130,7 @@ from .person_q import WAR_ON_PLACES, forgiven_since                             
 from .person_q import leads_held                                                                 # v12 B26.18: the deeds whose doer his ledger does not name
 from ..data.content import offences
 # v12 B11.08: who holds a seat, and whether it is empty, as the ASKER's own claims say (`08_FI_01`); and the existence reading `questions_for` asks of a person subject.
-from .person_q import thought_to_hold, stands_for, held_against, holds_kept, holds_mark, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims, stability   # `stability`: B21s.03, the one reader of unrest
+from .person_q import WARNING_GIVEN, giver_named, live_warnings, to_warn, thought_to_hold, stands_for, held_against, holds_kept, holds_mark, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims, stability   # `stability`: B21s.03, the one reader of unrest
 from .person_q import ABOUT_KEYS, aggrieved_toward, believed_holder   # B51.04: the one predicate of a person's own grievance, and the held_by reader
 # v12 B25.05: the petition's matter and delivery (`complaints_held`, `petitions_held`, `petition_ignored_by`) read the asker's own claims through the person-side owners.
 # v11 CR-35 (B21c.02): the seat a docketed election names is its petition's about-key (`petitioned_seat`).
@@ -2275,7 +2275,7 @@ def condemned(w: World, doer: str) -> list:
 
 
 #: ED-FA-0144: the harms that are a lord's or a person's own affair, whoever is hurt by them: the Church judges no one for these
-UNJUDGED = frozenset({"tenure.revoked", "bond.refused"})
+UNJUDGED = frozenset({"tenure.revoked", "bond.refused", WARNING_GIVEN})
 
 
 def _names(w: World, act: Act, who: str) -> bool:
@@ -2288,7 +2288,7 @@ def deeds_to_judge(w: World, p: Person) -> tuple:
     """ED-FA-0144, A JUDGMENT ON A DEED: `((deed, claim, "1" where its doer had been told such a deed was wrong and then did it), ...)`, such a one first and then the gravest: for the head of the Church, whoever it is, each harm
     (`harms_known`) this season's or last's news tells them of, done by somebody who holds office and is not of their Church, that they have not judged already and its doer has not put right (`put_right`; nor is a deed "again" where the one judged before was). A deed is `doer|kind|whom it was done to|season`, the season it
     was DONE in where the log holds it (the doer's newest of that kind to that one by the time it was heard of), so the same deed heard of twice is one; where it holds none (a lie, a rumour, a wrong older than the world), no season, and it is judged once however often it is heard.
-    [ASSUMPTION; Jordan to correct: the two seasons, that the Church's own people are left to its courts, and that nobody is judged for dismissing an officer or turning down a bond (`UNJUDGED`), nor for leaving a house: a wrong is done to somebody, or to a place]"""
+    [ASSUMPTION; Jordan to correct: the two seasons, that the Church's own people are left to its courts, and that nobody is judged for dismissing an officer, turning down a bond or warning somebody (`UNJUDGED`), nor for leaving a house: a wrong is done to somebody, or to a place]"""
     if p.is_cohort or not heads_church(w, p.id):
         return ()
     church = faction_prop_id(PARISH["faction"])
@@ -13279,8 +13279,32 @@ def _card_ordered_against(w, p, k):
             continue
         aim = rec.subject_matter.get("terms")
         if aim in k["ties"]:
-            out.append((k["ties"][aim], (rid, aim), ()))
+            out.append((k["ties"][aim], (rid, aim), (), None, (aim,)))
     return out
+
+
+def _card_warrant_heard(w, p, k):
+    """A WARRANT that he has read or been told of, his to serve or not but none he gave, for somebody he thinks well of and has not heard taken: that one may be warned."""
+    heard: dict = {}            # whom it is for -> when he last had word of one: only a warning given after that is one
+    for c, whom in live_warnings(p, w.tick, w.fixtures):
+        if c.predicate not in WARNING_KINDS and whom != p.id and p.id not in (issuer_of(w, c.subject), giver_named(p.ledger, c.subject)):
+            heard[whom] = max((c.when, c.lap), heard.get(whom, (c.when, c.lap)))
+    return [(_nearest(k["ties"], aim), (aim,), (), since, (aim,)) for aim, since in heard.items() if regard(p, aim, w.fixtures) > 0]
+
+
+def _card_wanted(w, p, k):
+    """A WARRANT OUT FOR `p` THEMSELVES, that they have had word of while still at large: they may go to where they believe one of their own is, or home, out of this town;
+    and where there is no such place, to the last other town they had word of [ASSUMPTION; medium; Jordan to correct: having nobody elsewhere keeps no one waiting to be taken]. Theirs is the nearest tie there is."""
+    words = [(c.when, c.lap) for c, whom in live_warnings(p, w.tick, w.fixtures) if c.predicate not in WARNING_KINDS and whom == p.id]
+    if not words or _detention_seat(p) is not None or any(c.doer == p.id and c.predicate in ("travel.set_out", "travel.moved") and (c.when, c.lap) > max(words) for c in p.ledger):      # gone already
+        return []
+    here = settlement_at(w, place_of(w, p.id))
+    away = lambda r: r in w.rungs and settlement_at(w, r) not in (None, here) and not arrival_only(w, r)
+    havens = tuple(r for r in dict.fromkeys((*whereabouts_named(w, p, tuple(k["ties"])), *home_when_away(w, p))) if away(r))
+    if not havens:
+        heard = [(c.when, c.lap, r) for c in p.ledger if (r := c.value if c.predicate == "at" else c.subject) not in w.persons and isinstance(r, str) and away(r)]      # word of a place, or of where somebody was: never where they truly are
+        havens = (settlement_at(w, max(heard)[2]),) if heard else ()
+    return [("kin", havens, tuple((r, HAVEN_CLASS) for r in havens))] if havens else []
 
 
 def _card_secret_of_ours(w, p, k):
@@ -13399,7 +13423,9 @@ def _plots(w, p, k, asked: bool):
         if asked and (target == p.id or target not in w.persons or plot.subject != target):      # the plot standing now is the one put to him
             continue
         ids = (plotter, target) if asked else (plotter,)
-        out.append((_nearest(k["ties"], *ids), ids, ()))
+        warn = () if asked else to_warn(p, plotter)
+        since = None if asked else max((c.when, c.lap) for c in p.ledger if c.subject == plotter and c.predicate in VERB_TABLE["conspire"].deeds)
+        out.append((_nearest(k["ties"], *ids, *warn), ids, (), since, warn))
     return out
 
 
@@ -13716,7 +13742,7 @@ def _card_done_in_your_name(w, p, k):
 
 
 #: One reader for each private card, in the order that breaks a tie of ties. A card with no `occasion_answers` row is not asked.
-_PRIVATE_CARDS = (("two_oaths", _card_two_oaths), ("ordered_against", _card_ordered_against), ("secret_of_ours", _card_secret_of_ours),
+_PRIVATE_CARDS = (("two_oaths", _card_two_oaths), ("wanted", _card_wanted), ("ordered_against", _card_ordered_against), ("warrant_heard", _card_warrant_heard), ("secret_of_ours", _card_secret_of_ours),
                   ("kin_held", _card_kin_held), ("friend", _card_friend), ("two_offers", _card_two_offers), ("plot_asked", _card_plot_asked),
                   ("plot_heard", _card_plot_heard), ("word_due", _card_word_due), ("last_order", _card_last_order))
 #: And one for each office card, asked first: at the same tie what only the post brings is told, being the narrower of the two (a leader's follower's hidden deed is `done_in_your_name` before `secret_of_ours`).
@@ -13749,7 +13775,8 @@ def private_card(w: World, p: Person, writs: tuple, asking: tuple, owed: tuple) 
             about = set(ids) if since is None else {*ids, *(i for i, _c in classed if i not in courts)}
             office = order < len(_OFFICE_CARDS)      # a telling, true or false, settles no office card: the matter is still theirs to answer
             if any(kind in answers and not (office and (verb == "tell" or verb in LIE_VERBS)) and (subject in about or verb == "convene" and subject in courts) and (since is None or at > since)
-                   for kind, verb, subject, at, _to in done):      # answered, or tried: not asked of them again while they remember it
+                   and (office or verb not in row.get("to_named", ()) or to in hearers)      # said to one the row does not name, it is no answer
+                   for kind, verb, subject, at, to in done):      # answered, or tried: not asked of them again while they remember it
                 continue
             if tie in allowed and (best is None or (CARD_TIES.index(tie), order) < best[0]):
                 # what they have already done about it this season, for a `once` row: said to one the row does not name is no answer of theirs yet

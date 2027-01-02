@@ -64,7 +64,7 @@ from ..queries.person_q import containing_rung_of      # moved to person_q at th
 from ..queries.person_q import (
     believed_capability,
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, posted_claims, belief_contradicts, channel_remove,
-    _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, deed_told, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, words_worth_forging, SeatHolders, believed_gone, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
+    warnings_for, _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, deed_told, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, words_worth_forging, SeatHolders, believed_gone, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lies_worth_telling, LIE_AGAINST_KEY, LIE_GAIN_KEY, listed_wrong, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     APPOINTMENT_LOST, declined_post,
@@ -166,6 +166,13 @@ def _told_first(p: Person, hearer: "str | None", said: tuple, again: Callable, p
     fresh = tuple(x for x in again(news) if x.predicate != SEEN_PREDICATE)      # v17 NEWS/2: nor does what is no news lead
     taken = {x.predicate for x in fresh}
     return (fresh + tuple(x for x in said if x.predicate not in taken))[:len(said)]
+
+
+def _warning_first(said: tuple, warning: tuple) -> tuple:
+    """`said` with the warning a teller holds of somebody put first, and as many choices as before."""
+    if not warning:
+        return said
+    return (*warning, *(x for x in said if x.predicate != warning[0].predicate))[:max(len(said), 1)]
 
 
 def _covenant_paper(said) -> bool:
@@ -1061,6 +1068,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             said_of_entity[plain] = said_set(heard, entity, fx, p, pick=said_of, tick=tick, weigh=weigh, choose=ranges)
                         said_of_entity[key] = _told_first(p, hearer, said_of_entity[plain], lambda pool: said_set(
                             pool, entity, fx, p, pick=said_of, tick=tick, weigh=weigh, choose=ranges), heard, entity, None if charges else fresh_to)
+                        if hearer is not None and verb not in LIE_VERBS and row.small:
+                            known = _believed_known(p, hearer)
+                            warn = [c for c in warnings_for(p, entity, hearer, tick, fx) if not known(c)]
+                            said_of_entity[key] = _warning_first(said_of_entity[key], said_set(warn, warn[-1].subject, fx, p, pick=said_of, tick=tick, weigh=weigh, choose=False) if warn else ())
                     saids = said_of_entity[key]
                     if not saids and verb in CLASS_SOURCED and subject in q.referents_for(CLASS_SOURCED[verb]):
                         saids = (None,)      # v19 PARLIAMENT: a town they hold is known to them (`Held`'s rule), claim or none
