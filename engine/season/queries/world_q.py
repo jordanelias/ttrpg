@@ -91,6 +91,7 @@ from .person_q import RELEASE_KIND, bodies_heard_of, heard_to_belong
 from .person_q import own_station
 from .person_q import _kin, BOND_STEM, deed_doer, strongest_wrong   # v19 AFTERMATH: `bereaved_by`, and the reader handed to the gate
 from ..data.rosters import seat_rank, UNKNOWN_HAND
+from ..data.rosters import RULERS_GROUND, title_domain      # ED-SC-0110
 from .person_q import cited_said, held_cites, listed_wrong      # v17 OFFER/5: what he could cite
 from .person_q import commanded_read      # v16 S-R04.c2.01: the men a seat of his may order, as his own state names them (`errands`)
 from .person_q import DUTY_OATHS, DUTY_PROBATION, SOVEREIGN_FACTION, TIE_KIND, containing_rung_of   # the sovereign's faction; B12c.18: the oath's kind
@@ -1023,7 +1024,7 @@ def sittings_before(w: World, p: Person) -> list[tuple]:
             heard = [c for c in p.ledger if tells_of_sitting(w, c, did)]
         if heard and (did in coming or petitioned_seat(w, matters[0]) is not None or in_court(w, p.id, venue)) and p.id in judging_set(w, venue):
             # REA-1: of the matters before the room, those a seat of his on this bench reaches. An elected matter's bench is its electorate and asks no land.
-            mine = tuple(m for m in dict.fromkeys(matters) if petitioned_seat(w, m) is not None or any(sits_over(w, s, venue, m) for s in bench_seats(w, p)))
+            mine = tuple(m for m in dict.fromkeys(matters) if petitioned_seat(w, m) is not None or any(sits_over(w, s, venue, m) for s in bench_seats(w, p)) and not own_case(w, p.id, m))
             if mine:
                 out.append((did, _reader_at(w, heard).belief_among(), mine))
     return out
@@ -1055,7 +1056,7 @@ def parties_before(w: World, p: Person, sittings: Optional[list] = None) -> tupl
     seats = () if in_custody(p.tenures) else bench_seats(w, p)
     dated = {d["matter"]: (w.dates[d["date"]].get("holder"), slot_venue(w, d)) for d in w.docket if _is_person_id(w, d.get("matter")) and slot_venue(w, d) is not None
              and in_court(w, p.id, slot_venue(w, d))} if seats else {}          # v17 M.D6: a judge sits only where he stands; one called from elsewhere has the matter by `sittings_before`, on the day he is there
-    mine = {m: called_by for m, (called_by, venue) in dated.items() if petitioned_seat(w, m) is None
+    mine = {m: called_by for m, (called_by, venue) in dated.items() if petitioned_seat(w, m) is None and not own_case(w, p.id, m)
             and any(sits_over(w, s, venue, m) and may_determine(w, p.id, s.id, m, (docketed_row(w, m) or {}).get("id"), at=_comes_to_be_heard(w, m)) for s in seats)}
     if mine:
         heard = {m for _, ms in _docketed_in_ledger(w, p) for m in ms}
@@ -1080,6 +1081,8 @@ def hearings_before(w: World, p: Person, parties: tuple) -> tuple:
     his duchy held the refusal against the request his crown could hear."""
     out = []
     for m in parties:
+        if petitioned_seat(w, m) is None and own_case(w, p.id, m):
+            continue
         elected, row, paper = petitioned_seat(w, m), (docketed_row(w, m) or {}).get("id"), case_file_for(w, m)
         at = _comes_to_be_heard(w, m)
         court = stored_court(w, m)      # and, where the case names its court, a seat that sits over it (the `bench` conjunct's last clause)
@@ -1676,6 +1679,8 @@ def judging_set(w: World, venue: str, matter: Optional[str] = None) -> list[str]
             if off.id == elected or faction is None or seat_faction(w, off.id) != faction:
                 continue
         elif not sits_over(w, off, venue, matter):
+            continue
+        if elected is None and own_case(w, t.subject, matter):      # ED-SC-0110: a ruler does not sit on a case they brought
             continue
         if restrained(w, t.subject, DETAIN_KIND):      # B21.11: a detained holder exercises no seat, `may_determine` asks the same (`_seat_grants`)
             continue
@@ -6975,6 +6980,15 @@ def bringer_of(w: World, matter: Optional[str]) -> Optional[str]:
     return named if named in w.persons else None
 
 
+def own_case(w: World, judge: str, matter: Optional[str]) -> bool:
+    """ED-SC-0110 (Jordan): IS `matter` A CASE `judge` BROUGHT, WHO RULES (holds a seat whose title governs a realm or a duchy)? They do not judge it, through that seat or any other of theirs: a justice they named does, or whoever else may
+    sit in that court, and where nobody may it waits as any matter does that has no judge. One who takes up another's petition brings nothing themselves: the accusation is its writer's. Anyone else who brought a case still judges it where
+    no other judge stands there (`_room_allows`)."""
+    if judge != bringer_of(w, matter) or not any(title_domain(w.offices[t.object].post) in RULERS_GROUND for t in w.seat_holds(judge)):
+        return False
+    return all(issuer_of(w, paper) in (None, judge) for paper in (d.get(DOCKET_PETITION) for d in docketed(w, matter)) if paper is not None)
+
+
 def court_over(w: World, did: str, now: Optional[tuple] = None) -> bool:
     """v19 COURT: HAS THE COURT `did` CLOSED, or sat out its days as of `now` (`(season, day)`; else the last day folded). A matter it did not dispose of waits for another court to be called, save one the court
     adjourned or held over, which has moved to that court's new day (`loop/effects_information.py::_held_over`). [ASSUMPTION; Jordan to correct: a matter nobody could rule on waits for another call]"""
@@ -7074,7 +7088,8 @@ def _room_allows(w: World, judge: str, matter: str) -> bool:
       * where the matter is on a called court's list, word of that court reached the man it is about (`_heard_of_court`); told and staying away, he is ruled on the papers. A date nobody called asks nothing;
       * and of whoever brought it: standing there, or holding word of it;
       * a second person stands where the court sits -- another judge of its bench, the man it is about, or whoever brought it (A-139: a judge alone decides nothing);
-      * and a judge who brought the case does not rule it while another judge of it who can sit at that court stands there.
+      * a ruler who brought the case does not rule it at all (`own_case`);
+      * and any other judge who brought the case does not rule it while another judge of it who can sit at that court stands there.
     [ASSUMPTION; Jordan to correct: "in the room" is standing where the court sits (`in_court`), as the bench is already counted; a man in the town who did not come counts.]"""
     did = next((d["date"] for d in docketed(w, matter) if "called" in w.dates.get(d.get("date"), {})), None)
     if did is not None and not _heard_of_court(w, matter, did):
@@ -7088,6 +7103,8 @@ def _room_allows(w: World, judge: str, matter: str) -> bool:
         return False
     row = (docketed_row(w, matter) or {}).get("id")
     judges = [x for x in bench_present(w, judging_set(w, court, matter), matter) if x not in (judge, matter)]
+    if own_case(w, judge, matter):
+        return False
     if judge == bringer:
         others = judges if did is None else [x for x in judges if any(k == did for k, _ in courts_of(w, w.persons[x], (w.dates[did]["due_at"], due_day(w.dates[did]))))]
         if any(may_determine(w, x, s.id, matter, row) and sits_over(w, s, court) for x in others for s in bench_seats(w, w.persons[x])):

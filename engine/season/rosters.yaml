@@ -307,6 +307,12 @@ rosters:
     open: true
     values: [person, hearth, community, settlement, territory, province, duchy, realm]
 
+  rulers_ground:
+    source: "ED-SC-0110 (Jordan): \"The King, and each duke and duchess, names a justice who hears the cases they bring themselves\""
+    open: false
+    note: "THE RUNGS WHOSE TITLE-HOLDER (`offices.yaml: titles: domains`) DOES NOT JUDGE A CASE THEY BROUGHT. Read by `queries/world_q.py::own_case`. [ASSUMPTION; Jordan to correct: a lord of one territory is not among them]"
+    values: [duchy, realm]
+
   scale_of_rung:
     source: >-
       Plan position `20-ii` (U9/R-04). `.designs/systems/_architecture/reference/
