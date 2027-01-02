@@ -8,7 +8,7 @@ Eirik's family worked a farm under the jarl Styrbjorn Krag. Krag turned them out
 
 **Brought in.** Mette Skov, the midwife, delivered Eirik's children and hears every family Krag turned out. She is not a member, but she knows an old woman who keeps the law by heart. Ragnfrid Aslaksdottir lets Eirik sit in her kitchen three evenings and talk about the farm. On the fourth she recites: *the farm belongs to those who work it.* She has judged a tired, angry person with children to feed, and asks anyway.
 
-What Eirik weighs: the farm, which nobody else will speak of; her, whom everyone trusts; the wage at the wharf, which one word from Krag could end; the children. If the Duke had answered, even to refuse with a reason, Eirik might have thanked her and gone home, knowing something dangerous.
+What Eirik weighs: the farm, which nobody else will speak of; her, whom everyone trusts; the work at the wharf, which one word from Krag could end; the children. If the Duke had answered, even to refuse with a reason, Eirik might have thanked her and gone home, knowing something dangerous.
 
 **Inside.** Eirik knows four people: Ragnfrid, a net-maker°, a widow from the next farm°, and a cousin whom Eirik brought in. They meet when there is cause. Eirik mends the widow's roof. Somebody from another town sleeps one night in the loft, and Eirik does not ask the name.
 
@@ -52,4 +52,4 @@ Njal commands men for the Duke and sits on his council. He is northern born. He 
 - *He offers the schoolteacher's safety and nothing else.* Ragnfrid thanks him and does not ask again. The town rises without him, and the Duke sends him to put it down.
 - *The Duke hears first*, is pleased, and tells Njal to go on, and to report who they are. Now Njal is either the Duke's spy or a liar to the Duke.
 
-*Two of the people these lives lean on are written otherwise today: Mette Skov has no tie to Ragnfrid, and nobody wants the schoolteacher at Sundfjord. Nothing here changes their rows.*
+*Two of the people these lives lean on are written otherwise today: Mette Skov has no tie to Ragnfrid, and nobody wants the schoolteacher at Sundfjord. Nothing here changes their rows. And no lord can yet give Eirik the farm: that waits on private land (`01_FOR_THE_BUILDER.md`, section 4).*

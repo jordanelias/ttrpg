@@ -47,7 +47,17 @@ I saw no gathering of its people in any of the four, and nothing done that only 
 - the leader's death no longer closes the door;
 - the realm gets no news of who sits there.
 
-What goes with it: Hann's oath to the seat (his regard for Vossen carries it); the seat in `goal_church_suppress_restoration` and its stages (section 3); tests that use the seat. **The leader becomes a reading**: each member counts for the one member they know and think best of, and whoever most count for leads. Nothing stored. It is asked by the harness and the Chronicle only; no person in play can read it, since nobody knows all the members.
+What goes with it: Hann's oath to the seat (his regard for Vossen carries it); the seat in `goal_church_suppress_restoration` and its stages (section 3); two goals of the card *tension_einhir_incident* that belong to the seat (`tensions.yaml:114, 124`), which go to the movement; tests that use the seat.
+
+**What a missing seat and a second pledge break, found by the critic and checked in the code.** All belong in piece 1:
+
+| | mend |
+|---|---|
+| Somebody sworn to two bodies reads as sworn to none (`sworn_faction`, `world_q.py:6052`), so **a lord who joined in secret would leave their town held by no house** | `faction_holding`: of a cause and a house, the house. Test: a town's lord joins, and the town, its war and its petitions read as before |
+| A house with no head seat is judged by its creed's written subject, here Vossen (`world_q.py:7673`; `realm.py:2115`), by everybody, whoever they have heard of | for a house with no seat, only members the one judging knows of; the creed's subject becomes the movement and no person |
+| A wrong by one member turns its witness toward every other member, read from the world and not from what the witness knows (`world_q.py:7705`) | the same |
+| A known post hides a known joining (`person_q.py:5529`), so **a clerk, guard or priest known to belong could not be asked** | `_admitters` also takes whoever `house_joined` names |
+| Word that somebody joined is about that person, and the movement is in another field, so an ordinary hearer never forms the wish to join (`world_q.py:10277`) | a told joining counts as having heard of the house | **The leader becomes a reading**: each member counts for the one member they know and think best of, and whoever most count for leads. Nothing stored. Nobody in play can read the whole of it, since nobody knows all the members; what each person has is **the one they follow**, and that weighs: when a member decides whether to put their name to a petition, to refuse a lord, to do harm, or to take up a ruler's offer, what the one they follow is known to want counts as an oath-bound person counts their lord's wish. That is one reader, over the loyalty weight that exists. Each member also needs a side on the throne, end it or reform it (`ED-IN-0611`): a `sides:` entry on the four-issues branch's own column, one per member. Without the two, losing Vossen changes nothing and the movement has no cause to divide.
 
 **Rows changed**
 
@@ -57,15 +67,16 @@ What goes with it: Hann's oath to the seat (his regard for Vossen carries it); t
 | `compatible_with` | the Restoration with every house and with the Church, so that joining it ends no other pledge and makes no news. `joinable` compares a creed with one's own house's; for a compatible one it compares with indifference |
 | acquaintance at the start | for this house, only members of one town, and the pairs written down: Hann and Vossen, Vossen and Vedel, Vedel and Aslaksdottir [ASSUMPTION; Jordan to correct]. Vedel and Askeland share a workshop |
 | a joining | the word given is known *in confidence* to the one who took it, and the other way |
+| three churchmen and the Queen | `npcs.yaml` sets Haelgrund, Olafsson and the Confessor personally against Vossen (lines 89, 120, 170), and the Queen for her (214). The three turn to Hann. The Queen keeps hers: she is the one great person who knows [ASSUMPTION; Jordan to correct] |
 | Hann | `institution:` the Restoration. His home stays at Himmelenger, by the four-towns draft, but not in the cathedral |
 | `goal_restoration_practitioners_protected` | the reason is that Edeyja is an old southerner the Church wants, not that she practises anything real |
 
 **Two occasions added** (rows of `occasion_answers`, each read by one short function beside `world_q.py:13262`)
 
-1. **Somebody I trust has a wrong nobody has answered.** To a member who knows of it. Answers: tell them in confidence that one belongs; or argue, tend, petition for them; or nothing. The hearer then knows a member, and may ask to join by the act that exists. So no act of recruiting is added. What stops a member is the danger, when `fears_exposure` and `fear(p, x)` land from the lies and liking sessions. Until then only regard holds them back, and it will recruit too freely: **piece 2 waits for those.**
-2. **One of ours.** To a member, when somebody of their circle has died, is hunted, held, sick or turned out, or when a text has come to hand. Answers: keep the rite, read aloud (the literature session's), tend, shelter, copy, carry, warn. Not by a clock.
+1. **Somebody I trust has a wrong nobody has answered.** To a member who knows of it. Answers: tell them in confidence that one belongs; or argue, tend, petition for them; or nothing. The hearer then knows a member, and may ask to join by the act that exists, once the last two mends above are in. So no act of recruiting is added. **The wrong must weigh in the joining itself.** Today joining turns on opinion of the house alone (`joinable`), which a lost farm does not move; it comes with `ED-IN-0652`. The one trusted may live in another town, so a circle starts where a member's kin are. What stops a member is the danger, when `fears_exposure` and `fear(p, x)` land from the lies and liking sessions. Until then only regard holds them back, and it will recruit too freely: **piece 2 waits for those.**
+2. **One of ours.** To a member, when somebody of their circle has died, is hunted, held, sick or turned out, or when a text has come to hand. Answers: keep the rite, read aloud (the literature session's), tend, shelter, copy, carry, warn, or **ask somebody of rank they think well of** to hide, warn or speak for the one in trouble. That last is how a protector is found. Not by a clock.
 
-**Things to ask for** (`asks.yaml`, for a town's southern crowd or one named person): *give back the farm*; *hear us as you hear others*; *leave for the rites* (the four issues' own). The petition names its askers, as any does. Refusing the lord afterwards needs nothing new.
+**Things to ask for** (`asks.yaml`, for a town's southern crowd or one named person): *hear us as you hear others*; *leave for the rites* (the four issues' own). *Give back the farm* waits: no act hands land to anybody who is not a lord. The petition names its askers, as any does. Not rows alone: `petition_asks` returns nothing about a place without a cause of hunger (`world_q.py:3213`), so it needs a second kind of cause. Refusing the lord afterwards is allowed already (`grievance_unmet`), for a crowd and about a place; but such a rising would end by itself after two seasons with no hunger on the log (`_rising_end`), so **it must end when the thing asked is granted, or the movement in the town gives up**. Burial stays one family's plea, the four issues', and raises no town.
 
 **Forbidding and allowing**, as the institutions session has it: unrecognized unless somebody with the power has said so. To forbid is an order that the body not meet, made known; meeting after that is the offence that exists, `defying_order`. To allow is the `charter` form that exists. Added: one order kind. Withdrawing a charter is the breach that exists.
 
@@ -81,13 +92,27 @@ Its goal names the holder of the leader's seat. Without a seat it should name **
 
 | | what | waits for |
 |---|---|---|
-| 1 | No seat; Hann alone known; circles that know only themselves; secret beside a lawful oath; the Church's goal re-aimed | nothing. Moves every world |
+| 1 | No seat; Hann alone known; circles that know only themselves; secret beside a lawful oath; the five mends of section 2; the Church's goal re-aimed | nothing, and it is not small: likely two pull requests, the mends first, which move no world while nobody holds two pledges [ASSUMPTION: to be run]. The second moves every world |
 | 2 | *Somebody I trust has a wrong* | the lies and liking sessions' fear; the motives session's wrong as a source of its own (`ED-IN-0652`) |
 | 3 | *One of ours* | the rite (the four issues), the texts (literature) |
-| 4 | The three things to ask for | nothing. Halvardshelm and Sigurdshelm would use them first |
+| 4 | The two things to ask for; how such a rising ends; the one they follow, and each member's side on the throne | 1. Halvardshelm would use it first |
 | 5 | Forbidding, and the charter as leave | the institutions page |
 
-After 1 the movement hides and does not grow. After 2 it grows. After 4 it can come into the open and rise.
+**What causes each step**
+
+| step | cause | piece |
+|---|---|---|
+| talk, a circle | occasion 1 | 2 |
+| several towns | occasion 1, where the one trusted lives elsewhere | 2 |
+| asking openly | a southern crowd's petition | 4 |
+| protectors | an answer of occasion 2; what the protector gains is their own ordinary choice | 3 |
+| a lawful place | the charter | 5 |
+| rising | the petition ignored | 4 |
+| it dies | no living member, or none free who would ask anybody. Anyone who then takes it up founds it again (`admitted_to`) | 1 |
+| it divides | two people followed; the side on the throne | 4 |
+| it is bought off | **not yet**: the wrong put right must weigh against belonging (`ED-IN-0652`) | |
+| punishment feeds it | **not yet**: a wrong to one's kin as one's own (`ED-IN-0652`) | |
+| punishment frightens | **not yet**: `fears_exposure`, `fear` | |
 
 ## 5. Wrong if
 
