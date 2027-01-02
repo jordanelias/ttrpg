@@ -191,6 +191,10 @@ def test_whoever_has_let_their_aim_go_is_silent(monkeypatch):
 
 
 def test_a_letter_already_sent_is_remembered_by_whoever_wrote_it(monkeypatch):
+    for cid, card in CARDS.items():
+        if (told := next((s for s in card.seeds if s.told_to), None)) is not None:
+            writer, reader = _pid(told.holders[0]), _pid(told.told_to[0])
+            assert _may(_dealt(monkeypatch, cid)) == {reader: [writer]}, cid      # whatever was done, and however lately: the letter was about it
     w = _dealt(monkeypatch, "card_ford_toll")
     assert _may(w) == {KING: [DUKE]}, "the next word is the King's"
     (wrote,) = Q.quarrel_words(w, w.persons[DUKE])

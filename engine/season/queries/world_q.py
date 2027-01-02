@@ -12109,7 +12109,7 @@ def quarrel_words(w: World, p: Person) -> dict:
             said = act.payload.get("said") if act is not None and act.verb == "tell" and isinstance(act.payload, dict) else None
             key = (said.predicate, act.payload.get("to")) if said is not None else None
         if key is not None and key[0] in sides and key[1] in sides[key[0]][1]:
-            out[c.id] = (*key, (c.when, c.lap))
+            out[c.id] = (*key, (max(c.when, -1), c.lap))      # a letter from before the first season was about all that had been done by then
     return out
 
 
