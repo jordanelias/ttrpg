@@ -82,6 +82,7 @@ sentences:
   sitting.unkept: "{who} did not hold the sitting they had called over {whom}"
   vote.uncast: "{who}'s motion about {whom} was counted, and some of their towns cast no vote"
   approach.refused: "{whom} would not see {who}"
+  birth.refused: "{whom} turned {who} away for their birth"
   argument.held: "{who} argued with {whom} and neither gave way"
   argument.lost: "{who} lost an argument with {whom}"
   argument.moot: "{who} argued a point with {whom} that no longer mattered"
@@ -444,7 +445,7 @@ stems:
   capability: "{whom} has {value}"                                # how much skill, and at what, in words
   bond: "{whom} has a bond with someone"
   uneasy: "{value} was not easy when asked about {whom}"       # ED-FI-0061: a hint, as whoever asked thought it
-  misfit: "what {value} said about {whom} does not fit what they remember"
+  misfit: "{value}'s answer about {whom} does not fit what they remember"
   self: "{whom} knows something of themselves"
   ought: "it ought to be that {value}"
   bested: "{whom} got the better of them"
@@ -491,6 +492,19 @@ demands:
   people: "demanded {what} of {whom}, for their own people there"
   grain: "demanded {what} of {whom}, for its grain"
   redress: "demanded {what} of {whom}, in redress for the harm done to them"
+
+# The quarrel a march was made in (`world_q.march_quarrel`), by what the war was declared for.
+quarrels:
+  taken: "in the war with {whom} to win back {what}"
+  wrong: "in the war with {whom} over the wrongs of {what}"
+  claim: "in the war with {whom} for {what}, which they claim as theirs"
+  people: "in the war with {whom} for {what}, where their own people live"
+  grain: "in the war with {whom} for {what} and its grain"
+  redress: "in the war with {whom} for {what}, in redress for the harm done to them"
+  over: "in the war with {whom} over {what}"
+  war: "in the war with {whom}"
+  theirs: "in the war {whom} had declared on them"
+  theirs_over: "in the war {whom} had declared on them over {what}"
 
 # What spoke for the act chosen (`decision/choose.py::spoke`), each a clause after "because".
 # ED-FA-0144: what somebody offered terms may ask of their maker besides, each after "promise" (`data/instruments.py::PROMISES`).
@@ -569,9 +583,14 @@ occasions:
   last_straw: "it was one thing too many on top of what they already held"
   breach: "what had been granted them was broken"
   friend: "one they cared for had been taken, hurt or spoken against"
-  field: "the war gave them somewhere to march"
+  field: "they were at war"
+  relief: "a town of theirs was shut in by an enemy"
+  rising: "a town of theirs had risen and would not answer them"
+  foreign_hold: "a power from outside held the place"
+  ungoverned: "nobody held the place, and whoever came first with soldiers could take it"
   occupation: "their men stood in a place that was not yet theirs"
   wanted: "there was a warrant out for them"
+  given_away: "somebody had given away one of their own"
   warrant_heard: "there was a warrant out for one of their own"
   lead: "something had been done there, and they did not know by whom"
   fabric: "something beside them had fallen into disrepair"
@@ -580,6 +599,7 @@ occasions:
   peace_offered: "peace had been offered"
   war_aim: "their house had a quarrel of a year with another power"
   unsettled: "a demand still stood between their house and another"
+  demand_refused: "a demand between their house and another stood refused"
   war_means: "the quarrel had come to the edge of war, and other ways of settling it had not been tried"
   war_appeal: "their demand had not been met, and the King could be asked"
   war_spent: "a war had gone on long enough to seek terms"
@@ -737,6 +757,7 @@ unattributed:
   order.marshaled: "standing orders were laid down for {whom}"
   accept.declared: "a challenge from {whom} was taken up"
   approach.refused: "{whom} would not see a caller"
+  birth.refused: "somebody was refused for their birth, and {whom} was one of the two"
   argument.won: "an argument about {whom} was won"
   argument.lost: "an argument about {whom} was lost"
   army.recruited: "men were raised for {whom}"
@@ -1006,6 +1027,8 @@ page:
   left: "They have {met}, {talk} and {wrote} left to begin this season"
   offered: "{who} offers them {what}, for their pledge to {whom}"
   cares: "They care most now for {what}"
+  quarrel: " with {who}"                      # whom a march in a war was against, and over what (said after the reason `field`)
+  quarrel.over: " with {who}, over {what}"
   # going round a town and asking, and being asked
   visit: "They could go round the town for a day and call on {what}"
   visit.none: "There is nobody here they could call on now"
@@ -1013,6 +1036,7 @@ page:
   ask: "ask {who} about {whom}"
   ask.above: "ask to see {who}, who stands above them, about {whom}"
   press: "have it out with {who}, who would not speak of {whom}"
+  press.hint: "press {who} further about {whom}"      # somebody whose answer left them wondering, whether or not they gave one
   asked: "{who} asks them about {whom}"
   silent: "say nothing of it"
   lapsed: "Nothing came of it when they went to {what}"

@@ -346,6 +346,8 @@ def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
         return tuple(c.subject for c in e.changes if c.subject in w.rungs) or None
     if role == "of_subject":                      # the person named, else whoever holds the seat, the place or the paper named
         return held(subject)
+    if role == "asked":                           # whom the act was put to
+        return world_q.other_party(w, act.verb, act.payload)
     if role == "unseated":                        # who lost the seat
         return next((t.subject for t in edges("hold") if t.until is not None), None)
     if role == "house":                           # the faction a released `commit` was to; a private pledge to a cause names nobody
@@ -1533,7 +1535,8 @@ def _term_marks(w: "World", e: "Event", act, pid: str) -> Optional[tuple]:
     if actor is None:
         return None
     posts = sorted({t.post for t in actor.tenures if t.live and t.kind == "hold" and shown_post(t.post)})
-    return ((actor.heritage,) if actor.heritage is not None else ()) + tuple(posts)
+    shown = actor.passes_for or actor.heritage      # ED-FA-0175: one who passes for another birth is taken for it
+    return ((shown,) if shown is not None else ()) + tuple(posts)
 
 
 def _term_who(w: "World", e: "Event", act, pid: str) -> Optional[str]:
