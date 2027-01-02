@@ -35,7 +35,7 @@ from ..data.rosters import REALM_HOUSES, SAFE_HOUSES             # ED-FA-0129: `
 from ..data.matrix import Step
 from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of, deck
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
-from ..data.rosters import ANSWERING_SKILL, AMENDS_KEY, CAPTIVE_KINDS, ARMY_UNPAID, BESIEGED_KINDS, BEYOND_BORDER, FOREIGN_CAST, HEAD_SEATS, JOURNEY_VERBS, PLANNABLE, SHOWN_KEY, WORKS_NEEDS, church_faction
+from ..data.rosters import ANSWERING_SKILL, AMENDS_KEY, STANDING_OCCASION_OPENED_BY, ARMY_UNPAID, BESIEGED_KINDS, BEYOND_BORDER, FOREIGN_CAST, HEAD_SEATS, JOURNEY_VERBS, PLANNABLE, SHOWN_KEY, WORKS_NEEDS, church_faction
 from ..data.rosters import PARISH, SHRINE_KIND, TITHE_PROP, TORN_PROP, church_creed, church_faction, old_faith   # v19 HOLY PLACES, PARISH
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WORK, WROTE, Reach, after_work_on, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import CLEARS_KEY, DENIES_KEY, CONDEMNED_KIND, CONDEMNS_KEY, LIE_VERBS, SITS, aimed_at, reach_of
@@ -13074,7 +13074,7 @@ def heirs_named(w: World, p: Person) -> tuple:
     gave a claimant his seat as an occasion. `()` for a man holding no seat while no death is recorded (a kin heir needs none). Resolver-side and read-only: it supplies seat IDS, which
     `questions_for` stamps as the occasion `heir` (`rosters.yaml: rosters.occasion_answers`: `succeed` answers it)."""
     titles = {t.object for t in p.tenures if t.kind == "hold" and t.live and not t.kept}
-    kept = tuple(s for s in HEAD_SEATS if s in w.offices and may_keep(w, p.id, s) and any(c.subject == held_ruler(w, s) and (c.predicate in CAPTIVE_KINDS and c.touched in (None, c.subject) or c.predicate == DETAIN_KIND) for c in p.ledger))
+    kept = tuple(s for s in HEAD_SEATS if s in w.offices and may_keep(w, p.id, s) and any(c.subject == held_ruler(w, s) and (c.predicate in STANDING_OCCASION_OPENED_BY["Detainee"] and c.touched in (None, c.subject) or c.predicate == DETAIN_KIND) for c in p.ledger))
     if not titles and not w.estates:       # no title and nobody's heir: nothing to claim
         return kept
     return tuple(s for s in claimable_seats(w, p.id, titles) if s in kept or vacant_named(p.ledger, s))

@@ -902,14 +902,19 @@ def keeps_for(w: "World", t: Tenure) -> Optional[str]:
     return next((o.subject for o in edges_to(w, "hold", t.object) if o is not t and o.live and o.subject != t.subject), None)
 
 
-def may_keep(w: "World", actor: Optional[str], seat: str, besides: Optional[Tenure] = None) -> bool:
-    """MAY `actor` RULE IN THE PLACE OF THE HEAD OF A HOUSE WHO IS HELD (`held_ruler`)? Whoever stands next in the house and is at liberty, of age and not barred (`_next_in_line`), and only while nobody does yet.
+def stands_next(w: "World", seat: str, besides: Optional[Tenure] = None) -> Optional[str]:
+    """WHO MAY RULE IN THE PLACE OF THE HEAD OF A HOUSE WHO IS HELD (`held_ruler`), or `None`: whoever stands next in the house and is at liberty, of age and not barred (`_next_in_line`), and only while nobody does yet.
     [ASSUMPTION; Jordan to correct: who stands next is who would take up their quarrel if they died, kin aside where the post is elected]"""
     who = held_ruler(w, seat)
     if who is None or any(t is not besides and t.live and t.subject != who for t in edges_to(w, "hold", seat)):
-        return False
+        return None
     unfit = {p.id for p in w.persons.values() if in_custody(p.tenures) or ban_reaches(w, p.id, w.offices[seat].rung) or under_regency(w, p.id)}
-    return actor is not None and actor == _next_in_line(w, who, unfit, (seat,), by_blood=w.offices[seat].conferral != "elected")
+    return _next_in_line(w, who, unfit, (seat,), by_blood=w.offices[seat].conferral != "elected")
+
+
+def may_keep(w: "World", actor: Optional[str], seat: str, besides: Optional[Tenure] = None) -> bool:
+    """MAY `actor` RULE IN THE PLACE OF THE HEAD OF A HOUSE WHO IS HELD (`stands_next`)?"""
+    return actor is not None and actor == stands_next(w, seat, besides)
 
 
 def heir_of(w: "World", dead: str, obj: str, order: tuple = ESTATE_HEIR_ORDER) -> Optional[str]:

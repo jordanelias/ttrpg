@@ -1,11 +1,14 @@
 """WHILE THE HEAD OF A HOUSE IS HELD (after `ED-IN-0622`): whoever stands next in the house rules in their place, and gives it back when they are free. game-state. Lane: season_loop."""
 from __future__ import annotations
 
+from dataclasses import replace
+
+from .. import epistemic
 from ..boot.realm import build_realm
 from ..loop.driver import SeasonDriver
 from ..data.rosters import faction_prop_id
 from ..queries import person_q, world_q
-from ..state.carriers import Act, Claim, Record, Tenure
+from ..state.carriers import Act, Claim, Event, Receipt, Record, Tenure
 from ..state.ids import ROOT
 from ..state.gate import _seat_grants, held_ruler, may_claim, may_keep, titles_held
 from ..data.matrix import Step
@@ -45,6 +48,15 @@ def test_whoever_stands_next_rules_while_the_head_is_held_and_gives_it_back():
     assert SEAT not in world_q.heirs_named(w, p), "they have not heard of it"
     p.ledger.append(Claim("c_taken", nxt, DUCHESS, "arrest.made", True, w.tick, "told_by", 90, "own"))
     assert SEAT in world_q.heirs_named(w, p)
+    p.ledger[-1] = replace(p.ledger[-1], predicate="matter.determined")
+    assert SEAT in world_q.heirs_named(w, p), "a court's sentence is word of it too"
+    taken = Event("e_taken", "arrest.made", [Receipt("t_held", "set", "Act", "since")], ["ROOT"], w.tick)
+    assert nxt in epistemic.told_of(w, taken), "they are told by name"
+    next(t for t in w.tenures if t.id == "t_held").subject = KING
+    w.discard_caches()
+    assert nxt not in epistemic.told_of(w, taken), "CONTROL: of their own head's taking"
+    next(t for t in w.tenures if t.id == "t_held").subject = DUCHESS
+    w.discard_caches()
     other = next(x for x in w.persons if x not in (nxt, DUCHESS, KING) and w.seat_holds(x))
     assert [e.kind for e in _claims(w, d, other)] == ["succession.refused"], "CONTROL: nobody else may"
     assert any("succession.claimed" in [e.kind for e in _claims(w, d, nxt, day)] for day in range(1, 9)), "the house's own room hears them, and may take more than one asking"

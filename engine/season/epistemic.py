@@ -55,7 +55,7 @@ from .data.verbs import DOCKET_PETITION, WISH_STEM, SCHEDULED_KIND, GRANT_KIND, 
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, covers_on, live_cover
 from .state.containment import ancestry, edge_named, kept_of_event
-from .state.gate import BENCH_BASIS, claim_titles, purview_reaches, is_plot
+from .state.gate import BENCH_BASIS, claim_titles, held_ruler, purview_reaches, is_plot, stands_next
 from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .state.gate import TENURE_CLOSED
@@ -1010,6 +1010,7 @@ def told_of(w: "World", e) -> frozenset:
         taken = {t.subject for t in w.tenures if t.kind == DETAIN_KIND and t.id in edges}
         act = causing_act(w, e)
         out = _close_to(w, e, taken) - taken - ({act.actor} if act is not None else set())      # v19 PRIVATE CARDS: the captive's own, as a death's; never the taker
+        out |= {stands_next(w, s) for s in HEAD_SEAT.values() if held_ruler(w, s) in taken}      # and whoever may rule in a captive ruler's place
     elif (place := taken_place(w, e)) is not None:
         act = causing_act(w, e)
         if e.kind in ("field.unopposed", "army.arrived", "field.won") and act.via is not None and world_q.field_defender(w, act.via, place) is None:
