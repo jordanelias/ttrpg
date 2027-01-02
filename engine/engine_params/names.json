@@ -3,7 +3,7 @@
   "schema_version": 1,
   "source": "references/names_index.yaml",
   "registry_version": 3,
-  "count": 538,
+  "count": 539,
   "canonical": {
     "act.accept": "accept a challenge",
     "act.argue": "argue a point",
@@ -265,6 +265,7 @@
     "event.give.declined": "giving declined",
     "event.give.refused": "giving refused",
     "event.give.unlicensed": "giving without licence",
+    "event.heir.named": "heir named",
     "event.hunger.began": "hunger began",
     "event.hunger.ended": "hunger ended",
     "event.impeachment.failed": "impeachment failed",

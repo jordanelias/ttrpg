@@ -171,6 +171,7 @@ from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in, t
 # `19`: the bench's two rules, owned by the gate that enforces them (`judging_set` asks both), and
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
 from ..state.gate import across_chains, is_parish
+from ..state.gate import NAMING, REGENT_FOR, SEAT_HEIR_ORDER, SUCCESSIONS, named_heir      # ED-FA-0186
 from ..state.gate import BENCH_BASIS, CONCURRED_BASES, CONFIRMED_BASES, PARLIAMENT_BASES, SEAT_DISPOSAL, ban_reaches, claim_titles, commands_within, claimable_seats, heir_of, may_determine, may_dismiss, may_elect, may_fill, holds_a_town, lord_seat, may_revoke, may_sit, may_warrant, post_army, purview_of, provide_land_holder, provide_quarrel_reader, purview_reaches, scope_reaches, seat_hold, sits_over, provide_shut_reader
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
 from ..state.gate import MUSTER_ACT, held_ruler, keeps_for, may_keep, holdings_of, in_holdings, seat_faction, seat_on_parent_of, provide_occupier
@@ -12221,8 +12222,44 @@ def leave_open(w: World, p: Person, land: str, now: tuple) -> Optional[str]:
     return refusals((e for _, e in w.log.of_kinds(UNLICENSED_KINDS)), w).get((p.id, land))
 
 
+def seats_by_blood(w: World, ruler: str) -> tuple:
+    """ED-FA-0186: THE HEAD SEATS `ruler` HOLDS OUTRIGHT THAT GO BY BLOOD, whose follower Parliament may name; none for anybody else, nor for a regent. A duchy that elects its duke has none."""
+    return tuple(t.object for t in w.seat_holds(ruler) if t.object in HEAD_SEATS and t.term is None and w.offices[t.object].conferral == "inheritance")
+
+
+def who_may_follow(w: World, ruler: str, seat: str) -> tuple:
+    """ED-FA-0186: WHOM PARLIAMENT MAY NAME TO FOLLOW `ruler` IN `seat`, in the order of their claims: whoever's title claims it (`claim_titles`) and living kin (`SEAT_HEIR_ORDER`); of a house with kin and no titles of its own
+    (`SUCCESSIONS`), the kin alone, as they alone would claim."""
+    rank = {role: i for i, role in enumerate(SEAT_HEIR_ORDER)}
+    kin = [x for _, x in sorted((rank[t.payload], t.subject) for t in edges_to(w, "kin", ruler) if t.live and t.payload in rank)]
+    titled = [t.subject for title in claim_titles(w, seat) for t in edges_to(w, "hold", title) if t.live]
+    out = titled + kin if seat in SUCCESSIONS or not kin else kin
+    return tuple(dict.fromkeys(x for x in out if x != ruler and x in w.persons and not w.persons[x].is_cohort and not is_stand_in(x)))
+
+
+def passed_over(w: World, ruler: str, seat: str, named: str) -> tuple:
+    """ED-FA-0186: WHO LOSES BY IT IF `named` FOLLOWS `ruler` IN `seat`: whoever else may (`who_may_follow`), save the regent of the one named. Of a house with neither kin nor titles to claim by, nobody: an officer had no better claim than the next."""
+    mine = {t.object for t in w.seat_holds(named)}
+    if seat not in SUCCESSIONS and not any(t.live for t in edges_to(w, "kin", ruler)):
+        return ()
+    return tuple(x for x in who_may_follow(w, ruler, seat) if x != named and not any(REGENT_FOR.get(t.object) in mine for t in w.seat_holds(x)))
+
+
+def heir_to_name(w: World, p: Person, seat: str, now: tuple) -> Optional[str]:
+    """ED-FA-0186: WHOM `p`, WHO RULES IN `seat` BY BLOOD, MAY ASK PARLIAMENT TO NAME TO FOLLOW THEM ON `now`, or `None`: where two or more may and nobody `p` thinks well of is named, the one of those `p` thinks best of, by the order of claims where they think alike. So it
+    is asked where the succession is in doubt, and by somebody who has a mind about it; not while an asking of theirs about that seat waits, nor within a season of a motion of theirs that failed.
+    [ASSUMPTION; Jordan to correct: the ruler alone asks it, for the one they think best of; whoever else wants somebody named wins the ruler over]"""
+    if seat not in seats_by_blood(w, p.id) or not has_voice(w, p.id) or _lately_failed(w, p) or any(
+            d.get("leave") == NAMING and d["against"] == seat and (d["due_at"], due_day(d)) >= now for d in w.dates.values()):
+        return None
+    able = who_may_follow(w, p.id, seat)
+    felt = {x: regard(p, x, w.fixtures) for x in able}
+    best = max(able, key=felt.get, default=None)
+    return best if len(able) > 1 and felt[best] > 0 and felt.get(named_heir(w, seat), 0.0) <= 0 else None
+
+
 def motions_open(w: World, p: Person, now: tuple) -> tuple:
-    """WHAT `p` IS OFFERED A MOTION ON: the holder of a seat Parliament counts on, the target of a ripe plot of his, and the land he may ask leave for (`leave_open`)."""
+    """WHAT `p` IS OFFERED A MOTION ON: the holder of a seat Parliament counts on, the target of a ripe plot of his, a seat of his that goes by blood and whose next holder he would have named (`heir_to_name`), and the land he may ask leave for (`leave_open`)."""
     if p.is_cohort or not has_voice(w, p.id):
         return ()
     held = sorted({t.subject for o in w.offices.values() if o.revocation in PARLIAMENT_BASES for t in edges_to(w, "hold", o.id) if t.live and t.subject in w.persons and not is_stand_in(t.subject)})
@@ -12231,6 +12268,7 @@ def motions_open(w: World, p: Person, now: tuple) -> tuple:
         plot = w.propositions.get(t.object) if t.kind == "commit" and t.live else None
         if plot_live(w, plot) and plot.subject not in out and plot_ripe(w, plot) and motion_open(w, p, plot.subject, now) is not None:
             out.append(plot.subject)
+    out += [s for s in seats_by_blood(w, p.id) if heir_to_name(w, p, s, now) is not None]
     return (*out, *(land for land in rungs_lacking(w, p) if leave_open(w, p, land, now) is not None))
 
 
@@ -12240,7 +12278,9 @@ def for_parliament(w: World, d: dict) -> bool:
 
 
 def question_stands(w: World, d: dict) -> bool:
-    """IS PARLIAMENT'S QUESTION `d` STILL ONE: the holder is still in the post, or whoever asked leave lives and still lacks it for the act they asked it for."""
+    """IS PARLIAMENT'S QUESTION `d` STILL ONE: the holder is still in the post, whoever it would have follow a ruler still may, or whoever asked leave lives and still lacks it for the act they asked it for."""
+    if d["leave"] == NAMING:
+        return d["against"] in seats_by_blood(w, d["caller"]) and d["heir"] in who_may_follow(w, d["caller"], d["against"])
     if d["leave"] is None:
         return motion_record(w, d["seat"], d["against"]) is not None
     asker, land = d["caller"], d["against"]
@@ -12249,7 +12289,9 @@ def question_stands(w: World, d: dict) -> bool:
 
 
 def at_stake(w: World, d: dict) -> tuple:
-    """WHOSE LAND OR POST PARLIAMENT'S QUESTION `d` IS ABOUT, less whoever asks: the holder of the post, or whoever holds the land and whoever sits as its lord."""
+    """WHOSE LAND OR POST PARLIAMENT'S QUESTION `d` IS ABOUT, less whoever asks: the holder of the post, whoever is passed over where somebody is named to follow a ruler, or whoever holds the land and whoever sits as its lord."""
+    if d["leave"] == NAMING:
+        return passed_over(w, d["caller"], d["against"], d["heir"])
     if d["leave"] is None:
         return (d["against"],)
     held = [governing_hold(w, d["against"]), *(hold_force(w, off.id) for off in w.offices.values() if lord_seat(w, off) and off.rung in ancestry(w, d["against"]))]
@@ -12258,7 +12300,7 @@ def at_stake(w: World, d: dict) -> tuple:
 
 def questions_open(w: World) -> list:
     """`[(date id, its row, (who asks, whoever's land or post it is about...)), ...]`: PARLIAMENT'S QUESTIONS STILL TO BE COUNTED, and the people each is between."""
-    return [(did, d, tuple(dict.fromkeys((d["caller"], *at_stake(w, d))))) for did, d in w.dates.items()
+    return [(did, d, tuple(dict.fromkeys((d["caller"], *((d["heir"],) if d["leave"] == NAMING else ()), *at_stake(w, d))))) for did, d in w.dates.items()
             if for_parliament(w, d) and "votes" not in d and (d["due_at"], due_day(d)) >= opening(w)]
 
 
@@ -12346,7 +12388,7 @@ def presiding(w: World, did: str) -> Optional[tuple]:
     """`(who, through which seat)` PRESIDES WHEN PARLIAMENT COUNTS `did`: the King, else the highest-ranking member, who is no party to it, no prisoner and on no road. Of one rank, whoever votes for the
     most towns, then by id. [ASSUMPTION; Jordan to correct: that order of equals]"""
     d, votes = w.dates[did], votes_held(w)
-    parties, best = {d["caller"], *at_stake(w, d)}, None
+    parties, best = {d["caller"], d.get("heir"), *at_stake(w, d)}, None
     kings = {t.subject for off in w.offices.values() if off.revocation in CONCURRED_BASES for t in (hold_force(w, off.id),) if t is not None}
     for who in sorted((kings | set(votes)) - parties):
         p, seats = w.persons[who], [t.object for t in w.seat_holds(who) if w.offices[t.object].rung in w.rungs]
@@ -12400,6 +12442,9 @@ def motion_side(w: World, pid: str, did: str, moved: float = 0.0) -> Optional[st
         return "for"
     if asker in w.persons and wronged_or_unheard(w, p, asker):
         return "against"
+    if d["leave"] == NAMING:      # ED-FA-0186: between the one named and the best they think of among those passed over; an oath to the ruler who asks weighs for it
+        sworn = pid in sworn_men(w, d["against"])
+        return "for" if (margin := regard(p, d["heir"], w.fixtures) - max((regard(p, x, w.fixtures) for x in stake), default=0.0) + (w.fixtures.get("duty_weight") if sworn else 0.0) + moved) > 0 else "against" if margin < 0 else None
     margin = regard(p, asker, w.fixtures) - (regard(p, stake[0], w.fixtures) if stake else 0.0) - (w.fixtures.get("duty_weight") if sworn else 0.0) + moved
     return "for" if margin > 0 else "against" if margin < 0 else None
 

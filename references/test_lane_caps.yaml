@@ -418,6 +418,10 @@ lanes:
         added: 3
         behaviour: >-
           a member of Parliament who brings their own wrong has the King censured and never unseated; moved by or for a head of a house, the same count empties the throne, and the record names that head
+      - batch: Parliament names an heir (ED-FA-0186, 2027-01-02)
+        added: 8
+        behaviour: >-
+          whoever Parliament named to follow the King claims the empty throne before anybody passed over, a named boy's regent for him; refused, set aside, of another seat or with nobody able to claim under it, the seat goes as it would have
   engine:
     base: 1017
     warrants: []
