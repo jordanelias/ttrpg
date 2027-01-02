@@ -433,7 +433,7 @@ class Words:
         stem, _, rest = str(predicate).partition(":")
         whom = self.name(subject)
         who = self.name(doer) if doer else ""
-        if not who and touched is not None and touched != subject and str(predicate) in self.t.sentences:      # `Claim.touched`: the claim is about the one who did it, and names whom it touched
+        if not who and touched is not None and touched != subject and str(predicate) in self.t.sentences and stem.partition(".")[0] != "news":      # (of a lie, `touched` is whom it was told to, and its subject did nothing). `Claim.touched`: the claim is about the one who did it, and names whom it touched
             other = self.name(touched)
             if str(predicate) in ("tenure.revoked", "tenure.opened"):
                 return self.fact(str(predicate), whom, "a post", other)
