@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4197
     warrants:
+      - batch: whose a post is (`ED-IN-0652`, 2027-01-02)
+        added: 3
+        behaviour: >-
+          a town's lord is named and dismissed by the house that holds the land, a dead conqueror's too; a post of the realm is filled by the house whose share it is; a complaint of somebody never asks to dismiss whoever named them
       - batch: written orders to people named in play, and posts neither stripped for nothing nor heaped (`ED-FA-0141`, 2027-01-01)
         added: 7
         behaviour: >-
