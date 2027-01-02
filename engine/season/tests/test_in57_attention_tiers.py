@@ -107,19 +107,6 @@ def _admits_x(p: Person) -> None:
 # (a), (a2), (b) -- the order
 # ---------------------------------------------------------------------------
 
-def test_an_ambition_about_x_is_answered_before_a_hash_earlier_claim_about_y():
-    p, w = _ambitious()
-    _admits_x(p)
-    # Y is the person himself (reach's limb 1, no tier) and, second, one of his own tenure's
-    # objects (tier 1): the claim about X answers first against either.
-    p.tenures.append(Tenure("t_y", p.id, "Y", "hold", 0))
-    p.ledger += [_claim("c_000", p.id, "Y"), _claim("c_001", p.id, p.id),
-                 _claim("c_zzz", p.id, "X")]
-    qs = world_q.questions_for(w, p)
-    assert sorted(qs, key=old_key)[0].referents == ("Y",), "control: the old key answered Y first"
-    assert qs[0].source == "claim_landed" and qs[0].referents == ("X",), [q.id for q in qs]
-
-
 def test_a_person_whose_only_question_is_need_answers_it():
     p, w = _ambitious()
     qs = world_q.questions_for(w, p)
@@ -129,16 +116,6 @@ def test_a_person_whose_only_question_is_need_answers_it():
     qs = world_q.questions_for(w, p)
     assert sorted(qs, key=old_key)[0].id == "q:claim:c_000", "control: the old key put it first"
     assert qs[0].id == "q:need:o_x", [q.id for q in qs]
-
-
-def test_a_tier_1_claim_precedes_the_need_question():
-    p, w = _ambitious()
-    p.tenures.append(Tenure("t_obj", p.id, "obj_t", "hold", 0))
-    p.ledger.append(_claim("c_3", p.id, "obj_t"))
-    qs = world_q.questions_for(w, p)
-    key = world_q.attention_key(w, p)
-    assert [q.id for q in qs] == ["q:claim:c_3", "q:need:o_x"], [q.id for q in qs]
-    assert [key(q)[0] for q in qs] == [1, NEED_TIER]
 
 
 def _echo_world():
@@ -155,82 +132,14 @@ def _echo_world():
     return p, w
 
 
-def test_a_claim_recording_his_own_act_ranks_after_a_foreign_occasioned_claim():
-    """C's falsifier: the echo of his own act is not news. Without `doer` the own-act claim about
-    his ambition's subject is tier 0 and answered first (the control below); with it, the claim
-    sorts with the rest, after the foreign-occasioned claim (tier 1) and the `need` question."""
-    p, w = _echo_world()
-    qs = world_q.questions_for(w, p)
-    assert [q.about for q in qs] == ["c_zzz", "o_x", "c_000"], [q.id for q in qs]
-    assert [world_q.attention_key(w, p)(q)[0] for q in qs] == [1, NEED_TIER, 4]
-    p.ledger[-2] = dataclasses.replace(p.ledger[-2], doer=None)
-    assert world_q.questions_for(w, p)[0].about == "c_000", (
-        "control: without `doer` the own-act claim about X is tier 0 and first")
-
-
-def test_another_persons_doer_is_not_the_screen():
-    """The key compares `doer` with the ASKER: a claim stamped with someone else's id (which
-    WITNESS never writes, asserted below on a live season) does not demote it."""
-    p, w = _echo_world()
-    p.ledger[-2] = dataclasses.replace(p.ledger[-2], doer="p_q")
-    assert world_q.questions_for(w, p)[0].about == "c_000"
-
-
-def test_a_tier_1_own_act_claim_is_spared_the_screen_and_tier_0_and_2_are_not():
-    """CR-10, arm D2 (A1-05): the own-act screen spares tier 1 and demotes the rest. The same claim
-    keys one tier lower with `doer` cleared only where the screen applies: tier 0 (about X, the
-    ambition's subject) 4 with `doer` and 0 without; tier 2 (a deed claim with valence) 4 and 2;
-    tier 1 (about Y, his own tenure's object) 1 either way. Reverting to the every-tier screen
-    reddens the tier-1 line (it reads 4)."""
-    p, w = _ambitious()
-    _admits_x(p)
-    p.pursuits = dict(PURSUITS)
-    p.tenures.append(Tenure("t_y", p.id, "Y", "hold", 0))
-    _, big = _deed_kinds(PURSUITS)
-    claims = [_claim("c_x", p.id, "X", "release.refused", True),
-              _claim("c_y", p.id, "Y", "release.refused", True),
-              _claim("c_d", p.id, "elsewhere", big, True)]
-    tiers = {}
-    for doer in (p.id, None):
-        p.ledger[:] = [dataclasses.replace(c, doer=doer) for c in claims]
-        key = world_q.attention_key(w, p)
-        tiers[doer] = {c.id: key(Question(f"q:claim:{c.id}", "claim_landed", (c.subject,), c.id))[0]
-                       for c in claims}
-    assert tiers[p.id] == {"c_x": 4, "c_y": 1, "c_d": 4}, tiers
-    assert tiers[None] == {"c_x": 0, "c_y": 1, "c_d": 2}, tiers
-
-
-def test_the_five_tiers_order_against_the_old_key():
-    p, w = _ambitious()
-    _admits_x(p)
-    p.pursuits = dict(PURSUITS)
-    small, big = _deed_kinds(p.pursuits)
-    p.tenures.append(Tenure("t_obj", p.id, "obj_t", "hold", 0))
-    p.ledger += [
-        _claim("c_0", p.id, p.id),                               # tier 4: about me, no deed
-        _claim("c_1", p.id, p.id, small, True),                  # tier 2, small |valence|
-        _claim("c_2", p.id, p.id, big, True),                    # tier 2, large |valence|
-        _claim("c_3", p.id, "obj_t"),                            # tier 1: my own tenure's object
-        _claim("c_4", p.id, "X"),                                # tier 0: my ambition's subject
-    ]
-    qs = world_q.questions_for(w, p)
-    ids = [q.id for q in qs]
-    assert [q.id for q in sorted(qs, key=old_key)] == [
-        "q:claim:c_0", "q:claim:c_1", "q:claim:c_2", "q:claim:c_3", "q:claim:c_4", "q:need:o_x"]
-    assert ids == ["q:claim:c_4", "q:claim:c_3", "q:claim:c_2", "q:claim:c_1", "q:need:o_x",
-                   "q:claim:c_0"], ids
-    key = world_q.attention_key(w, p)
-    assert [key(q)[0] for q in qs] == [0, 1, 2, 2, NEED_TIER, 4]
-
-
 def _scar_flip():
     """Two held pursuits `(a, b)` and two deed kinds whose tier-2 order (by -|valence|, then id)
     differs between `crisis_weights` at shift 0 and at shift 1 when `a` is scarred to threshold --
     read off the shipped tables, the first such quadruple in sorted order. None if the tables hold
     none (the test then fails rather than pass vacuously)."""
-    from ..data.rosters import PURSUITS as ALL
+    from ..data.rosters import HARM_GRADES, PURSUITS as ALL
     from ..queries.person_q import SCAR_WEIGHT_SHIFT_AT, projected_axes
-    kinds = sorted(V.DEED_KINDS)
+    kinds = sorted(set(V.DEED_KINDS) - set(V.DOCKETING_KINDS) - set(HARM_GRADES))      # of one size as news, so only what he holds dear can order them
     for a in sorted(ALL):
         for b in sorted(ALL):
             if a == b:
@@ -268,30 +177,9 @@ def test_the_scar_shift_arm_reorders_tier_2():
         w.fixtures = w.fixtures.sweep("scar_weight_shift", shift)
         key = world_q.attention_key(w, p)
         qs = [q for q in world_q.questions_for(w, p) if q.about in ("c_1", "c_2")]
-        assert len(qs) == 2 and all(key(q)[0] == 2 for q in qs), [(q.id, key(q)) for q in qs]
+        assert len(qs) == 2 and all(key(q)[0] == 1 for q in qs), [(q.id, key(q)) for q in qs]
         orders[shift] = [q.about for q in qs]
     assert orders[0.0] != orders[1.0], (flip, orders)
-
-
-def test_a_seat_purview_is_tier_1_and_the_ladder_above_home_is_not():
-    """Limb 4 (the seat's rung and below) is tier 1; limb 3 (the ladder) is in `reach` but is no
-    tier (`own_purview` is limbs 2 and 4 only)."""
-    w = build_realm(0)
-    seated = [(p, t) for p in w.persons.values() for t in p.tenures
-              if t.kind == "hold" and t.live and t.object in w.offices
-              and w.offices[t.object].rung is not None]
-    assert seated
-    p, t = seated[0]
-    rung = w.offices[t.object].rung
-    key = world_q.attention_key(w, p)
-    assert key(Question("q:claim:z", "claim_landed", (rung,), "z"))[0] == 1
-    mine = world_q.own_purview(w, p)
-    ladder, cur = [], home_of(w).get(p.id)
-    while cur is not None and cur not in ladder:
-        ladder.append(cur); cur = parent_of(w, cur)
-    outside = [r for r in ladder if r not in mine]
-    assert outside, "control: a rung on the ladder lies outside his purview"
-    assert key(Question("q:claim:z", "claim_landed", (outside[-1],), "z"))[0] == 4
 
 
 # ---------------------------------------------------------------------------
@@ -306,24 +194,6 @@ PROBES = (
     Question("q:need:o_x", "need", ("X",), "o_x"),
     Question("q:claim:c5", "claim_landed", ("X",), "c5"),   # his own act's echo: tier 4, not 0
 )
-
-
-def test_the_same_question_keys_differently_for_two_persons_with_different_state():
-    a, w = _ambitious("p_a")
-    b = Person("p_b", "p_b")
-    w.persons[b.id] = b
-    q = PROBES[0]                                                # a claim about X
-    assert world_q.attention_key(w, a)(q) != world_q.attention_key(w, b)(q)
-    assert world_q.attention_key(w, a)(q)[0] == 0 and world_q.attention_key(w, b)(q)[0] == 4
-    b.tenures.append(Tenure("t_bx", b.id, "X", "hold", 0))      # B's own tenure on X: tier 1
-    assert world_q.attention_key(w, b)(q)[0] == 1
-    # tier 2 is read through the person's own pursuits: the same deed claim, two holders
-    small, big = _deed_kinds(PURSUITS)
-    c = _claim("c_d", "p_a", "elsewhere", big, True)
-    a.pursuits = dict(PURSUITS)
-    a.ledger.append(c); b.ledger.append(c)
-    qd = Question("q:claim:c_d", "claim_landed", ("elsewhere",), "c_d")
-    assert world_q.attention_key(w, a)(qd)[0] == 2 and world_q.attention_key(w, b)(qd)[0] == 4
 
 
 def _other_state(w: World) -> World:
@@ -353,7 +223,7 @@ def test_one_person_keys_alike_under_worlds_differing_only_outside_his_own_state
     assert len(w2.log) > len(w.log) and len(w2.persons) > len(w.persons)   # the worlds differ
     k1, k2 = world_q.attention_key(w, p), world_q.attention_key(w2, p2)
     tiers = {k1(q)[0] for q in PROBES}
-    assert tiers == {0, 1, 2, NEED_TIER, 4}, tiers                # every tier is probed
+    assert tiers == {1, 2} and len({k1(q)[1] for q in PROBES}) >= 4, tiers                # the echo and the rest are probed, and the rest at several nearnesses
     for q in PROBES:
         assert k1(q) == k2(q), q.id
 
@@ -535,50 +405,6 @@ def _qs(w, p):
     return world_q.questions_for(w, p)
 
 
-def test_cr101_arm_1_a_stake_sorts_earlier_at_gain_above_zero_and_only_inside_its_tier(monkeypatch):
-    w = _field()
-    p = w.persons["p_other"]
-    small, big = _deed_kinds(PURSUITS)
-    _deeds(p, ("c_stake", "p_high", small), ("c_big", "p_mid", big))
-    assert world_q.flow_stakes(w, p) == ("S", "p_high")
-    seen = {}
-    for g in (0, 10):
-        _gain(monkeypatch, w, g)
-        key = world_q.attention_key(w, p, stakes=world_q.flow_stakes(w, p))
-        qs = [q for q in _qs(w, p) if q.about in ("c_stake", "c_big")]
-        assert [key(q)[0] for q in qs] == [2, 2] and len(qs) == 2
-        seen[g] = ([q.about for q in qs], {q.about: key(q) for q in qs})
-    assert seen[0][0] == ["c_big", "c_stake"], seen
-    assert seen[10][0] == ["c_stake", "c_big"], seen
-    assert seen[0][1]["c_big"] == seen[10][1]["c_big"]                        # the non-stake question's key is not touched
-    assert seen[10][1]["c_stake"][1] < seen[0][1]["c_stake"][1]               # the stake's salience slot is
-    # inside its tier: the whole slate keeps its tier sequence, ascending, at both gains
-    for g in (0, 10):
-        _gain(monkeypatch, w, g)
-        key = world_q.attention_key(w, p, stakes=world_q.flow_stakes(w, p))
-        tiers = [key(q)[0] for q in _qs(w, p)]
-        assert tiers == sorted(tiers) and len(tiers) >= 2
-    revert_cr101(monkeypatch, w)
-
-
-def test_cr101_arm_1_a_tier_4_own_act_echo_on_a_stake_is_byte_identical_at_any_gain(monkeypatch):
-    w = _field()
-    p = w.persons["p_other"]
-    p.ledger += [dataclasses.replace(_claim("c_zz", p.id, "p_high", "release.refused", True), doer=p.id),     # his own act's echo, on a stake; the later id
-                 _claim("c_aa", p.id, "p_mid", "speech.made", True)]                                          # a plain claim, tier 4 too, the earlier id
-    assert "p_high" in world_q.flow_stakes(w, p)
-    out = {}
-    for g in (0, 10, BIG):
-        _gain(monkeypatch, w, g)
-        key = world_q.attention_key(w, p, stakes=world_q.flow_stakes(w, p))
-        qs = [q for q in _qs(w, p) if q.about in ("c_zz", "c_aa")]
-        assert len(qs) == 2 and {key(q)[0] for q in qs} == {4}
-        out[g] = (_qs(w, p), [(q.about, key(q)) for q in qs])
-    assert [a for a, _ in out[0][1]] == ["c_aa", "c_zz"]                       # control: the echo sorts after the plain claim by id
-    assert out[0] == out[10] == out[BIG]
-    revert_cr101(monkeypatch, w)
-
-
 def test_cr101_arm_2_a_person_with_no_stake_is_byte_identical_at_any_gain(monkeypatch):
     w = _field()
     small, big = _deed_kinds(PURSUITS)
@@ -594,30 +420,6 @@ def test_cr101_arm_2_a_person_with_no_stake_is_byte_identical_at_any_gain(monkey
         assert len(out[0]) >= 3 and out[0] == out[10] == out[BIG], pid
         checked += 1
     assert checked == 2
-    revert_cr101(monkeypatch, w)
-
-
-def test_cr101_arm_3_the_bump_never_crosses_a_tier_and_a_tier_1_question_is_never_displaced(monkeypatch):
-    w = _field()
-    p = w.persons["p_other"]
-    w.propositions["o_s"] = Proposition("o_s", "OUGHT", "S", "S ought to be so", True, 0)
-    p.tenures += [Tenure("t_cr101_o", p.id, "o_s", "commit", 0), Tenure("t_cr101_obj", p.id, "obj_t", "hold", 0)]
-    small, big = _deed_kinds(PURSUITS)
-    _deeds(p, ("c_s", "S", small),            # tier 0: his ambition's subject, and a stake
-             ("c_obj", "obj_t", small),       # tier 1: his own tenure's object
-             ("c_hi", "p_high", small),       # tier 2, a stake
-             ("c_mid", "p_mid", big))         # tier 2, not a stake, the larger valence
-    assert {"S", "p_high"} <= set(world_q.flow_stakes(w, p))
-    seen = {}
-    for g in (0, BIG):
-        _gain(monkeypatch, w, g)
-        key = world_q.attention_key(w, p, stakes=world_q.flow_stakes(w, p))
-        qs = [q for q in _qs(w, p) if q.about in ("c_s", "c_obj", "c_hi", "c_mid") or q.source == "need"]
-        seen[g] = ([(q.about, key(q)[0]) for q in qs])
-    assert [t for _, t in seen[0]] == [0, 1, 2, 2, 3], seen[0]                 # control: every tier is probed
-    assert [t for _, t in seen[BIG]] == [t for _, t in seen[0]], seen          # no tier slot moved at the huge gain
-    assert [a for a, _ in seen[BIG]][:2] == ["c_s", "c_obj"] == [a for a, _ in seen[0]][:2]    # the tier-1 question keeps its place behind tier 0 and ahead of the rest
-    assert [a for a, _ in seen[BIG]][2:4] == ["c_hi", "c_mid"] and [a for a, _ in seen[0]][2:4] == ["c_mid", "c_hi"]   # inside tier 2 only the stake moved
     revert_cr101(monkeypatch, w)
 
 
@@ -639,22 +441,6 @@ def _slate_order(monkeypatch, w, p, about, gains=(0, 10)):
     return out
 
 
-def test_cr101_arm_1_a_tier_0_stake_question_sorts_earlier_at_gain_above_zero_and_only_inside_its_tier(monkeypatch):
-    """Tier 0 (an ambition's referent): the bump is subtracted from its second slot, where two ambitions of equal salience otherwise tie to the id."""
-    w = _field()
-    p = w.persons["p_other"]
-    small, _big = _deed_kinds(PURSUITS)
-    _two_ambitions(w, p)
-    _deeds(p, ("c_aa_plain", "p_mid", small), ("c_zz_stake", "S", small))
-    assert {"S", "p_high"} == set(world_q.flow_stakes(w, p)) and "p_mid" not in world_q.flow_stakes(w, p)
-    got = _slate_order(monkeypatch, w, p, ("c_aa_plain", "c_zz_stake"))
-    assert got[0] == [("c_aa_plain", 0), ("c_zz_stake", 0)], got                # both tier 0, the tie to the id at gain 0
-    assert got[10] == [("c_zz_stake", 0), ("c_aa_plain", 0)], got               # the stake first at gain > 0, still tier 0
-    huge = _slate_order(monkeypatch, w, p, ("c_aa_plain", "c_zz_stake"), gains=(BIG,))[BIG]
-    assert [t for _, t in huge] == [0, 0]                                       # no gain lifts it out of tier 0
-    revert_cr101(monkeypatch, w)
-
-
 def test_cr101_arm_1_a_tier_3_need_question_whose_referent_is_a_stake_sorts_earlier_at_gain_above_zero(monkeypatch):
     """Tier 3 (the standing `need` question): two ambitions of equal salience raise two `need` questions, the stake's after the other's by id until the gain brings it first."""
     w = _field()
@@ -667,7 +453,7 @@ def test_cr101_arm_1_a_tier_3_need_question_whose_referent_is_a_stake_sorts_earl
         _gain(monkeypatch, w, g)
         key = world_q.attention_key(w, p, stakes=world_q.flow_stakes(w, p))
         qs = [q for q in world_q.questions_for(w, p) if q.id in needs]
-        assert len(qs) == 2 and {key(q)[0] for q in qs} == {NEED_TIER}
+        assert len(qs) == 2 and {key(q)[0] for q in qs} == {1}
         out[g] = [q.id for q in sorted(qs, key=key)]
     assert out[0] == list(needs), out                                           # control: gain 0 sorts by id
     assert out[10] == out[BIG] == list(reversed(needs)), out                    # the stake's `need` first at any gain > 0, inside its tier

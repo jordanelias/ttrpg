@@ -54,13 +54,14 @@ def _doc(opens=None) -> dict:
 def _world(seed: int):
     """`p_high` is committed to the throne goal, which names whoever holds `off_king` (`p_king`); his own ledger holds the
     first stage's claim and not the last's, so the last stage is the one he stands on. A claim about the king is also
-    landed on him, so the ordinary order puts that claim question ahead of his `need` question."""
+    landed on him, and the king is as dear to him as can be, so the ordinary order puts that claim question ahead of his `need` question (ED-IN-0654)."""
     w = tiny_world()
     w.world_seed = seed
     w.propositions[THRONE] = Proposition(THRONE, "OUGHT", "subj_" + THRONE, f"{THRONE} ought", True, 0)
     w.add_tenure(Tenure("t_king_seat", "p_king", SEAT, "hold", 0))
     w.add_tenure(Tenure("t_commit", "p_high", THRONE, "commit", 0))
     w.persons["p_high"].ledger = [Claim("c_first", "p_high", "p_king", "exists:Person", True, 0, "firsthand", 100, "own")]
+    w.persons["p_high"].stance = [("p_king", 1, 5)]
     hears_of(w.persons["p_high"], SEAT, "p_king", when=-2)      # v12 B11.08: who holds the throne is the claims he holds of it, long known
     return w
 

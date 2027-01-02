@@ -176,7 +176,9 @@ def test_a_witnessed_change_does_move_the_candidates():
     s = "p_npc_036"
     told = build_realm(0)
     for w in (base, told):
-        w.fixtures = w.fixtures.sweep("own_wants", ())     # v19 WANTS: so the question about the King is the one `s` answers
+        w.persons[s].stance = [*(r for r in w.persons[s].stance if r[0] != KING), (KING, 1, 5)]      # dear to `s`, and
+        w.persons[s].tenures = [t for t in w.persons[s].tenures if t.kind != "commit"]     # with no aim of their own, nor word of the one other person as near,
+        w.persons[s].ledger = [c for c in w.persons[s].ledger if c.id != f"c_acq_{s}_p_npc_005"]      # so the question about the King is the one `s` answers (ED-IN-0654)
     told.persons[s].ledger.append(Claim("c_told_gone", s, KING, "exists:Person", False, 1, "firsthand", 100, "own"))
     before, after = _candidates(base, s), _candidates(told, s)
     on_king = lambda cs: {c[0] for c in cs if c[1] == KING}

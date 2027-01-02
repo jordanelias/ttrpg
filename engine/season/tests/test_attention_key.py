@@ -28,22 +28,9 @@ def test_a_shortfall_claim_sorts_first_larger_first_in_tier_one():
                  _claim("c_2", p.id, "obj_t", SHORT, 15)]
     qs = world_q.questions_for(w, p)
     key = world_q.attention_key(w, p)
-    assert [key(q)[0] for q in qs] == [1, 1, 1, 3], "all three claims are tier 1"
+    assert all(key(q)[0] == 1 for q in qs), "all three claims stand among the rest"
     assert [q.id for q in sorted(qs, key=old_key)][:3] == [
         "q:claim:c_0", "q:claim:c_1", "q:claim:c_2"], "control: the id order is the unranked one"
-    assert [q.id for q in qs][:3] == ["q:claim:c_2", "q:claim:c_1", "q:claim:c_0"], [q.id for q in qs]
+    assert [q.id for q in qs] == ["q:claim:c_2", "q:claim:c_1", "q:need:o_x", "q:claim:c_0"], [q.id for q in qs]
 
 
-def test_tier_two_order_is_unchanged():
-    p, w = _ambitious()
-    p.pursuits = dict(PURSUITS)
-    small, big = _deed_kinds(p.pursuits)
-    p.ledger += [_claim("c_0", p.id, p.id, SHORT, 15),      # no tenure over its subject: not tier 1
-                 _claim("c_1", p.id, p.id, small, True),
-                 _claim("c_2", p.id, p.id, big, True)]
-    qs = world_q.questions_for(w, p)
-    key = world_q.attention_key(w, p)
-    by_id = {q.id: key(q) for q in qs}
-    assert [q.id for q in qs][:2] == ["q:claim:c_2", "q:claim:c_1"], [q.id for q in qs]
-    assert by_id["q:claim:c_2"][:2] < by_id["q:claim:c_1"][:2] and by_id["q:claim:c_2"][0] == 2
-    assert by_id["q:claim:c_0"][:2] == (4, 0.0), "a shortfall claim outside tier 1 carries no magnitude"

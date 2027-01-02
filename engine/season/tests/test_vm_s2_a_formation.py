@@ -71,9 +71,10 @@ def _sighting(w, pid, who, cid="c_saw"):
     w.persons[pid].ledger.append(Claim(cid, pid, who, SEEN_PREDICATE, Seen(stratum="speech", who=who), 0, "firsthand", 100, "own", 0))
 
 
-def _subjects(who, seen=()):
-    """The subjects PRESENT is offered `interview` on, when he knows `who` and has seen `seen`,."""
+def _subjects(who, seen=(), dear=()):
+    """The subjects PRESENT is offered `interview` on, when he knows `who` and has seen `seen`. `dear`: whoever is dear to him, so news of them comes before news of his own ground (ED-IN-0654)."""
     w, _ = _world()
+    w.persons[PRESENT].stance = [(x, 1, 5) for x in dear]
     _know(w, PRESENT, *who)
     for i, x in enumerate(seen):
         _sighting(w, PRESENT, x, f"c_saw{i}")
@@ -84,7 +85,7 @@ def test_interview_forms_only_on_a_present_person():
     assert _subjects((ABSENT,), seen=(ABSENT,))[1] == {ABSENT}, "seen, he is offered no interview: the refusal below cannot see a removal"
     assert _subjects((ABSENT,))[1] == set()                 # known, placed nowhere with him: no interview
     assert _subjects((OTHER,), seen=(OTHER,))[1] == {OTHER}   # his own sighting places OTHER with him: the one he is offered
-    w, every = _subjects((OTHER, ABSENT, "S", "Hh"), seen=(OTHER,))   # a rung or a Record he knows of is never an interviewee
+    w, every = _subjects((OTHER, ABSENT, "S", "Hh"), seen=(OTHER,), dear=(OTHER,))   # a rung or a Record he knows of is never an interviewee
     assert every == {OTHER} and PRESENT not in every and every <= set(w.persons)
     assert any(r not in w.persons for q in world_q.questions_for(w, w.persons[PRESENT]) for r in q.referents), "no non-person question: nothing was excluded"
 
@@ -107,7 +108,7 @@ def test_speak_and_open_case_partition_the_docket():
     from .test_u7_remit import _wronged
     _wronged(w, duke, Q)                                                                        # v17 OFFER/2: he holds a wrong of Q, so only the CLASS withholds `open_case` below (after `qs`, so no stamp)
     docket = next(q for q in qs if q.id.startswith("q:docket:"))
-    assert docket.classes == ((P, "Matter"),) and docket.referents == (), docket
+    assert (P, "Matter") in docket.classes and not {(P, "Person"), (P, "Accusable")} & set(docket.classes) and docket.referents == (), docket      # the matter is P's and is no plain person in it, whatever else rides on a question answered first
     on_docket = formed(docket)
     q_known = next(q for q in qs if q.referents == (Q,))
     on_q = formed(q_known)
@@ -171,12 +172,15 @@ def _interviews_at_fold(monkeypatch, seed):
     docs: dict = {}
     admits = SeasonDriver._admits
 
+    def town(place):
+        return None if place is None else world_q.settlement_at(w, place)
+
     def reading(self, w, a, row):
         out = admits(self, w, a, row)
         s = a.payload.get("subject") if isinstance(a.payload, dict) else None
         if a.verb == "interview" and a.id not in seen:
             kind = ("self" if s == a.actor else "non-person" if s not in people or (s not in w.persons and s in believed_gone(w.persons[a.actor], w.fixtures))
-                    else "present" if world_q.place_of(w, s) in {world_q.place_of(w, a.actor), a.at} - {None} else "absent")        # one who has died since he was sought (v17 M.C: days pass) is a person, and absent, unless the asker already held him dead
+                    else "present" if world_q.place_of(w, s) in {world_q.place_of(w, a.actor), a.at} - {None} or a.at is None and town(world_q.place_of(w, a.actor)) == town(world_q.place_of(w, s)) is not None else "absent")        # `Act.at` is written only once the fold has admitted the call, so a call across the town is read here by the town; one who has died since he was sought (v17 M.C: days pass) is a person, and absent, unless the asker already held him dead
             seen[a.id] = (kind, bool(out[0]))
         if a.verb in ("speak", "open_case") and a.id not in docket:
             docket[a.id] = (a.verb, bool(s) and bool(world_q.docketed(w, s)))

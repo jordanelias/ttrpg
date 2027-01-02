@@ -865,11 +865,10 @@ rosters:
       quiet season forms no candidates at all**, which is most of the NPC corpus" (#353 `:509`,
       `:605`, `:1297`). A closed set that turned out to be missing a member is the strongest possible
       argument for keeping closed sets in data.
-      THE ORDER IS A TIEBREAK WITHIN AN ATTENTION TIER (v9 IN-57, RS-22): `questions_for` sorts on
-      `world_q.attention_key`, a tiered read of the person's own state, and `(order[q.source],
-      q.id)` breaks ties inside a tier, so editing this order changes which question a
-      budget-bounded person answers first only among questions of one tier. Within a tier `q.id`
-      is still the last tiebreak.
+      THE ORDER IS A TIEBREAK (v9 IN-57, RS-22; ED-IN-0654): `questions_for` sorts on
+      `world_q.attention_key`, how near a matter is times how much hangs on it, and `(order[q.source],
+      q.id)` breaks ties, so editing this order changes which question a budget-bounded person
+      answers first only among questions that weigh the same and are as new.
       `asked` (v12 B25.14, `14_VERBS_SOCIAL2_C_case_question_confession` §3; [ASSUMPTION; medium; Jordan to correct; revert: drop the value]):
       A QUESTION PUT TO SOMEBODY FACE TO FACE, answered in the same sitting (FIELDWORK, ED-IN-0615): `decision/choose.py::what_they_answer` forms it, about
       the topic the interview carried. `questions_for` raises none, so it never stands over to be answered later.

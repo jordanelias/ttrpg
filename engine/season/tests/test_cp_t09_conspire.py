@@ -152,33 +152,31 @@ def test_an_invited_person_elsewhere_is_not_drawn():
 
 
 def _heard(w, who=PLOTTER):
-    """Two news items landed with the plotter, about two men, the id of the one about OTHER sorting before the one about the target: nothing else distinguishes them."""
-    w.persons[who].ledger += [Claim("c_a_other", who, OTHER, "exists:Person", 1, 0, "firsthand", 100, "own"),
+    """Two news items landed with the plotter, about two men, neither near them (the other lives in another town), the id of the one about UNASKED sorting before the one about the target: nothing else distinguishes them."""
+    w.persons[who].ledger += [Claim("c_a_other", who, UNASKED, "exists:Person", 1, 0, "firsthand", 100, "own"),
                               Claim("c_z_target", who, TARGET, "exists:Person", 1, 0, "firsthand", 100, "own")]
 
 
 def _tiers(w, who=PLOTTER):
-    """`{question id: attention tier}` and the order, for the plotter's two news items."""
+    """`{question id: how much it bears on them, the most the lowest}` and the order, for the plotter's two news items."""
     p = w.persons[who]
     qs = Q.questions_for(w, p)
     key = Q.attention_key(w, p)
     ids = [q.id for q in qs]
-    return {q.id: key(q)[0] for q in qs}, ids
+    return {q.id: key(q)[1] for q in qs}, ids
 
 
-def test_a_conspirators_first_question_each_lap_is_about_the_target():
-    """The reader (M7) is built: a `commit` to an OUGHT is an ambition and an ambition's referent is tier 0 (`attention_key`), so once the plotter holds a plot the news about his
-    target is a tier-0 question and is answered ahead of an earlier-sorting item about another man -- where before the plot, on the same two items, it is neither (the control).
-    (The realm's Duke answers a tier-1 question about his own guard first, which holds the plot or not; the claim is about the target against the other news.)"""
-    w0 = _world()
-    _heard(w0)
-    tier0, order0 = _tiers(w0)
-    assert order0.index("q:claim:c_a_other") < order0.index("q:claim:c_z_target") and tier0["q:claim:c_z_target"] != 0, "control failed -- the target was first before the plot"
-    w = _laid()
-    _heard(w)
-    tier, order = _tiers(w)
-    assert tier["q:claim:c_z_target"] == 0 and tier["q:claim:c_a_other"] != 0, tier
-    assert order.index("q:claim:c_z_target") < order.index("q:claim:c_a_other"), order
+def test_a_plot_brings_the_news_of_its_target_nearer_and_no_other_news():
+    """The reader (M7) is built: a `commit` to an OUGHT is an ambition and an ambition's referent is as near as an aim (`attention_key`, ED-IN-0654), so once the plotter holds a plot the news about its
+    target bears on them more than it did (the target is hated before it, and no more), and comes before the news about another man, whose news weighs what it weighed."""
+    before, after = _world(), _laid()
+    _heard(before)
+    _heard(after)
+    (weight0, order0), (weight, order) = _tiers(before), _tiers(after)
+    target, other = "q:claim:c_z_target", "q:claim:c_a_other"
+    assert weight[target] < weight0[target] and weight[other] == weight0[other], (weight0, weight)
+    assert order.index(target) < order.index(other), order
+    assert order.index(target) < order0.index(target), (order0, order)
 
 
 def test_a_grudge_raises_a_plot_and_a_war_on_its_object(monkeypatch):
