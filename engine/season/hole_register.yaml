@@ -9673,7 +9673,7 @@ rows:
     kind:      "FORMULA"
     owner:     "Jordan, who corrects the assumption; `decision/choose.py::answer_request`"
     grade:     "assumption"
-    default:   "below zero -- SHIPPED [ASSUMPTION; Jordan to correct]: the act scored as if the one asked had proposed it to the one asking, with regard read toward the one asking. It adds no number, and a day refused would otherwise go unused"
+    default:   "below zero -- SHIPPED [ASSUMPTION; Jordan to correct]: the act scored as if the one asked had proposed it to the one asking, with regard read toward the one asking; a question (`interview`) by regard for who asks alone, neither their own bent nor a line of theirs against asking. It adds no number, and a day refused would otherwise go unused"
     site:      "decision/choose.py::answer_request, asked by loop/deliberate.py::_settle_approaches; a player's own answer (`choose.answer`) is asked instead where there is one"
     sweep:     ["below zero (SHIPPED)", "everybody is received"]
     unblocks:  "several callers (M.D4), orders put off (M.D5), a day about a place (M.D9)"

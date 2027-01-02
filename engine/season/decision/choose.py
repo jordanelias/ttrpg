@@ -1214,7 +1214,7 @@ def answer_request(p: Person, v: View, act: Act, fx: "Fixtures", draw=None) -> s
     It is the ranking they already have and no second one: `score_terms` of the same act as if `p` had proposed it to the one asking, with the regard term read toward the one asking.
     So a no comes from disliking who asks, or from the thing going against what `p` lives for, and a stranger with an ordinary matter is received. Of `p`'s own question and of the odds
     nothing is read: neither is about whether to give someone a day [ASSUMPTION; Jordan to correct: zero is the line, since a day refused would otherwise go unused, and it adds no number].
-    A question is the one thing not read as if they had proposed it: to be asked is not to ask, so neither their own bent nor a line of theirs against asking counts, and what it touches is weighed when they answer it (`what_they_answer`), not at the door.
+    A question is not read as if they had proposed it: to be asked is not to ask, so neither their own bent nor a line of theirs against asking counts, and what it touches is weighed when they answer it (`what_they_answer`), not at the door.
     An act that is a line of their own is refused as they would refuse to do it (`strike_scruples`, on `draw`): one who will not plot is not drawn into another's plot (ED-IN-0606 D)."""
     if act.verb == "arrest" and isinstance(act.payload, dict) and act.payload.get("serving"):
         return _answer_arrest(p, act, fx)
@@ -1318,7 +1318,7 @@ def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick:
     guarded = any(costs.values())           # then it is that they are pressed for: argument is no reason to offer something else
 
     def reasons(x: Candidate) -> list:
-        """ALL THAT SPEAKS FOR `x` AND AGAINST IT, each `(what it is, whom or what it is about, how much)`: what it is worth is their sum and nothing besides, so that why somebody answered as they did is told from here and never reckoned a second time."""
+        """ALL THAT SPEAKS FOR `x` AND AGAINST IT, each `(what it is, whom or what it is about, how much)`: what it is worth is their sum and nothing besides. Named, and not yet told to anybody: the telling of a motive, when it comes, reads them from here."""
         own = [(name, on, much) for name, much in zip(TERM_NAMES, score_terms(p, x, fx, memo, None, q))]
         if VERB_TABLE[x.verb].false_word:
             return [*own, ("asker", asker, -max(0.0, feels))]
