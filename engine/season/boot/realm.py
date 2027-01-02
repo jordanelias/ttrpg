@@ -26,12 +26,12 @@ from ..data import cast, claims_seed, files
 from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
-from ..queries.person_q import stands_for, BOND_STEM, DUTY_TAKEN, CAPABILITY_CLAIM, skill_as_known, HELD_BY_PREDICATE, JOINED_KIND, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
+from ..queries.person_q import stands_for, BOND_STEM, DUTY_TAKEN, CAPABILITY_CLAIM, skill_as_known, HELD_BY_PREDICATE, JOINED_KIND, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, paper_words, holds_self_key, known_persons
 from ..queries.world_q import (neighbours, HUNGER_KIND, settlement_at as town_of_rung, townspeople, SITE_WORN_PREDICATE, worn_news, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, rulers_known, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, SITE_YIELD, endowment_for, training_for, works_plans
-from ..data.rosters import (GOAL_DEEDS, NEWCOMER_PREFIX, SHRINE_KIND, HEAD_SEAT, HEAD_SEATS, OPENLY_LED_BY, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
+from ..data.rosters import (ACCOUNT_KIND, GOAL_DEEDS, NEWCOMER_PREFIX, SHRINE_KIND, HEAD_SEAT, HEAD_SEATS, OPENLY_LED_BY, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
                             OFFICES_SEATS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, province_rung_id, territory_rung_id, title_domain)
@@ -1017,6 +1017,12 @@ def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> l
             w.persons[holder].ledger.append(Claim(f"c_seed_{holder}_{claim.id}", holder, rid, f"{RECORD_CONTENT['predicate']}:{w.records[rid].kind}",
                                                   content_value(w.records[rid].subject_matter), when, CHANNEL_CLAIM_SOURCE["co_located"], conf, "own"))
             written.append(f"c_seed_{holder}_{claim.id}")
+            if w.records[rid].kind == ACCOUNT_KIND:      # LITERATURE: and they have read it, each thing it says as its writer's word
+                for i, word in enumerate(paper_words(w.records[rid].subject_matter)):
+                    if word.chain[-1] != holder:
+                        w.persons[holder].ledger.append(Claim(f"c_seed_{holder}_{claim.id}_{i}", holder, word.subject, word.predicate, word.value, when, source, word.confidence, "own",
+                                                              chain=word.chain, touched=word.touched, as_of=word.as_of))
+                        written.append(f"c_seed_{holder}_{claim.id}_{i}")
     founded = sorted(SEAT_FOUNDING_KINDS)[0]
     filled = {t.object for t in w.tenures if t.kind == "hold" and t.live}      # a null holder whose post somebody was raised to is no vacancy
     vacant = sorted(r["id"] for r in seat_rows if r["holder"] is None and r["id"] in w.offices and r["id"] not in filled)

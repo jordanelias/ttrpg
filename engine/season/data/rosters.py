@@ -865,6 +865,12 @@ if CASE_KIND not in RECORD_KIND_KEYS:
 # (`loop/effects_information.py::_eff_create_record`) and its holder's told deposit (`loop/witness.py`). Refused at import if the roster stops carrying it.
 ACCOUNT_KIND = "account"
 ACCOUNT_SAID_KEY = "said"
+#: LITERATURE (ED-IN-0653): the optional key a longer writing says its other things under, and the writer of a paper nobody signed: no person, so nobody writes to them, accuses them or seeks them out.
+ACCOUNT_FURTHER_KEY = "further"
+UNKNOWN_HAND = "hand:unknown"
+if ACCOUNT_FURTHER_KEY not in RECORD_KIND_OPTIONAL.get(ACCOUNT_KIND, ()):
+    raise Unspecified(f"`record_kinds.optional.{ACCOUNT_KIND}` lacks {ACCOUNT_FURTHER_KEY!r}", "rosters.yaml -- record_kinds.optional",
+                      needs=f"`{ACCOUNT_KIND}: [{ACCOUNT_FURTHER_KEY}]`", law="ED-IN-0653 -- a writing may say several things, and `person_q.paper_words` reads them there")
 if ACCOUNT_SAID_KEY not in RECORD_KIND_KEYS.get(ACCOUNT_KIND, ()):
     raise Unspecified(f"`rosters.yaml: record_kinds` has no {ACCOUNT_KIND!r} carrying {ACCOUNT_SAID_KEY!r}", "rosters.yaml -- record_kinds",
                       needs=f"an `{ACCOUNT_KIND}: [terms, {ACCOUNT_SAID_KEY}]` row, or `create_record`'s account branch retired",

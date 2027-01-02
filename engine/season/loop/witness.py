@@ -30,7 +30,7 @@ from ..data.rosters import (ARMY_PASSED, HARM_GRADES,
     KEPT_KINDS, capability_rows, BESIEGED_KINDS, PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, SEALED_PAPERS, WRITTEN_AS, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
-from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
+from ..data.rosters import ACCOUNT_KIND     # B26.07: an account's kind
 from ..data.rosters import CONVICTION_MOVED, COVERT_KINDS
 from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
@@ -62,7 +62,7 @@ from ..queries import cache, trouble_q, world_q
 from ..data.instruments import UNLESS_KEY
 from ..queries.person_q import present_persons
 from ..data.verbs import CONDEMNED_KIND, CLEARED_KIND, CLEARS_KEY, CONDEMNS_KEY
-from ..queries.person_q import is_offence, _filed, known_persons, FORGED_KIND, LIE_CALLED, distrusts, doubted, paper_word, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance, oaths_kept, RELEASE_KIND, judgments_kept     # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import is_offence, _filed, known_persons, FORGED_KIND, LIE_CALLED, distrusts, doubted, claim_words, paper_words, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance, oaths_kept, RELEASE_KIND, judgments_kept     # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.containment import ancestry, edge_named
@@ -1194,7 +1194,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 cited.update(x for x in grounds if isinstance(x, str))
         elif r.kind in (CASE_KIND, ACCOUNT_KIND, world_q.PETITION_RECORD_KIND):
             said = ([content.get("charge")] + [st[4] for st in r.stages if world_q.is_filed(st)] if r.kind == CASE_KIND
-                    else [content.get(ACCOUNT_SAID_KEY)])
+                    else paper_words(content))
             for c in said:       # a paper's key may hold anything a forger wrote into it; only a claim's three cells protect one
                 c = c._asdict() if isinstance(c, Said) else c
                 if isinstance(c, dict) and {"subject", "predicate", "value"} <= set(c):
@@ -1529,6 +1529,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # `observed` (`loop/matter.py`, `19d`). What it records is a named rung's shortfall,
         # relative to no holder, and it is what anyone standing at the drained larder or holding it
         # saw. `none` is still the control and deposits nothing.
+        consulted = []      # LITERATURE: the writings they read where these are kept, without taking them
         reads_all = obs_mode == "total" or actor is None or pid == actor or e.kind in (APPROACH_LAPSED, CONDEMNED_KIND, CLEARED_KIND, world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED, world_q.MEN_LEVIED, ARMY_PASSED)      # ORDERS: and a town how many were taken; v17 M.D3: either of the two learns who was missing, and why; v19 PLEA: the town learns its lord's answer
         reads = [o for o in e.observed if (o.subject == pid if o.predicate == LATE_STEM else reads_all)] if obs_mode != "none" else []      # v19 ROADS: why a road was long is told to whoever was late, an army's men as well as its commander
         if reads:
@@ -1615,6 +1616,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 if refracting:
                     oc = _refract(oc, p, channel, gain, fx=cfx)
                 _deposit(p, oc, e)
+                if o.predicate == f"{content_stem}:{ACCOUNT_KIND}":
+                    consulted.append((pid, w.records[o.subject]))
         # B11.73 (`08_FI_03` §3 act 1; FRES §7 (2); `19_LACUNA_conclusion_is_a_committed_assertion` R-19-04): THE CONCLUSION A WINNING `reconstruct` REACHED IS DEPOSITED
         # TO ITS MAKER ALONE -- one claim, `(the one the deed was done to, concluded:<deed kind>, doer)`, source `inferred` (`FOUND_CHANNEL`'s: known from the business, not
         # seen), at the confidence the deposit starts at (the maker is no witness of himself, so nothing refracts it). The act carries it (`payload[CONCLUDED_KEY]`, fixed
@@ -1754,7 +1757,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             _tid = f"told:{e.id}" + (f":{_i}" if _i else "")
             _held_stem = str(_held.predicate).partition(":")[0]
             # FORGERIES: nor does he take back by word of mouth what he knows a forged paper said
-            if _held.chain and (_false := doubted(p.ledger)) and any(rests_on_paper(_held, paper_word(c)) for c in p.ledger if c.subject in _false):
+            if _held.chain and (_false := doubted(p.ledger)) and any(rests_on_paper(_held, word) for c in p.ledger if c.subject in _false for word in claim_words(c)):
                 continue
             if _held_stem not in LEDGER_DERIVED_STEMS:
                 # PLAN POSITION `15b` (r2 `02` §A.10, `ED-IN-0222`). WHAT LANDS IN THE HEARER'S
@@ -1880,27 +1883,27 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # paper carries, as a `told_by` claim whose chain is the paper's own (`_account_of` closed it with the writer), read off the Record and never
         # off the act store, through the told channel's guard (one origin is one witness), refraction and credit (the teller is the writer, the
         # chain's last hop). The writer himself, holding his own paper, learns nothing from it. Read as written: no second lossy copy.
-        for holder, rec in ((newly_held.get(e.id) or {}) if only is None else {}).values():
+        # LITERATURE (ED-IN-0653): each thing a longer writing says is read so (`person_q.paper_words`), and whoever consults one where it is kept reads it as whoever comes to hold it does.
+        for holder, rec in (*(newly_held.get(e.id) or {}).values(), *consulted) if only is None else ():
             # v19 PLEA: and a petition's addressee, reading it, is told the wrong it carries
             _reads = holder == pid and rec.kind == ACCOUNT_KIND or rec.kind == world_q.PETITION_RECORD_KIND and addressee_reads(rec, pid, made_by.get(rec.id))
-            if rec.id in doubted(p.ledger):      # FORGERIES: nobody is taken in by a paper they know to be forged
+            if not _reads or rec.id in doubted(p.ledger):      # FORGERIES: nobody is taken in by a paper they know to be forged
                 continue
-            _acct = rec.subject_matter.get(ACCOUNT_SAID_KEY) if _reads else None
-            if not isinstance(_acct, dict) or not _acct.get("chain") or _acct["chain"][-1] == pid:
+            fresh = []
+            for i, _said in enumerate(paper_words(rec.subject_matter)):
+                _chain = _said.chain
+                if _chain[-1] == pid or str(_said.predicate).partition(":")[0] in LEDGER_DERIVED_STEMS:
+                    continue
+                if any(c.subject == _said.subject and c.predicate == _said.predicate and c.value == _said.value and c.touched == _said.touched
+                       and (not c.chain or c.chain[0] == _chain[0]) for c in p.ledger):
+                    continue
+                fresh.append((i, _said))
+            if not fresh:
                 continue
-            _said = Said(**_acct)
-            if str(_said.predicate).partition(":")[0] in LEDGER_DERIVED_STEMS:
-                continue
-            _chain = tuple(_said.chain)
-            if any(c.subject == _said.subject and c.predicate == _said.predicate and c.value == _said.value and c.touched == _said.touched
-                   and (not c.chain or c.chain[0] == _chain[0]) for c in p.ledger):
-                continue
-            ac = Claim(H(w.world_seed, w.tick, pid, f"account:{e.id}:{rec.id}"), pid, _said.subject, _said.predicate, _said.value, w.tick,
-                       "told_by", _said.confidence, "own", e.day, chain=_chain, touched=_said.touched, as_of=_said.as_of)
             if world_q.forged(w, rec.id):      # FORGERIES: its maker learns nothing by it, and a reader may see through it
                 if world_q.issuer_of(w, rec.id) == pid:
                     continue
-                if sees_the_forgery(w, pid, rec.id, _said):
+                if sees_the_forgery(w, pid, rec.id, fresh[0][1]):
                     _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"forged:{rec.id}"), pid, rec.id, FORGED_KIND, True, w.tick, src, conf, "own", e.day), e)
                     giver = getattr(self.act_of.get(e.id), "actor", None)
                     if giver not in (None, pid):      # and holds it against whoever put it in his hand: he supposes it was made for him
@@ -1908,13 +1911,16 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     continue
             if rec.kind == ACCOUNT_KIND and (giver := getattr(self.act_of.get(e.id), "actor", None)) not in (None, pid) and distrusts(p, giver, w.fixtures):
                 continue                    # FORGERIES: nor is a paper believed from a hand he gives no credit
-            if shown_false(p, ac):
-                continue                    # LIES (KNOW-035): a figure he knows better than the paper is a slip of the pen, as one garbled in speech is
-            if refracting:
-                ac = _refract(ac, p, channel, gain, fx=cfx)
-            if regime:
-                ac = _credit(w, ac, pid, _chain[-1], regime, conf)
-            _deposit(p, ac, e)
+            for i, _said in fresh:
+                ac = Claim(H(w.world_seed, w.tick, pid, f"account:{e.id}:{rec.id}" + (f":{i}" if i else "")), pid, _said.subject, _said.predicate, _said.value, w.tick,
+                           "told_by", _said.confidence, "own", e.day, chain=_said.chain, touched=_said.touched, as_of=_said.as_of)
+                if shown_false(p, ac):
+                    continue                # LIES (KNOW-035): a figure he knows better than the paper is a slip of the pen, as one garbled in speech is
+                if refracting:
+                    ac = _refract(ac, p, channel, gain, fx=cfx)
+                if regime:
+                    ac = _credit(w, ac, pid, _said.chain[-1], regime, conf)
+                _deposit(p, ac, e)
     # B24p.22: A DEPOSIT BESIDE THE FAN'S AND THE FINDER'S -- WHAT A SITTING SHOWED, INTO THE OWN LEDGER OF EACH PERSON IN ITS ROOM (V2 p2 §J). One sitting is read once, off the first of
     # the Events its act emitted (each carries the same `ending`); `_sitting_claims` owns what is deposited and to whom, and nothing here reads a true attribute.
     # After the fan, as the purview append and the found deposit are, so every deposit the fan makes lands in the order it did; the cap applies as to any deposit.
@@ -2026,8 +2032,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
     for pid, papers in learned.items():
         p = w.persons[pid]
         for rid, e in papers:
-            said = (w.records[rid].subject_matter or {}).get(ACCOUNT_SAID_KEY) if rid in w.records else None
-            fooled = [c for c in p.ledger if c.chain and rests_on_paper(c, Said(**said))] if isinstance(said, dict) else []
+            words = paper_words(w.records[rid].subject_matter) if rid in w.records else ()
+            fooled = [c for c in p.ledger if c.chain and any(rests_on_paper(c, word) for word in words)]
             for c in fooled:
                 w.write("claim_ledger", token, lambda c=c: p.ledger.remove(c), record_kind="Person", fieldname="claim_ledger", driver="Event")
             giver = next((c.value.who for c in reversed(p.ledger) if c.subject == rid and c.predicate == SEEN_PREDICATE and c.value.who not in (None, pid)), None) if fooled else None

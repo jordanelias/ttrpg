@@ -56,6 +56,7 @@ from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, SUCCESSIONS, FOREIGN_CAST, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
 from ..data.rosters import BESIEGED_KINDS, CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, HINTS, OWN_WORTH, PLOT_PREDICATE, TAKEN_KINDS, TOWN_TAKEN, crowd_of, ERRAND_SEP
+from ..data.rosters import ACCOUNT_FURTHER_KEY, ACCOUNT_SAID_KEY, UNKNOWN_HAND      # LITERATURE: what a paper says, and who by (`paper_words`)
 from ..data.rosters import NEVER_NEWS                        # v17 NEWS/2: what `said_of` never passes on
 from ..data.rosters import PROCLAIMED                       # the verbs that proclaim an order (`ORDER_GIVEN_KINDS`)
 from ..data.rosters import FORM_KEY                          # v12 B32.03: the content key naming an instrument's form (`kept`)
@@ -4548,7 +4549,7 @@ def words_worth_forging(p: Person, against: str, reader: str, fx, knows: Callabl
         out.append(Said(against, _WORD_BROKEN, True, full, (), None, house, at))
     out.append(Said(against, _PLOTTED, True, full, (), None, reader, at))
     mine = doubted([c for c in p.ledger if c.doer == p.id])
-    told = [word for c in p.ledger if c.subject in mine and (word := paper_word(c)) is not None]
+    told = [word for c in p.ledger if c.subject in mine for word in claim_words(c)]
     return tuple(s for s in out if not any((t.subject, t.predicate, t.touched) == (s.subject, s.predicate, s.touched) for t in told))
 
 
@@ -4556,10 +4557,21 @@ def words_worth_forging(p: Person, against: str, reader: str, fx, knows: Callabl
 _PLOTTED, _WORD_BROKEN = "plot.laid", "commitment.ended"
 
 
-def paper_word(c) -> "Said | None":
-    """The `Said` a paper's content claim `c` carries (an account's, a petition's), or `None`."""
-    word = (content_said(c) or {}).get("said")
-    return Said(**dict(word)) if word and isinstance(word, (dict, tuple)) else None
+def paper_words(content) -> tuple:
+    """LITERATURE (ED-IN-0653): WHAT A PAPER SAYS, each a `Said`, in its order: an account's or petition's `said`, then whatever a longer writing says `further`. `content` is the Record's `subject_matter`, or a
+    content claim's, frozen. A thing nobody signed is the word of an unknown hand, and one unsigned paper bears out no other: they are one witness [ASSUMPTION; Jordan to correct]. Each thing may have a writer of its own."""
+    content = dict(content or ())
+    out = []
+    for word in (content.get(ACCOUNT_SAID_KEY), *(content.get(ACCOUNT_FURTHER_KEY) or ())):
+        if word and isinstance(word, (dict, tuple)):
+            said = Said(**dict(word))
+            out.append(said._replace(chain=tuple(said.chain) or (UNKNOWN_HAND,)))
+    return tuple(out)
+
+
+def claim_words(c) -> tuple:
+    """The things said by the paper whose content the claim `c` is (`paper_words`), or `()`."""
+    return paper_words(content_said(c))
 
 
 def rests_on_paper(c, word) -> bool:
@@ -5281,8 +5293,7 @@ def known_persons(claims, actor) -> tuple:
                 out.add(who)
         if c.chain:
             out.add(c.chain[-1])
-    out.discard(actor)
-    out.discard(None)
+    out -= {actor, None, UNKNOWN_HAND}
     return tuple(sorted(out))
 
 

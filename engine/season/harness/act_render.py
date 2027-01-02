@@ -12,7 +12,7 @@ from engine.substrate.names import CANONICAL
 
 from ..boot.realm import venues
 from ..data import tensions as tensions_data
-from ..data.rosters import MARGIN_ENDING, SEASONS_OF_YEAR, SEEN_PREDICATE, WRITTEN_AS, ERRAND_SEP
+from ..data.rosters import MARGIN_ENDING, SEASONS_OF_YEAR, SEEN_PREDICATE, UNKNOWN_HAND, WRITTEN_AS, ERRAND_SEP
 from ..data.states import TROUBLE_KINDS
 from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
 from ..queries import world_q
@@ -363,6 +363,8 @@ class Words:
             return "something"
         if x in self.t.with_the:
             return f"the {x}"
+        if x == UNKNOWN_HAND:
+            return "an unknown hand"
         if x in self.names:
             n = " ".join(self.place(part) or part.replace("_", " ") if "_" in part else part for part in self.names[x].split(" ")).replace("the guard of ", "the guard of the ")
             if n.islower() and not n.startswith("the "):                                 # a hand-built world calls its people by what they are
