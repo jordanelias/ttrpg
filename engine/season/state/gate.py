@@ -144,6 +144,7 @@ class NotYours(Forbidden):
 # cascade*; `conferral` is named for the thing that licenses it -- the seat's declared conferral
 # basis -- rather than coined.
 T_M = "T-m"
+NAMING = "follow"             # ED-FA-0186: what a motion asks Parliament for that names who follows a ruler, where another holds the act it asks leave for
 MOTION_SPENT = "motion"       # v19 MOTION: the basis of `tenure_write_basis`'s plot closure
 T_O = "T-o"
 # `04 §B.8`'s own name: the actorless closure of an edge whose declared `term` has matured -- MATTER's
@@ -986,13 +987,19 @@ def may_claim(w: "World", actor: Optional[str], off: Office, titles,
     """THE CLAIM, AS ONE PREDICATE (v10 IN-61, RS-27): may `actor` take `off`?
 
     `off` is opened by the claim (`FILLED_BY`) or is a faction's head seat. FAMILY FIRST for a seat that descends by blood (`conferral: inheritance`, ED-FA-0162),
-    where `successions` authors no list (the King's is a race, A-19): where its last holder died and left a living kin heir (`heir_of`, `seat_heir_order`), that heir alone, with or without a title. Otherwise one of `claim_titles(off)` is among `titles` -- the seats the CALLER says the actor
+    where `successions` authors no list (the King's is a race, A-19), and before either whoever Parliament named to follow the last ruler (`named_heir`): where its last holder died and left a living kin heir (`heir_of`, `seat_heir_order`), that heir alone, with or without a title. Otherwise one of `claim_titles(off)` is among `titles` -- the seats the CALLER says the actor
     holds the title by. Never a child with a living regent, never somebody who has held it and lost or laid it down, and `off` has no live `hold` but
     `besides`. Two readers, `may_fill`'s shape: `_req_succeed` asks it BEFORE the write with the actor's live seat-holds and `besides=None`; the gate asks
     it AFTER the write -- which closed the title in the same act -- with `released` and `besides` the opened edge itself. ⚠ "First valid claim wins" is
     the vacancy conjunct: the first claim opens the seat, and every later one meets a live `hold`."""
     if actor is None or not (off.id in HEAD_SEATS or CLAIM in filled_by(off)):
         return False
+    named = named_heir(w, _last_ruler(w, off.id, besides)) if off.conferral == "inheritance" and w.dates else None
+    if named is not None and not (_gave_up(w, named, off.id) or ban_reaches(w, named, off.rung)):      # ED-FA-0186: nobody else may claim, save the regent of a child so named
+        mine = {t.object for t in w.seat_holds(named)}
+        if not (under_regency(w, named) and any(REGENT_FOR.get(t) in mine for t in titles)) and (actor != named or under_regency(w, named)):
+            return False
+        return not _gave_up(w, actor, off.id) and not any(t is not besides and t.kind == "hold" and t.object == off.id and t.live for t in w.tenures)
     by_blood = off.conferral == "inheritance" and off.id not in SUCCESSIONS     # the King's list is a race (A-19)
     dead = last_dead_holder(w, off.id, besides) if w.estates and by_blood else None
     kin = heir_of(w, dead, off.id, SEAT_HEIR_ORDER) if dead is not None else None
@@ -1045,6 +1052,20 @@ def passes_a_seat(off: Office) -> bool:
     (v17 L6 (ED-FA-0080)). `_eff_succeed` closes by it and `tenure_write_basis` counts a title the claim did not close as licence by
     it, so the two cannot disagree."""
     return off.conferral == "appointed" and not off.remit_acts
+
+
+def named_heir(w: "World", ruler: Optional[str]) -> Optional[str]:
+    """ED-FA-0186: WHOM PARLIAMENT HAS NAMED TO FOLLOW `ruler`: the newest count that carried on it (`NAMING`), while that person lives; `None` where it named nobody. A later naming sets an earlier one aside."""
+    carried = [d for d in w.dates.values() if d.get("leave") == NAMING and d["caller"] == ruler and d.get("carried") is not None]
+    who = max(carried, key=lambda d: (d["due_at"], d["named_at"]))["against"] if carried else None
+    return who if who in w.persons else None
+
+
+def _last_ruler(w: "World", seat: str, besides: Optional[Tenure]) -> Optional[str]:
+    """Who held `seat` last, and died in it or left it alive; `None` where nobody did."""
+    dead = last_dead_holder(w, seat, besides)
+    left = max((t for t in w.tenures if t is not besides and t.kind == "hold" and t.object == seat and t.until is not None and t.term is None and not is_stand_in(t.subject)), key=lambda t: (t.until, t.since), default=None)
+    return dead if dead is not None and (left is None or w.estates[dead]["tick"] >= left.until) else left.subject if left is not None else None
 
 
 def claimable_seats(w: "World", actor: Optional[str], titles) -> tuple:
