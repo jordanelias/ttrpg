@@ -23,7 +23,20 @@ Rulings answered: `ED-IN-0651` (the request), `ED-IN-0607`, `0608`, `0611`, `061
 
 ### Played
 
-@@PLAYED@@
+Worlds 0 to 3, one year (four seasons) each, `storybar.drive`, arm `off`, `PYTHONHASHSEED=0`, the tree at `9b646a4ce`. What the coordinator had seen (a member made Cardinal of Justice, Vossen condemned by that member and killed, the King filling her place) did not happen in these four; the code above shows that it can.
+
+| world | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|
+| members at the start, and who joined | 5; nobody | 5; nobody | 5; nobody | 5; Ingrid Stenskald, in season 4 |
+| named people who hold that Vossen, Hann, and any of the other three belong | 17, 23, 0 | 17, 23, 0 | 17, 23, 0 | 17, 23, 0 |
+| acts of its people; of them, about or toward one another | 1215; 118 | 1340; 188 | 1146; 151 | 1525; 121 |
+| what was done to them | Hann barred; Askeland held twice, by Varfell's jarls | Hann barred | nothing | Hann barred, then held |
+
+*World 0.* **1:** Hann lays a plot against the King, taking in the inquisitor Haelgrund. Vedel and Askeland plot against Cardinal Olafsson. Vossen travels to Gransol. **2:** Hann fights a duel with Cardinal Klapp, and is charged by him. Askeland is tried by Varfell's own jarls. Vossen plots against the Lord Steward. **3:** Jarnstal bars Hann. Torberg arrests Askeland and sentences him. Aslaksdottir plots against the Skald-Chief, again with Haelgrund. **4:** Hann fights Rosing for the second time, and Jarnstal; Klapp dismisses a case against him; the people of Himmelenger petition about him. Stillhelm's people back the movement at the end of 3 and of 4.
+
+*World 3.* **1:** Hann plots against Haelgrund. Askeland plots against the King. **2:** Jarnstal bars Hann. **3:** Olafsson arrests Hann. The Duke gives Aslaksdottir three posts at once: Skald-Chief, jarl of the southern farms and lord of Sundfjord. **4:** Stenskald, whose post the first had been, joins the movement. Vossen plots against the Duke, with Torberg and Stenskald. Aslaksdottir, as jarl, opens a case against Maret Uln. Towns petition Aslaksdottir, as they would any lord.
+
+I saw no gathering of its people in any of the four, and nothing done that only the Restoration would do. Nobody came to hold that Vedel, Askeland or Aslaksdottir belong, so the part already unannounced stays so; whether anybody would find it out by looking was not tested.
 
 ## 2. What is changed, smallest first
 

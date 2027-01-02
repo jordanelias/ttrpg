@@ -84,7 +84,13 @@ It has no purse. Nobody in this game carries coin, and it has no storehouse, so 
 
 ## What the game does today
 
-@@TODAY@@
+Four worlds, one year each.
+
+- **It does not hide.** On the first day the King, every other ruler and both inquisitors know that Vossen and Hann belong.
+- **It does not grow.** One person joined, in one world. Nobody can be asked in: whoever wants to join must go to Vossen.
+- **It does not act together.** Its five people spend about one act in nine on one another. What they do most is argue, pass news and plot. In one world Hann's plot against the Cardinal of Justice was made with another Cardinal. In another he had fought four duels by the end of the year, all with people of the Church.
+- **The Church hunts one man.** Every charge it brought against the movement was against Hann; it barred or jailed him in three worlds of four.
+- **Two faults behind what was seen before.** The King could fill Vossen's place because it is an office and the movement has no other officer. He could make a member a Cardinal because nothing asks whether the one named is against the Church; a mend for that is already waiting.
 
 ## For you
 
