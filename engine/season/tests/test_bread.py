@@ -84,3 +84,17 @@ def test_feldmark_brings_in_two_fifths_for_two_harvests_and_then_its_own_again()
     town = next(r for r, x in w.rungs.items() if x.kind == Q.HUNGER_KIND and Q.enclosing_territory(w, r) == FELDMARK)
     fair = next(t for t in (2, 6) if Q.season_band_of(plain, Q.enclosing_province(plain, town), t) != "bad")
     assert Q.poor_harvest(w, town, fair) and not Q.poor_harvest(plain, town, fair) and not Q.poor_harvest(w, town, 10 if Q.season_band_of(plain, Q.enclosing_province(plain, town), 10) != "bad" else 14)
+
+
+def test_nobody_leaves_for_hunger_once_their_town_has_bread_again():
+    """game-state. Two crowds missed the last meal: the one whose town has nothing for the next may leave, and the one whose town's barns were filled since does not."""
+    w = build_realm(0)
+    crowd = next(p for _i, p in sorted(w.persons.items()) if p.is_cohort and Q.enclosing_territory(w, Q.containing_rung_of(p)) == FELDMARK)
+    w._subsistence_shortfall = {crowd.id: {"grain": 5}}
+    w.discard_caches()
+    assert Q.short_here(w, crowd) is not None and not Q.uprooted(w, crowd)
+    for r in w.rungs.values():
+        if r.stores:
+            r.stores = {**r.stores, "grain": 0}
+    w.discard_caches()
+    assert Q.uprooted(w, crowd)

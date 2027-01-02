@@ -56,7 +56,11 @@ def test_a_short_cohort_is_told_a_sibling_settlements_stock():
     assert w.rungs[S.HUNGRY].stores.get("grain", 0) == 0 and w.rungs[S.GRANARY].stores.get("grain", 0) > 0, "the premise: one town drained, one stocked"
     assert _told(w, S.POPULACE, S.GRANARY), "the short cohort holds no claim about the stocked sibling"
     assert S.GRANARY in world_q.settlements_named(w, w.persons[S.POPULACE])
-    assert S.GRANARY in _migrations(w, S.POPULACE), "migrate forms toward the stocked sibling"
+    assert S.GRANARY not in _migrations(w, S.POPULACE), "the sibling's stock reaches them for the next meal: nobody leaves (ED-SE-0131)"
+    for r in w.rungs.values():          # and once everything that reaches them is eaten, they may
+        r.stores = {}
+    w.discard_caches()
+    assert S.GRANARY in _migrations(w, S.POPULACE), "migrate forms toward the sibling they were told is stocked"
     # CONTROL: a cohort in another territory holds none, and is offered nothing to settle in
     assert _told(w, FAR, S.GRANARY) == [] and S.GRANARY not in _migrations(w, FAR)
     # THE INVERSION (CHOOSER-034): a fed cohort is not told the short town, so migrate into the famine is not offered to him

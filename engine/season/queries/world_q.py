@@ -12293,7 +12293,8 @@ def place_destroyed(w: World, pid: str) -> bool:
 
 def uprooted(w: World, p: Person) -> bool:
     """IS `p` HUNGRY, HOMELESS OR IN DANGER (Jordan, 2026-12-24, ruled: the common people move only then) -- three facts that already stand, read off `p`'s own ledger and edges:
-      * HUNGRY: `short_here`, the complaint's and the riot's test (for a crowd, his own shortfall at the last MATTER);
+      * HUNGRY: `short_here`, the complaint's and the riot's test (for a crowd, his own shortfall at the last MATTER), in a town that has no bread for its next meal either (`hunger`): the meal of autumn is
+        missed just before the harvest is in, and nobody leaves a town whose barns have been filled (ED-SE-0131). [ASSUMPTION; Jordan to correct];
       * HOMELESS: no live `contain` (where he is) or no live `reside` (`lives_in`, where he lives) -- a razing closes both; or lodged off the ground he lives on (a Partial `migrate`
         moves `contain` and leaves `reside`, and he may settle from where he stands);
       * IN DANGER: his recent ledger (`short_here`'s window) holds a `march.declared` claim about the ground he stands or lives on, that rung or one above it -- an army has
@@ -12304,7 +12305,9 @@ def uprooted(w: World, p: Person) -> bool:
     here, home = containing_rung_of(p), lives_in(p)
     if p.under_way is not None and p.under_way.place is None:
         return False                    # v17 M.D1: a man on a road stands in no place because he is going to one
-    if here is None or home is None or short_here(w, p) is not None:
+    if here is None or home is None:
+        return True
+    if (hungry := short_here(w, p)) is not None and ((town := settlement_at(w, hungry)) is None or hunger(w, town)[0] == HUNGER_STARVING):
         return True
     if home not in ancestry(w, here) and here not in ancestry(w, home):
         return True
