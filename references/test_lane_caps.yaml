@@ -365,6 +365,11 @@ lanes:
         added: 2
         behaviour: >-
           a player's page says what its reader has in common with a strife they have heard of, by what they themselves know and no more; the record says who else took a part in a trouble, and what they share with it
+      - batch: COMMON KNOWLEDGE (`ED-IN-0655`, 2027-01-02)
+        added: 14
+        behaviour: >-
+          people know who is family, who holds a post and which house somebody is of where they live, as their town believes it; what they learned themself comes first; a secret marriage, house or post is known
+          only to those in it or named, in the book, in the news and by riders; joining a house is heard of across the realm unless the house is hidden
   engine:
     base: 1017
     warrants: []
