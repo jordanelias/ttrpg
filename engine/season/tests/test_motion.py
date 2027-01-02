@@ -331,7 +331,7 @@ def test_only_a_head_or_one_who_moves_for_a_head_can_empty_the_throne(behind, en
     words = CH.Words(w, CH.telling(), {p: x.name for p, x in w.persons.items()})
     said = words.act(next(a for a in w.acts if a.id == "m1"), "date.scheduled")
     assert said == words.claim(mover, "date.scheduled", True, touched=king), "what is heard of it is what was done"
-    assert (f"for {w.persons[head].name}" in said) == (behind == "head") and ("be unseated" in said) == (behind == "head"), said
+    assert (f"for {words.name(head)}" in said) == (behind == "head") and ("be unseated" in said) == (behind == "head"), said
     _to_the_count(d, w)
     assert [e.kind for e in w.log if e.kind in ("motion.carried", "motion.failed", "throne.censured")] == [ending]
 
