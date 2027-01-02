@@ -139,7 +139,7 @@ def _acts(w, words: Words) -> tuple:
     return rows, item_of
 
 
-def _troubles(w, words: Words, item_of: dict) -> list:
+def _troubles(w, words: Words, item_of: dict, acts: dict) -> list:
     """Every trouble the record holds, each with the one it grew from (`root`), and any that stood at a season's close and that the record no longer shows, marked `lost` with the last season it stood."""
     why = {e.id: o.value for e in w.log for o in e.observed if o.predicate == world_q.HUNGER_CAUSE}
     rows = trouble_q.every_trouble(w, w.tick - 1)          # as of the last season played: read a season later, a harvest not yet taken would count
@@ -148,13 +148,22 @@ def _troubles(w, words: Words, item_of: dict) -> list:
     told: dict = {}                                         # (place, the card's predicate) -> the items that told of it, or that it was over
     for _i, e in w.log.of_kinds((trouble_q.STRIFE_TOLD, trouble_q.STRIFE_CONFIDED)):
         told.setdefault((e.observed[0].subject, e.observed[0].predicate), []).append((e.emitted_at, item_of[e.id]))
+    sits = lambda seat: held.subject if (held := world_q.hold_force(w, seat)) is not None else None
+    led = defaultdict(set)                                  # item -> who did something because of it
+    for a in acts.values():
+        for u in a["led"] if a["who"] is not None else ():
+            led[u].add(a["who"])
     out = []
     for t in rows:
+        news = [i for season, i in told.get((trouble_q.card_subject(t), trouble_q.card_predicate(t)), ()) if season >= t.opened_season and (t.closed_season is None or season <= t.closed_season + 1)]
+        people = {*t.sides, *(sits(x) for x in t.sides if x in w.offices)}
+        took = sorted({x for u in (item_of.get(t.opened), *news) for x in led.get(u, ())} - people)
         row, over = TROUBLE_KINDS[t.kind], trouble_q.trouble_over(w, t, rows)
         out.append({"kind": t.kind, "deck": row.deck, "card": row.card, "place": t.place, "sides": list(t.sides), "opened": t.opened_season, "closed": t.closed_season,
                     "opener": item_of.get(t.opened), "closer": item_of.get(t.closed), "why": why.get(t.opened), "past": trouble_q.past_line(t, w.tick - 1), "line_season": trouble_q.line_season(t),
                     "deadline": trouble_q.deadline_of(w, t),
-                    "told": [i for season, i in told.get((trouble_q.card_subject(t), trouble_q.card_predicate(t)), ()) if season >= t.opened_season and (t.closed_season is None or season <= t.closed_season + 1)], "root": at[key(trouble_q.strife_of(w, t, rows))], "over": None if over is None else at.get(key(over))})
+                    "told": news,
+                    "took": [[x, words.shares(trouble_q.in_common(w, w.persons[x], t.place, t.sides, sits)) if x in w.persons else None] for x in took], "root": at[key(trouble_q.strife_of(w, t, rows))], "over": None if over is None else at.get(key(over))})
     last: dict = {}
     for r in w.readings:
         for kind, place, sides, opened, season in r["troubles"]:
@@ -193,7 +202,7 @@ def record(w, names: Optional[dict] = None) -> dict:
         for c in e.changes if e.id in item_of else ():
             if ends := _from_to(c):
                 moved[MOVED_BY[c.field], c.subject, e.emitted_at].append((item_of[e.id], *ends))
-    courses, troubles = _courses(w), _troubles(w, words, item_of)
+    courses, troubles = _courses(w), _troubles(w, words, item_of, acts)
     people = {pid: {"alive": pid in w.persons, "house": world_q.faction_holding(w, pid) if pid in w.persons else None}
               for pid in words.names if pid not in w.persons or not w.persons[pid].is_cohort}
     above = {r: next((x for x in world_q.ancestry(w, r) if x != r and x in w.rungs), None) for r in w.rungs}

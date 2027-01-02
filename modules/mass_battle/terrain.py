@@ -295,3 +295,5 @@ RIVER_CROSSING_OFF_D = -1  # [canonical: mass_battle_v30.md §A.9 ENVIRONMENTAL 
 #: AUD-L09b-08: the dice rows as ONE table, `terrain -> (the attacker's `terrain_off_d`, the defender's `terrain_def_d`)`, applied by `massbattle._run_and_grade`: a terrain
 #: with a dice row is a row here, not a branch there. WALLS is not a row: it sets the defender's `cover` from the season's `walls_dr`, a scaled value no constant holds.
 TERRAIN_DICE = {UPHILL: (UPHILL_ATTACKER_OFF_D, UPHILL_DEFENDER_DEF_D), RIVER_CROSSING: (RIVER_CROSSING_OFF_D, 0)}
+#: The ground on which nobody gets round an enemy's end (`hierarchy/units.py::Unit._round_the_end`).
+NO_WAY_ROUND = (FOREST_BROKEN, NARROW_PASS)  # [canonical: mass_battle_v30.md §A.9 ENVIRONMENTAL MODIFIERS — "Forest / broken | flanking impossible"; the narrow pass's "1 engagement per side"]

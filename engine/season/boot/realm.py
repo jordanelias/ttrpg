@@ -26,12 +26,12 @@ from ..data import cast, claims_seed, files
 from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
-from ..queries.person_q import stands_for, BOND_STEM, DUTY_TAKEN, CAPABILITY_CLAIM, HELD_BY_PREDICATE, JOINED_KIND, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
+from ..queries.person_q import stands_for, BOND_STEM, DUTY_TAKEN, CAPABILITY_CLAIM, skill_as_known, HELD_BY_PREDICATE, JOINED_KIND, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
 from ..queries.world_q import (neighbours, HUNGER_KIND, settlement_at as town_of_rung, townspeople, SITE_WORN_PREDICATE, worn_news, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, rulers_known, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, SITE_YIELD, endowment_for, training_for, works_plans
-from ..data.rosters import (GOAL_DEEDS, NEWCOMER_PREFIX, SHRINE_KIND, HEAD_SEAT, OPENLY_LED_BY, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
+from ..data.rosters import (GOAL_DEEDS, NEWCOMER_PREFIX, SHRINE_KIND, HEAD_SEAT, HEAD_SEATS, OPENLY_LED_BY, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
                             OFFICES_SEATS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, province_rung_id, territory_rung_id, title_domain)
@@ -897,7 +897,7 @@ def seed_seat_news(w: World) -> list:
     ⚠ A SEAT A LOADED GOAL NAMES (`goal_named_seats`) IS HEARD OF BY A DRAW (v12 B34.24, `16_PESSIMIST_GO` §2; `H-190`'s keyed-chance shape): each
     person the channel reaches holds its claims only if `draw(pid, "knows_holder:<seat>")` falls under his class's `Fixtures holder_known_chance`
     (`holder_known_class`), so a fugitive may not have heard who the new Cardinal Justice is, and learns it, if at all, through the channels in
-    play. A seat's own holder is never subject to the draw (he knows who holds his seat). Every other seat is deposited as before, and no draw is taken for it; at 1.0 in every class the deposit is the ungated one exactly.
+    play. A seat's own holder is never subject to the draw (he knows who holds his seat). Nor is whoever heads a house, for who heads each other one (ED-FA-0144). Every other seat is deposited as before, and no draw is taken for it; at 1.0 in every class the deposit is the ungated one exactly.
     Returns the claim ids written, in seat then person order.
     [ASSUMPTION; medium; Jordan to correct; revert: delete the build step] a seat is held, and so known, from the build."""
     conf = w.fixtures.get("confidence_default")
@@ -907,6 +907,7 @@ def seed_seat_news(w: World) -> list:
     chances = _holder_known_chances(w)
     draw = draw_factory(w.world_seed, lambda: w.tick)
     homes = home_of_q(w)
+    rulers = {t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in HEAD_SEATS}
     written = []
     held = sorted(((t.object, t) for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices), key=lambda x: x[0])
     for n_kept, (seat, t) in enumerate(held):
@@ -915,7 +916,7 @@ def seed_seat_news(w: World) -> list:
         for pid in sorted(w.persons):
             if not CHANNEL_PREDICATES["reach"](w, e, pid):
                 continue
-            if seat in named and pid != t.subject and draw(pid, f"knows_holder:{seat}").random() >= chances[
+            if seat in named and pid != t.subject and not (seat in HEAD_SEATS and pid in rulers) and draw(pid, f"knows_holder:{seat}").random() >= chances[
                     holder_known_class(w, pid, seat, t.subject, named[seat], homes)]:
                 continue
             for n, subject in enumerate(subjects):
@@ -1201,7 +1202,7 @@ def seed_skill_knowledge(w: World) -> None:
                 if capability(skill).secret or not near and rank < famed:
                     continue
                 roll = draw(p.id, f"skill_known:{other.id}:{skill}").random() if near and rank < famed else 1.0
-                said = rank if roll >= chance else max(1, rank - 1) if roll < chance / 2 else rank + 1
+                said = skill_as_known(roll, rank, chance)
                 p.ledger.append(Claim(f"c_skill_{p.id}_{other.id}_{skill}", p.id, other.id, CAPABILITY_CLAIM + skill, said, when, source, conf, "own", -1))
 
 

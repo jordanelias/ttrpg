@@ -43,7 +43,7 @@ from typing import Optional
 
 
 from .data.matrix import MATRIX
-from .data.rosters import HARM_GRADES, SHOWN_KEY, UNSENT_HARMS, GAVE_AWAY_KEY, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
+from .data.rosters import ARMY_PASSED, HARM_GRADES, SHOWN_KEY, UNSENT_HARMS, GAVE_AWAY_KEY, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
 from .state.gate import TENURE_CLOSED
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
@@ -60,8 +60,8 @@ from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .state.gate import TENURE_CLOSED
 from .queries import cache, trouble_q, world_q
-from .queries.person_q import LIE_CALLED_BY
-from .queries.person_q import DEED_TOUCHES, DUEL_FOUGHT, GIVEN_UP_KINDS, RELEASE_KIND, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts, claims_by_id, DUTY_OATHS, addressees_of   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
+from .queries.person_q import LIE_CALLED_BY, WARNED_AGAINST
+from .queries.person_q import DEED_TOUCHES, DUEL_FOUGHT, GIVEN_UP_KINDS, RELEASE_KIND, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts, claims_by_id, DUTY_OATHS, addressees_of, denial_sent   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
 from .state.carriers import OBEYED_WRIT, Event, Person, subject_of
 from .state.world import World, register_snapshot_type
 
@@ -273,7 +273,7 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
         # told" does not describe a blow: `fight.declared` wrote nothing, so its referent was the struck man, and
         # `person_q.attributed_deeds` reads a claim's subject as the doer (H-192 (a)), so every witness held the VICTIM as the
         # wrongdoer. Such an Event keeps the actor (`out` above), which is the doer.
-        if (not any(c.subject for c in e.changes) and any(refs or ()) and e.kind not in VIOLENT_DECLARED_KINDS and e.kind not in ACTOR_DEED_KINDS):
+        if (not any(c.subject for c in e.changes) and any(refs or ()) and e.kind not in VIOLENT_DECLARED_KINDS and e.kind not in ACTOR_DEED_KINDS and e.kind != ARMY_PASSED):
             out = [r for r in (refs or ()) if r]
         # ED-FA-0059: AN ANSWER IS ALWAYS ABOUT ITS ORDER. A `comply` that opens no new obedience and moves only the man would leave no claim on the writ, so he could answer again and
         # would be counted as silent. The act's referents are added beside what the changes name.
@@ -334,6 +334,8 @@ def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
 
     if role in ("to", "subject"):
         return pay.get(role)
+    if role == "passed":                          # the town an army went by
+        return e.observed[0].subject
     if role in ("wrong", "confidence"):           # FIELDWORK: whom a telling gave away, as its teller had it when they told
         return pay.get(GAVE_AWAY_KEY, {}).get(role)
     if role == "town":                            # the town the thing or place named stands in, else the place itself
@@ -361,6 +363,8 @@ def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
         return next((x for x in (act.actor, subject, pay.get("to")) if x in w.persons and x not in changed), None)
     if role == "accuser":                         # who called the teller a liar
         return next((o.value for o in e.observed or () if o.predicate == LIE_CALLED_BY), None)
+    if role == "threatener":                      # whom a warning was against: whoever laid the plot, or gave the warrant
+        return next((o.value for o in e.observed or () if o.predicate == WARNED_AGAINST), None)
     if role == "shown":                           # whom a forged paper was made for
         return pay.get(SHOWN_KEY)
     if role == "accused":                         # the one a charge is against, and nobody where the matter was a seat to fill
@@ -619,6 +623,9 @@ def _ch_co_located(w: "World", e, pid) -> bool:
     if act is not None and pid in (act.actor, None if asking is None else asking.actor):
         return True                             # FIELDWORK: they were where they did it, wherever they stood before and after
     then = w.places_on(e)                       # v17 M.C: who stood there on the Event's own day; the index is of now
+    if e.kind == ARMY_PASSED:                   # v19: soldiers going by are seen from every house in the town
+        at = then.get(pid) if then is not None else world_q.place_of(w, pid)
+        return at is not None and world_q.settlement_at(w, at) == place
     return then.get(pid) == place if then is not None else pid in cache.presence_index(w).get(place, ())
 
 
@@ -1026,6 +1033,8 @@ def told_of(w: "World", e) -> frozenset:
         act = causing_act(w, e)
         about, did = act.payload.get("subject"), act.payload.get(world_q.MOTION_KEY)
         out = {about if about in w.persons else w.dates[did]["caller"]}      # v19 PARLIAMENT: on leave about land, to whoever asked it
+    elif e.kind == "news.told" and (reader := denial_sent(causing_act(w, e))) is not None:      # ED-FA-0144: a denial sent by letter
+        out = {reader}
     else:
         out = _served(w, e)
     out = out | _heads_hurt(w, e, lords)
@@ -1421,7 +1430,7 @@ def observers_for(w: "World", e: "Event", mode: str, everyone: list) -> list:
     live = live_channels(mode)
     if mode == "total":
         return [(pid, WITNESS_CHANNELS[0]) for pid in everyone]
-    order = [c for c in WITNESS_CHANNELS if c in live]
+    order = [c for c in WITNESS_CHANNELS if c in live and (e.kind != ARMY_PASSED or c in (WITNESS_CHANNELS[0], WATCH_CHANNEL))]      # v19: an army going by is seen by those in the town or watching it, and is in no post's papers
     with w.reading():                # nobody's witnessing writes anything, so what each asks of the one Event is answered once
         found = ((pid, next((c for c in order if CHANNEL_PREDICATES[c](w, e, pid)), None)) for pid in everyone)
         return [(pid, ch) for pid, ch in found if ch is not None]

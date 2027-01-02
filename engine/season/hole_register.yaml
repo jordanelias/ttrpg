@@ -3808,7 +3808,7 @@ rows:
 
   - id:        H-198
     tier:      1
-    hole:      "WHAT A PERSON LIES ABOUT, AND WHAT A LIE MUST GAIN HIM (telling `G7`; the deed lie, rule (ii), among them). Nobody says falsely what gains him nothing: a wrong put on somebody he thinks ill of, a death said of an office-holder he thinks ill of to one of their own, his own store said to be less to one who could ask for it. And who catches it: one there who firmly believes otherwise, where he reads it as a lie, which he may do of an honest teller too. AND WHAT A FORGED LETTER SAYS (`ED-FA-0160`): the forger's own wrong put on the one it names, a promise broken to the house they share with the reader, a secret bargain against the reader"
+    hole:      "WHAT A PERSON LIES ABOUT, AND WHAT A LIE MUST GAIN HIM (telling `G7`; the deed lie, rule (ii), among them). Nobody says falsely what gains him nothing: a wrong put on somebody he thinks ill of (his own, only to whoever has spoken to him of the thing and named nobody: `person_q.asked_to_account`), a death said of an office-holder he thinks ill of to one of their own, his own store said to be less to one who could ask for it. And who catches it: one there who firmly believes otherwise, where he reads it as a lie, which he may do of an honest teller too. AND WHAT A FORGED LETTER SAYS (`ED-FA-0160`): the forger's own wrong put on the one it names (where the reader has raised it), a promise broken to the house they share with the reader, a secret bargain against the reader"
     kind:      "RULING"
     owner:     "`queries/person_q.py::lies_worth_telling`, `::words_worth_forging`, `::believes_otherwise`, `::distrusts`; `loop/resolve.py::_lie_called_by`; `seam/wrappers/sigma.py::sees_the_forgery`"
     grade:     "assumption"
@@ -10163,6 +10163,19 @@ rows:
     unblocks:  "two debaters with opposite strengths, each on ground that suits them (ED-SC-0108)"
     cite:      "`engine/season/tests/test_sc_proceeding_host.py::test_two_debaters_with_opposite_strengths_each_lead_on_the_ground_that_suits_them` runs the shipped values; the sweep is recorded in the source."
     source:    "`proposals/2027-01-01-skills/02_for_the_builder.md` 4"
+
+  - id:        H-2438
+    tier:      1
+    hole:      "HOW GOOD SOMEBODY SENT FOR TO FILL A POST IS AT WHAT IT ASKS FOR. The page Jordan approved (ED-FA-0158) marks the numbers guesses."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.newcomer_skill` the one home"
+    grade:     "assumption"
+    default:   "(3, 0.1) -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "Fixtures newcomer_skill, read by `loop/census.py::_skills_for`"
+    sweep:     [null, [3, 0.1]]
+    unblocks:  "posts going to somebody able at them (ED-FA-0143)"
+    cite:      "`engine/season/tests/test_emptied_posts.py` runs the shipped value and the control. No sweep run."
+    source:    "`proposals/2027-01-01-skills/02_for_the_builder.md` 5.2"
 
 discharges:
   D1:   "row:H-01"

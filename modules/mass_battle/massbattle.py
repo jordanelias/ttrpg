@@ -33,7 +33,7 @@ from modules.mass_battle.troop_types import table as _table
 from modules.mass_battle.orderofbattle import (OrderOfBattle, UnitRow, _SIDE_DIR, _place, cells_for, class_of,
                                                build_unit as _build_oob_unit, line_width, validate_standing_orders, units_needed)
 from modules.mass_battle.troop_types.recruitment import under_arms_cap
-from modules.mass_battle.terrain import (TERRAIN_DICE, WALLS, WALLS_DEFENDER_DR,
+from modules.mass_battle.terrain import (NO_WAY_ROUND, TERRAIN_DICE, WALLS, WALLS_DEFENDER_DR,
                                              river_crossed, terrain_row_for_territory)
 
 #: [d.1, ED-MB-0068] Canon's Morale ladder, the range a morale-start must land in:
@@ -783,6 +783,7 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
         off_d, def_d = TERRAIN_DICE.get(terrain, (0, 0))
         unit_a.terrain_off_d += off_d
         unit_b.terrain_def_d += def_d
+    unit_a.no_way_round = unit_b.no_way_round = terrain in NO_WAY_ROUND or unit_a.climbing
     unit_a.max_bouts = unit_b.max_bouts = max_bouts    # the field's length, which a route's budget is measured by (`Unit._route_speed_budget`)
 
     ticks, broke, bouts = 0, [], 0
@@ -862,7 +863,7 @@ def _report(trace, unit_a, unit_b, scale, bouts=1):
             continue
         else:
             continue
-        phase = (t - 1) // TICKS_PER_PHASE
+        phase = min((t - 1) // TICKS_PER_PHASE, 2)   # [canonical: mass_battle_v30.md §A.7 — a bout is 3 phases x 6 ticks]: who falls in the run after a bout's last tick falls in its last phase
         last = max(last, phase)
         if cat == 'casualty':
             lost[phase, side] = lost.get((phase, side), 0.0) + ev['delta']

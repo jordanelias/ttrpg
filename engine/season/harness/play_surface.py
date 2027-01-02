@@ -99,6 +99,7 @@ from ..queries import faction_q, world_q
 from ..queries.inputs import Choice, PlayHost
 from ..seam.wrappers.sigma import PROCEEDING_ROLE
 from ..queries.person_q import BESTED, known_persons, COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, opening_kinds, PAIRED_KINDS, _seen_index, believed_holder, believed_holder_claim, containing_rung_of, content_kind, content_said, deed_doer_claims, deed_doers, dossier, regard_parts, holders_named, is_deed, present_persons
+from ..queries.trouble_q import OVER, STRIFE_TOLD, card_named, in_common
 from ..queries.world_q import continuations, offer_at_death, playable
 from ..state.attribution import actor_of
 from ..state.carriers import EFFORT, interior_of, put_off, subject_of
@@ -842,6 +843,9 @@ class Pages:
             text = self.words.claim(c.subject, c.predicate, c.value, next(x.subject for x in p.ledger if x.id == whose[c.id])) if c.id in whose else self.words.say(p, r, link, seen)
             if text is None:
                 continue
+            strife = card_named(c.predicate)
+            if strife is not None and c.value.state != OVER and (common := self.words.shares(in_common(self.w, p, c.subject, strife[1], lambda seat: believed_holder(p, seat)))):
+                text = f"{text}. In common with it: {'; '.join(common)}"
             vague = self.words.vague(text, p)
             if c.teller is not None and c.teller != p.id:
                 vague = vague or self.words.name(c.teller) == SOMEONE
@@ -851,7 +855,7 @@ class Pages:
                 self.vague.add(_sentence(text))
             if r.own:
                 self.own.add(_sentence(text))
-            rank = (not r.own, -self.t.weights.get(c.predicate, 0), -c.when, -c.lap)
+            rank = (not r.own, -self.t.weights.get(c.predicate if strife is None else STRIFE_TOLD, 0), -c.when, -c.lap)
             out[text] = min(rank, out.get(text, rank))
         fates_ = [] if everything else [self.t.page["lapsed" if f["fate"] == GONE and "claim" not in f["why"] else f["fate"]].format(what=what) for f in self.books.get(p.id, Kept()).ended if f["fate"] in (REFUSED, GONE)
                                         and (what := self.meant.get(p.id, {}).get((f["verb"], f["key"], f["about"])))]
