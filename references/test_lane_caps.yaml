@@ -357,6 +357,10 @@ lanes:
         added: 2
         behaviour: >-
           a player's page says what its reader has in common with a strife they have heard of, by what they themselves know and no more; the record says who else took a part in a trouble, and what they share with it
+      - batch: a demand answers the wrong (ED-FA-0144)
+        added: 1
+        behaviour: >-
+          what one house demands of another is read off the wrong it holds: a captive, a place, whoever did it, or the thing made good; each is met by its own answer, and a war for it ends on that
   engine:
     base: 1017
     warrants: []

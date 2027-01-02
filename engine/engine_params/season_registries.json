@@ -6763,6 +6763,28 @@
             "person.died",
             "rung.razed"
           ],
+          "asks": {
+            "back": [
+              "person.captured",
+              "arrest.made"
+            ],
+            "doer": [
+              "person.died",
+              "body.changed",
+              "plot.laid",
+              "record.forged",
+              "rung.razed",
+              "siege.pressed"
+            ],
+            "good": [
+              "tenure.revoked",
+              "site.razed",
+              "site.ravaged",
+              "site.damaged",
+              "requisition.taken",
+              "commitment.ended"
+            ]
+          },
           "unsent": [
             "plot.laid",
             "record.forged",
@@ -12077,6 +12099,15 @@
             ],
             "narrows": true,
             "steps": 1
+          },
+          "redress_owed": {
+            "answered_by": [
+              "transfer",
+              "pardon",
+              "open_case",
+              "revoke"
+            ],
+            "steps": 3
           },
           "war_spent": {
             "answered_by": [

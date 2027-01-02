@@ -508,6 +508,25 @@ def put_right(p: Person, doer: str, kind: str, to: str, since: tuple) -> bool:
     return any((c.when, c.lap) > since and (c.predicate in USE_HELPS | {"site.restored"} and _done_to(c) == to or kind == "rung.seized" and c.predicate == "rung.ceded") for c in attributed_deeds(p.ledger, doer))
 
 
+def helpers_named(p: Person) -> tuple:
+    """Everybody `p` holds a deed of, by id."""
+    return tuple(sorted(x for x in _filed(p.ledger).deeds if isinstance(x, str) and x != p.id))
+
+
+def answered_for(p: Person, doer: str, since: tuple, killing: bool, fx) -> bool:
+    """ED-FA-0144: HAS `doer`, AS `p` HAS HEARD, ANSWERED FOR A GRAVE WRONG SINCE `(when, lap)`: a court has judged them, or they are dead; or, where the wrong was no killing, they have lost a post and hold none now. An arrest alone is no answer.
+    [ASSUMPTION; Jordan to correct]"""
+    after = [c for c in p.ledger if c.subject == doer and (c.when, c.lap) > since]
+    return (any(c.predicate == "matter.determined" for c in after) or believed_dead(p, doer, fx)
+            or not killing and any(c.predicate in HOLD_CLOSE_KINDS for c in after) and not any(doer in holders_named(p.ledger, s) for s in SEAT_ROW_BY_ID))
+
+
+def heard_held(p: Person, whom: str, since: int = -10 ** 6) -> bool:
+    """Whether the last `p` heard, in the season `since` or later, is that `whom` was taken and not since let go."""
+    words = [(c.when, c.lap, c.predicate) for c in p.ledger if c.subject == whom and c.when >= since and c.predicate in QUARRY_TAKEN | QUARRY_FREED]
+    return bool(words) and max(words, key=lambda x: x[:2])[2] in QUARRY_TAKEN
+
+
 def judged_wrongs(p: Person, x: str) -> tuple:
     """ED-FA-0144, CHURCHMEN REMEMBER: `((what it was, whom it was done to, what forgiveness leaves of it), ...)` for each deed of `x`'s that, as `p` gave out or heard, somebody of a house of `p`'s declared wrong (`deed.condemned`), and that `x` has not put
     right since (`put_right`). Their own ledger (AX-2)."""
@@ -4819,12 +4838,6 @@ def warned_of(c) -> Optional[str]:
     return content.get(ABOUT_KEYS[content_kind(c)]) if content is not None and is_warrant(content_kind(c), content) else None
 
 
-def _heard_held(p: Person, whom: str, tick: int) -> bool:
-    """Whether the last `p` heard, this season or last, is that `whom` was taken and not since pardoned: whichever warrant they then hear of, that one is past warning."""
-    words = [(c.when, c.lap, c.predicate) for c in p.ledger if c.subject == whom and c.when >= tick - 1 and c.predicate in QUARRY_TAKEN | QUARRY_FREED]
-    return bool(words) and max(words, key=lambda x: x[:2])[2] in QUARRY_TAKEN
-
-
 def gives_warning(c) -> bool:
     """Whether to say the claim (or `Said`) `c` is to let a danger out: it warns somebody (`warned_of`), or is any other word of a plot, as that one was asked to join it and would not."""
     return warned_of(c) is not None or c.predicate in _verbs.VERB_TABLE["conspire"].deeds
@@ -4844,7 +4857,7 @@ def live_warnings(p: Person, tick: int, fx) -> list:
                 continue
         else:
             false = doubted(p.ledger) if false is None else false
-            if c.subject in false or _heard_held(p, whom, tick):
+            if c.subject in false or heard_held(p, whom, tick - 1):          # whichever warrant they then hear of, that one is past warning
                 continue
         if whom == p.id or not heard_dead(p, whom, since, fx):
             out.append((c, whom))

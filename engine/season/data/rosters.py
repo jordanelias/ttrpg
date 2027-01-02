@@ -1860,6 +1860,9 @@ for _people, _power in PEOPLE_OF.items():
 RELIEF_ACTS = roster("relief_acts")                # ED-IN-0606: the acts of war that can save a place
 UNSENT_HARMS = frozenset(roster_list("harm_grades", "unsent"))      # and those no word is sent of to the head of the house (`epistemic._heads_hurt`)
 ENDING_KINDS = frozenset(roster_list("harm_grades", "ends"))        # the harms that end the one they are done to, and with it every tie to them
+HARM_ASKS = {k: ask for ask, kinds in roster_map("harm_grades", "asks").items() for k in kinds}      # ED-FA-0144: what a demand over each kind asks: whoever did it, or that it be made good
+if not set(HARM_ASKS) <= set(HARM_GRADES) or set(HARM_ASKS.values()) - {"back", "doer", "good"}:
+    raise Unspecified("`harm_grades.asks` names a kind `values` does not grade, or an ask that is none of `back`, `doer` and `good`", "rosters.yaml -- harm_grades", needs="graded kinds under `back`, `doer` and `good`", law="ED-FA-0144 -- a demand is read off the wrong")
 SLIGHT_KINDS = frozenset(roster_list("harm_grades", "slights"))      # the harms that cool liking and build no quarrel between two houses
 DEMAND_ID = "demand:"          # a demand's id begins with it (`loop/effects_information.py::_eff_declare`)
 PLOT_PREDICATE = "plot"        # a plot's predicate and its id begin with it (`state/gate.py::is_plot`, `queries/world_q.py::plot_id`)

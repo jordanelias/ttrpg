@@ -648,7 +648,7 @@ class Question:
     straws: tuple = ()       # v19 STRAWS: `((id, straw claim id, older wrong claim or plea id), ...)`, what tipped him and what it was piled on, read by the telling; never hashed
     sworn: tuple = field(default=(), metadata={"unhashed": True})      # v19 ROLLS: `((Proposition id, predicate), ...)` of its referents, what each word would be given to
     peaces: tuple = field(default=(), metadata={"unhashed": True})      # v19 WAR AND PEACE: of each peace offered to the head of a side, what it would cost them and what going on does (`world_q.peace_terms`)
-    settles: tuple = field(default=(), metadata={"unhashed": True})      # `((demand, seasons stood), ...)`: each standing demand of their own (`world_q.unsettled`), what an agreement on it gives up
+    settles: tuple = field(default=(), metadata={"unhashed": True})      # `((demand, steps of feeling), ...)`: of each standing demand of their own (`world_q.unsettled`), what an agreement on it gives up: what it asked for (`world_q.ASKED_WORTH`), less the seasons it has stood
     hearings: tuple = ()     # HEAR/2: `((man, seat id, paper id), ...)`, each man before his bench, a seat of his that may hear him and the paper his matter rests on; never hashed
 
     def referents_for(self, cls: Optional[str]) -> tuple:

@@ -315,7 +315,7 @@ class Words:
         if p.mood == "WAR":
             return f"the war between {self.name(p.subject)} and {self.name(p.value)}"
         if p.mood == world_q.DEMAND_MOOD:
-            return f"the demand of {self.name(p.subject)} for {self.name(p.value)}"
+            return f"the demand of {self.name(p.subject)} {'over' if p.predicate.startswith(('redress', 'killing', 'wrong')) else 'for'} {self.name(p.value)}"
         for written in (p.predicate, p.value):                      # an aim is written out, in the predicate or the value
             if isinstance(written, str) and " " in written:
                 written = written.partition(" -- ")[0]                    # what follows is the row's own note on how it is read
@@ -602,7 +602,7 @@ class Words:
             form = self.t.forms["claim"] if said_only else self.t.forms.get(d.get("form") or "*") or self.t.forms["*"]
             return f"{who} " + form.format(to=self.name(d["to"]), about=whom)          # what it grants or orders, and to whom; its maker's grounds are not in the paper
         if kind == "demand.made" and (asked := self.w.propositions.get(f"demand:{act.id}")) is not None:
-            return f"{who} " + self.t.demands[asked.predicate].format(whom=whom, what=self.name(asked.value))
+            return f"{who} " + self.t.demands.get(asked.predicate, self.t.demands[asked.predicate.partition(":")[0]]).format(whom=whom, what=self.name(asked.value))
         if kind in ("news.told", "news.untold") and said is not None:
             head = f"{who} told {self.name(d.get('to'))}{', falsely,' if act.verb == 'lie' else ''} that {self.said(said)}"
             return head if kind == "news.told" else head + ", and was not believed"

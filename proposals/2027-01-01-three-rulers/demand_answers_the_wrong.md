@@ -1,18 +1,3 @@
-# Three rulers: where it stands (2027-01-02, paused by Jordan)
-
-**Pushed.** #1264 accord (joined for a run; push no joins). #1271 grants and land, stacked on it, reviewed, 349 tests (push no joins).
-**Pushed as branches, no pull request yet.**
-- `claude/v19-heads-not-forgotten`: a decided case keeps nobody's memory full; nobody hears that a throne is empty from a motion. Reviewed once, findings mended. STILL OWED: result of the 36 nearest test files (scratchpad hf_j.log); world 0 played with the fix (h0.log) and on main (m0.log), for the time of one season before and after and whether anybody still loses the heads (lines LOST, GONE, SWELL); then the pull request.
-- `claude/v19-a-plea-has-a-cause`: stacked on grants; reviewed, nothing found; 59 tests; body text in scratchpad pl_body.md. Needs #1271's head joined in, then the pull request.
-
-**Next, in order.**
-1. The two pull requests above.
-2. The demand that answers the wrong (below), from main once #1258, the disputed-town work (ED-SE-0127, 0128) and grants are on it. No second critique.
-3. Gifts of land with a reason: a service done to the giver; a claim of theirs to that very place; a man worth winning only where his help bears on something in hand (a refused demand, a war, a vote). Price unchanged, the reason in the telling, a holder left with none knowing why. A few gifts in six worlds is the aim; none in one world is no fault.
-4. Report worlds 4 and 5 (e4, e5). Worlds 0 to 3: accord taken by the Grand Master 4 of 4, the Restoration's head 2 of 2, the Duchess and the Duke 0 of 8; one war (world 1).
-5. Check in an ordinary played world that a house settling a demand can hold an accord with the same head (holds on a hand-built quarrel).
-6. Later: the rest of the Confessor's parts (penance, barring, the PENALTIES card); `cause_against` joined into `offer_weighed`; H, I, J, F; final worlds.
-
 # A demand that answers the wrong (after its one critique)
 
 **Today.** Before war a head asks for: a place taken; whoever took a town or killed one of theirs; a place their house once held and claims; else any town on the border. That last is what every other wrong comes to. In world 1 the King's quarrel with Varfell was duels, lies and a plot. He asked for Grauwald "for their own people there", nobody answered, and it was war. The house asked can only give up a town.
@@ -43,3 +28,20 @@
 **Coordinator's limit.** For a killing only judgment or the doer's death answers, never dismissal. For a plot, forgery, wound or taking, loss of the post answers while it lasts. A breach of the oath to stop weighs as a broken oath (so BROKEN_OATH must take the settlement with its added promise).
 
 **Disputed-town session.** Claim = CLAIM_MOOD Proposition seated at boot (`claim:fac_varfell:terr_T11`, `when` < 0, names LAND); accept any age, no act behind; `standing_claims` entry in harms_between has a Proposition id in no ledger; keep the word "claim" (their war_stage reads it). Places in order: taken, claimed, town where the gravest wrong was done. Rewrite test_the_town_a_head_asks_for_says_why_they_want_it. Their ED-SE-0127/0128 PRs come first.
+
+
+**2 January: the thing itself (coordinator; the starting-deck session's list).** A demand must be able to ask for goods, a price, a post, an act undone. Reading the wrong itself gives it, with what is already in the game: `person_q.put_right(p, doer, kind, to, since)` answers "have they put that wrong right since", by help to whoever was wronged, by building up again, or by land given back. So:
+
+| the wrong | asked | met when the wronged head has heard that |
+|---|---|---|
+| one of theirs is held | let them go | they are free |
+| a place taken, or claimed | the place | that house no longer holds it |
+| a death, a taking of a person, a wound, a plot, a forgery | the doer | judged, or dead; except for a death, out of their post |
+| anything else done to a town, a person or the house: goods taken, a work or books spoiled, a post taken away, an oath, a case | that they make it good | `put_right`: goods sent to that town, the work built up, a post given, the oath let go, the person helped |
+| a wrong still going on | their word to stop, in the settlement | the oath is sworn |
+
+The demand names the wrong (its kind) and whom it was done to; the words of it come from the kind. Nothing is counted in coin. A head whose page on the card asks for more (a check of the count, a family sent home) has that from the card.
+Cards: 1, 2, 3, 8, 10, 12, 14, 15 make it good with goods; 9 with a post; 11 an oath let go; 6, 7 a person, the card's own; 4 their word to stop. The Confessor makes no house's demand today (7, 12).
+Traced cases (deck session): five demands in four worlds asked for a town over salt, grain or posts.
+
+Deck session, 2 Jan: agreed. `touched` is right on every dated deed. Goods count only when sent to that town after the last such wrong; one sending answers two wrongs to one town; two dismissed men need two posts. sworn_twice's doer is Falkenrath (p_npc_081), touched fac_valorsmark: the demand is still her head's to answer. bread_for_the_north (petition.ignored) is no harm and brings no demand. Cards 4, 6, 7, 12 have no dated deed: left to talk and courts.

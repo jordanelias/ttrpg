@@ -56,6 +56,13 @@ def _wronged(w, who, whom):
     return first
 
 
+def _claimed(w, own, target):
+    """`own` lays claim to the first town of `target`'s on their border, so that a quarrel between them is over that town (ED-FA-0144)."""
+    town = Q._borders(w, own, target)[0]
+    w.propositions[f"claim:{own}:{town}"] = Proposition(f"claim:{own}:{town}", Q.CLAIM_MOOD, own, "claims", town, w.tick)
+    return town
+
+
 def _tried(w, who, whom, *verbs, kind=0):
     """`who` has himself used each of `verbs` toward `whom`, to the effect its row's `kind`-th kind names (`world_q.means_tried`)."""
     for verb in verbs or ("petition", "motion"):
@@ -103,7 +110,6 @@ def test_nobody_goes_to_war_at_the_start_for_a_dislike_alone():
     duke.stance = [*kept, (DUCHESS, 0.0, 0.0, w.tick, 0.0, 99)]
     assert Q.quarrels(w, duke)[0] == (), "forgiven"
     duke.stance = kept
-    assert Q.holder_faction_of(w, Q.war_aim(w, w.persons[DUKE], VAR, HAF)) == HAF
     assert Q.war_stage(w, w.persons[DUKE], VAR, HAF) == Q.WAR_ASK
     katepano, abroad = "p_npc_089", "fac_altonia"          # ED-FA-0113: nobody from outside the realm brings a war into it, and nobody in it declares one on them
     _hates(w, katepano, KING), _hates(w, KING, katepano)
@@ -113,6 +119,7 @@ def test_nobody_goes_to_war_at_the_start_for_a_dislike_alone():
 def test_a_war_comes_after_a_demand_and_the_king_and_a_season_of_neither_answering():
     w = build_realm(0)
     duke = w.persons[DUKE]
+    _claimed(w, VAR, HAF)
     first = _wronged(w, DUKE, DUCHESS)
     assert _declare(w, DUKE, VAR, HAF) == ["demand.made"] and not _wars(w), "the first word is a demand, never a war"
     demand = Q.demand_standing(w, VAR, HAF)
@@ -193,7 +200,7 @@ def test_either_heads_peace_ends_the_war_for_both_and_nobody_elses_does():
 
 def test_a_town_demanded_may_be_given_up_and_then_there_is_nothing_to_fight_over():
     w = build_realm(0)
-    _wronged(w, DUKE, DUCHESS)
+    _claimed(w, VAR, HAF), _wronged(w, DUKE, DUCHESS)
     _declare(w, DUKE, VAR, HAF)
     town = Q.demand_standing(w, VAR, HAF).value
     assert [e.kind for e in _fold(w, SeasonDriver(w), Act("a_other", DUCHESS, "surrender", payload={"subject": next(r for r in Q._borders(w, VAR, HAF) if r != town)}, via=DUCHY_SEAT))] == ["surrender.refused"], "control: a town nobody asked for"
@@ -226,7 +233,7 @@ def test_a_demand_is_settled_by_the_two_heads_or_let_drop():
     quarrel. Whoever asked may also let it drop, settlement offered or not, which ends nothing the Duchess holds against his house. Settling costs the Duke what he asked for, less the longer it has stood, and the Duchess nothing. CONTROLS: nobody but the two heads can; no other form is offered on it."""
     w = build_realm(0)
     duke, duchess = w.persons[DUKE], w.persons[DUCHESS]
-    _wronged(w, DUKE, DUCHESS)
+    _claimed(w, VAR, HAF), _wronged(w, DUKE, DUCHESS)
     assert _declare(w, DUKE, VAR, HAF) == ["demand.made"]
     demand = Q.demand_standing(w, VAR, HAF).id
 
@@ -273,7 +280,7 @@ def test_a_demand_is_settled_by_the_two_heads_or_let_drop():
 def test_a_war_whose_aim_is_had_marches_nowhere_and_asks_for_its_end():
     w = build_realm(0)
     duke = w.persons[DUKE]
-    _wronged(w, DUKE, DUCHESS)
+    _claimed(w, VAR, HAF), _wronged(w, DUKE, DUCHESS)
     _declare(w, DUKE, VAR, HAF)
     demand = Q.demand_standing(w, VAR, HAF)
     _fold(w, SeasonDriver(w), Act("a_plea", DUKE, "petition", payload={"subject": demand.id, "to": KING, "from": Q.place_of(w, DUKE)}))
@@ -379,36 +386,69 @@ def test_whoever_comes_to_head_both_sides_is_at_war_with_neither():
     assert not Q.at_war(w, HAF, CROWN) and Q.quarrels(w, w.persons[DUCHESS]) == ((), (), ())
 
 
-def test_the_town_a_head_asks_for_says_why_they_want_it():
-    """With nothing else to say, the town nearest to their own seat; with word of grain there and hunger at home, that one; one whose people share their faith against its ruler's; one they have claimed. The demand carries
-    the reason and the chronicle says it."""
+def test_what_a_head_demands_is_read_off_the_wrong():
+    """ED-FA-0144. The thing itself: a captive let go; a place taken or claimed; whoever did a grave wrong; else the wrong made good to whoever it was done to. Never a town for being near, or its people leaning to the one who asks. Each is met by its own answer, as the one
+    who asked has heard it, and then the next wrong is asked over. CONTROLS: talk asks for nothing; an arrest is no answer to a wrong, nor the loss of a post to a killing; a gift from before the wrong, or to somebody else, makes nothing good."""
     w = build_realm(0)
-    duke, crown = w.persons[DUKE], Q._borders(w, VAR, CROWN)
-    towns = Q._borders(w, VAR, HAF)
-    assert len(towns) > 1 and len(crown) > 1, "premise: there is a choice to make"
-    assert Q._town_wanted(w, duke, VAR, HAF) == ("set_s_028", "people"), "Halvardshelm, whose people are mostly of his faith (ED-SE-0119)"
-    for c in Q.townspeople(w, "set_s_028"):      # and with them of the ruler's faith, the other reasons are heard
-        c.conviction = {"solmund_orthodoxy": 4}
-    near, why = Q._town_wanted(w, duke, VAR, HAF)
-    seat = w.offices[SEATS[VAR]].rung
-    assert why == "redress" and Q.road_days(w, seat, near) == min(Q.road_days(w, seat, t) for t in towns)
-    rich, home = next(t for t in towns if t != near), next(r for r in sorted(w.rungs) if w.rungs[r].kind == "settlement" and Q.holder_faction_of(w, r) == VAR)
-    duke.ledger.append(Claim("c_rich", DUKE, rich, "stores:grain", 400, w.tick, "told_by", 100, "own"))
-    assert Q._town_wanted(w, duke, VAR, HAF)[1] == "redress", "control: nobody at home goes without"
-    duke.ledger.append(Claim("c_want", DUKE, home, "shortfall:grain", 5, w.tick, "told_by", 100, "own"))
-    assert Q._town_wanted(w, duke, VAR, HAF) == (rich, "grain")
-    town, why = Q._town_wanted(w, duke, VAR, CROWN)
-    assert why == "people" and any("einhir_restoration" in stands_for(c, "stands") for c in Q.townspeople(w, town))
-    other = next(t for t in crown if t != town)
-    w.propositions["claim:x"] = Proposition("claim:x", Q.CLAIM_MOOD, VAR, "claims", other, w.tick)
-    assert Q.war_ground(w, duke, VAR, CROWN) == (other, "claim"), "a claim comes before a town wanted for its people"
-    _wronged(w, DUKE, DUCHESS)
+    duke, now = w.persons[DUKE], w.tick + 3
+    ground = lambda: Q.war_ground(w, duke, VAR, HAF)
+    mine = next(x for x in sorted(w.persons) if x != DUKE and Q.faction_holding(w, x) == VAR and not w.persons[x].is_cohort)
+    town = next(r for r in sorted(w.rungs) if w.rungs[r].kind == "settlement" and Q.holder_faction_of(w, r) == VAR)
+    doer = next(x for x in sorted(w.persons) if x != DUCHESS and Q.faction_holding(w, x) == HAF and w.seat_holds(x))
+    heard = lambda subject, kind, when, touched=None: duke.ledger.append(Claim(f"c_{kind}_{when}_{len(duke.ledger)}", DUKE, subject, kind, True, when, "told_by", 100, "own", touched=touched))
+    assert ground() is None, "no wrong, and a town wanted all the same"
+    _harmed(w, DUKE, DUCHESS, "lie.called", now, mine)
+    assert ground() is None, "talk asks for nothing"
+    heard(DUCHESS, "transfer.made", now - 1, town)
+    _harmed(w, DUKE, DUCHESS, "requisition.taken", now, town)
+    assert ground() == (town, "redress:requisition.taken")
+    heard(DUCHESS, "transfer.made", now + 1, mine)
+    assert ground() == (town, "redress:requisition.taken"), "goods to somebody else"
+    heard(doer, "transfer.made", now + 2, town)
+    assert ground() is None, "made good by anybody of her house"
+    _harmed(w, DUKE, DUCHESS, "tenure.revoked", now + 3, mine)
+    assert ground() == (mine, "redress:tenure.revoked")
+    _harmed(w, DUKE, DUCHESS, "plot.laid", now + 3, mine, by=doer)
+    assert ground() == (mine, "redress:tenure.revoked"), "the graver of the two"
+    heard(DUCHESS, "tenure.opened", now + 4, mine)
+    assert ground() == (doer, "wrong")
+    heard(doer, "arrest.made", now + 4)
+    assert ground() == (doer, "wrong"), "a day in a cell is no answer"
+    heard(doer, "matter.determined", now + 5)
+    assert ground() is None
+    w.propositions["claim:x"] = Proposition("claim:x", Q.CLAIM_MOOD, VAR, "claims", (claimed := Q._borders(w, VAR, HAF)[0]), w.tick)
+    assert ground() == (claimed, "claim")
+    _harmed(w, DUKE, DUCHESS, "arrest.made", now + 6, mine)
+    heard(mine, "arrest.made", now + 6)
+    assert ground() == (mine, "held"), "one of theirs in a cell comes before any town"
+    heard(mine, "detention.ended", now + 7)
+    assert ground() == (claimed, "claim")
+    assert Q.DEMAND_REASONS[0] == "held" and set(CH.telling()["demands"] if isinstance(CH.telling(), dict) else CH.telling().demands) >= set(Q.DEMAND_REASONS)
+
+
+def test_a_demand_to_make_good_is_put_to_the_other_head_and_told():
+    """ED-FA-0144. The Duchess is offered sending goods to the town that was wronged, which is the Duke's and not hers; the chronicle says what was asked; what he would give up by settling it is small beside a town. Sent, the demand is met; and a war for it refused marches on her
+    nearest town, and ends when it is made good."""
+    w = build_realm(0)
+    duke = w.persons[DUKE]
+    town = next(r for r in sorted(w.rungs) if w.rungs[r].kind == "settlement" and Q.holder_faction_of(w, r) == VAR)
+    _harmed(w, DUKE, DUCHESS, "requisition.taken", w.tick, town), _harmed(w, DUKE, DUCHESS, "requisition.taken", w.tick + 1, town)
+    w.tick += Q.WAR_BUILD
+    _tried(w, DUKE, DUCHESS)
     act = Act("a_ask", DUKE, "declare", payload={"subject": HAF}, via=SEATS[VAR])
     assert [e.kind for e in _fold(w, SeasonDriver(w), act)] == ["demand.made"]
     demand = Q.demand_standing(w, VAR, HAF)
-    assert (demand.value, demand.predicate) == (rich, "grain") and Q.war_ground(w, duke, VAR, HAF) == (rich, "grain")
+    assert (demand.value, demand.predicate) == (town, "redress:requisition.taken")
     said = CH.Words(w, CH.telling(), {DUKE: "Ada"}).act(act, "demand.made")
-    assert said.startswith("Ada demanded ") and said.endswith(", for its grain"), said
+    assert said.startswith("Ada demanded that ") and "make good what was taken from" in said, said
+    w.discard_caches()
+    assert (town, "redress_owed") in {o for q in Q.questions_for(w, w.persons[DUCHESS]) for o in q.occasions} and not Q.demands_on(w, w.persons[DUCHESS])
+    assert Q.ASKED_WORTH["redress"] < Q.ASKED_WORTH["claim"]
+    assert Q.war_scope(w, VAR, HAF, town) in Q._borders(w, VAR, HAF), "the war marches on his own town"
+    war = Proposition("prop:w", Q.WAR_MOOD, VAR, "", HAF, w.tick, Q.war_scope(w, VAR, HAF, town))
+    assert not Q._demand_behind_met(w, war)
+    duke.ledger.append(Claim("c_sent", DUKE, DUCHESS, "transfer.made", True, w.tick, "told_by", 100, "own", touched=town))
+    assert Q.demand_standing(w, VAR, HAF) is None and Q._demand_behind_met(w, war)
 
 
 @pytest.mark.usefixtures("before_the_walls")
