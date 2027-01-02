@@ -72,7 +72,8 @@ from ..data.rosters import CARD_TIES, FORM_KEY, NAMES_VOTE_KEY, FORM_KIND, REFER
 from ..data.rosters import FAITH_HEAD_CREEDS, FAITH_HEAD_POSTS, MEMORY_KEEPER_POSTS, VIOLENT_DEED_VERBS
 from ..data import claims_seed
 from ..data.states import state_line      # the Chronicle: a line no setting varies
-from ..data.verbs import KIND_VERB, PLEDGE_SOURCED
+from ..data.verbs import KIND_VERB, PLEDGE_SOURCED, TOPIC_OPERAND
+from ..data.rosters import pressed
 from ..data.content import asks
 from ..data.verbs import _remit_acts_of      # the one reading of a row's `remit:` acts
 from .person_q import doubted, paper_read, peace_letters, posted_claims, REFUSING_ANSWERS, answered_writs      # v17 PROMPTS/8: the offers of peace he holds
@@ -4152,6 +4153,12 @@ def members(w: World, faction: str) -> list[str]:
     a rank-and-file and a congregation."""
     TRACE.query("members", "resolver")
     return sorted(t.subject for t in edges_to(w, "commit", faction) if t.live and t.subject in w.persons)
+
+
+def serves_already(w: World, person: str, prop: str) -> bool:
+    """IS `prop` THE CREED OF THE HOUSE THAT A HOUSE `person` HEADS OR IS SWORN TO SERVES (v19 JOINING; `factions.serves`)? Then they serve it already, and a pledge to it is no joining."""
+    mine = (*headed_houses(w, person), *(t.object for t in w.persons[person].tenures if t.kind == "commit" and t.live))
+    return prop in FACTION_BY_PROP and any(SERVES.get(FACTION_BY_PROP.get(h)) == FACTION_BY_PROP[prop] for h in mine)
 
 
 def admitted_to(w: World, person: str, prop: str, to: Optional[str] = None) -> bool:
@@ -10805,6 +10812,36 @@ def refused_this_season(w: World, pid: str, terms: str) -> bool:
     return any(_answered_already(w, pid, rid) for _tick, _day, rid in newest.values())
 
 
+def offer_named(w: World, rid: str, maker: str, to: str) -> tuple:
+    """AN OFFER AS A CANDIDATE THAT ANSWERS IT CARRIES IT (`ISSUER_SEAT_KEY`): `(maker, paper, predicate of its terms)`, and (v19 PLEA) a fourth element only where the maker could have ordered `to` (`could_order`), for whether a no to them is defiance."""
+    return (maker, rid, getattr(w.propositions.get(w.records[rid].subject_matter.get("terms")), "predicate", None), *((True,) if could_order(w, maker, to) else ()))
+
+
+def offers_turned_down(w: World, p: Person) -> tuple:
+    """`((who, the paper, its terms), ...)`, the last heard of first: THE OFFERS OF `p`'S OWN THAT THEY HAVE HEARD WERE TURNED DOWN (FIELDWORK, HAVE IT OUT), which they may go back to whoever said no about: papers of terms
+    made to one person, never a petition or a peace, still there, and the last they have sent that person on those terms: one sent again since is the one that stands (`terms_in_hand`). To swear to a house is had out
+    only by somebody who may take them into it (`admitted_to`), with whoever is not of it and does not serve it already. An oath, a plot or a friendship refused is no paper,
+    and is not had out [ASSUMPTION; Jordan to correct]."""
+    out = []
+    for c in sorted({c.subject: c for c in p.ledger if c.predicate == TERMS_DECLINED and c.subject in w.records}.values(), key=lambda c: (c.when, c.lap, c.subject), reverse=True):
+        rid, said = c.subject, w.records[c.subject].subject_matter
+        whom, terms, age = addressees_of(said), said.get("terms"), lambda r: (made_at(w, r) or 0, _made_day(w, r), r)
+        if minting_verb(w, rid) not in TERMS_DRAFTED or said.get(FORM_KEY) in PEACE_FORMS or issuer_of(w, rid) != p.id or len(whom) != 1 or whom[0] not in w.persons or covenant_in_force(w, rid):
+            continue
+        if any(issuer_of(w, r) == p.id and addressees_of(w.records[r].subject_matter) == whom and age(r) > age(rid) for r in _covenants_on(w, terms)):
+            continue
+        if terms in FACTION_BY_PROP and (whom[0] in members(w, terms) or serves_already(w, whom[0], terms) or not admitted_to(w, whom[0], terms, p.id)):
+            continue
+        out.append((whom[0], rid, terms))
+    return tuple(out)
+
+
+def given_when_pressed(w: World, a: "Act | None") -> Optional[str]:
+    """THE PAPER THAT `a`, A WORD GIVEN, TOOK UP AFTER ALL (FIELDWORK, HAVE IT OUT): the offer its giver was being pressed on as they gave it (`Act.prompt`), or `None`. What they had said of it before stands against it no longer."""
+    asked = w.acts.get(a.prompt) if a is not None and a.prompt is not None and a.verb in PLEDGE_SOURCED else None
+    return asked.payload.get(TOPIC_OPERAND) if asked is not None and pressed(asked.payload) else None
+
+
 def covenant_asks(w: World, pid: str, terms: str) -> bool:
     """DOES A COVENANT ON `terms` STILL ASK `pid` FOR HIS WORD: one addressed to him, whose terms are no faction's creed and no war, that no live `commit` of his answers (`_word_answers`)?
     The fold's question where he holds an older word (`loop/effects_information.py::_eff_commit`): given again, it answers the paper."""
@@ -10818,8 +10855,9 @@ def covenant_asks(w: World, pid: str, terms: str) -> bool:
 def _reached_and_unrefused(w: World, rid: str, asked) -> bool:
     """HAS THE PAPER `rid` REACHED EACH OF THE PEOPLE `asked`, AND HAS NONE OF THEM SAID NO TO IT? One who did, or never had it, is bound by no word on its terms."""
     content = w.records[rid].subject_matter
-    # v19 DECLINE: one refused is closed for both, whatever word on its terms comes later
-    if any(c.doer == x and c.subject == rid and c.predicate == TERMS_DECLINED for x in asked if x in w.persons for c in w.persons[x].ledger):
+    # v19 DECLINE: one refused is closed for both, whatever word on its terms comes later, but for a word given to that very paper when it was had out (FIELDWORK)
+    if any(c.doer == x and c.subject == rid and c.predicate == TERMS_DECLINED for x in asked if x in w.persons for c in w.persons[x].ledger
+           if not any(t.kind == "commit" and t.object == content.get("terms") and given_when_pressed(w, _creating_act(w, t.id)) == rid for t in w.persons[x].tenures)):
         return False
     # v19 AGREEMENTS: NOBODY IS HELD TO TERMS THAT NEVER REACHED HIM -- each has held the paper, holds it now, or has read it as it was sent (DELIVERED; a peace by letter is not asked)
     unhanded = set(asked) - {t.subject for t in edges_to(w, "hold", rid)}
@@ -14832,10 +14870,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         out[:1] = [replace(out[0], hearings=hearings)]
     # ED-FA-0059: AND THE SEAT THAT SENT EACH WRIT HE MAY ANSWER rides the question (`Question.issuers`), so the answer's regard is read toward who he believes holds it.
     # v19 REGARD: AND THE MAKER OF EACH OFFER OF TERMS THAT ASKS HIM, beside the paper (which refuses it) and its terms (which accept it): a letter is signed. A maker stands as `(maker,)`, a seat as itself. After the writs, so a held
-    # paper of terms is regarded through its maker and not its seat. The entry is `(maker, paper, predicate of its terms)`, so that a yes (on the terms) and a no (on the paper) are known for one answer
+    # paper of terms is regarded through its maker and not its seat. The entry is `offer_named`'s, so that a yes (on the terms) and a no (on the paper) are known for one answer
     # (`decision/choose.py::pack_scenes`); of several offers on the same terms the newest speaks. A forged paper names nobody.
-    # v19 PLEA: a fourth element stands only where the maker could have ordered him (`could_order`), for whether a no to them is defiance
-    makers = tuple((i, (maker, rid, getattr(w.propositions.get(w.records[rid].subject_matter.get("terms")), "predicate", None), *((True,) if could_order(w, maker, p.id) else ()))) for rid in sorted((r for r in {*terms_asking, *(x for x in writs if x in w.records and w.records[x].subject_matter.get(FORM_KEY) not in PEACE_FORMS)} if r in w.records), key=lambda r: (made_at(w, r) or 0, _made_day(w, r), r))
+    makers = tuple((i, offer_named(w, rid, maker, p.id)) for rid in sorted((r for r in {*terms_asking, *(x for x in writs if x in w.records and w.records[x].subject_matter.get(FORM_KEY) not in PEACE_FORMS)} if r in w.records), key=lambda r: (made_at(w, r) or 0, _made_day(w, r), r))
                    if minting_verb(w, rid) in TERMS_DRAFTED and (maker := issuer_of(w, rid)) is not None for i in (rid, w.records[rid].subject_matter.get("terms")))
     if out and (issuers := tuple((rid, seat) for rid in writs if (seat := issuing_seat(w, rid)) is not None) + makers):
         out[:1] = [replace(out[0], issuers=issuers)]
