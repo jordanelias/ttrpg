@@ -686,6 +686,9 @@ weights:
   tenure.closed: 45
   tenure.revoked: 46
   commitment.ended: 46
+  matter.dismissed: 40
+  motion.carried: 60
+  motion.failed: 40
   matter.determined: 45
   person.captured: 45
   person.taken: 45
@@ -1050,6 +1053,61 @@ page:
   share_town: "it is their own town"
   sworn: "sworn to them"
   friend: "a friend of theirs"
+
+# A COUNT, A CASE AND AN APPOINTMENT, WITH THEIR NAMES (`harness/matters.py`): for a reader who may know everything, never the player's page.
+matters:
+  unseat: "taking {post} from {whom}"                   # what a motion asks, as it stands in the lines below
+  leave: "leave for {who} over {what}"
+  called: "{who} moved that {whom} be unseated from {post}"
+  called_leave: "{who} asked Parliament for leave over {what}"
+  carried: "the motion of {who} on {question} carried, {tally}"
+  failed: "the motion of {who} on {question} failed, {tally}"
+  failed_few: "the motion of {who} on {question} failed, {tally}, too few having voted"
+  censured: "the motion of {who} on {question} had most of the votes, {tally}, and the King keeps the throne for now"
+  tally: "{for_} for and {against} against"
+  plot_laid: "{who} and {to} laid a plot to take {post} from {whom}"
+  plot_joined: "{to} joined {who}'s plot to take {post} from {whom}"
+  title_post: "the attempt to take {post} from {whom}"
+  title_case: "the case of {whom}{charged}"
+  opened: "{who} opened a case against {whom}{charged}"
+  charged: ", charged with {charge}"
+  alleged: ", on the word that {charge}"
+  judged: "{who} gave judgment on {whom}{charged}: {sentence}"
+  thrown_out: "{who} threw out the case against {whom}{charged}"
+  undecided: "{who} could not decide the case against {whom}{charged}"
+  detain: "held by {by}"
+  ban: "banished by {by}"
+  oblige: "bound to serve {by}"
+  amends: "to make amends"
+  warrant: "to be taken into custody"
+  no_sentence: "no sentence is on record"
+  appointed: "{who} gave {post} to {to}"
+  appointed_self: "{who} took {post} for themselves"
+  appointed_tie: "{who} gave {post} to {to}, {tie}"
+  arrested: "{who} arrested {whom} on {by}'s warrant"
+  killed: "{who} killed {whom}"
+  condemned: "{who} declared before the people that it was wrong: {said}"
+  petitioned: "{who} petitioned {to}, saying that {said}"
+  by_kin: "who is of their family"
+  by_friend: "a friend of theirs"
+  by_sworn: "who is sworn to them"
+  tie_kin: "family"
+  tie_sworn_seat: "a seat they were sworn to"
+  tie_friend: "friend"
+  tie_sworn: "holds a seat they were sworn to"
+  tie_faction: "their faction"
+  ties_lost: "dead since, and the world no longer keeps their ties"
+  offence_forgery: "forgery"
+  offence_destroying_record: "destroying a paper"
+  offence_damaging_building: "damaging a building"
+  offence_laying_waste: "laying waste"
+  offence_killing: "killing"
+  offence_wounding: "wounding"
+  offence_unlawful_holding: "holding somebody unlawfully"
+  offence_defying_order: "defying an order"
+  offence_resisting_arrest: "resisting arrest"
+  offence_conspiracy: "conspiracy"
+  offence_false_identity: "taking a false name"
 
 # A SITTING (a court, a council, a bargaining, an argument between two), AS WHOEVER SPEAKS IN IT READS IT (`play_surface.Pages.sitting`): what may be said, a phrase after "they may", one a move (`rosters.yaml: proceeding_moves`; `move@relation` first where
 # there is one); what an argument rests on, one a ground (`grounds`); what is in issue, one a rung (`issue_rungs`). {ground} is the ground's phrase, {item} the thing shown, {frame} what the hearers care for.

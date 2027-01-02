@@ -386,6 +386,10 @@ lanes:
         added: 2
         behaviour: >-
           a motion that empties a post tells nobody that its mover's seat is empty; and what a decided case rested on may be forgotten
+      - batch: counts, cases and appointments told with their names (`ED-WR-0132`, 2027-01-02)
+        added: 3
+        behaviour: >-
+          an attempt on a post is told as one matter from its plot to its end, with who moved it and how each voted, and no character's page is told it; it is over when its motion fails, and a case when it is judged; an appointment says the ties it brings, and a judgment what bound the judge
   engine:
     base: 1017
     warrants: []

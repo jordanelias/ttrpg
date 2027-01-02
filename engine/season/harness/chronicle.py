@@ -263,6 +263,7 @@ class Telling(NamedTuple):
     choices: dict              # the player's page: a phrase a verb (`play_surface.Pages`)
     page: dict
     sitting: dict
+    matters: dict              # the Chronicle: a count, a case or an appointment told with its names (`harness/matters.py`)
     endings: dict
     weights: dict
     with_the: dict
@@ -270,7 +271,7 @@ class Telling(NamedTuple):
 
 
 #: The sections of `telling.yaml` beyond `meta`, `era_names` and `story_names`, each a mapping, and the keys each must hold.
-SENTENCE_SECTIONS = ("sentences", "unattributed", "stems", "forms", "papers", "stakes", "reasons", "feelings", "occasions", "pursuits", "demands", "quarrels", "promises", "choices", "page", "sitting", "endings", "weights", "with_the")
+SENTENCE_SECTIONS = ("sentences", "unattributed", "stems", "forms", "papers", "stakes", "reasons", "feelings", "occasions", "pursuits", "demands", "quarrels", "promises", "choices", "page", "sitting", "matters", "endings", "weights", "with_the")
 
 
 def era_template(t: Telling, standing: str, condition: str, regard: str) -> Optional[str]:
