@@ -12109,6 +12109,13 @@
             ],
             "steps": 3
           },
+          "post_owed": {
+            "answered_by": [
+              "confer"
+            ],
+            "slot": "to",
+            "steps": 3
+          },
           "war_spent": {
             "answered_by": [
               "covenant"

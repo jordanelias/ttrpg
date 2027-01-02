@@ -995,7 +995,7 @@ def _heads_hurt(w: "World", e, lords: set) -> set:
 def told_of(w: "World", e) -> frozenset:
     """AFTERMATH (v19): the living persons an Event is owed to by name, whatever channel reaches them (A-33: a death is told, not announced): for `person.died`, whoever is tied, knotted or
     in line to the dead, and whoever is sworn to them or to a seat their death emptied; for a post left empty (by a death, or a hold that closed) or filled, whoever may fill it; for a town taken, razed, entered or
-    besieged, whoever holds it and who judges there (`_lords_of`); for a person taken, whom a death of theirs would be owed to; and for a harm, the head of the house it was done to (`_heads_hurt`). Empty for every other Event."""
+    besieged, whoever holds it and who judges there (`_lords_of`); for a person taken, whom a death of theirs would be owed to; and for a harm, the head of the house it was done to (`_heads_hurt`); and for what may meet a demand, whoever made it (`world_q.demanders_answered`). Empty for every other Event."""
     lords: set = set()
     if e.kind == DUEL_FOUGHT:           # v19 DUELS: whoever a death would be owed to hears it was a duel accepted, so it is no wrong to them
         out = _close_to(w, e, {c.subject for c in e.changes if c.subject})
@@ -1037,7 +1037,7 @@ def told_of(w: "World", e) -> frozenset:
         out = {reader}
     else:
         out = _served(w, e)
-    out = out | _heads_hurt(w, e, lords)
+    out = out | _heads_hurt(w, e, lords) | world_q.demanders_answered(w, e)
     return frozenset(p for p in out if p in w.persons and not w.persons[p].is_cohort)
 
 

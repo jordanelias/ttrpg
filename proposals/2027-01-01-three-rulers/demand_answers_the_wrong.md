@@ -45,3 +45,14 @@ Cards: 1, 2, 3, 8, 10, 12, 14, 15 make it good with goods; 9 with a post; 11 an 
 Traced cases (deck session): five demands in four worlds asked for a town over salt, grain or posts.
 
 Deck session, 2 Jan: agreed. `touched` is right on every dated deed. Goods count only when sent to that town after the last such wrong; one sending answers two wrongs to one town; two dismissed men need two posts. sworn_twice's doer is Falkenrath (p_npc_081), touched fac_valorsmark: the demand is still her head's to answer. bread_for_the_north (petition.ignored) is no harm and brings no demand. Cards 4, 6, 7, 12 have no dated deed: left to talk and courts.
+
+**After the code's review (2 January).** Mended: whoever made a demand hears, wherever they are, of what may meet it (goods come, a post given, a judgment); a judge who sentences somebody else has not answered for themself; a crowd is of whatever house it sides with, so wrongs done to one's own people in another's town count; a wrong to a house is made good by help to its head or its towns; the house asked is offered a captive's pardon and a post to give.
+
+**What would take the Duke, or the Duchess, to war in their own right (asked by the coordinator; nothing built).** In six worlds of ten seasons every war was the King's. From the written quarrels, each holds what another wants:
+
+| | wants, and who holds it | why it does not come to war today |
+|---|---|---|
+| The Duke | of the Duchess: Halvardshelm, claimed for 27 years; the salt of Sundfjord; the struck families of Gransol. Of the King: the two posts; the bread sent north; the southern Einhir of Stillhelm | his wrongs are light ones (a third of a grave one each), and a last straw must be grave. He serves the crown openly while he weakens those who could stop him, so he is the one who should go last, and against the Duchess first |
+| The Duchess | of the King: the grain of Rendstad, and the throne she believes is hers by right. Of nobody: land | she has one old wrong and no claim on paper. She tries another lawful road when blocked, so what should take her to war is a lawful road shut in her face: her claim refused by Parliament, or the Church's blessing refused |
+
+Two things would follow, for whoever takes them: a demand refused outright, in so many words, counts as a straw (the war session's); and her claim to the throne, made and refused, is a wrong of its own. Neither ruler should go to war in most worlds.

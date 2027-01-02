@@ -78,7 +78,7 @@ from ..data.content import asks
 from ..data.verbs import _remit_acts_of      # the one reading of a row's `remit:` acts
 from .person_q import doubted, paper_read, peace_letters, posted_claims, REFUSING_ANSWERS, answered_writs      # v17 PROMPTS/8: the offers of peace he holds
 from ..data.instruments import PEACE_FORMS
-from .person_q import harms_known, instrument_ground, instrument_parties, kept, denied_truly, answered_for, heard_held, helpers_named, put_right, takes_back
+from .person_q import harms_known, instrument_ground, instrument_parties, kept, denied_truly, answered_for, heard_held, helpers_named, made_good, put_right, takes_back
 from .person_q import stands_for       # v19 DIVIDED TOWNS: what a crowd stands for, `creed_divide`
 from .person_q import conviction_stand    # v19 SIDES: how a creed judges what is heard, `crowd_side`
 from ..data.verbs import WISH_STEM
@@ -7838,8 +7838,25 @@ def demand_met(w: World, p: Optional[Person], target: str, what: str, why: str, 
         return what not in w.persons or not heard_held(p, what)
     if why in ("killing", "wrong"):
         return what not in w.persons or faction_holding(w, what) != target or answered_for(p, what, since, why == "killing", w.fixtures)
-    kind = why.partition(":")[2]
-    return any(put_right(p, x, kind, what, since) for x in helpers_named(p) if house_then(w, x, w.tick) == target)
+    return made_good(p, [x for x in helpers_named(p) if house_then(w, x, w.tick) == target], _whom_it_hurt(w, what), since)
+
+
+def _whom_it_hurt(w: World, what: str) -> frozenset:
+    """Whom help makes good a wrong done to `what`: of a house, its head and its towns as well; of a work or a town, both the town and its works."""
+    if what in FACTION_BY_PROP:
+        return frozenset({what, head(w, what), *(r for r in w.rungs if w.rungs[r].kind == HUNGER_KIND and holder_faction_of(w, r) == what)} - {None})
+    town = settlement_at(w, w.sites[what].rung) if what in w.sites else what if what in w.rungs and what not in w.persons else None
+    return frozenset({what} if town is None else {what, town, *(s.id for s in w.sites.values() if settlement_at(w, s.rung) == town)})
+
+
+def demanders_answered(w: World, e: Event) -> set:
+    """ED-FA-0144: WHO HEARS OF WHAT MAY MEET THEIR DEMAND: whoever heads the house whose standing demand `e` bears on, wherever they are, since they asked for it: a good turn done, or something built up again, for whom it wronged, and a judgment or a post lost of whoever did it."""
+    asked = [x for x in w.propositions.values() if x.mood == DEMAND_MOOD and x.predicate not in PLACES_ASKED]
+    act = causing_act(w, e) if asked else None
+    if act is None:
+        return set()
+    about = {c.subject for c in e.changes} | {v for k in ("subject", "to") if isinstance(v := (act.payload or {}).get(k), str)} | {t.subject for t in w.tenures if t.id in {c.subject for c in e.changes}}
+    return {h for x in asked if not about.isdisjoint(_whom_it_hurt(w, x.value)) and demand_standing(w, x.subject, x.scope) is x and (h := head(w, x.subject)) is not None}
 
 
 def demand_standing(w: World, own: str, target: str) -> Optional[Proposition]:
@@ -7933,18 +7950,26 @@ def demands_on(w: World, p: Person) -> dict:
 
 def redress_asked(w: World, p: Person) -> tuple:
     """ED-FA-0144: WHAT WOULD MEET EACH DEMAND OF A POWER `p` HEADS THAT ASKS FOR NO PLACE, `((referent, class), ...)`: the town that was wronged, to send goods to; whoever did the wrong, for a court of `p`'s, and the posts `p` knows them to hold, to be
-    taken from them. A captive's pardon is offered by the seat that holds them already."""
+    taken from them; a captive held on a seat of `p`'s. A post given instead of one taken is `posts_owed`'s."""
     out = []
     for own in (f for f in FACTION_BY_PROP if head(w, f) == p.id):
         for asker in (f for f in FACTION_BY_PROP if f != own):
             asked = demand_standing(w, asker, own)
-            if asked is None or asked.predicate in (*PLACES_ASKED, "held"):
+            if asked is None or asked.predicate in PLACES_ASKED:
                 continue
-            if asked.predicate in ("killing", "wrong"):
+            if asked.predicate == "held":
+                out += [(asked.value, RESTRAINED_CLASS)] if asked.value in restrained_on_seats(w, p) else []
+            elif asked.predicate in ("killing", "wrong"):
                 out += [(x, ACCUSABLE_CLASS) for x in within_reach(w, p, (asked.value,))] + [(s, w.class_of(s)) for s in sorted(w.offices) if asked.predicate == "wrong" and asked.value != p.id and asked.value in holders_named(p.ledger, s)]
-            elif asked.value in w.rungs and asked.value not in w.persons:
-                out.append((asked.value, NEEDY_CLASS))
+            elif asked.value not in w.persons and (town := next((r for r in sorted(_whom_it_hurt(w, asked.value), key=lambda r: (r != asked.value, r)) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND), None)) is not None:
+                out.append((town, NEEDY_CLASS))
     return tuple(out)
+
+
+def posts_owed(w: World, p: Person) -> tuple:
+    """Whom another power has asked a power `p` heads to give a post to, for one taken from them (the occasion `post_owed`)."""
+    return tuple(asked.value for own in (f for f in FACTION_BY_PROP if head(w, f) == p.id) for asker in FACTION_BY_PROP
+                 if asker != own and (asked := demand_standing(w, asker, own)) is not None and asked.predicate == "redress:tenure.revoked" and asked.value in w.persons)
 
 
 #: What a demand's maker gives up by settling it or letting it drop, in steps of feeling (`rosters.yaml: theirs_worth`), by why it was made; one for a wrong to be made good [ASSUMPTION; Jordan to correct]
@@ -8067,6 +8092,8 @@ def _harms(w: World, p: Person, own: str, target: str) -> tuple:
     since = -math.inf if since < 0 else since
 
     def ours(x, when, kind) -> bool:
+        if x in w.persons and w.persons[x].is_cohort:      # a crowd is of whatever house it sides with
+            return crowd_side(w, w.persons[x]) == own
         if x in w.persons or x in w.estates or x in FACTION_BY_PROP:      # a person is a rung too: read as a person
             return house_then(w, x, when) == own
         place = w.sites[x].rung if x in w.sites else x
@@ -13843,7 +13870,7 @@ def private_card(w: World, p: Person, writs: tuple, asking: tuple, owed: tuple) 
 OCCASION_TERMS = (
     *ARMY_STATE_STEMS,      # what an army he commands has for an order to do (`army_needs`)
     "asked", "vacancy", "recall", "seat", "writ", "challenge", "warrant", "record", "place", "matter", "larder", "holding", "territory",
-    "own_referent", "works", "crossed", "joinable", "war_target", "war_aim", "war_appeal", "war_means", "war_spent", "unsettled", "demanded", "redress_owed", "homeward", "inherited", "standing", "stage", "wounded", "conclusion", "peace_offered", "flow_stake",
+    "own_referent", "works", "crossed", "joinable", "war_target", "war_aim", "war_appeal", "war_means", "war_spent", "unsettled", "demanded", "redress_owed", "post_owed", "homeward", "inherited", "standing", "stage", "wounded", "conclusion", "peace_offered", "flow_stake",
     "grievance_creed", "war_field", "claim_creed", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "settlement", "haven",
@@ -14894,6 +14921,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
                            + tuple((ERRAND_SEP.join(row), "plea_ask") for row in open_asks(w, p))
                            + tuple((ERRAND_SEP.join(row), "tithe_over") for row in refusers)     # v19 PARISH: whom a refused tithe is carried to, a seat over the refuser
                            + tuple((ERRAND_SEP.join(row), "war_foe") for row in (*war_foes(w, p), *(u[:2] for u in between)))      # v19 WAR AND PEACE: with whom each war is to be ended, and each demand settled
+                           + (tuple((x, "post_owed") for x in posts_owed(w, p)) if heads_any(w, p.id) else ())
                            + tuple((h, "war_means") for h in means_owed(w, p))      # ED-FA-0144: the soft means a war still waits on
                            # v19 STRAWS: and whom a plea for a held man's pardon goes to, the holder of the seat and not the nearest lord
                            + tuple((ERRAND_SEP.join((card[1][0], i)), "pardon_at") for i, c in (card[2] if card else ()) if c == GOVERNOR_CLASS)

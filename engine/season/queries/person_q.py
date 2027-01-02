@@ -516,9 +516,16 @@ def helpers_named(p: Person) -> tuple:
 def answered_for(p: Person, doer: str, since: tuple, killing: bool, fx) -> bool:
     """ED-FA-0144: HAS `doer`, AS `p` HAS HEARD, ANSWERED FOR A GRAVE WRONG SINCE `(when, lap)`: a court has judged them, or they are dead; or, where the wrong was no killing, they have lost a post and hold none now. An arrest alone is no answer.
     [ASSUMPTION; Jordan to correct]"""
-    after = [c for c in p.ledger if c.subject == doer and (c.when, c.lap) > since]
-    return (any(c.predicate == "matter.determined" for c in after) or believed_dead(p, doer, fx)
-            or not killing and any(c.predicate in HOLD_CLOSE_KINDS for c in after) and not any(doer in holders_named(p.ledger, s) for s in SEAT_ROW_BY_ID))
+    filed = _filed(p.ledger)
+    after = [c for c in p.ledger if (c.when, c.lap) > since]
+    closed = {(c.when, c.lap) for c in after if c.predicate in HOLD_CLOSE_KINDS and c.subject in SEAT_ROW_BY_ID}
+    return (any(c.predicate == DETERMINED_KIND and _done_to(c) == doer and not _given(filed, c, doer) for c in after) or believed_dead(p, doer, fx)
+            or not killing and any(c.subject == doer and c.predicate in HOLD_CLOSE_KINDS and (c.when, c.lap) in closed for c in after) and not any(doer in holders_named(p.ledger, s) for s in SEAT_ROW_BY_ID))
+
+
+def made_good(p: Person, doers, whom: frozenset, since: tuple) -> bool:
+    """ED-FA-0144: has any of `doers`, as `p` has heard, done any of `whom` a good turn since `(when, lap)` (`USE_HELPS`), or built up again what was broken there: any help counts, however small, as in `put_right`."""
+    return any((c.when, c.lap) > since and c.predicate in USE_HELPS | {"site.restored"} and (_done_to(c) in whom or c.subject in whom and c.predicate == "site.restored") for x in doers for c in attributed_deeds(p.ledger, x))
 
 
 def heard_held(p: Person, whom: str, since: int = -10 ** 6) -> bool:

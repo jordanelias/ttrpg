@@ -447,7 +447,21 @@ def test_a_demand_to_make_good_is_put_to_the_other_head_and_told():
     assert Q.war_scope(w, VAR, HAF, town) in Q._borders(w, VAR, HAF), "the war marches on his own town"
     war = Proposition("prop:w", Q.WAR_MOOD, VAR, "", HAF, w.tick, Q.war_scope(w, VAR, HAF, town))
     assert not Q._demand_behind_met(w, war)
-    duke.ledger.append(Claim("c_sent", DUKE, DUCHESS, "transfer.made", True, w.tick, "told_by", 100, "own", touched=town))
+    home, duchess = w.offices[DUCHY_SEAT].rung, w.persons[DUCHESS]
+    w.rungs[home].stores = {**(w.rungs[home].stores or {}), "grain": 400}
+    duchess.ledger.append(Claim("c_store", DUCHESS, home, "stores:grain", 400, w.tick, "firsthand", 100, "own"))
+    w.discard_caches()
+    sends = [c for q in Q.questions_for(w, duchess) for c in _formed(w, DUCHESS, q) if c.verb == "transfer" and c.operands.get("to") == town]
+    assert sends, "she is not offered sending the goods"
+    out = _fold(w, d := SeasonDriver(w), Act("a_send", DUCHESS, "transfer", payload=dict(sends[0].operands), via=DUCHY_SEAT))
+    assert [e.kind for e in out] == ["transfer.sent"]
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    assert Q.demand_standing(w, VAR, HAF) is not None, "goods on the road have made nothing good"
+    w.tick, d.day = w.tick + 1, 1
+    out = d.arrivals(mint_token(w, WriteClass.ACTS))
+    w.log.extend(out)
+    assert "transfer.made" in [e.kind for e in out]
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)          # the Duke, wherever he is, hears that what he asked for has come
     assert Q.demand_standing(w, VAR, HAF) is None and Q._demand_behind_met(w, war)
 
 

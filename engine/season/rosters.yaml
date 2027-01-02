@@ -6116,6 +6116,7 @@ rosters:
     demanded:    {answered_by: [surrender], narrows: true, steps: 1}
     # ED-FA-0144: `redress_owed` (`world_q.redress_asked`): what another power has demanded that is no town, and what would meet it: goods to the town that was wronged, a captive's pardon, a case against whoever did the wrong, or that one's post taken from them. [ASSUMPTION; Jordan to correct: three steps]
     redress_owed: {answered_by: [transfer, pardon, open_case, revoke], steps: 3}
+    post_owed:    {answered_by: [confer], slot: to, steps: 3}      # whom they have asked a post for, in place of one taken from them
     war_spent:   {answered_by: [covenant], steps: 6}
     # `homeward` (`world_q.homeward`): their army stands in the land of a power they have heard is at peace with theirs; leading it home answers. At `field`'s worth.
     homeward:    {answered_by: [march], steps: 6}
