@@ -818,7 +818,7 @@ def build_hearing(seed: int = 0, exhibits: tuple = (EXHIBITS, EXHIBITS)) -> Worl
         w.persons[ACCUSED].ledger.append(Claim("hear:summons", ACCUSED, did, "date.scheduled", True, w.tick, "told_by", 100, "own"))
         for who, held in zip((ACCUSER, ACCUSED), exhibits):
             for n in range(held):
-                _open(w, d, Act(id=f"hear:file:{who}:{n}", actor=who, verb="create_record", payload={"kind": "text"}))
+                _open(w, d, Act(id=f"hear:file:{who}:{n}", actor=who, verb="create_record", payload={"kind": "account", "subject_matter": {"terms": ACCUSED, "said": None}}))      # a paper on the case, as what is laid out must be (ED-SC-0112)
     finally:
         w.fixtures = played
     w.tick = HEARING_OPENS
