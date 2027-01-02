@@ -472,6 +472,8 @@ def _opening_of(w: "World", a: Act, occ, thing: str, name: Optional[str] = None)
             kinds = STANDING_OCCASION_OPENED_BY["Worn"]
         eids = [e for e in (_last_written_about(w, kinds, x) for x in about) if e is not None]
         return [max(eids, key=w.log.positions.get)] if eids else []
+    if name in ("parted_well", "parted_ill"):                                # FIELDWORK: what each does about it is prompted by the meeting itself
+        return [e for e in (world_q.had_it_out_with(w, a.actor).get(thing),) if e is not None]
     if name == "canvass":                                   # ED-FA-0144: word said for a vote is prompted by the question's being brought
         return [e for did, _d, between in questions_open(w) if thing in between and a.actor in between and (e := w.last_emission_of("date.scheduled", did, written=True)) is not None][:1]
     carried = [c for r, c in occ.classes if r == thing]

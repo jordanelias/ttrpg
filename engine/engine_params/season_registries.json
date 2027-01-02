@@ -12793,6 +12793,20 @@
               "interview"
             ]
           },
+          "parted_well": {
+            "answered_by": [
+              "tie",
+              "forgive"
+            ],
+            "once": "any"
+          },
+          "parted_ill": {
+            "answered_by": [
+              "conspire",
+              "petition"
+            ],
+            "once": "any"
+          },
           "ride_to": {
             "answered_by": [
               "move"

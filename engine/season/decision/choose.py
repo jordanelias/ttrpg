@@ -2582,7 +2582,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             errand = ("levy", treasury_of(p, seat), payload.get("kind"))
         # v19 OFFICE CARDS: AND A CARD'S ANSWER (`occasion_answers`' `once`) IS ONE ANSWER ABOUT ONE ID, HOWEVER MANY IT MAY BE SAID OR DONE TO: the first he packs, so a telling offered once a hearer is one telling.
         if leans is not None and occasion is not None and (hit := occasion_of(p, c, occasion, fx, answers)) and OCCASION_ANSWERS[hit[1]]["once"]:
-            chance = ("card", hit[1], c.verb, hit[0])
+            chance = ("card", hit[1], c.verb if OCCASION_ANSWERS[hit[1]]["once"] is True else None, hit[0])       # `any`: one answer, whichever verb it is
         # `ED-IN-0627`: HIS ARMY DRILLS OR MARCHES, never both in a season (`world_q.at_drill` refuses the march), so the first of the two he packs is the one.
         drills = c.verb == "order_unit" and occasion is not None and (c.subject, "drill") in occasion.occasions
         season = "army's season" if leans is not None and (c.verb == "march" or drills) else None

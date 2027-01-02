@@ -11237,6 +11237,33 @@ def matters_to_have_out(w: World, p: Person) -> dict:
     return {who: on for who, on in {**offered, **{x: on for x, (when, on) in calls.items() if on is not None and when[0] >= w.tick - 1}}.items() if who in known}
 
 
+#: What either may do about it, once it has been had out (`rosters.yaml: occasion_answers`), as they think no ill of the other or ill, and the kinds of Event those acts leave.
+_ANSWERS_IT = frozenset(v for name in ("parted_well", "parted_ill") for v in OCCASION_ANSWERS[name]["answered_by"])
+_ANSWERED_IT = frozenset(k for v in _ANSWERS_IT for k in VERB_TABLE[v].emits)
+
+
+def had_it_out_with(w: World, pid: str) -> dict:
+    """HAVE IT OUT, WHAT EACH THEN DOES ABOUT IT: `{whom: the Event of it}`, those `pid` has had a matter out with, this season or last, and has yet to do something about: whoever was pressed from then on, and whoever pressed them once a
+    stretch has gone by, so that the other is first. One thing each (`_ANSWERS_IT`), for that meeting or against it; what, if anything, is theirs to choose. Of their own doings alone, read once off the log. [ASSUMPTION; Jordan to correct]"""
+    def build() -> dict:
+        met: dict = {}          # `{person: {whom: (the Event, its season and day, did they press)}}`, the last such meeting of each two they have done nothing about
+        for _i, e in w.log.of_kinds((PRESSED_KIND, *_ANSWERED_IT)):
+            a = causing_act(w, e) if e.emitted_at >= w.tick - 1 else None
+            if a is None:
+                continue
+            other = subject_of(a)
+            if e.kind == PRESSED_KIND:
+                for who, whom in ((a.actor, other), (other, a.actor)):
+                    met.setdefault(who, {})[whom] = (e.id, (e.emitted_at, a.day or 0), who == a.actor)
+            elif a.verb in _ANSWERS_IT and not (isinstance(a.payload, dict) and a.payload.get("plea")):         # sending up somebody else's plea is the office's business
+                met.get(a.actor, {}).pop(other, None)
+        return met
+    key = f"had_it_out:{len(w.log)}"
+    met = kept if (kept := w.barrier_cache_get(key)) is not None else build() if w._in_parallel_map else w.cache_at_barrier(key, build)
+    stretch = season_days(w.fixtures) // int(w.fixtures.get("season_laps"))
+    return {whom: eid for whom, (eid, when, pressed) in met.get(pid, {}).items() if not pressed or day_from(w.fixtures, when[0], (w.tick, w.today)) - when[1] >= stretch}
+
+
 def worth_going_to_see(w: World, p: Person, q: Question) -> dict:
     """FIELDWORK, TRAVELLING TO SOMEBODY: `{whom: what about}`, WHOM `q` GIVES `p` CAUSE TO GO AND SEE (`rosters.yaml: worth_a_ride`): a no to have out, or talk against `p` or a harm done them by nobody knows whom, where `p` has not had it out with them or
     been turned away by them this season or last. Of `p`'s own mind: somebody dead they have not heard is dead is among them. Never a crowd, nor one who stands above `p`, on whom they cannot simply call (`about_town`)."""
@@ -14392,6 +14419,7 @@ OCCASION_TERMS = (
     "spoken_of", "spoken_answer",                  # v19 STRAWS: the teller of talk against him (`talked_of`)
     "deed_to_judge", "deed_to_judge_by", "judged_falsely", "judged_falsely_by", "judgment_to_take_back", "judgment_to_take_back_by", "canvass", "might_promise", "asked_back", "asked_back_with", "no_leave", "old_quarrel", "leave", "leave_with",                                     # ED-FA-0144: the people a question of Parliament's is between, for one it is theirs to win or lose (`canvassing`)
     "last_straw",                                  # v19 STRAWS: a lord or town he already holds something against, after fresh word touching it (`strawed`)
+    "parted_well", "parted_ill",                   # FIELDWORK: whom they have had a matter out with, and have yet to do something about (`had_it_out_with`)
     "had_out", "ride_to",                          # FIELDWORK: who told them no (`matters_to_have_out`), and the town where somebody they would call on was last heard of (`worth_the_road`)
     "siege",                                       # a besieged town he may think of surrendering (`towns_to_yield`)
     "instructed", "dearth", "dearth_leave", "ruin", "ruin_preached",     # v19 TORN GROUND: `instructions_held`, `failed_towns` and the ways out
@@ -15459,6 +15487,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
             if not out:
                 out.append(Question(f"q:need:{name}:{p.id}", "need", (), p.id))
             out[0] = _stamped(out[0], (), w, named=tuple((next(x for x in row if ERRAND_SEP in x), name) for row in rows) + tuple((ERRAND_SEP.join(row), f"{name}_by") for row in rows))
+    if out and (met := tuple(x for x in had_it_out_with(w, p.id) if x in known_persons(p.ledger, p.id))):       # FIELDWORK: and whom they have had it out with, to do something about it; one who is a friend already has nothing to be asked for
+        out[0] = _stamped(out[0], met, w, (), tuple((x, "parted_ill" if ill else "parted_well") for x in met if (ill := regard(p, x, w.fixtures) < 0) or not tie_live(w, p.id, x)), frozenset(met))
     if out and (told_no := matters_to_have_out(w, p)):       # FIELDWORK: and whom they have a no to have out with
         out[0] = _stamped(out[0], tuple(told_no), w, (), tuple((x, "had_out") for x in told_no), frozenset(told_no))
     if out and (yields := tuple(i for i, n in out[0].occasions if n == "siege")):      # ED-SE-0123: and how many reasons they have to yield each town shut in

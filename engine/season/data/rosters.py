@@ -3488,8 +3488,8 @@ def _load_occasion_answers(raw) -> dict:
             bad.append(f"{occasion!r}: `warns:` {warns!r} is not a yes or a no")
         elif not isinstance(to_named, list) or any(v not in vs for v in to_named):
             bad.append(f"{occasion!r}: `to_named:` {to_named!r} is not a list of its own `answered_by:` verbs")
-        elif not isinstance(once, bool):
-            bad.append(f"{occasion!r}: `once:` {once!r} is not a boolean")
+        elif not isinstance(once, bool) and once != "any":
+            bad.append(f"{occasion!r}: `once:` {once!r} is neither a boolean nor `any`")
         elif not isinstance(asking, bool):
             bad.append(f"{occasion!r}: `asking:` {asking!r} is not a boolean")
         else:

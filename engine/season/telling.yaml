@@ -652,6 +652,8 @@ occasions:
   report: "someone was waiting for word of it"
   drill: "their men were not yet trained, and a power they feared was near"
   siege: "a town of theirs was shut in and hungry"
+  parted_well: "they had had it out with that one, and thought no ill of them"
+  parted_ill: "they had had it out with that one, and thought ill of them"
   had_out: "that one had told them no, and they meant to have it out"
   ride_to: "somebody there was worth the road"
   two_oaths: "two they were sworn to had become enemies"
