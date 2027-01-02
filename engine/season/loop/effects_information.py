@@ -1739,7 +1739,7 @@ def _eff_forge(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         writer = held["chain"][-1] if world_q.forged(w, rec.id) and isinstance(held, dict) and held.get("chain") else world_q.issuer_of(w, rec.id)
         if quality is None or writer in (None, a.actor, a.payload.get(SHOWN_KEY)):
             return NO_CHANGE
-        return _mint_document(w, a, ACCOUNT_KIND, {**_content_of(a, ACCOUNT_KIND), "terms": to, RECORD_CONTENT["addressee"]: [a.payload[SHOWN_KEY]], ACCOUNT_SAID_KEY: said._replace(chain=(writer,))._asdict()}, rec.rung, forgery_quality=quality, stages=[])
+        return _mint_document(w, a, ACCOUNT_KIND, {**_content_of(a, ACCOUNT_KIND), "terms": to, ACCOUNT_SAID_KEY: said._replace(chain=(writer,))._asdict()}, rec.rung, forgery_quality=quality, stages=[])
     key = FORGED_KEY[rec.kind]
     if _as_ids(rec.subject_matter.get(key)) == _as_ids(to):
         return NO_CHANGE

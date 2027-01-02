@@ -9,11 +9,6 @@ lanes:
   season_loop:
     base: 4197
     warrants:
-      - batch: DENIAL, AND LIES THAT WIN SOMETHING (workplan v19 part 4, 2027-01-01)
-        added: 7
-        behaviour: >-
-          whoever a letter names is told of it, denies it, and a reader who credits them may look into the letter; the guilty deny by a lie, which who saw the deed does not credit; who has no post claims a skill they
-          lack to whoever stands over an empty one, and credit for another's help is claimed of the house that had it
       - batch: the cardinals name parish priests (`ED-FA-0141`, the PARISH card, 2027-01-01)
         added: 1
         behaviour: >-
@@ -55,7 +50,7 @@ lanes:
         behaviour: >-
           a wrong of one's own is put on somebody else only to whoever has told one of it and named nobody, once to each; what one is told of a wrong of one's own is kept
       - batch: FORGERIES (workplan v19 part 4, 2027-01-01)
-        added: 11
+        added: 10
         behaviour: >-
           a forged letter says what turns its reader, is believed or seen through as the work and the reader are good, and is given up with its giver blamed when found out; an honest teller may be called a liar by one who
           believes otherwise, which who saw it so makes nothing of; no word of a secret deed goes to the head of a house

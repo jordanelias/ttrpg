@@ -8,20 +8,16 @@ from ..data.days import DRAFT, SMALL
 from ..decision import options
 from ..decision.choose import pack_scenes
 from ..decision.budget import Allowance
-from ..harness import chronicle, probes as P
-from ..harness.act_render import Words
+from ..harness import probes as P
 from ..queries import world_q
 from ..data.matrix import WriteClass
-from ..data.rosters import ERRAND_SEP
 from .. import epistemic
 from ..loop import witness
 from ..seam.wrappers import sigma
 from ..loop.driver import mint_token
-from ..queries import person_q as PQ
 from ..queries.person_q import content_value, doubted, regard
-from ..state.carriers import Act, Candidate, Claim, Event, Said, Tenure, View
+from ..state.carriers import Act, Candidate, Claim, Event, Said, View
 from ._forgery_use import give_a_use
-from ._gov_fixtures import see
 from .test_vm_mat_d_paper import _plant_paper
 
 
@@ -135,29 +131,6 @@ def test_a_reader_who_sees_through_it_believes_nothing_and_blames_whoever_brough
     assert paper in doubted(reader.ledger) and regard(reader, FORGER, fx) < 0
 
 
-def test_a_letter_whose_reader_had_gone_is_handed_over_when_they_are_back(monkeypatch):
-    monkeypatch.setattr("engine.season.loop.effects_information.forge_quality_at", lambda d: 1)
-    w = P.tiny_world()
-    rid, content = _plant_paper(w, "dispensation", named="p_mid")
-    _written_by(monkeypatch, rid, WRITER)
-    give_a_use(w, FORGER, NAMED, READER)
-    w.persons[FORGER].ledger.append(Claim("c_paper", FORGER, rid, "content:dispensation", content_value(content), 0, "firsthand", 90, "own"))
-    home = next(t for t in w.tenures if (t.subject, t.kind, t.object) == (READER, "contain", "Hh"))
-    home.until = w.tick                                          # he has gone, and the forger does not know it
-    w.add_tenure(Tenure("t_away", READER, "D", "contain", since=w.tick))
-    w.discard_caches()
-    d = P.SeasonDriver(w)
-    d.season(P.chooser(w, verbs=("forge",)), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
-    (paper,) = [r for r in w.records if r != rid]
-    assert world_q.hold_force(w, paper).subject == FORGER and "give.refused" in {e.kind for e in w.log}, "control: it was not handed over"
-    next(t for t in w.tenures if t.id == "t_away").until = w.tick
-    w.add_tenure(Tenure("t_back", READER, "Hh", "contain", since=w.tick))
-    see(w, FORGER, READER, w.tick)
-    w.discard_caches()
-    d.season(P.chooser(w, verbs=("give",)), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
-    assert world_q.hold_force(w, paper).subject == READER
-
-
 def _told_it_is_forged(w, paper, word, tag):
     """`WRITER` tells the reader `word`, through the real WITNESS."""
     act = Act(f"a_{tag}", WRITER, "tell", payload={"subject": word.subject, "to": READER, "said": word})
@@ -177,11 +150,10 @@ def test_who_learns_a_paper_is_forged_gives_up_what_it_told_them_and_blames_who_
     def believed():
         return [c for c in reader.ledger if (c.subject, c.predicate) == (NAMED, "plot.laid")]
     (belief,) = believed()
-    before, turned = regard(reader, FORGER, fx), regard(reader, NAMED, fx)
+    before = regard(reader, FORGER, fx)
     _told_it_is_forged(w, paper, Said(paper, "record.forged", True, 90), "out")
     assert paper in doubted(reader.ledger) and not believed()
     assert regard(reader, FORGER, fx) < before, "whoever put it in his hands is blamed"
-    assert regard(reader, NAMED, fx) > turned, "and the one it named has back what it cost them"
     _told_it_is_forged(w, paper, Said(NAMED, "plot.laid", True, 90, (WRITER, READER), None, READER, belief.as_of), "back")
     assert not believed(), "what came of the paper does not come back from somebody he told"
     _told_it_is_forged(w, paper, Said(NAMED, "plot.laid", True, 90, ("p_low",), None, READER, belief.as_of), "else")
@@ -215,73 +187,3 @@ def test_no_word_goes_to_the_head_of_a_house_of_a_secret_done_to_one_of_theirs(m
         return epistemic._heads_hurt(w, Event("e", kind, [], ["a"], 0, "Success", ()), set())
     assert told("body.changed") == {"p_high"}, "control"
     assert told("plot.laid") == told("record.forged") == set()
-
-
-def _offered(w, who, verb, **ops):
-    p = w.persons[who]
-    w.discard_caches()
-    return [c for q in world_q.questions_for(w, p) for c in decision.opening_set(p, View(p.id, [], w.fixtures.get("view_k")), q, w.fixtures)
-            if c.verb == verb and all(c.operands.get(k) == v for k, v in ops.items())]
-
-
-def _says(w, teller, verb, said, to, tag):
-    act = Act(f"a_{tag}", teller, verb, payload={"subject": said.subject, "to": to, "said": said})
-    w.acts.append(act)
-    d = P.SeasonDriver(w)
-    e = Event(f"ev_{tag}", "news.told", [], [act.id], w.tick, "Success", ())
-    d.act_of[e.id] = act
-    w.log.append(e)
-    d.witness(mint_token(w, WriteClass.INTERIOR), [e])
-
-
-def test_whoever_a_letter_names_is_told_denies_it_and_the_reader_looks_into_it(monkeypatch):
-    w, paper = _read_a_forgery(monkeypatch, sees=False)
-    next(t for t in w.tenures if (t.subject, t.kind) == (NAMED, "contain") and t.live).until = w.tick      # they are in one place, to speak
-    w.add_tenure(Tenure("t_here", NAMED, "Hh", "contain", since=w.tick))
-    for a, b in ((READER, NAMED), (NAMED, READER)):
-        w.persons[a].ledger.append(Claim(f"c_{a}_{b}", a, b, "exists:Person", 1, w.tick, "firsthand", 90, "own"))
-        see(w, a, b, w.tick)
-    assert all(c.operands.get("said") is not None for who in (READER, NAMED) for verb in ("tell", "lie") for c in _offered(w, who, verb)), "nobody tells or lies with nothing to say"
-    (accusal,) = {c.operands["said"] for c in _offered(w, READER, "tell", subject=NAMED, to=NAMED) if c.operands["said"].predicate == "plot.laid"}
-    assert accusal.touched == READER and not _offered(w, NAMED, "tell", subject=NAMED, to=READER), "control: nothing to deny until he is told"
-    _says(w, READER, "tell", accusal, NAMED, "accuse")
-    (denial,) = {c.operands["said"] for c in _offered(w, NAMED, "tell", subject=NAMED, to=READER) if PQ.is_denial(c.operands["said"])}
-    assert denial.subject == NAMED and denial.value.split(ERRAND_SEP)[:3] == [NAMED, "plot.laid", READER]
-    put = [Act(f"a_x{who}{to}", who, "tell", payload={"subject": NAMED, "to": to, "said": said}) for who, to, said in ((READER, NAMED, accusal), (NAMED, READER, denial), (READER, FORGER, accusal))]
-    assert [PQ.puts_it_to_them(a) for a in put] == [True, True, False]
-    d = P.SeasonDriver(w)
-    out = d.resolve(mint_token(w, WriteClass.ACTS), put[:2])      # with no depth given, whatever is rolled for raises
-    assert [e.kind for e in out if e.kind.startswith("news.")] == ["news.told", "news.told"], "neither is rolled for"
-    assert all(sigma._rolled_as(w, a) is None for a in put[:2]) and sigma._rolled_as(w, put[2]) is not None, "nor thought to be; the same word to anybody else is"
-    words = Words(w, chronicle.telling(), {})
-    assert words.said(denial) == f"it is not so that {words.name(NAMED)} wronged {words.name(READER)}"
-    monkeypatch.setattr(witness, "reads_as_lying", lambda *a: True)
-    _says(w, NAMED, "tell", denial, READER, "disbelieved")
-    assert not _offered(w, READER, "research", subject=paper), "he takes it for a lie, and doubts nothing"
-    monkeypatch.setattr(witness, "reads_as_lying", lambda *a: False)
-    _says(w, NAMED, "tell", denial, READER, "believed")
-    assert [o for q in world_q.questions_for(w, w.persons[READER]) for o in q.occasions if o == (paper, "letter_doubted")] and _offered(w, READER, "research", subject=paper)
-    assert regard(w.persons[READER], NAMED, w.fixtures) < 0, "a denial opens the looking, and settles nothing"
-
-
-def test_the_guilty_deny_it_by_a_lie_and_who_saw_it_done_is_not_persuaded():
-    w = P.tiny_world()
-    done = Claim("c_did", NAMED, NAMED, "plot.laid", True, 0, "firsthand", 90, "own", touched=READER)
-    told = Claim("c_told", NAMED, NAMED, "plot.laid", True, 0, "told_by", 90, "own", chain=(READER,), touched=READER)
-    guilty, reader = w.persons[NAMED], w.persons[READER]
-    for held, by_lie in (([told], False), ([told, done], True)):
-        guilty.ledger[:] = held
-        lies = [s for s, gain, _ in PQ.lies_worth_telling(guilty, NAMED, READER, w.fixtures, lambda c: False, lambda x: 0.0) if PQ.is_denial(s)]
-        assert (bool(lies), bool(PQ.said_to_their_face(guilty, NAMED, READER, 0))) == (by_lie, not by_lie)
-    assert PQ.credits_denial(reader, lies[0], NAMED, w.fixtures)
-    reader.ledger.append(dataclasses.replace(done, id="c_saw", holder=READER))
-    assert not PQ.credits_denial(reader, lies[0], NAMED, w.fixtures) and PQ.shown_false(reader, lies[0])
-
-
-def test_a_wrong_to_ones_house_is_put_to_whoever_is_said_to_have_done_it_and_one_to_a_stranger_is_not():
-    w = P.tiny_world()
-    p = w.persons["p_high"]
-    w.add_tenure(Tenure("t_house", p.id, "fac_valorsmark", "commit", since=0))
-    for n, (touched, put) in enumerate((("fac_valorsmark", True), ("fac_varfell", False), ("p_mid", False))):
-        p.ledger[:] = [Claim(f"c_{n}", p.id, "p_king", "commitment.ended", True, 0, "told_by", 90, "own", chain=(WRITER,), touched=touched)]
-        assert (PQ.wronged_by_word(p, w.tick) == ("p_king",)) is put and bool(PQ.said_to_their_face(p, "p_king", "p_king", w.tick)) is put, touched

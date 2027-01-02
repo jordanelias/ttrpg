@@ -59,7 +59,7 @@ from ..gaps import Forbidden, Unspecified
 # import `decision/`); re-bound here by name, as `opening_set` and `standing_of` call them and the tests reach them as `options.<name>`.
 from ..queries.person_q import HAND_PREDICATE, addressees_of, grievance_fade   # B51.08: the one fade tuple (`grievance_fade`); B28.02: the one reader of a document's addressee key (the delivery occasion)
 from ..state.containment import lives_in      # reads the person's own edges; `person_q` may not import `state/containment` (AX-2)
-from ..queries.person_q import FACED, paper_word, said_to_their_face, stores_said
+from ..queries.person_q import paper_word, stores_said
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     believed_capability,
@@ -1072,8 +1072,6 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             known = _believed_known(p, hearer)
                             warn = [c for c in warnings_for(p, entity, hearer, tick, fx) if not known(c)]
                             said_of_entity[key] = _warning_first(said_of_entity[key], said_set(warn, warn[-1].subject, fx, p, pick=said_of, tick=tick, weigh=weigh, choose=False) if warn else ())
-                        if ranges and any(hearer in to for (name, x), to in q.told_to if x == entity and name in FACED) and (first := said_to_their_face(p, entity, hearer, tick)):      # DENIAL: a wrong is put to whoever did it, and denied, and nothing else said with it, while the occasion for it stands
-                            said_of_entity[key] = first
                     saids = said_of_entity[key]
                     if not saids and verb in CLASS_SOURCED and subject in q.referents_for(CLASS_SOURCED[verb]):
                         saids = (None,)      # v19 PARLIAMENT: a town they hold is known to them (`Held`'s rule), claim or none

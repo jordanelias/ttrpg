@@ -58,7 +58,7 @@ from ..seam.wrappers.sigma import arranged_by, precedence_net, reads_as_lying, n
 from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..data.instruments import PROMISES, UNLESS_KEY
 from ..data.verbs import CONDEMNED_KIND, CONDEMNS_KEY, CLEARED_KIND, CLEARS_KEY
-from ..queries.person_q import (known_persons, puts_it_to_them, CAPABILITY_CLAIM, WARNED_AGAINST, WARNING_GIVEN, warns, LIE_CALLED, LIE_CALLED_BY, believes_otherwise, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, gives_away, unease, misfits, addressed_to, conviction_after_crisis, denial_sent, LIE_AGAINST_KEY,
+from ..queries.person_q import (known_persons, WARNED_AGAINST, WARNING_GIVEN, warns, LIE_CALLED, LIE_CALLED_BY, believes_otherwise, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, gives_away, unease, misfits, addressed_to, conviction_after_crisis, denial_sent, LIE_AGAINST_KEY,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries import world_q
@@ -1233,8 +1233,6 @@ def _lie_called_by(w: "World", a: Act) -> Optional[str]:
     said, hearer = pay.get("said"), counterparty_of(a.verb, pay)
     if said is None or hearer not in w.persons or a.form in LETTERS:      # a letter is read where its writer is not: nobody calls it out to them
         return None
-    if str(said.predicate).startswith(CAPABILITY_CLAIM) and said.subject != a.actor:      # people differ on how good somebody is; only what one says of oneself is a lie or is not
-        return None
     hand, lying = getattr(said.pairing, "who", None), a.verb in LIE_VERBS
     there = dict.fromkeys((hearer, *sorted(world_q.presence(w, a.at or world_q.place_of(w, hearer)))))      # where it is said: a visit's place, else where the hearer is
     return next((x for x in there if x != a.actor and believes_otherwise(w.persons[x], said, hand, w.fixtures, w.tick) and reads_as_lying(w, x, a, lying)), None)
@@ -1999,7 +1997,7 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
             if sc is None or not sc.visit:          # of a visit, once the day's business is done (`resolve`)
                 out += _follow_ups(self, w, token, a, [(a, list(out))])
         return out
-    if hands_own_terms(w, a) or puts_it_to_them(a):      # DENIAL: what one is accused of is heard, and its denial; and the paper passes; refusing it is the answer (their word, tearing it up, or silence), not the hand-over
+    if hands_own_terms(w, a):      # the paper passes; refusing it is the answer (their word, tearing it up, or silence), not the hand-over
         return self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
     # LETTERS, GO AND SEE: and so is what is told by letter, since two who are apart have no talk, and the word a lord sent for, which is an answer. The reader weighs it by what they think of the teller
     if a.form in LETTERS and a.verb in WRITTEN_TELLINGS or world_q.word_for(w, a) is not None:
