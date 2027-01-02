@@ -2139,6 +2139,9 @@ rosters:
       # ED-FA-0158 (`loop/keeping.py`): a lord kept their town very well, or badly, this season.
       kept_well: "town.kept_well"
       kept_badly: "town.kept_badly"
+      # ED-IN-0647 (`loop/duties.py`): something a post owed last season was done, or left undone; told to whoever knew it was due.
+      duty_kept: "duty.kept"
+      duty_neglected: "duty.neglected"
       # v19 A TOWN CAN FALL (`loop/calendar.py::arrivals`): an army on its march comes to a town on its road, caused by the march.
       army_passed: "army.passed"
 

@@ -234,6 +234,8 @@ sentences:
   hunger.began: "hunger took hold at {whom}"
   town.kept_well: "{whom} was kept well"
   town.kept_badly: "{whom} was kept badly: grain rotted and dues went astray"
+  duty.kept: "{whom} did what the post asked"
+  duty.neglected: "{whom} left undone what the post asked"
   hunger.ended: "the hunger at {whom} was over"
   impeachment.failed: "{who} failed to bring down {whom}"
   inquiry.refused: "{who} could not inquire into {whom}"
@@ -415,6 +417,8 @@ stems:
   held_by: "{whom} is held by {value}"
   kept_well: "{value} kept {whom} well"                            # ED-FA-0158: the season's ordinary work
   kept_badly: "{value} kept {whom} badly: grain rotted and dues went astray"
+  duty_kept: "{whom} did what the post asked"                      # ED-IN-0647
+  duty_neglected: "{whom} left undone what the post asked"
   stores: "{whom} has {value} in store"
   strength: "about {value} men would defend {whom}"
   passing: "about {value} soldiers passed {whom} on the march"
@@ -666,6 +670,8 @@ weights:
   hunger.began: 50
   town.kept_badly: 15
   town.kept_well: 10
+  duty.neglected: 12
+  duty.kept: 5
   army.passed: 50
   army.unpaid: 50
   dearth.began: 50

@@ -205,6 +205,8 @@ def _refuse_unlike_seats(rows: list, known: list) -> None:
 
 #: Whom a post with a rule of its own is filled from (`offices.yaml: posts`, `from:`); what each asks of a person is `queries/world_q.py::may_hold`.
 FILLED_FROM = ("parish", "clergy")
+#: What a post may owe each season (`owes:`): each is read by the function of its name in `loop/duties.py::DUTIES`.
+DUTY_NAMES = ("pleas", "posts", "prisoners")
 
 
 def _load_offices() -> dict:
@@ -264,9 +266,9 @@ def _load_offices() -> dict:
     # WHO MAY HOLD A POST AND WHO GIVES IT (ED-IN-0645): each row a post some seat has, filled from a known source, and given by seats there are.
     posts, seats_there = doc.get("posts") or {}, set(ids)
     bad = sorted(str(post) for post, rule in posts.items() if post not in {s.get("post") for s in doc["seats"] if isinstance(s, dict)} or not isinstance(rule, dict) or not rule
-                 or not set(rule) <= {"from", "given_by"} or rule.get("from", FILLED_FROM[0]) not in FILLED_FROM or not set(rule.get("given_by", ())) <= seats_there)
+                 or not set(rule) <= {"from", "given_by", "owes"} or not set(rule.get("owes", ())) <= set(DUTY_NAMES) or rule.get("from", FILLED_FROM[0]) not in FILLED_FROM or not set(rule.get("given_by", ())) <= seats_there)
     if bad:
-        raise Unspecified(f"offices.yaml `posts:` is wrong at {bad}", "offices.yaml -- posts", needs=f"`{{from: one of {FILLED_FROM}, given_by: [<seat id>]}}`, either or both, for a post some seat has",
+        raise Unspecified(f"offices.yaml `posts:` is wrong at {bad}", "offices.yaml -- posts", needs=f"`{{from: one of {FILLED_FROM}, given_by: [<seat id>], owes: [of {DUTY_NAMES}]}}`, one or more, for a post some seat has",
                           law="ED-IN-0645 -- who may hold a post, and who gives it, is read off this table and nowhere else")
     # A SEAT ROW MAY NAME THE ONE LEVEL AN ACT THROUGH IT BRINGS (B05.20, U1-D, D-U1-01a): `modifier: <a level> | null`, copied onto
     # `Office.modifier` by the realm builder and read by `seam/wrappers/sigma.py`'s `office` source alone. Absent or `null` is none.
@@ -543,6 +545,11 @@ FOREIGN_SEATS = tuple(_OFFICES_DOC.get("foreign_seats") or ())
 SEAT_ROW_BY_ID = {s["id"]: s for s in (*OFFICES_SEATS, *FOREIGN_SEATS) if isinstance(s, dict) and "id" in s}
 #: seat id -> who may hold its post and who gives it, where the post has a rule of its own (`offices.yaml: posts`).
 _POST_RULE = {sid: _OFFICES_DOC["posts"].get(row.get("post")) or {} for sid, row in SEAT_ROW_BY_ID.items()}
+def owes(seat: Optional[str]) -> tuple:
+    """WHAT THE POST OF `seat` OWES EACH SEASON (`offices.yaml: posts`, `owes:`), each a key of `loop/duties.py::DUTIES`."""
+    return tuple(_POST_RULE.get(seat, {}).get("owes", ()))
+
+
 #: The seats that name somebody to a post they do not rule over.
 NAMES_A_POST = frozenset(s for rule in _OFFICES_DOC["posts"].values() for s in rule.get("given_by", ()))
 
@@ -1150,7 +1157,7 @@ def check_logged_kinds(mapping: dict) -> dict:
     logged_kinds`): the keys are a closed set (the ones `loop/matter.py` reads) and
     each value a `<noun>.<verb>` kind, or the load refuses naming the row. A function, so a test can plant
     a drifted mapping."""
-    wanted = frozenset(("standing_crossed", "hunger_began", "hunger_ended", "dearth_began", "dearth_ended", "army_unpaid", "kept_well", "kept_badly", "army_passed"))
+    wanted = frozenset(("standing_crossed", "hunger_began", "hunger_ended", "dearth_began", "dearth_ended", "army_unpaid", "kept_well", "kept_badly", "army_passed", "duty_kept", "duty_neglected"))
     bad = sorted(k for k, v in mapping.items() if not is_event_kind(v))
     if set(mapping) != wanted or bad:
         raise SystemExit(
@@ -1168,6 +1175,8 @@ ARMY_UNPAID = LOGGED_KINDS["army_unpaid"]
 KEPT_WELL, KEPT_BADLY = LOGGED_KINDS["kept_well"], LOGGED_KINDS["kept_badly"]      # ED-FA-0158
 ARMY_PASSED = LOGGED_KINDS["army_passed"]      # v19 A TOWN CAN FALL
 KEPT_KINDS = frozenset({KEPT_WELL, KEPT_BADLY})
+DUTY_KEPT, DUTY_NEGLECTED = LOGGED_KINDS["duty_kept"], LOGGED_KINDS["duty_neglected"]      # ED-IN-0647 (`loop/duties.py`)
+DUTY_KINDS = frozenset({DUTY_KEPT, DUTY_NEGLECTED})
 RUNG_KINDS = roster("rung_kinds", ordered=True)
 # v12 B24a.01 (CR-58): THE RUNG KINDS WHOSE CESSION OR REQUISITION NEEDS A COUNCIL'S COUNT (`rosters.yaml: consent_acts`), read by the one stem
 # `consent` (`queries/world_q.py::consented`). Refused at import for a kind that is no `rung_kinds` member: it would gate nothing, forever.

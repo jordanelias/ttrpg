@@ -43,7 +43,7 @@ from typing import Optional
 
 
 from .data.matrix import MATRIX
-from .data.rosters import ARMY_PASSED, HARM_GRADES, SHOWN_KEY, UNSENT_HARMS, GAVE_AWAY_KEY, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
+from .data.rosters import ARMY_PASSED, DUTY_KINDS, HARM_GRADES, SHOWN_KEY, UNSENT_HARMS, GAVE_AWAY_KEY, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
 from .state.gate import TENURE_CLOSED
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
@@ -1029,6 +1029,9 @@ def told_of(w: "World", e) -> frozenset:
     elif e.kind == trouble_q.STRIFE_CONFIDED:      # a holder failing in health: their kin, and those sworn to a seat of theirs
         failing = w.persons.get(e.observed[0].subject)
         out = {*world_q._kin_of(w, failing), *(t.subject for t in w.tenures if t.kind == "kin" and t.live and t.object == failing.id), *world_q._sworn_retainers(w, failing)} - {failing.id} if failing is not None else set()
+    elif e.kind in DUTY_KINDS:      # ED-IN-0647: whoever knew the duty was due, and nobody else
+        said, holder = e.observed[0].value, e.observed[0].subject
+        out = {holder, said.to} if said.to in w.persons else {holder} | {t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices and world_q.seat_faction(w, t.object) == said.to}
     elif e.kind in VOTE_KINDS:      # v19 MOTION: each vote is told to the one it was against, wherever they are
         act = causing_act(w, e)
         about, did = act.payload.get("subject"), act.payload.get(world_q.MOTION_KEY)
@@ -1422,7 +1425,7 @@ def observers_for(w: "World", e: "Event", mode: str, everyone: list) -> list:
     dispatching on the literal string `"firsthand"` here is also deliberate, not an omission: naming
     a `claim_sources` member in this function's own body is the hardcoding this repo's rule already
     forbids -- reading the roster's position is the correct way to ask it."""
-    if mode != "total" and e.kind == trouble_q.STRIFE_CONFIDED:      # told in private: to those it is owed to by name (`told_of`), and to nobody for standing near
+    if mode != "total" and e.kind in (trouble_q.STRIFE_CONFIDED, *DUTY_KINDS):      # told in private: to those it is owed to by name (`told_of`), and to nobody for standing near
         return []
     if mode != "total" and arrived_paper(e):      # SITES: a sealed paper put in a man's hands is seen by him and nobody beside him
         rec = w.records.get(e.changes[0].subject)       # to whom it arrived (its rung), whoever holds it by the time the day is witnessed

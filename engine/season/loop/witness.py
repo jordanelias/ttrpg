@@ -27,7 +27,7 @@ from ..data.instruments import INSTRUMENTS
 from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FABRIC_NEWS, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
 from ..data.rosters import (ARMY_PASSED, HARM_GRADES, 
     ABSENT_PREDICATE, WRITTEN_TELLINGS, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
-    KEPT_KINDS, capability_rows, BESIEGED_KINDS, PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, SEALED_PAPERS, WRITTEN_AS, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
+    KEPT_KINDS, DUTY_KINDS, capability_rows, BESIEGED_KINDS, PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, SEALED_PAPERS, WRITTEN_AS, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
 from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
@@ -1042,7 +1042,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         admitted = {(pid, e.id) for pid, e, _ch in fan}
         worn: list = []      # a worn site's read goes to its holders alone, one a town a holder over the whole barrier
         for e in events:
-            if not e.observed or actor_of(w, e) is not None or e.kind == trouble_q.STRIFE_CONFIDED:      # what is told in private is no report to the seats over where it befell
+            if not e.observed or actor_of(w, e) is not None or e.kind in (trouble_q.STRIFE_CONFIDED, *DUTY_KINDS):      # what is told in private is no report to the seats over where it befell
                 continue
             for o in e.observed:
                 if o.subject in w.sites:
@@ -1348,7 +1348,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         masked = (noticed.get((pid, e.id)) == NOTICE_PARTIAL and not announced(w, e)) or (pid, e.id) in hand_masked      # what the realm is told names its doer, to a half-notice too
         masked = masked or (channel == "reach" and e.kind in STRIFE_REACH and e.kind in COVERT_KINDS)      # v19 STRAWS (BND-039): a town hears of covert damage (`sabotage`'s), not whose hand
         hand_seen = HAND_TERM in TERMS_SUPPLIED_BY[channel] and not masked
-        subjects = (() if only is not None or e.kind in UNDEPOSITED_KINDS or e.kind in KEPT_KINDS else      # ED-FA-0158: how a town was kept is its read alone, which names its lord
+        subjects = (() if only is not None or e.kind in UNDEPOSITED_KINDS or e.kind in KEPT_KINDS or e.kind in DUTY_KINDS else      # ED-FA-0158: how a town was kept is its read alone, which names its lord
                     claim_subjects(w, e, claim_rule, act_refs(self.act_of.get(e.id)), deposit_anchor(w, e, hand_seen)))
         if masked:
             subjects = non_anchor_subjects(subjects, anchor_of(w, e))
