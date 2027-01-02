@@ -205,7 +205,7 @@ def _plot(asked):
             who = "p_npc_008"
             _hears(w, MAN, who)
             # the word as it reaches a third by telling: `tell` picks which of the teller's claims travels, so the told copy is planted
-            w.persons[who].ledger.append(Claim("c_told_plot", who, PLOTTER, "plot.declined", True, w.tick, "told", 80, "own", chain=(MAN,)))
+            w.persons[who].ledger.append(Claim("c_told_plot", who, PLOTTER, "plot.laid", True, w.tick, "told", 80, "own", chain=(MAN,), touched=MARK))
         _hears(w, who, PLOTTER)
         _hears(w, who, MARK)      # somebody to tell
         stranger = next(x for x, p in sorted(w.persons.items()) if not any(c.predicate.startswith("plot.") for c in p.ledger) and x != MARK)

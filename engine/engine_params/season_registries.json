@@ -12271,6 +12271,9 @@
               "sworn",
               "bound"
             ],
+            "to_named": [
+              "tell"
+            ],
             "warns": true
           },
           "word_due": {
