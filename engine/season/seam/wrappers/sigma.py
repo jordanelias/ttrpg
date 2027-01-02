@@ -2354,7 +2354,7 @@ def _holds(p: Any, bears: dict) -> tuple:
 
 
 def _lays_out(w: Any, p: Any, ctx: _Sitting, rec: Any, chosen: tuple) -> bool:
-    """ED-IN-0658: DOES `p` LAY THE PAPER `rec` THEY HOLD BEFORE THIS SITTING: where it bears on the matter, as they read it -- it is the matter, or is about or addressed to or says something of whom or what is
+    """ED-SC-0112: DOES `p` LAY THE PAPER `rec` THEY HOLD BEFORE THIS SITTING: where it bears on the matter, as they read it -- it is the matter, or is about or addressed to or says something of whom or what is
     argued over -- and showing it costs them nothing with anybody there: it accuses them (a warrant out for them, a case against them) or tells what they would not (`person_q.telling_costs`, the one owner of what a
     telling gives away). One they chose to cite (the act's `cites`) is laid out whatever it costs. [ASSUMPTION; Jordan to correct: any cost at all keeps it back]
     LIMIT: a paper it would shame them to be seen to have, and that says no wrong of anybody, is not known for one."""
