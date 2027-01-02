@@ -7,12 +7,12 @@ import re
 
 from ..data.geography import place_names
 from ..data.instruments import HOMAGE_PREDICATE, ALSO_KEY, UNLESS_KEY
-from ..data.verbs import counterparty_of
+from ..data.verbs import CLEARS_KEY, CONDEMNS_KEY, NOT_SO, counterparty_of
 from engine.substrate.names import CANONICAL
 
 from ..boot.realm import venues
 from ..data import tensions as tensions_data
-from ..data.rosters import MARGIN_ENDING, SEASONS_OF_YEAR, SEEN_PREDICATE, WRITTEN_AS
+from ..data.rosters import MARGIN_ENDING, SEASONS_OF_YEAR, SEEN_PREDICATE, WRITTEN_AS, ERRAND_SEP
 from ..data.states import TROUBLE_KINDS
 from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
 from ..queries import world_q
@@ -424,12 +424,16 @@ class Words:
         o = e.observed[0]
         return f"{'Word went out to the realm' if e.kind == STRIFE_TOLD else 'Told in private, to their kin and those sworn to them alone'}: {self.strife(o.subject, o.predicate, o.value)}"
 
+    def shares(self, common: tuple) -> list:
+        """What somebody shares with a strife (`trouble_q.in_common`), a phrase each."""
+        return [self.t.page[f"share_{what}"].format(whom=self.name(x) if x is not None else "") for what, x in common]
+
     def claim(self, subject, predicate, value, doer: str = "", touched=None) -> str:
         """What a claim says, as a sentence: `subject` is what it is about, `predicate` an Event kind or a stem, `doer` the person the holder saw do it."""
         stem, _, rest = str(predicate).partition(":")
         whom = self.name(subject)
         who = self.name(doer) if doer else ""
-        if not who and touched is not None and touched != subject and str(predicate) in self.t.sentences:      # `Claim.touched`: the claim is about the one who did it, and names whom it touched
+        if not who and touched is not None and touched != subject and str(predicate) in self.t.sentences and stem.partition(".")[0] != "news":      # (of a lie, `touched` is whom it was told to, and its subject did nothing). `Claim.touched`: the claim is about the one who did it, and names whom it touched
             other = self.name(touched)
             if str(predicate) in ("tenure.revoked", "tenure.opened"):
                 return self.fact(str(predicate), whom, "a post", other)
@@ -472,6 +476,8 @@ class Words:
             v = next((c.text for c in tensions_data.deck() if c.id == rest), "something befell the place")
         if stem == UNLESS_KEY:
             v = self.t.promises.get(value, v)
+        if stem in (CONDEMNS_KEY, CLEARS_KEY, NOT_SO):
+            v = self.name(value.split(ERRAND_SEP)[2])
         if stem == "plea":
             v = {world_q.REFUSED_PLEA: "it was refused", world_q.PASSED_PLEA: "it was sent on to one above"}.get(value, "it was granted")
         if stem in _GOODS:
@@ -595,6 +601,9 @@ class Words:
             said_only = p is not None and p.mood != "WAR" and not str(about).startswith("fac_")           # nothing is granted out of a thing merely said
             form = self.t.forms["claim"] if said_only else self.t.forms.get(d.get("form") or "*") or self.t.forms["*"]
             return f"{who} " + form.format(to=self.name(d["to"]), about=whom)          # what it grants or orders, and to whom; its maker's grounds are not in the paper
+        if kind == "march.declared" and (quarrel := world_q.march_quarrel(self.w, act)) is not None:      # ED-SE-0128: a march says in what quarrel it is made
+            foe, what, why, ours = quarrel
+            return f"{self.fact(kind, who, whom, to)}, " + self.t.quarrels[("war" if what is None else why or "over") if ours else "theirs" if what is None else "theirs_over"].format(whom=self.name(foe), what=self.name(what) if what else "")
         if kind == "demand.made" and (asked := self.w.propositions.get(f"demand:{act.id}")) is not None:
             return f"{who} " + self.t.demands[asked.predicate].format(whom=whom, what=self.name(asked.value))
         if kind in ("news.told", "news.untold") and said is not None:

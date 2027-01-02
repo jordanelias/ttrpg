@@ -9,6 +9,42 @@ lanes:
   season_loop:
     base: 4197
     warrants:
+      - batch: THE LOSS OF THEIR RULE (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          the head of a house an officer comes to take weighs the loss of their rule against going, most among their own people; whoever would far sooner obey still goes
+      - batch: ONE AT A TIME (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          a lord with an officer out after somebody sends no second one until they hear how it went or a season has gone by
+      - batch: WHOM AN ORDER IS AGAINST (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          whoever is ordered to do something to somebody weighs what that person is to them beside what they feel for the giver; their own lord weighs most
+      - batch: WHAT WAS PUT OFF COMES FIRST (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          whoever put an order off answers it, one way or the other, before any new business when they next choose
+      - batch: NO RIDING TO AND FRO (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          an officer who looked for somebody and found nobody does not ride there again until they hear more
+      - batch: THE COURT'S REACH (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          the King's officers hold the wanted person in any duchy, and a duke's in the duke's land alone
+      - batch: NOT ALONE (after `ED-IN-0622`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          nobody is offered the emptying of a post that is not theirs to empty, nor a case against whoever they know is before a court already
+      - batch: WHOM TO CHARGE (after `ED-IN-0622`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          of those who could be charged with the same, a lord prefers one who has obeyed to one who has refused, and one they like to a rival, and bars nobody; they remember for a year how their orders were answered
+      - batch: WHAT A NEWCOMER IS GOOD AT (ED-FA-0177, 2027-01-01)
+        added: 1
+        behaviour: >-
+          whoever comes forward for an emptied post is good at one or two of the skills it asks for, and whoever sent for them knows about how good, except of a secret skill
       - batch: v19 soldiers seen on the road (`ED-SE-0129`, 2027-01-01)
         added: 1
         behaviour: >-
@@ -45,6 +81,14 @@ lanes:
         added: 1
         behaviour: >-
           one known for another house is held back from a yes, and one of an enemy's house further, beside what the one asked thinks of them; neither is barred, and somebody of no known house is not held back
+      - batch: a demand may be settled (ED-FA-0127, 2027-01-01)
+        added: 1
+        behaviour: >-
+          two heads settle a demand between them by an agreement both keep, or whoever made it lets it drop, and the wrongs before it build no quarrel after
+      - batch: a lie that hides is told to who has raised it (LIES, 2027-01-01)
+        added: 2
+        behaviour: >-
+          a wrong of one's own is put on somebody else only to whoever has told one of it and named nobody, once to each; what one is told of a wrong of one's own is kept
       - batch: FORGERIES (workplan v19 part 4, 2027-01-01)
         added: 10
         behaviour: >-
@@ -66,6 +110,14 @@ lanes:
         added: 1
         behaviour: >-
           of the deeds whose doer they do not know, people look into the harms and not the gossip, save what touches an aim of theirs
+      - batch: FIELDWORK, a refused offer had out (workplan v19 part 11, 2027-01-01)
+        added: 9
+        behaviour: >-
+          somebody who turned down an offer and is argued round gives their word, and the paper then binds both; argued with and not brought round, they turn it down again; what it gives and asks still counts, the word can be broken and wrongs its maker, and a paper sent again since is the one that stands
+      - batch: FIELDWORK, a part of the truth (`ED-FI-0061`, 2027-01-01)
+        added: 6
+        behaviour: >-
+          a witness may say that a deed was done and keep back whose doing it was, where the name would cost them, and is as uneasy as if they had kept it all; one who knows the name finds that it does not fit; where it costs nothing the name is told with the deed; to have seen somebody at it gives them away as the name would
       - batch: FIELDWORK, hints (`ED-FI-0061`, 2027-01-01)
         added: 9
         behaviour: >-
@@ -241,6 +293,10 @@ lanes:
         added: 5
         behaviour: >-
           a lord who has forgotten who sits where still orders the commander he knows of, who drills because he was told and is then asked nothing more; five reasons nobody is told; a refusal gives no reason to drill; a town's lord orders who lives there and the crown does not; the Empire is feared where its passes open
+      - batch: warning somebody of a plot or a warrant (`ED-IN-0634`, 2027-01-01)
+        added: 6
+        behaviour: >-
+          of somebody who laid a plot the plot is said first, and where there is none to tell what would have been said is said; the warning is the more wanted the better they think of the one threatened and the worse of who threatens; one who hears of a warrant for them may go where their own are or else to the last other town they had word of, and a warning is answered by the warning alone; whoever is known to have warned somebody is held to it by whoever laid the plot
       - batch: the seat in words (`ED-IN-0634`, 2027-01-01)
         added: 16
         behaviour: >-
@@ -273,6 +329,14 @@ lanes:
         added: 4
         behaviour: >-
           a motion carried, a judgment found and a lord won away build the quarrel of a ruler who has heard, laid to whoever brought them, tip no war and move no feeling; war is open only to a head who has tried two soft means on that house, or whose ground it has attacked
+      - batch: churchmen remember a judgment (ED-FA-0144)
+        added: 2
+        behaviour: >-
+          a churchman thinks less of whoever the Confessor judged, for each judged wrong that stands, until it is put right or forgiven, though the Confessor is dead; and a wrong put right is not judged, nor the next one called the same again
+      - batch: a lie shown false (ED-FA-0144)
+        added: 4
+        behaviour: >-
+          whoever was judged for what they did not do tells the judge so; believed, the judgment is taken back before the people and the lie falls on its first teller, for those who hear it; not trusted, they are not cleared; who did it can only lie, and who saw another do it can say so; and it goes by letter to whoever heads the Church now
       - batch: the first strife cards told as news (`ED-WR-0126`, `ED-WR-0136`, 2027-01-01)
         added: 5
         behaviour: >-
@@ -293,6 +357,18 @@ lanes:
         added: 1
         behaviour: >-
           a lord's failing health is told by name to their kin and those sworn to them and to nobody else, and told again when they mend; and a death ends it unsaid
+      - batch: a paper is read before it is carried out (2027-01-01)
+        added: 4
+        behaviour: >-
+          what is done alone with a paper waits until the long reading of it ends, in the same stretch or a later one; what is done with another paper is still done beside the reading
+      - batch: every ruler knows who heads each other house (ED-FA-0144)
+        added: 1
+        behaviour: >-
+          whoever heads a house starts out knowing who heads each other one, so what they feel about a rival counts when they weigh an act against that house
+      - batch: what one shares with a strife, shown (`ED-WR-0138`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          a player's page says what its reader has in common with a strife they have heard of, by what they themselves know and no more; the record says who else took a part in a trouble, and what they share with it
   engine:
     base: 1017
     warrants: []
@@ -302,6 +378,10 @@ lanes:
   mass_battle:
     base: 433
     warrants:
+      - batch: getting round an enemy, and broken men (`ED-MB-0194`, 2027-01-01)
+        added: 7
+        behaviour: >-
+          men past an enemy's end come round behind him, the near files first and the furthest never, on either side of the field and on no forest or narrow pass; a broken unit with the enemy round it loses far more as it runs than one with its rear open, and each man is counted once
       - batch: a storm is no open field (`ED-MB-0193`, 2027-01-01)
         added: 2
         behaviour: >-
