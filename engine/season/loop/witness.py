@@ -24,7 +24,7 @@ from ..state.gate import BENCH_BASIS, TENURE_CLOSED, Token
 from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_STEM, WORLD_ONLY_STEMS, binding_from_act
 from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
 from ..data.instruments import INSTRUMENTS
-from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FABRIC_NEWS, FACTION_BY_PROP, known_by_its_people, FORM_KEY, GROUNDS_KEY, is_warrant
+from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FABRIC_NEWS, FACTION_BY_PROP, OPEN_LEADERS, known_by_its_people, FORM_KEY, GROUNDS_KEY, is_warrant
 from ..data.rosters import (ARMY_PASSED, HARM_GRADES, 
     ABSENT_PREDICATE, WRITTEN_TELLINGS, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
     KEPT_KINDS, capability_rows, BESIEGED_KINDS, PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, SEALED_PAPERS, WRITTEN_AS, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
@@ -1224,8 +1224,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
         nonlocal deposits
         if not found and w.hidden_places and world_q.withheld_from(w, p, c):
             return
-        if c.predicate == JOINED_KIND and c.visibility == "own" and p.id != c.subject in w.persons and known_by_its_people(FACTION_BY_PROP.get(c.touched)):
-            c = replace(c, visibility=(p.id, c.subject))      # ED-IN-0660: that somebody belongs to such a body is known in confidence, and telling it on breaks one
+        if (c.predicate == JOINED_KIND and c.visibility == "own" and p.id != c.subject in w.persons and known_by_its_people(FACTION_BY_PROP.get(c.touched))
+                and c.chain in ((), (c.subject,)) and c.subject not in OPEN_LEADERS):
+            c = replace(c, visibility=(p.id, c.subject))      # ED-IN-0660: whoever saw somebody join such a body, or had it from them, holds it in confidence; hearsay binds nobody, nor word of its open leader
         w.write("claim_ledger", token, lambda: p.ledger.append(c),
                 record_kind="Person", fieldname="claim_ledger", driver="Event",
                 emits="claim.deposited", subject=c.id, causes=[e.id, *also],

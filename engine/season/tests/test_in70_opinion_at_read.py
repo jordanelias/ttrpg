@@ -116,6 +116,7 @@ def test_a_wrong_by_one_of_a_body_with_no_seat_turns_nobody_toward_members_they_
     cause, e = "fac_restoration_movement", _condemning_pursuit()
     w = _world({"h": {"pursuits": {e: 1.0}, "stance": [(VICTIM, 5, 5), (KILLER, -5, 5)]}}, killer_faction=cause)
     p = w.persons["h"]
+    assert world_q.opinion_referents(w, p, p.ledger[0]) == (), "the doer's secret told to one who never heard it"
     p.ledger.append(_deed("h", cid="c_joined", subject=KILLER, kind=PQ.JOINED_KIND))
     p.ledger[-1] = dataclasses.replace(p.ledger[-1], touched=cause)
     with monkeypatch.context() as m:

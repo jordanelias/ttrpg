@@ -3126,7 +3126,7 @@ rosters:
       "Church of Solmund": "NPC-021"        # Arne Himlensendt
       "Hafenmark": "NPC-050"                # Inge Baralta
       "Varfell": "NPC-052"                  # Magnus Vaynard
-      "Restoration Movement": "NPC-003"     # Yrsa Vossen
+      "Restoration Movement": "NPC-003"     # Yrsa Vossen, whom most of it follow; hidden, so its creed is put forward by its open leader (`boot/realm.py`, ED-IN-0660)
       "Wardens": "NPC-001"                  # Edeyja (ED-IN-0611)
       "Löwenritter": "NPC-070"              # Lisbeth Ehrenwall
       # v9 IN-36 (#457 D4, RS-21 item 4). [ASSUMPTION; medium; Jordan to correct] The empire's head is the

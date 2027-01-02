@@ -4169,6 +4169,7 @@ def admitted_to(w: World, person: str, prop: str, to: Optional[str] = None) -> b
       * it has no live member -- the first to join founds it; or `person` is already one -- a re-commit is no joining; or
       * `person` is an individual (whatever he holds of another house is laid down as he leaves it, `loop/effects_information.py::house_left`), and somebody living may admit (`gate.may_admit`): `to` when the act
         names one, anybody when it does not (the precondition, which reads no payload).
+    Whether `person` was told of a hidden house by one of its own, and has a stake in it, is what comes to their mind (`decision/options.py::_admitters`) and is not asked here: the fold reads no belief, so a hand-built act passes (ED-IN-0660).
     What the admitter SAYS is `decision/choose.py::answer_request`, at the meeting or on the letter: a no to a meeting is never folded, a no to a letter is folded and refused. A pledge to another house ends with the joining (`_eff_commit`)."""
     TRACE.query("admitted_to", "resolver")
     name = FACTION_BY_PROP.get(prop)
@@ -7393,7 +7394,7 @@ def goal_referents(w: World, p: Person, prop) -> tuple:
       * `seat_holders` -> the persons `p`'s OWN ledger names as holding any listed seat (`person_q.holders_named`,
         in seat order), so the referent FOLLOWS A SUCCESSION once he has heard of it, and a seat he has heard
         nothing of names nobody;
-      * `deed_doers` -> `person_q.deed_doers` over `p`'s OWN ledger (its three forms; `against: <goal>`
+      * `deed_doers` -> `person_q.deed_doers` over `p`'s OWN ledger (its four forms; `against: <goal>`
         takes that goal's referents, resolved by this same read);
       * `orientation` -> `()`: a pure condition has no referent, and mints no Proposition.
 
@@ -7732,7 +7733,7 @@ def opinion_referents(w: World, p: Person, c, memo: Optional[dict] = None) -> tu
     if doer is None or doer == p.id:
         return ()
     faction = faction_holding(w, doer)
-    if faction is None:
+    if faction is None or known_by_its_people(FACTION_BY_PROP.get(faction)) and doer not in heard_to_belong(p.ledger, faction):      # ED-IN-0660: whose they are in secret is not shown by what they did
         return ()
     if ("opinion", faction) not in memo:
         memo[("opinion", faction)] = opinion_of(w, p, faction)

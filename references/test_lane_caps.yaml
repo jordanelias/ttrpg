@@ -10,9 +10,9 @@ lanes:
     base: 4197
     warrants:
       - batch: THE RESTORATION HIDES (`ED-IN-0660`, 2027-01-02)
-        added: 3
+        added: 4
         behaviour: >-
-          on the first day each member of the Restoration is known to their own circle and only Hann to the realm; naming a hidden member breaks a confidence and naming Hann costs nothing; to belong beside one's house breaks its oath and gives up no post
+          on the first day each member of the Restoration is known to their own circle and only Hann to the realm; naming a hidden member breaks a confidence and naming Hann costs nothing; to belong beside one's house breaks its oath and gives up no post; word of somebody's own house does not undo word that they belong in secret
       - batch: KNOWN BY ITS PEOPLE (`ED-IN-0659`, 2027-01-02)
         added: 4
         behaviour: >-

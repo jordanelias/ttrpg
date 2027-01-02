@@ -781,7 +781,7 @@ def _ch_post_remit(w: "World", e, pid) -> bool:
     mints `inferred` claims for seat holders. `oblige`'s row is untyped and declares
     `counterparty: subject`, so `opening_set` forms no `oblige` Candidate (plan position 16's
     precedent -- and no Question's referent is ever a seat anyway). The realm seeds one `oblige`
-    Tenure (`boot/realm.py` mints `off_restoration_leader` and opens its authored obligee, NPC-041,
+    Tenure (`boot/realm.py` opens each authored obligee's, such as the Warden-Chief's NPC-075,
     as a term-less `oblige`), and at the Batch C close `populated.run(n, 0)` measured no `inferred` claim in any ledger after 1 season or after 4 (re-measure before citing: the IN-22 limb above post-dates it); WHY it stays 0 with an
     obligee present is NOT isolated here. The channel is exercised by acts
     that name their seat (the test that showed it, `tests/test_obligees.py`, was dropped at `FORK:217340fc`, ED-IN-0314).

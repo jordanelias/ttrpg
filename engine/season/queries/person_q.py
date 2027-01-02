@@ -73,7 +73,7 @@ from ..data.rosters import (
 )
 from ..data.rosters import APPROACH_REFUSED, SEASONS_OF_YEAR
 from ..data.rosters import DONE_TO_HOLDER                    # v12 B25.23: the kinds whose untold claim is a deed done to its holder (`done_to_holder`)
-from ..data.rosters import FACTION_BY_PROP, known_by_its_people, HEAD_SEAT, HEAD_SEATS, faction_prop_id, is_faction_proposition, RUNG_KINDS, SEAT_ROW_BY_ID, SOVEREIGN_FACTION, seat_rank     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
+from ..data.rosters import FACTION_BY_PROP, factions_compatible, known_by_its_people, HEAD_SEAT, HEAD_SEATS, faction_prop_id, is_faction_proposition, RUNG_KINDS, SEAT_ROW_BY_ID, SOVEREIGN_FACTION, seat_rank     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
 from ..data import goals as _goals
 from ..data.geography import on_ground
 from ..data.goals import org_faction         # B21d.05: a seat's faction, the one rule (`office_factions`)
@@ -3346,8 +3346,7 @@ def stake_in(p: Person, body: str, sworn, fx=None) -> bool:
     belong, or they think ill of whoever heads their own house, which is how a wrong done them by it is read today. Liking whoever belongs is none. Own faith, ties and ledger. [ASSUMPTION; Jordan to correct]"""
     stand = ltr_sum(sign * conviction_stand(p, a) for a, sign in _goals.engaged_poles(FACTION_BY_PROP.get(body), fx))
     return stand > 0 or stand > -1 and (      # whoever rejects its faith outright is brought by neither
-            any(t.kind == "kin" and t.live and body in house_joined(p.ledger, t.object) for t in p.tenures)
-            or any(h != p.id and regard(p, h, fx) < 0 for f in sworn if (seat := HEAD_SEAT.get(FACTION_BY_PROP.get(f))) is not None for h in holders_named(p.ledger, seat)))
+            any(t.kind == "kin" and t.live and heard_in(p.ledger, t.object, body) for t in p.tenures) or any(ill_of_head(p, f, fx) for f in sworn))
 
 
 def opinion(p: Person, expected: dict, engaged: tuple, regarded: tuple, fx=None) -> float:
@@ -5547,12 +5546,35 @@ def house_joined(ledger, who: str) -> frozenset:
 
 def heard_to_belong(ledger, prop: str) -> tuple:
     """WHOM THE HOLDER HAS HEARD BELONGS TO THE BODY `prop`, and not that they left it, sorted: word of a joining, whatever post they are known to hold (ED-IN-0659)."""
-    return tuple(sorted(x for x in _filed(ledger).moves if prop in house_joined(ledger, x)))
+    return tuple(sorted(x for x in _filed(ledger).moves if heard_in(ledger, x, prop)))
+
+
+def heard_in(ledger, who: str, prop: str) -> bool:
+    """IS `who`, BY THE HOLDER'S OWN CLAIMS, OF THE BODY `prop`: the last word of them and it is that they joined it, and no later word is that they joined a house it may not stand beside (`factions_compatible`). Word of some
+    other house, which `house_joined` takes as where they are now, does not end it (ED-IN-0660)."""
+    moves = _filed(ledger).moves.get(who, ())
+    last = max(((c.when, c.lap) for c in moves if c.touched == prop), default=None)
+    return last is not None and not any(
+        c.touched == prop and (c.when, c.lap) == last and c.predicate == RELEASE_KIND
+        or c.touched != prop and (c.when, c.lap) > last and c.predicate == JOINED_KIND and not factions_compatible(FACTION_BY_PROP.get(c.touched), FACTION_BY_PROP.get(prop)) for c in moves)
+
+
+def hidden_houses_of(ledger, who: str) -> frozenset:
+    """THE HIDDEN HOUSES (`known_by_its_people`) THE HOLDER HAS HEARD `who` BELONGS TO, beside whatever house they are known for (ED-IN-0660)."""
+    return frozenset(c.touched for c in _filed(ledger).moves.get(who, ()) if known_by_its_people(FACTION_BY_PROP.get(c.touched)) and heard_in(ledger, who, c.touched))
+
+
+def ill_of_head(p: Person, house: str, fx=None) -> bool:
+    """DOES `p` THINK ILL OF WHOEVER THEY BELIEVE HEADS `house`, themself never: the one they believe sits, not whoever seated them (`holders_named` names both)."""
+    seat = HEAD_SEAT.get(FACTION_BY_PROP.get(house))
+    sits = thought_to_hold(p, seat) if seat is not None else None
+    return sits not in (None, p.id) and regard(p, sits, fx) < 0
 
 
 def brought_by(ledger, prop: str) -> tuple:
-    """WHO HAS TOLD THE HOLDER, THEMSELF, THAT THEY BELONG TO `prop`, and not that they left it, sorted: the only ones who can bring them in, since nobody walks up to a hidden body (ED-IN-0660)."""
-    return tuple(x for x in heard_to_belong(ledger, prop) if any(c.touched == prop and c.predicate == JOINED_KIND and c.chain == (x,) for c in _filed(ledger).moves[x]))
+    """WHO HAS TOLD THE HOLDER, THEMSELF, THAT THEY BELONG TO `prop`, and not that they left it, sorted: the only ones who can bring them in, since nobody walks up to a hidden body (ED-IN-0660). Somebody who overheard what
+    was confided to another was not told; where it was said openly, everybody there was."""
+    return tuple(x for x in heard_to_belong(ledger, prop) if any(c.touched == prop and c.predicate == JOINED_KIND and c.chain == (x,) and (c.visibility == "own" or c.holder in c.visibility) for c in _filed(ledger).moves[x]))
 
 
 def bodies_heard_of(p: Person) -> frozenset:

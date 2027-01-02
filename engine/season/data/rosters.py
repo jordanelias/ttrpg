@@ -2826,6 +2826,11 @@ for _name in OPENLY_LED_BY:
     if _name in HEAD_SEAT:
         raise Unspecified(f"`factions.openly_led_by` hides {_name!r}, whose head's seat {HEAD_SEAT[_name]!r} tells everybody who leads it", "rosters.yaml -- factions",
                           needs="a hidden house with no `head_seat` row", law="ED-IN-0660 -- whoever most of it follow leads it, and there is no post for an outsider to fill")
+    if _posts := sorted(s for s, r in SEAT_ROW_BY_ID.items() if r.get("faction") == _name):
+        raise Unspecified(f"`factions.openly_led_by` hides {_name!r}, and `offices.yaml` gives it the posts {_posts}", "offices.yaml -- seats",
+                          needs="no seat of a hidden house", law="ED-IN-0660 -- a post tells everybody whose its holder is, and lets somebody be taken in by asking it")
+#: The open leaders of the hidden houses, as person ids: the only ones of whom it is no confidence that they belong.
+OPEN_LEADERS = frozenset(f"p_{slug(x)}" for cases in OPENLY_LED_BY.values() for x in cases)
 
 
 #: v19 JOINING: what a tie is worth against an offer (`rosters.yaml: theirs_worth`).

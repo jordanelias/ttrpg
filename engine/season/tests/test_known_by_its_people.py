@@ -11,7 +11,8 @@ from ..data.rosters import CHANNEL_CLAIM_SOURCE, COMPATIBLE_WITH, FACTION_BY_PRO
 from ..decision.choose import leaving_steps
 from ..decision.options import Candidate, _admitters
 from ..queries import world_q
-from ..queries.person_q import JOINED_KIND, cited_said, heard_to_belong, regard, stake_in, telling_costs
+from ..loop.witness import OPEN_LEADERS
+from ..queries.person_q import JOINED_KIND, brought_by, cited_said, heard_in, heard_to_belong, hidden_houses_of, regard, stake_in, telling_costs
 from ..state.carriers import Claim, Tenure
 
 CAUSE, NAME = "fac_restoration_movement", "Restoration Movement"
@@ -68,6 +69,9 @@ def test_one_is_brought_in_by_a_member_who_has_told_them_so_whatever_their_post(
     assert _admitters(clerk, CAUSE, fx) == (), "walked up to somebody they had only heard of"
     _told_by(clerk, seated)
     assert _admitters(clerk, CAUSE, fx) == (seated,)
+    clerk.ledger[-1].visibility = (seated, VEDEL)
+    assert brought_by(clerk.ledger, CAUSE) == (), "taken for somebody told, who only overheard it confided to another"
+    clerk.ledger[-1].visibility = (clerk.id, seated)
     clerk.conviction = {**clerk.conviction, "einhir_restoration": 1}
     clerk.stance = [*clerk.stance, (seated, 5, 5), (KING, 5, 5)]
     assert _admitters(clerk, CAUSE, fx) == (), "joined for a friend's asking, with nothing at stake"
@@ -78,7 +82,20 @@ def test_on_the_first_day_each_circle_knows_itself_and_the_rest_know_hann(realm)
     assert known_by_its_people(NAME) and not known_by_its_people("Church of Solmund")
     assert {m: knows(m) for m in (VOSSEN, VEDEL, ASKELAND, ELDER)} == {VOSSEN: {HANN, VEDEL, QUEEN}, VEDEL: {VOSSEN, ASKELAND, ELDER}, ASKELAND: {VEDEL}, ELDER: {VEDEL}}
     assert {KING, "p_npc_021", "p_npc_038"} <= knows(HANN)
+    assert OPEN_LEADERS == {HANN} and all(c.visibility == "own" for p in realm.persons.values() for c in p.ledger if c.touched == CAUSE and c.subject == HANN)
+    assert not any(c.subject == CAUSE for p in realm.persons.values() for c in p.ledger if CAUSE not in world_q.own_factions(realm, p)), "told the creed of a house that hides"
     assert world_q.head(realm, CAUSE) is None and NAME not in HEAD_SEAT and not any(o.faction == NAME for o in realm.offices.values()), "there is a post for an outsider to fill"
+
+
+def test_word_of_their_lord_s_house_does_not_undo_word_that_they_belong_in_secret(realm):
+    """CONTROL: to have joined a house it may not stand beside does."""
+    p = _plain(realm)
+    _hears(p, VEDEL)
+    later = lambda house: p.ledger.append(Claim(f"c_later_{house}", p.id, VEDEL, JOINED_KIND, 1, 0, CHANNEL_CLAIM_SOURCE["reach"], 0.9, "own", touched=house))
+    later("fac_varfell")
+    assert heard_in(p.ledger, VEDEL, CAUSE) and hidden_houses_of(p.ledger, VEDEL) == {CAUSE}
+    later(next(x for x in sorted(FACTION_BY_PROP) if FACTION_BY_PROP[x] not in (*COMPATIBLE_WITH[NAME], NAME)))
+    assert not heard_in(p.ledger, VEDEL, CAUSE)
 
 
 def test_who_belongs_is_no_trifle_to_tell(realm):

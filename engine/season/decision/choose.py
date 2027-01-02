@@ -63,7 +63,7 @@ from ..data.matrix import Step
 from ..queries.person_q import (telling_costs, whose_hand, wrong_known, faith_in, cause_against, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
-    foes_declared, house_joined, house_named,                      # v19 OWN DEED: `house_standing`
+    foes_declared, heard_in, hidden_houses_of, house_joined, house_named, ill_of_head,                      # v19 OWN DEED: `house_standing`
     SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, opening_kinds, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, answers_had, sent_after, giver_named, giver_seen, gives_warning, warns,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     declined_post, grievance_against, known_persons, officers_named, order_read, present_persons, tied_to,                                             # ED-FA-0141: whom there is to put in a post
     DEED_TOUCHES, DONE_FOR_SELF, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
@@ -524,7 +524,7 @@ def known_enemy(p: Person, other: str, houses, fx: "Fixtures", memo: Optional[di
         hunted |= {faction_prop_id(g.object["belonging"]) for g in goals_data.world_rows(fx) if g.org_kind == "faction" and g.org in houses and g.stance == -1 and "belonging" in g.object}      # a body with no seat, by itself (ED-IN-0660)
         memo[key] = foes_declared(p, houses, fx.get("estimate_window_seasons")), hunted
     foes, hunted = memo[key]
-    joined = house_joined(p.ledger, other)
+    joined = house_joined(p.ledger, other) | hidden_houses_of(p.ledger, other)
     theirs = {FACTION_BY_PROP[h]: h for h in joined | {house_named(p.ledger, other)} - {None}}      # whoever takes up a cause may keep a post of another house's: known for both
     if other in foes:
         return True
@@ -654,11 +654,10 @@ def leaving_steps(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> dict:
     beside = [] if c.verb == "release" or to in sworn else [h for h in dict.fromkeys((*sworn, *headed)) if h != to and stands_beside(FACTION_BY_PROP[to], FACTION_BY_PROP[h])]
     kept = [] if c.verb == "release" or to in sworn else [h for h in sworn if h != to and stands_beside(FACTION_BY_PROP[h], FACTION_BY_PROP[to])]
     for house in beside:
-        head = HEAD_SEAT.get(FACTION_BY_PROP[house])
-        if not any(h != p.id and regard(p, h, fx) < 0 for h in holders_named(p.ledger, head) if head):
+        if not ill_of_head(p, house, fx):
             steps["sworn_lord"] -= THEIRS_WORTH["sworn_lord"]
     if beside:
-        if any(to in house_joined(p.ledger, t.object) for t in p.tenures if t.kind == "kin" and t.live):
+        if any(heard_in(p.ledger, t.object, to) for t in p.tenures if t.kind == "kin" and t.live):
             steps["kin"] += THEIRS_WORTH["kin"]
     for house in left:
         name = FACTION_BY_PROP[house]
