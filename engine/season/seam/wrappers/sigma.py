@@ -98,6 +98,8 @@ from ...queries.person_q import cited_roots                               # B26.
 from ...queries.person_q import (BEARING_PARTS, regard, grievance_fade, OPINION_MAX, believed_capability, believes, bearing, claim_origin, conflict, contradicts, false_items, held_cites, holds_dispute, proof_kind, stance_toward,
                                  strain_carried, takes_side, tie)
 from ...queries.person_q import care as person_care
+from ...queries.person_q import ABOUT_KEYS, addressees_of, as_read, paper_words, telling_costs      # which papers somebody lays out (`_lays_out`)
+from ...data.rosters import CASE_KIND, is_warrant
 from ...queries.person_q import HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, legitimacy      # B32.14: a claim's room reads `legitimacy`; a recall is a row that only closes a hold
 from ...data.rosters import SUCCESSIONS, roster_map                                # B32.14: the claim's first listed title; the prize rows' `opposed_by:`
 from ...state.containment import kept_while_reading
@@ -2351,18 +2353,40 @@ def _holds(p: Any, bears: dict) -> tuple:
     return want + held
 
 
+def _lays_out(w: Any, p: Any, ctx: _Sitting, rec: Any, chosen: tuple) -> bool:
+    """ED-IN-0658: DOES `p` LAY THE PAPER `rec` THEY HOLD BEFORE THIS SITTING: where it bears on the matter, as they read it -- it is the matter, or is about or addressed to or says something of whom or what is
+    argued over -- and showing it costs them nothing with anybody there: it accuses them (a warrant out for them, a case against them) or tells what they would not (`person_q.telling_costs`, the one owner of what a
+    telling gives away). One they chose to cite (the act's `cites`) is laid out whatever it costs. [ASSUMPTION; Jordan to correct: any cost at all keeps it back]
+    LIMIT: a paper it would shame them to be seen to have, and that says no wrong of anybody, is not known for one."""
+    if rec.id in chosen:
+        return True
+    matter = {ctx.topic, _matter_subject(w, ctx.topic)} - {None}
+    content = as_read(p, rec.subject_matter)
+    if not isinstance(content, dict) or not matter:
+        return rec.id in matter
+    about, words = content.get(ABOUT_KEYS.get(rec.kind)), paper_words(content)
+    if matter.isdisjoint(x for x in (rec.id, about, *addressees_of(content), *(y for word in words for y in (word.subject, word.touched))) if isinstance(x, str)):
+        return False
+    if about == p.id and (rec.kind == CASE_KIND or is_warrant(rec.kind, content)):
+        return False
+    return not any(telling_costs(p, x, word) > 0 for word in words for x in ctx.room if x != p.id)
+
+
 def _items_of(w: Any, p: Any, ctx: _Sitting, side: Optional[str], act: Any = None) -> tuple:
-    """The things he holds of the kinds the rite admits (V2 p2 §G), from his own edges and his own ledger: the `Record`s he holds (a kind a
+    """The things he holds of the kinds the rite admits (V2 p2 §G), from his own edges and his own ledger: the `Record`s he holds and lays out (`_lays_out`; a kind a
     `matters` row names by its carrier, else `record`), the seats he holds (`title`), the oaths he swore, the claims he holds on the matter (by
     the kind of proof each is, `person_q.proof_kind`: a cell or a withheld confession is none and is no item), and, for a speaker, his own false word (`false_items`). `debt` (an oath owed to him is on
     the debtor's side) and `precedent` and `confession` (the case file) have no carrier he holds `[HOOK]`."""
     out = []
+    d = act.payload if act is not None and act.actor == p.id and isinstance(act.payload, dict) else {}
+    chosen = tuple(d.get(CITES_KEY) or ())
     for t in p.tenures:
         if not t.live:
             continue
         if t.kind == "hold" and t.object in w.records:
             rec = w.records[t.object]
-            out.append(Item(rec.id, matter_of_record(rec.kind), 1.0, source=p.id, origin=rec.id))     # a Record's origin is itself (`world_q.filings`' rule)
+            if _lays_out(w, p, ctx, rec, chosen):
+                out.append(Item(rec.id, matter_of_record(rec.kind), 1.0, source=p.id, origin=rec.id))     # a Record's origin is itself (`world_q.filings`' rule)
         elif t.kind == "hold" and t.object in w.offices:
             out.append(Item(t.id, "title", 1.0, source=p.id, about=t.object))
         elif t.sworn and t.subject == p.id:                  # `Tenure.sworn`: an oath he swore; nor (B28.03) an obedience to a writ, which is no oath to show

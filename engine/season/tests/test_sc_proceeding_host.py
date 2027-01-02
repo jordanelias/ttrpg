@@ -301,7 +301,7 @@ def test_the_card_promises_what_the_sitting_does():
     (`sitting_exchanges` 0, shipped) a bench's sitting has no turns and nobody speaks, so the sitting that speaks is the one at `sitting_exchanges` 1."""
     w = _world(sitting_exchanges=1)
     _seat(w, "off_dic", "p_other", CHURCH, post="Dicastery")
-    w.records["rec_writ"] = Record("rec_writ", "Hh", "text")
+    w.records["rec_writ"] = Record("rec_writ", "Hh", "account", subject_matter={"terms": "m1", "said": None})      # a paper on the matter
     w.add_tenure(Tenure("h_rec", "p_low", "rec_writ", "hold", since=0))
     w.add_tenure(Tenure("h_title", "p_low", "off_duke", "hold", since=0))      # a `title`: held, and not a kind this rite admits
     w.persons["p_mid"].ledger = [Claim("c_mid", "p_mid", "m1", "held_by:q", False, 0, "firsthand", 90, "own")]
