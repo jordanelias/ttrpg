@@ -55,7 +55,7 @@ def _pleas(w, seat: str, holder: str, last: int):
 
 
 def _posts(w, seat: str, holder: str, last: int):
-    """NO POST OF THEIRS TO GIVE EMPTY A WHOLE SEASON, where there is anybody it could go to. Owed to their house, once a season however many stand empty: what is seen is whether they saw to it."""
+    """SEEING TO THE POSTS OF THEIRS TO GIVE: kept where they filled any last season; neglected where they filled none and one stood empty all of it that somebody could have had. Owed to their house, once a season."""
     emptied, filled = {}, set()
     for _, e in w.log.of_kinds(("tenure.opened", "tenure.closed", "tenure.revoked")):
         for c in e.changes:
@@ -70,7 +70,7 @@ def _posts(w, seat: str, holder: str, last: int):
     house = seat_faction(w, seat)
     if house is None or not (empty or filled):
         return
-    yield house, not empty, "", next((i for o in empty if (i := emptied.get(o, (None, None))[1])), None) if empty else min(i for _, i in filled)
+    yield house, bool(filled), "", min(i for _, i in filled) if filled else next((i for o in empty if (i := emptied.get(o, (None, None))[1])), None)
 
 
 def _prisoners(w, seat: str, holder: str, last: int):
@@ -86,9 +86,9 @@ DUTIES = {"pleas": _pleas, "posts": _posts, "prisoners": _prisoners}
 
 
 def duty_news(w) -> list:
-    """AN EVENT FOR EACH DUTY OF LAST SEASON DONE OR LEFT UNDONE, logged and returned to be witnessed. None for the first season: nothing was yet owed."""
+    """AN EVENT FOR EACH DUTY OF LAST SEASON DONE OR LEFT UNDONE, logged and returned to be witnessed. None as the first season opens: nothing was yet owed."""
     last, out = w.tick - 1, []
-    if last < 1:
+    if last < 0:
         return out
     told = set()      # somebody with two posts that owe a like duty owes it once, for the higher
     for seat, holder in sorted(_holders(w).items(), key=lambda x: (-seat_rank(x[0]), x[0])):
