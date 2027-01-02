@@ -122,6 +122,13 @@ rows:
     by:      "W2 -- CAL struck. `due_at` is written ONLY by acts: `convene` (Part E), and `determine` adjourning at ENCOUNTER (v19 COURT, `_held_over`). V2 marked the row `true at RES` on a column L4 calls a STATIC SCHEMA COLUMN. A per-step `social:` is not a static column"
     emits:   "`date.scheduled`"
   - kind:    "Date"
+    field:   "standing"
+    steps:   [RES]
+    class:   "ACTS"
+    social:  "true"
+    by:      "ED-FA-0178: who stands for a seat whose holder others choose, and on the day the voices given (`succeed`)"
+    emits:   "`succession.stood` · `voice.for` · `voice.against`"
+  - kind:    "Date"
     field:   "fired"
     # ⚠ `RES` DROPPED 2026-09-03 (#358 rev.2 invariant 2). This row's own provenance says
     # "§24 has NO ACTOR" -- a date fires because the calendar reaches it, which is CAL. The `RES`

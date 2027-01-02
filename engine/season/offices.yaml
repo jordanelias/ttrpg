@@ -143,12 +143,14 @@ parish:
 
 # WHO MAY HOLD A POST, AND WHO GIVES IT (ED-FA-0178; the facts of a post the institutions page asks for, ED-IN-0645), by the post's name (a seat's `post:`). `from`: the calling its holder must be of.
 # `given_by`: the posts whose holders name somebody to it, and nobody else may, whoever's land it stands on (`state/gate.py::may_fill`). A seat granted `confer` that is named here and heads no house
-# names people to these posts alone. A post with no row is given as its seat's `conferral:` says, to anybody who may sit.
+# names people to these posts alone. `chosen_by`, in place of it: the posts whose holders choose the holder by their voices, on a day fixed by custom in the season after the seat falls empty (`queries/world_q.py::the_choice`),
+# so that no claim opens the seat while any of them lives. A post with no row is given as its seat's `conferral:` says, to anybody who may sit.
 # A CALLING: somebody who holds or has held a post of `faction`, was sent for to fill one, or is `written` as one of them; not one who holds a post of another faction, nor is sworn to one.
 # [ASSUMPTION; Jordan to correct: who is written as clergy, the Templar commander among them]
 callings:
   clergy:     {faction: "Church of Solmund", written: [NPC-094, NPC-105, NPC-113, NPC-116, NPC-117, NPC-120]}
 holding:
+  - {posts: [Confessor], from: clergy, chosen_by: [Cardinal of Fortitude, Cardinal of Justice, Cardinal of Prudence, Cardinal of Temperance]}
   - {posts: [Cardinal of Fortitude, Cardinal of Justice, Cardinal of Prudence, Cardinal of Temperance], from: clergy, given_by: [Confessor]}
   - {posts: [Parish Priest], given_by: [Confessor, Cardinal of Fortitude, Cardinal of Justice, Cardinal of Prudence, Cardinal of Temperance]}
 

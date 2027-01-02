@@ -215,12 +215,24 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         return Change((Subject.edge(nt, "succession.claimed"),), lambda: w.add_tenure(nt))
     if not isinstance(seat, str):
         return NO_CHANGE
+    # ED-FA-0178: A SEAT WHOSE HOLDER OTHERS CHOOSE. Said before the day (no `MOTION_KEY`), this puts the actor's name among those who stand, and opens nothing. On the day it is the one chosen who takes the seat: the voices are written on the Date, which is what
+    # licenses the opening (`gate.may_claim`), and every post of that house they had is laid down in the same write.
+    did = a.payload.get(world_q.MOTION_KEY)
+    chosen = world_q.by_voices(w, a)
+    if chosen and did is None:
+        d = next((d for d in world_q.choosings(w) if d["choosing"] == seat), None)
+        if d is None or a.actor in d["standing"]:
+            return NO_CHANGE
+        return Change((Subject.entity("dates", d["id"], earns="succession.stood"),), lambda: d.update(standing=(*d["standing"], a.actor)))
+    winner, voices = world_q.the_choice(w, did) if chosen else (None, {})
+    if chosen and winner != a.actor:
+        return NO_CHANGE
     # B21.16 (HAPPENINGS-B edit 3): ANY LISTED TITLE MAY CLAIM, and the claim is by the ones he holds (a title is a seat,
     # `check_successions`). Taking outright, it lays down each of those that exists only to pass a seat (`passes_a_seat`) and keeps the rest: a duke
     # who takes the throne keeps his duchy, a consort whose seat still carries a grant keeps hers. Every such title is the licence
     # of the opened seats (`tenure_write_basis`'s claim arm counts a title not laid down as still held). A kin heir claims by no title.
     mine = w.seat_holds(a.actor)
-    seats = claimable_seats(w, a.actor, {t.object for t in mine})
+    seats = (seat,) if chosen else claimable_seats(w, a.actor, {t.object for t in mine})
     # B21.02: the ban is asked per seat opened, as `_eff_confer` asks it (`_req_succeed` asks only the named seat's rung)
     seats = tuple(s for s in seats if not restrained(w, a.actor, BAN_KIND, at=w.offices[s].rung))
     if seat not in seats:
@@ -233,7 +245,7 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     if ends is not None and (term is None or ends < term.matures_at):
         term = Term(ends, a.id)
     titles = {t for s in seats for t in claim_titles(w, s)}
-    held = [t for t in mine if t.object in titles and passes_a_seat(w.offices[t.object])] if term is None else []
+    held = [t for t in mine if t.object in titles and (chosen or passes_a_seat(w.offices[t.object]))] if term is None else []
     opened = [Tenure(H(w.world_seed, w.tick, a.actor, f"hold:{s}"), a.actor, s, "hold", w.tick, term=term)
               for s in seats]
     # B32.33 (v14 D-26; c_succ BS-6 (a)): A LANDED CLAIM LEAVES ITS BEATEN RIVALS A GRUDGE -- every OTHER living holder of a `successions` title of a
@@ -248,11 +260,13 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
                for o in sorted({o for d in dead for o in w.estates[d]["objects"]}) if (o in w.rungs or o in w.records) and hold_force(w, o) is None]     # a burned paper is in neither
     rivals = sorted({t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in titles
                      and t.subject != a.actor and t.subject in w.persons
-                     and any(may_claim(w, t.subject, w.offices[s], {t.object}) for s in seats)})     # v19: only a person who could have claimed is beaten (not a warded child, not officers a kin heir shut out)
+                     and (t.subject in w.dates[did]["standing"] if chosen else any(may_claim(w, t.subject, w.offices[s], {t.object}) for s in seats))})     # v19: only a person who could have claimed is beaten (not a warded child, not officers a kin heir shut out)
     grudge = (a.actor, -1.0, w.fixtures.get("field_grudge_weight"))
     again = any(t.kind == "hold" and t.subject == a.actor and t.object in SUCCESSIONS for t in w.tenures)          # they have won the throne or its duchy before
 
     def perform() -> None:
+        if chosen:
+            w.dates[did].update(chosen=a.actor, voices=voices, votes={x: "for" if v == a.actor else "against" for x, v in voices.items()})
         for t in held:
             t.until = w.tick
         for nt in opened:
@@ -266,7 +280,8 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     # `succession.claimed`, the row's own kind, never `confer`'s `tenure.opened` (the row's `emits_note`:
     # a second emitter would dissolve `KIND_VERB["tenure.opened"]` and re-weigh every such claim).
     return Change(tuple(Subject.edge(nt, "succession.claimed") for nt in opened)
-                  + tuple(Subject.edge(t, TENURE_CLOSED) for t in held), perform)
+                  + tuple(Subject.edge(t, TENURE_CLOSED) for t in held)
+                  + tuple(Subject.entity("dates", did, earns=kind) for kind, side in (("voice.for", True), ("voice.against", False)) if any((v == a.actor) == side for v in voices.values())), perform)
 
 
 @effect_for("establish")
@@ -658,6 +673,16 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     scheduled, carried, failed, for_, against, grant, deny, emptied, censured = VERB_TABLE[a.verb].emits
     did = a.payload.get(world_q.MOTION_KEY) if isinstance(a.payload, dict) else None
     now = (w.tick, a.day or FIRST_DAY)
+    if did is None and subject in w.offices:      # ED-FA-0178: an empty seat's electors are called for the season after this one, as soon as they can all ride in
+        if (subject, a.actor) not in world_q.choosings_owed(w):
+            return NO_CHANGE
+        venue, called = w.offices[subject].rung, tuple(world_q.electors(w, subject))
+        due = world_q.first_court_day(w, a.actor, world_q.earliest_sitting(w, a.actor, venue, (w.tick + 1, FIRST_DAY), called), venue)
+        did = H(w.world_seed, w.tick, a.actor, f"choosing:{subject}:{due[0]}.{due[1]}")
+        # roster-exempt: MECHANISM -- a Date's own field names, a motion's, and the seat to be filled and who stands for it.
+        day = {"id": did, "holder": None, "caller": a.actor, "choosing": subject, "standing": (), "seat": subject, "against": subject, "named_by": a.id, "named_at": now, "convening_attached": True,
+               "venue": venue, "due_at": due[0], "due_day": due[1], "called": called}
+        return Change((Subject.entity("dates", did, earns=scheduled),), lambda: w.dates.__setitem__(did, day))
     if did is None:
         leave = world_q.leave_open(w, w.persons[a.actor], subject, now) if world_q.needs_count(w, subject) else None
         opened = (None, None) if leave is not None else None if subject not in w.persons else world_q.motion_open(w, w.persons[a.actor], subject, now)

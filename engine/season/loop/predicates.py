@@ -259,6 +259,8 @@ def _req_motion(w: "World", a: "Act") -> bool:
         else:
             counts = d.get("caller") == a.actor and world_q.motion_record(w, d["seat"], subject) is not None
         return counts or _refuse("motion", f"{did} is no motion for {a.actor} to count today")
+    if subject in w.offices:      # ED-FA-0178: the electors of an empty seat called together
+        return (subject, a.actor) in world_q.choosings_owed(w) or _refuse("motion", f"{a.actor} may call nobody together to fill {subject!r}")
     if world_q.needs_count(w, subject):
         return world_q.leave_open(w, p, subject, now) is not None or _refuse("motion", f"{a.actor} may ask no leave on {subject!r}")
     if subject not in w.persons or world_q.motion_open(w, p, subject, now) is None:
@@ -291,6 +293,11 @@ def _req_succeed(w: "World", a: "Act") -> Answer:
         # a banned man is seated by no route within the banning seat's reach (`confer` declines him, `_req_oblige` 5)
         return _refuse_at("banned", f"{a.actor} on {seat!r}")
     titles = {t.object for t in w.seat_holds(a.actor)}
+    if world_q.by_voices(w, a):      # ED-FA-0178: they say they stand for it, or are the one chosen today
+        did = a.payload.get(world_q.MOTION_KEY)
+        if (world_q.may_stand(w, a.actor, seat) if did is None else did in w.dates and "voices" not in w.dates[did] and world_q.the_choice(w, did)[0] == a.actor):
+            return ADMITTED
+        return _refuse_at("claim", f"{a.actor} on {seat!r}", "a claim to a seat whose holder others choose")
     if may_sit(w, a.actor) and may_claim(w, a.actor, w.offices[seat], titles):     # B21.60: `may_sit`, the gate's own, asked first
         return ADMITTED
     return _refuse_at("claim", f"{a.actor} on {seat!r}", "a succeed the heir's claim does not admit")

@@ -78,6 +78,7 @@ from ..data import goals as _goals
 from ..data.geography import on_ground
 from ..data.goals import org_faction         # B21d.05: a seat's faction, the one rule (`office_factions`)
 from ..data.cast import MEMBER_BAND          # B21d.05: CR-87's one-step bound on a build-time disaffection (`grievance_against`'s grudge)
+from ..data.rosters import post_skills
 from ..state.carriers import Claim, Person, PersonInterior, Said, fade_of
 from .inputs import SIDE_SIGN, Item
 from ..state.ledgers import present_confidence
@@ -2111,6 +2112,17 @@ def _judgements(p) -> dict:
     if filed.stood != stands:
         filed.stood, filed.judged = stands, {}
     return filed.judged
+
+
+def able_at(p: Person, to: str, seat: str) -> float:
+    """HOW GOOD `p` TAKES `to` TO BE AT THE POST `seat` (ED-FA-0158), on the scale of ranks: half from the skill its work mostly turns on, half from the mean of the others it asks for (`data/rosters.py::post_skills`);
+    all from the first where it asks for no other, `0.0` where it asks for nothing. Of another it is what `p`'s own ledger holds, right or wrong, and what they have heard nothing of counts for nothing; of themselves, what they have."""
+    asked = post_skills(seat)
+    if not asked:
+        return 0.0
+    rank = (lambda skill: (p.capability or {}).get(skill, 0)) if to == p.id else (lambda skill: believed_capability(p, to, skill, *fade_of(p)) or 0)
+    main, also = asked
+    return float(rank(main)) if not also else (rank(main) + sum(map(rank, also)) / len(also)) / 2
 
 
 def once_as_they_stand(p, asked, work_out: Callable):

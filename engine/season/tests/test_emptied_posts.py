@@ -191,7 +191,7 @@ def test_nobody_is_named_to_a_second_seat_on_one_bench():
     assert not [(a, b, x) for a, x in seats.items() for b, y in seats.items() if x == y and one_bench(a, b)], "somebody starts twice on one bench"
     for t in [t for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_cardinal_justice"]:
         t.until = w.tick
-    other = next(x for x in sorted(w.persons) if x.startswith("p_npc_") and not w.seat_holds(x))
+    other = next(x for x in sorted(w.persons) if x.startswith("p_npc_") and not w.seat_holds(x) and world_q.may_hold(w, x, w.offices["off_cardinal_justice"]))
     for to, ok in ((sits, False), (other, True)):
         answer = _req_confer(w, Act(f"a_{to}", head, "confer", payload={"subject": "off_cardinal_justice", "to": to}, via="off_confessor"))
         assert answer.ok is ok, (to, answer)

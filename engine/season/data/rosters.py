@@ -259,7 +259,7 @@ def _load_offices() -> dict:
                           needs="`{main: <skill>, also: [<other skills>], posts: [...]}` for each kind, and each seat's post in one kind or in `unasked`, once", law="ED-FA-0158 -- whoever fills a post weighs what it asks for")
     # WHO MAY HOLD A POST AND WHO GIVES IT (ED-FA-0178): every post a row names is a seat's, no post has two rows, and a calling is a defined one.
     posts = [post for row in doc["holding"] for post in row["posts"]]
-    strange = sorted({p for row in doc["holding"] for p in (*row["posts"], *row["given_by"])} - {s.get("post") for s in doc["seats"]}) + sorted({p for p in posts if posts.count(p) > 1})
+    strange = sorted({p for row in doc["holding"] for p in (*row["posts"], *(row["given_by"] if "given_by" in row else row["chosen_by"]))} - {s.get("post") for s in doc["seats"]}) + sorted({p for p in posts if posts.count(p) > 1})
     strange += sorted({row["from"] for row in doc["holding"] if "from" in row} - set(doc["callings"]))
     if strange:
         raise Unspecified(f"offices.yaml `holding:` is wrong at {strange}", "offices.yaml -- holding",
@@ -2735,6 +2735,12 @@ def givers_of(seat_id: Optional[str]) -> Optional[frozenset]:
     """THE SEATS WHOSE HOLDERS GIVE THE POST OF THE SEAT `seat_id`, AND NOBODY ELSE DOES (`offices.yaml: holding`, `given_by`); `None` where no row says."""
     posts = _holding(seat_id).get("given_by")
     return None if posts is None else frozenset(s for s, row in SEAT_ROW_BY_ID.items() if row.get("post") in posts)
+
+
+def choosers_of(seat_id: Optional[str]) -> frozenset:
+    """THE SEATS WHOSE HOLDERS CHOOSE WHO HOLDS THE SEAT `seat_id`, BY THEIR VOICES (`offices.yaml: holding`, `chosen_by`); empty where nobody does."""
+    posts = _holding(seat_id).get("chosen_by", ())
+    return frozenset(s for s, row in SEAT_ROW_BY_ID.items() if row.get("post") in posts)
 
 
 #: a calling -> (its faction, the person ids written as of it) (`offices.yaml: callings`)

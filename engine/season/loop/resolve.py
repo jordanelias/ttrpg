@@ -2428,7 +2428,7 @@ def resolve(self, token: Token, acts: list[Act],
         # nobody stands against it. Unseating a holder, and giving out another house's post, are still opposed.
         # v19 PARLIAMENT (`ED-IN-0615`): NOR IS A HEAD'S PAPER NAMING WHO VOTES FOR A TOWN: whom they name is their own choice, and nobody stands against it.
         _carried = bool(_contests) and _row is not None and ("remit:revoke" in _row.eligibility and world_q.motion_carried(w, office_named_by(a))
-                                                             or world_q.fills_an_empty_post(w, a)
+                                                             or world_q.fills_an_empty_post(w, a) or world_q.by_voices(w, a)
                                                              or a.verb in world_q.WRIT_MINTING_VERBS and world_q.names_town(w, a.actor, a.payload))
         if _carried and self._admits(w, a, _row)[0]:      # one the rules turn away is refused below, with no band, as any other is
             _contests = []

@@ -22,7 +22,7 @@ from ..data.rosters import ARMY_PASSED, APPROACH_LAPSED, MOTION_LAPSED, SITTING_
 from ..queries import world_q
 from ..queries.world_q import FIRED_KIND
 from ..state.carriers import Act, Asked, Event, Scene, in_custody, subject_of
-from ..state.gate import Token, seat_faction
+from ..state.gate import Token, held_by_name, seat_faction
 from ..state.ids import H, ROOT
 from ..trace_log import TRACE
 from .deliberate import id_on_day
@@ -239,7 +239,8 @@ def due_days(w, first: int, last: int) -> set:
     motions = (due_day(d) for d in w.dates.values() if "named_by" in d and not d.get("closed") and d["due_at"] == w.tick)     # v19 MOTION: a motion's day is folded to count it, and a court's to see whether its caller came
     lands = (due[1] for _sent, _act, due in on_the_road(w) if due is not None and due[0] == w.tick)      # v19 TRANSFER: the day goods are due
     passes = (day for day, _town, _act in world_q.passes(w))                     # v19: the day an army comes to a town on its road
-    return {day for day in (*(b["day"] for b in w.booked if b["season"] == w.tick), *ends, *meets, *passes, *sits, *motions, *lands) if first <= day <= last}
+    owed = (first,) if world_q.choosings_owed(w) else ()      # ED-FA-0178: the electors of an empty seat are called together as soon as one of them knows
+    return {day for day in (*owed, *(b["day"] for b in w.booked if b["season"] == w.tick), *ends, *meets, *passes, *sits, *motions, *lands) if first <= day <= last}
 
 
 def fall_due(self, token: Token, day: int) -> tuple:
@@ -252,7 +253,8 @@ def fall_due(self, token: Token, day: int) -> tuple:
     due = [b for b in w.booked if (b["season"], b["day"]) == (w.tick, day)]
     unkept = _without_their_caller(self, token, day)
     events, scenes = _motions(self, day)
-    events = unkept + events
+    chosen, called = _choosings(self, token, day)
+    events, scenes = unkept + events + chosen, scenes + called
     if not due:
         return events, scenes
     w.step, w.frozen = Step.RESOLVE, False          # barrier 3's own writes, a moment before RESOLVE opens the day: a departure from `04` §A.2's row for this module, whose token is CALENDAR's (CONVENTION)
@@ -295,7 +297,7 @@ def _without_their_caller(self, token: Token, day: int) -> list:
     of it learn which, and why. [ASSUMPTION; Jordan to correct: put off once, to the first day they can be reckoned to keep]"""
     w, out = self.w, []
     for did, d in list(w.dates.items()):
-        if "named_by" not in d or d.get("closed") or (d["due_at"], due_day(d)) != (w.tick, day) or world_q.for_parliament(w, d):
+        if "named_by" not in d or d.get("closed") or (d["due_at"], due_day(d)) != (w.tick, day) or world_q.for_parliament(w, d) or d.get("choosing"):      # nor does a choosing wait on whoever called it
             continue
         caller, why = d["caller"], world_q.why_absent(w, d)
         matters = [i for i in w.docket if i.get("date") == did and i.get("matter") is not None]
@@ -326,6 +328,29 @@ def _without_their_caller(self, token: Token, day: int) -> list:
             w.discard_caches()
         out += _tell(self, kind, did, d, told, world_q.lapse_reads([(caller, why)], kind))
     return out
+
+
+def _choosings(self, token: Token, day: int) -> tuple:
+    """ED-FA-0178: `(events, scenes)` of the seats whose holder is chosen by voices. Their electors are called together as soon as one of them knows the seat is empty (`world_q.choosings_owed`), a `motion` act of the longest-sitting of them; and on the day the one they
+    chose takes the seat, a `succeed` act of theirs. Neither has a `form`, so neither spends anybody's five: custom asks for both. A day to which no elector came is `motion.lapsed`, learned by those called, and they are called again."""
+    w, events, out = self.w, [], []
+
+    def mint(who: str, verb: str, payload: dict) -> None:
+        sid = H(w.world_seed, w.tick, who, f"scene:choosing:{day}:{payload['subject']}")
+        out.append(Scene(sid, who, [Act(H(w.world_seed, w.tick, who, f"act:choosing:{day}:{verb}:{payload['subject']}"), who, verb, payload=payload, day=day, scene=sid)], day=day))
+    for seat, caller in world_q.choosings_owed(w):
+        mint(caller, "motion", {"subject": seat})
+    for did, d in w.dates.items():
+        if not d.get("choosing") or "voices" in d or d.get("closed") or (d["due_at"], due_day(d)) != (w.tick, day):
+            continue
+        winner, _voices = world_q.the_choice(w, did)
+        if winner is None or held_by_name(w, d["choosing"]):
+            w.step, w.frozen = Step.RESOLVE, False      # as `_without_their_caller` closes a court nobody kept
+            w.write("Date", token, lambda d=d: d.update(closed=True), record_kind="Date", fieldname="due_at", driver="Act", actor=d["caller"])
+            events += _tell(self, MOTION_LAPSED, did, d, d["called"])
+        else:
+            mint(winner, "succeed", {"subject": d["choosing"], world_q.MOTION_KEY: did})
+    return events, out
 
 
 def _motions(self, day: int) -> tuple:

@@ -47,7 +47,7 @@ from ..data.requires import ISSUER_SEAT_KEY
 from ..data.verbs import NO_DEFIANCE
 from ..data.rosters import AMOUNT_SHARE_KEY, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, HEAD_SEAT, RUNG_KINDS, STANCE_MAX, collection_class, faction_prop_id
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
-from ..data.rosters import SCENE_PACKING_RULES, SEAT_ROW_BY_ID, require_member, require_use_site, roster, post_skills
+from ..data.rosters import SCENE_PACKING_RULES, SEAT_ROW_BY_ID, require_member, require_use_site, roster
 from ..data.verbs import (
     CHOSEN_ANSWERS,
     CHOICE_RANGES, CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, SEAT_CONTESTS, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, VOCATION_SOURCED, act_key, align, align_choice, choice_values, opportunity_key,
@@ -61,7 +61,7 @@ from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
 # imports `person_q` and `data/`); and `_stance_arm` calls it.
 from ..queries.person_q import (named_lately, listed_wrong, thought_to_hold, telling_costs, whose_hand, wrong_known, faith_in, cause_against, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
-    believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
+    able_at, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_joined, house_named,                      # v19 OWN DEED: `house_standing`
     SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, opening_kinds, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, answers_had, sent_after, giver_named, giver_seen, gives_warning, warns,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
@@ -586,17 +586,6 @@ def fit_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = Non
     # below a stranger, and lower for each post they have: one step for the first, two for the second and so on, what one holds by right aside; and among themselves by liking and ability, as anybody is (ED-FA-0158)
     had = sum(not held_by_right(s) for s in _posts_of(p, to, c.subject, memo))
     return min(value, 0.0) - _BEHIND_A_STRANGER / (1.0 + max(value, 0.0)) - _steps(fx) * fx.get("posts_held_steps") * had * (had + 1) / 2
-
-
-def able_at(p: Person, to: str, seat: str) -> float:
-    """HOW GOOD `p` TAKES `to` TO BE AT THE POST `seat` (ED-FA-0158), on the scale of ranks: half from the skill its work mostly turns on, half from the mean of the others it asks for (`data/rosters.py::post_skills`);
-    all from the first where it asks for no other, `0.0` where it asks for nothing. Of another it is what `p`'s own ledger holds, right or wrong, and what they have heard nothing of counts for nothing; of themselves, what they have."""
-    asked = post_skills(seat)
-    if not asked:
-        return 0.0
-    rank = (lambda skill: (p.capability or {}).get(skill, 0)) if to == p.id else (lambda skill: believed_capability(p, to, skill, *fade_of(p)) or 0)
-    main, also = asked
-    return float(rank(main)) if not also else (rank(main) + sum(map(rank, also)) / len(also)) / 2
 
 
 #: v19 JOINING: how far behind a stranger somebody with a post stands for a second: enough to order them, too little to stop the offer.
