@@ -1295,6 +1295,7 @@ def _learns_by_doing(w: "World", token: Token, a: Act, degree) -> None:
     """A RANK COMES OF THE WORK (ED-FA-0158): an act that was practice in a skill for somebody (`world_q.practised`) raises their rank in it by one, where the good results `practice` credits them in that
     skill (the closed year's) and this one are as many as the rank being reached (`Fixtures rise_by_use` for each), or, where lessons would serve, as the first rank
     past them (to learn alone is slow), and nothing has raised them within the year (`rose_lately`).
+    Whoever was argued with and gave no ground gets better at answering where they know something of it, and never their first step: not to be moved is no lesson in it (the coordinator, 2027-01-02).
     Written by the act, through the gate, and told to nobody, as a scar is."""
     each = w.fixtures.get("rise_by_use")
     for who, key in world_q.practised(a, degree) if each else ():
@@ -1302,6 +1303,8 @@ def _learns_by_doing(w: "World", token: Token, a: Act, degree) -> None:
         if p is None or p.is_cohort:
             continue
         reached = ((p.capability or {}).get(key) or 0) + 1
+        if reached == 1 and who != a.actor:
+            continue
         if len(world_q.practice_index(w).get((p.id, key), ())) + 1 < max(reached, w.fixtures.get("lesson_ceiling") + 1) * each or rose_lately(w, p.id):
             continue
         raised = raised_capability(p, key)
