@@ -119,7 +119,11 @@ def test_a_requisition_of_a_listed_rung_is_unlicensed_until_the_count_is_held(mo
             _count(w, holder=actor)
         if officer and holder_of_s == "p_mid":
             assert world_q.consented(w, actor, "S", None, "requisition")      # nothing he could petition for: no count licenses him
+        w.persons[actor].ledger.append(Claim("c_no", actor, "S", "requisition.unlicensed", True, w.tick, "firsthand", 100, "own", doer=actor))      # as one refused before remembers it: not tried again while they could not (ED-FA-0144)
+        w.discard_caches()
+        barred = world_q.no_leave(w, w.persons[actor])
         kinds = _kinds(_fold(w, d, Act(id="rq", actor=actor, verb="requisition", via=via, payload={"subject": "S", "kind": "grain", "amount": 5})))
+        assert barred == ((("S", "requisition"),) if kinds == ["requisition.unlicensed"] else ())
         if officer and holder_of_s == "p_mid":        # a household's store needs no count, and is still not an officer's to take from another's town
             assert not world_q.consented(w, actor, "Hh", via, "requisition")
         return kinds

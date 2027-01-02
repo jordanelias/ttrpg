@@ -37,7 +37,7 @@ schema:
   # `coherence`). A key leaves `UNREAD_KEYS` by gaining a reader (and joining this block) or by leaving the registry.
   # `heritage:` (v10 CR-30) is one of `references/descriptor_registry.yaml: heritage_roster`, read by
   # `engine/season/data/cast.py::heritage_of` into `Person.heritage`, which RAISES on any other value. Authored
-  # ONLY where canon names the person's descent or the row's own `birthplace:` states it; silence is no key.
+  # ONLY where canon names the person's descent or the row's own `birthplace:` states it; ED-FA-0175 gave the rest of the cast one, each marked so on its row.
   # `lifepath:` (v10 CR-33) is one of the 34 ids of `engine/season/rosters.yaml: lifepaths` (`3-CR1` ... `3-CF6`),
   # expanded by `engine/season/data/cast.py::capability_of` into `Person.capability` entries (the capability keys the
   # lifepath's template names, each at `pool_default`); the id itself is stored on no Person. Authored ONLY where the
@@ -79,6 +79,7 @@ characters:
     status: canonical
     age: null  # [GAP: no age in canon]
     birthplace: Southernmost
+    heritage: southern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: T15 (Southernmost)
     ts: 75–80
     coherence: 9
@@ -129,6 +130,7 @@ characters:
       - {to: NPC-041, as: spouse}  # the two keep it from Duke Vaynard
     age: null  # [GAP]
     birthplace: Western fjords (near southern Einhir communities in Varfell territory)
+    heritage: southern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: null
     ts: ~50
     coherence: null  # [GAP]
@@ -173,6 +175,7 @@ characters:
     status: canonical
     age: null  # [GAP]
     birthplace: null  # [GAP]
+    heritage: southern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: null
     ts: 25
     coherence: null  # [GAP]
@@ -217,6 +220,7 @@ characters:
       - {to: NPC-087, as: sibling}
     age: null  # [GAP]
     birthplace: null  # [GAP]
+    heritage: northern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: null
     ts: 15
     coherence: null  # [GAP]
@@ -264,6 +268,7 @@ characters:
       - {to: NPC-036, as: parent}
     age: null  # [GAP]
     birthplace: null  # [GAP]
+    heritage: southern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: null
     ts: 35
     coherence: null  # [GAP]
@@ -307,6 +312,7 @@ characters:
       - {to: NPC-007, as: spouse}
     age: null  # [GAP]
     birthplace: Halvardshelm
+    heritage: northern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: null
     ts: null  # [GAP]
     coherence: null  # [GAP]
@@ -351,6 +357,7 @@ characters:
       - {to: NPC-006, as: spouse}
     age: null  # [GAP]
     birthplace: null  # [GAP]
+    heritage: northern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: null
     ts: null  # [GAP]
     coherence: null  # [GAP]
@@ -391,6 +398,7 @@ characters:
       - {to: NPC-085, as: child}
     age: null  # [GAP]
     birthplace: null  # [GAP]
+    heritage: central_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: null
     ts: null  # [GAP]
     coherence: null  # [GAP]
@@ -432,6 +440,7 @@ characters:
       - {to: NPC-084, as: spouse}
     age: null  # [GAP]
     birthplace: null  # [GAP]
+    heritage: central_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: null
     ts: null  # [GAP]
     coherence: null  # [GAP]
@@ -473,6 +482,7 @@ characters:
       - {to: NPC-039, as: sibling}
     age: null  # [GAP]
     birthplace: null  # [GAP]
+    heritage: central_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: null
     ts: null  # [GAP]
     coherence: null  # [GAP]
@@ -596,6 +606,7 @@ characters:
     status: canonical
     age: null  # [GAP]
     birthplace: null  # [GAP]
+    heritage: central_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: null
     ts: null  # [GAP]
     coherence: null  # [GAP]
@@ -689,6 +700,7 @@ characters:
     title: Confessor
     age: null  # [GAP]
     birthplace: null  # [GAP]
+    heritage: northern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: T9 (Himmelenger)
     ts: null  # [GAP]
     coherence: null  # [GAP]
@@ -735,6 +747,7 @@ characters:
     status: canonical  # verified per faction_canon_v30
     age: null  # [GAP]
     birthplace: null  # [GAP]
+    heritage: central_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: null  # off-board (Altonia) unless Elske Return arc
     ts: 0
     coherence: null  # [GAP]
@@ -784,6 +797,7 @@ characters:
     title: Prince
     age: null  # [GAP]
     birthplace: null  # [GAP]
+    heritage: central_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: null
     ts: null  # [GAP]
     coherence: null  # [GAP]
@@ -827,6 +841,7 @@ characters:
     status: canonical  # verified per faction_canon_v30
     age: null  # [GAP]
     birthplace: null  # [GAP]
+    heritage: central_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: T1 (Valorsplatz)
     ts: null  # [GAP]
     coherence: null  # [GAP]
@@ -871,6 +886,7 @@ characters:
     status: canonical  # verified per faction_canon_v30 (ED-634 naming pending)
     age: null  # [GAP]
     birthplace: null  # [GAP]
+    heritage: central_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: null
     ts: null  # [GAP]
     coherence: null  # [GAP]
@@ -915,6 +931,7 @@ characters:
     title: Father
     age: null  # [GAP]
     birthplace: null  # [GAP]
+    heritage: northern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: null
     ts: null  # [GAP]
     coherence: null  # [GAP]
@@ -958,6 +975,7 @@ characters:
       - {to: NPC-071, as: spouse}
     age: null  # [GAP]
     birthplace: null  # [GAP]
+    heritage: central_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: null
     ts: null  # [GAP]
     coherence: null  # [GAP]
@@ -1001,6 +1019,7 @@ characters:
       - {to: NPC-005, as: child}
     age: null  # [GAP]
     birthplace: null  # [GAP]
+    heritage: central_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: null
     ts: null  # [GAP]
     coherence: null  # [GAP]
@@ -1044,6 +1063,7 @@ characters:
       - {to: NPC-072, as: spouse}
     age: null  # [GAP]
     birthplace: null  # [GAP]
+    heritage: central_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: null
     ts: null  # [GAP]
     coherence: null  # [GAP]
@@ -1092,6 +1112,7 @@ characters:
       - {to: NPC-073, as: sibling}
     age: null  # [GAP]
     birthplace: null  # [GAP]
+    heritage: northern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: null
     ts: null  # [GAP]
     coherence: null  # [GAP]
@@ -1134,6 +1155,7 @@ characters:
       - {to: NPC-010, as: sibling}
     age: null  # [GAP]
     birthplace: null  # [GAP]
+    heritage: central_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: null
     ts: null  # [GAP — "TS exposure via archive work" per faction_canon suggests latent/emerging TS]
     coherence: null  # [GAP]
@@ -1178,6 +1200,7 @@ characters:
       - {to: NPC-074, as: sibling}
     age: null  # [GAP]
     birthplace: null  # [GAP]
+    heritage: northern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: null
     ts: null  # [GAP]
     coherence: null  # [GAP]
@@ -1223,6 +1246,7 @@ characters:
       - {to: NPC-002, as: spouse}  # the two keep it from Duke Vaynard
     age: null  # [GAP]
     birthplace: null  # [GAP]
+    heritage: central_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: null
     ts: null  # [GAP]
     coherence: null  # [GAP]
@@ -1266,6 +1290,7 @@ characters:
     status: canonical  # verified per faction_canon foil pairings + PP-685 §2.3
     age: null  # [GAP]
     birthplace: null  # [GAP]
+    heritage: northern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: null
     ts: null  # [GAP]
     coherence: null  # [GAP]
@@ -1353,6 +1378,7 @@ characters:
     last_name: Ehrenwall
     faction: Löwenritter
     role: Grandmaster
+    heritage: central_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     status: canonical
     stats: {will: 5, charisma: 4}
     capabilities: {arms: 5, command: 5}  # PEO-1: command from the written military office [ASSUMPTION; Jordan to correct]
@@ -1390,6 +1416,7 @@ characters:
     last_name: Heljason
     faction: Hafenmark (Inner Council)
     role: Legal Advisor to Baralta
+    heritage: northern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     status: canonical
     kin:  # INVENTED (ED-FA-0163) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
       - {to: NPC-035, as: spouse}
@@ -1429,6 +1456,7 @@ characters:
     last_name: Geirson
     faction: Hafenmark (Inner Council)
     role: Military Commander
+    heritage: northern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     status: canonical
     kin:  # INVENTED (ED-FA-0163) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
       - {to: NPC-037, as: spouse}
@@ -1468,6 +1496,7 @@ characters:
     last_name: Holdar
     faction: Varfell (Jarl Council)
     role: Senior Jarl of the Western Highlands
+    heritage: northern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     status: canonical
     kin:  # INVENTED (ED-FA-0163) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
       - {to: NPC-080, as: child}
@@ -1505,6 +1534,7 @@ characters:
     last_name: Stenskald
     faction: Varfell (Jarl Council)
     role: Skald-Chief
+    heritage: northern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     status: canonical
     kin:  # INVENTED (ED-FA-0163) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
       - {to: NPC-040, as: sibling}
@@ -1544,6 +1574,7 @@ characters:
     last_name: null
     faction: Independent (Southernmost Wardens)
     role: Second Senior Warden
+    heritage: southern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     status: canonical
     stats: {focus: 5}
     territory: T15 (Southernmost)
@@ -1582,6 +1613,7 @@ characters:
     last_name: Haldorsen
     faction: Löwenritter (Riskbreakers)
     role: Riskbreaker (doctrine-following — foil to Torsvald)
+    heritage: northern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     lifepath: 3-LO3  # this row's own text: role "Riskbreaker" -> 3-LO3 Riskbreaker (maps to no capability key)
     status: proposed
     kin:  # INVENTED (ED-FA-0163) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
@@ -1622,6 +1654,7 @@ characters:
     last_name: Falkenrath
     faction: Hafenmark (Inner Council)  # seat #4 (the unquoted `#4)` had eaten the paren)
     role: Commune Representative (Banneret)
+    heritage: northern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     status: proposed
     kin:  # INVENTED (ED-FA-0163) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
       - {to: NPC-086, as: spouse}
@@ -1657,6 +1690,7 @@ characters:
     last_name: Torberg
     faction: Varfell (Jarl Council)  # seat #5 (the unquoted `#5)` had eaten the paren)
     role: Military Jarl
+    heritage: northern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     status: proposed
     kin:  # INVENTED (ED-FA-0163) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
       - {to: NPC-083, as: sibling}
@@ -1693,6 +1727,7 @@ characters:
     last_name: Kronvald
     faction: Crown
     role: Governor of Ehrenfeld (T14)
+    heritage: northern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     status: proposed
     kin:  # INVENTED (ED-FA-0163) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
       - {to: NPC-082, as: sibling}
@@ -1729,6 +1764,7 @@ characters:
     last_name: Kessler
     faction: Guilds
     role: Zunftmeisterin (Guildmaster Council)
+    heritage: northern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     status: proposed
     kin:  # INVENTED (ED-FA-0163) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
       - {to: NPC-009, as: spouse}
@@ -1767,6 +1803,7 @@ characters:
     last_name: Grindvold
     faction: Guilds
     role: Guild Advocate (legal representative at Crown court)
+    heritage: southern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     status: proposed
     kin:  # INVENTED (ED-FA-0163) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
       - {to: NPC-008, as: parent}
@@ -1803,6 +1840,7 @@ characters:
     last_name: Bergvall
     faction: Guilds
     role: Guild Surveyor (mapping maritime Forgetting boundary)
+    heritage: northern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     status: proposed
     kin:  # INVENTED (ED-FA-0163) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
       - {to: NPC-081, as: spouse}
@@ -1839,6 +1877,7 @@ characters:
     last_name: Askeland
     faction: Restoration Movement
     role: Buditel (hedge school teacher)
+    heritage: northern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     status: proposed
     kin:  # INVENTED (ED-FA-0163) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
       - {to: NPC-004, as: sibling}
@@ -1875,6 +1914,7 @@ characters:
     last_name: Vedel
     faction: Restoration Movement
     role: Copyist (hand-copies suppressed Einhir cultural texts)
+    heritage: central_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     lifepath: 3-CF4  # this row's own text: role "Copyist (hand-copies ... texts)" is the trade 3-CF4 Scribe is named for (its Knot: "an author whose work you copied"); maps to inquiry, not copying (the table's 3-CF4 ground)
     status: proposed
     stats: {focus: 5, agility: 4}
@@ -1910,6 +1950,7 @@ characters:
     last_name: Palaiologina
     faction: Altonia
     role: Katepano (frontier governor)
+    heritage: altonian  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     status: proposed
     stats: {acuity: 4, charisma: 4}
     capabilities: {law: 3, arms: 3, management: 3}   # ED-FA-0158 (the skills page, what the row says they are good at) [ASSUMPTION; Jordan to correct]
@@ -1944,6 +1985,7 @@ characters:
     last_name: Doukas
     faction: Altonia
     role: Kommerkiarios (trade prefect at Schoenland interface)
+    heritage: altonian  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     status: proposed
     stats: {acuity: 4, focus: 4}
     capabilities: {law: 3, inquiry: 3, management: 4}   # ED-FA-0158 (the skills page, what the row says they are good at) [ASSUMPTION; Jordan to correct]
