@@ -1323,7 +1323,8 @@ def seed_stores(w: World, geo: dict) -> None:
       * the treasury above each settlement (`world_q.treasury_above`, the nearest rung above it where an Office sits; None where no seat
         stands on its ladder, as Schoenland's, which then seeds nothing): `granary_seasons` x `max(0, want_k - yield_k)` per eaten kind, where `want_k` is what the cohorts
         under the settlement ask of the larder (`world_q.demanded`) and `yield_k` its Sites' base yield for one season (a quarter of a grown kind's). `granary_seasons` 0 (the control) writes
-        no key."""
+        no key.
+    Of both, `opening_grain` of a grown kind is there (ED-SE-0131): the game opens in spring."""
     draw = subsistence_draw(w)
     seasons = w.fixtures.get("granary_seasons")
     for sid, row in geo["settlements"].items():
@@ -1349,6 +1350,10 @@ def seed_stores(w: World, geo: dict) -> None:
             for rung, n in ((duchy, share), (t, owed - share)):
                 if n:
                     w.rungs[rung].stores = {**(w.rungs[rung].stores or {}), k: (w.rungs[rung].stores or {}).get(k, 0) + n}
+    there = w.fixtures.get("opening_grain")
+    for rung in w.rungs.values():
+        if rung.stores and GROWN_KINDS & rung.stores.keys():
+            rung.stores = {k: int(n * there) if k in GROWN_KINDS else n for k, n in rung.stores.items()}
 
 
 # THE KEYS OF ONE `venues.yaml: planned_works` ROW -- a closed set, so a misspelt key REFUSES rather than

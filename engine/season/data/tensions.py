@@ -73,7 +73,7 @@ _PICK = "choose_one"
 @dataclass(frozen=True)
 class Card:
     """One validated `tensions.yaml` row. `goals` are the `goal` effects' rows as authored (a `{choose_one: [...]}` mapping still standing where one
-    was written), `scales` the `yield_scale` effects as `((territory rung id, scale), ...)` sorted by rung, and `lists` the `choose_one` lists in
+    was written), `scales` the `yield_scale` effects as `((territory rung id, scale), ...)` sorted by rung (the scale `(scale, harvests)` where the lean harvests are numbered), and `lists` the `choose_one` lists in
     the order the draw keys them (`(card id, ordinal)`)."""
     id: str
     text: str
@@ -148,7 +148,7 @@ def _goal_effect(cid, e: dict) -> dict:
 
 
 def _scale_effect(cid, e: dict, seen: set) -> tuple:
-    territory, scale = e.pop("territory", None), e.pop("scale", None)
+    territory, scale, harvests = e.pop("territory", None), e.pop("scale", None), e.pop("harvests", None)
     if not isinstance(territory, str) or territory not in geography()["areas"]:
         _refuse(Unspecified, cid, f"a `yield_scale` effect names the territory {territory!r}, which geography does not hold",
                 "an area code of `valoria_geography_v30.yaml: areas`")
@@ -156,8 +156,10 @@ def _scale_effect(cid, e: dict, seen: set) -> tuple:
         _refuse(Forbidden, cid, f"`yield_scale` scales {territory!r} twice", "one `yield_scale` per territory per card")
     if isinstance(scale, bool) or not isinstance(scale, (int, float)) or not math.isfinite(scale) or not scale > 0:
         _refuse(Unspecified, cid, f"a `yield_scale` effect's `scale:` is {scale!r}", "a finite number above 0")
+    if harvests is not None and (isinstance(harvests, bool) or not isinstance(harvests, int) or harvests < 1):
+        _refuse(Unspecified, cid, f"a `yield_scale` effect's `harvests:` is {harvests!r}", "a whole number of harvests, 1 or more, or no key for as long as the world lasts")
     seen.add(territory)
-    return territory_rung_id(territory), scale
+    return territory_rung_id(territory), scale if harvests is None else (scale, harvests)
 
 
 def _goals_doc() -> dict:

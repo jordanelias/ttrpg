@@ -384,7 +384,7 @@ def test_exact_multiple_granary_reports_once():
     assert got[2] == [], f"the dearth was reported again while it lasted: {got[2]}"
     assert sum(len(season) for season in got) == 2
     fed = _shared_world({})
-    fed.rungs["T"].stores = {"grain": 24, "salt": 12}
+    fed.rungs["T"].stores = {"grain": 40, "salt": 12}              # past the harvest, where half of what is left goes (ED-SE-0131)
     assert _reported(fed, 3) == [[], [], []], "a cohort fed every season reported a dearth: the plant cannot see the crossing"
 
 

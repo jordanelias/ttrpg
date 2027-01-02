@@ -159,7 +159,8 @@ def test_a_town_grows_only_on_a_years_food(held, grows):
     w = _fresh()
     w.fixtures = w.fixtures.sweep("growth_rate", 1.0)
     before = sum(p.weight for p in w.persons.values() if p.is_cohort)
-    if held is None:                     # fed this season, and not a year ahead: each town holds what one season asks and no rung above it holds any
+    if held is None:                     # fed this season, and with the harvest in not a year ahead (ED-SE-0131): each town holds what one season asks, no rung above it holds any, and the harvest all but failed
+        w.fixtures = w.fixtures.sweep("territory_yield_scale", tuple((r, 0.1) for r, x in w.rungs.items() if x.kind == "territory"))
         draw = world_q.subsistence_draw(w)
         for r in w.rungs.values():
             r.stores = {"grain": world_q.demanded(w, r.id, draw).get("grain", 0) if r.kind == "settlement" else 0, "salt": 10 ** 6}

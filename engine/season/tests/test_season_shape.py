@@ -4871,7 +4871,12 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(mo
     observes the operand channel at all."""
     from engine.season.data import rosters      # the test follows ONE hearth's larder for ten seasons: grain does not spoil here (`store_spoil`'s control; B12c premise check shipped grain at 5)
     monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
-    w = P.tiny_world()
+
+    def tiny():      # ED-SE-0131: the yearly loss of old grain lowers every store; what is followed here is who takes from one
+        made = P.tiny_world()
+        made.fixtures = made.fixtures.sweep("old_grain_lost", 0.0)
+        return made
+    w = tiny()
     y_full: list = []
     hist, minted, d = _ten_seasons(w, yields=y_full)
     hearth = [h["Hh"].get("grain", 0) for h in hist]
@@ -4999,7 +5004,7 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(mo
     # only the ability to see the drain's MAGNITUDE attributed, and the `no_move` arm supplies it.
     # [GROUNDED: measured 2026-09-11 under `U1`, `tiny_world`, ten seasons, control from a worktree at 2ebab0c -- full-arm granted out-of-S drain 5 -> 0 while the `no_move` arm still drains 2; `tell` 32 -> 25 acts of which 20 now fail]
     y_nt: list = []
-    no_transfer, _, no_transfer_d = _ten_seasons(P.tiny_world(), verbs=resolvable_verbs() - {"transfer"}, yields=y_nt)
+    no_transfer, _, no_transfer_d = _ten_seasons(tiny(), verbs=resolvable_verbs() - {"transfer"}, yields=y_nt)
     # ⚠⚠ PLAN POSITION `24e`, 2026-09-29: `requisition` IS A SECOND ACT THAT MOVES `S`'s LARDER, AND IT HAD
     # BEEN HIDING INSIDE THIS EQUALITY SINCE POSITION `19` BY A COINCIDENCE. `19` made `requisition`
     # execute: the duke, exercising `off_duke`, `_shift`s grain out of `S` into his seat's treasury
@@ -5091,7 +5096,7 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(mo
     # number does not change" (which was true of one arm by accident) to "whatever the number is,
     # `transfer` accounts for all of it", which is the claim the docstring actually makes.
     y_nm: list = []
-    no_move, _, no_move_d = _ten_seasons(P.tiny_world(), verbs=resolvable_verbs() - {"move"}, yields=y_nm)
+    no_move, _, no_move_d = _ten_seasons(tiny(), verbs=resolvable_verbs() - {"move"}, yields=y_nm)
     nm_ids = {e.id for e in no_move_d.w.log}
     nm_drained = sum(int((a.payload or {}).get("amount", 0))
                      for a in no_move_d.resolved

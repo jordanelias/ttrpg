@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 648,
-    "uncited": 526,
+    "total": 650,
+    "uncited": 528,
     "of_which_assumption_grade": 7
   },
-  "count": 648,
+  "count": 650,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 77,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 343,
+    "engine.season.settings": 345,
     "engine.season.realm": 10
   },
   "params": [
@@ -4428,6 +4428,28 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-527`, swept 0 (control) / 4 (SHIPPED, B12a.55's flip) / 8",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.opening_grain",
+      "name": "opening_grain",
+      "value": 0.6,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "swept 1.0 (control) / 0.6 (SHIPPED) / 0.5",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.old_grain_lost",
+      "name": "old_grain_lost",
+      "value": 0.5,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "swept 0.0 (control) / 0.5 (SHIPPED) / 1.0 (the realm starves nearly every year)",
       "citation": null,
       "citation_grade": null
     },

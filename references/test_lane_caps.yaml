@@ -365,6 +365,10 @@ lanes:
         added: 2
         behaviour: >-
           a player's page says what its reader has in common with a strife they have heard of, by what they themselves know and no more; the record says who else took a part in a trouble, and what they share with it
+      - batch: BREAD (`ED-SE-0131`, 2027-01-02)
+        added: 4
+        behaviour: >-
+          a game opens with about a year's food; half of the old grain goes as the new comes in, at no other season; a town's births are judged with the harvest in; Feldmark brings in two fifths for two harvests and then its own again
   engine:
     base: 1017
     warrants: []
