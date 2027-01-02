@@ -250,10 +250,10 @@ verbs:
     emits_on_refusal:
       proposition:  ["argument.refused"]
       hearer:       ["argument.refused"]
-      write:        ["argument.moot"]
+      write:        ["argument.refused"]
       counterparty: ["argument.refused"]
       sequence:     ["argument.refused"]
-    refusal_note: "KEYED PER CLAUSE (B27.10, PRES §7; `04 §B.13` invariant 4's per-conjunct half) -- the cell's two conjuncts are named, `proposition` and `hearer`, so the row keys exactly its failable clauses (`data/verbs.py`). `argument.refused` stays the kind of every clause that stopped the act before the contest was decided: the argued thing is no Proposition, the hearer is not with the arguer, the hearer is the arguer (the fold's `counterparty` clause, which the seam's party-gap refusal emits too), or an interaction before it in the scene did not land (`sequence`). `argument.moot` is the `write` clause's kind, the one that REACHED a band and changed nothing because there was nothing to change: a won argument over a hearer who already stands where the arguer does, or holds no pursuit (Success, Overwhelming), or a lost one where the arguer already stands where the hearer does, or holds none (Failure; B27.07). The event carries the band the draw read, as every write-clause refusal does. Before B27.10 these were `argument.refused` at degree Success or Failure, which a reader could not tell from an act that never took."
+    refusal_note: "KEYED PER CLAUSE (B27.10, PRES §7; `04 §B.13` invariant 4's per-conjunct half) -- the cell's two conjuncts are named, `proposition` and `hearer`, so the row keys exactly its failable clauses (`data/verbs.py`). `argument.refused` stays the kind of every clause that stopped the act before the contest was decided: the argued thing is no Proposition, the hearer is not with the arguer, the hearer is the arguer (the fold's `counterparty` clause, which the seam's party-gap refusal emits too), or an interaction before it in the scene did not land (`sequence`). An argument that reached a band and moved nobody's cares is won or lost all the same (ED-FA-0181; `rosters.yaml: write_optional`)."
     grade:       "assumption"
     grade_note:  "an argued addition (#453 §10.4 step 9): the row, the pursuit direction and the Partial reading are v9 IN-12's, on #453 §9.4 `:1896-1923`, K-21 `:2737-2742`."
     source:      "v9 IN-12 step 9 (`workplans/valoria_master_workplan_v9_part5.md`), on #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) §9.4 `:1896-1923`"

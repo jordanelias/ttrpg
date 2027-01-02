@@ -84,7 +84,6 @@ sentences:
   approach.refused: "{whom} would not see {who}"
   argument.held: "{who} argued with {whom} and neither gave way"
   argument.lost: "{who} lost an argument with {whom}"
-  argument.moot: "{who} argued a point with {whom} that no longer mattered"
   argument.refused: "{whom} would not argue with {who}"
   argument.won: "{who} won an argument with {whom}"
   army.arrived: "{who} brought an army to {whom}"

@@ -53,7 +53,7 @@ from ..loop import resolve as _resolve_mod
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q as PQ
 from ..seam.wrappers import pool, sigma
-from ..state.carriers import Act, Claim, Person, Question, StateChange
+from ..state.carriers import Act, Claim, Person, Proposition, Question, StateChange
 from .test_in10_record_operands import _acts, _resolve
 
 pytestmark = pytest.mark.flat_fold
@@ -213,15 +213,15 @@ ARGUER, HEARER = "p_low", "p_mid"
 
 
 def _argue_world(shift=None):
+    """An argument over an aim of the Crown's, which bears on the two cares the two of them weigh the other way about (`person_q.cares_at_issue`)."""
     fx = P.DEFAULT_FIXTURES if shift is None else P.DEFAULT_FIXTURES.sweep("pursuit_shift", shift)
     w, d = _world(fx)
-    a, b = sorted(PURSUITS)[:2]
+    a, b = "honour", "stability"
     w.persons[ARGUER].pursuits = {a: 0.9, b: 0.1}
     w.persons[HEARER].pursuits = {a: 0.1, b: 0.9}
-    from ._utter_helpers import utter_logged          # B25.06: `utter` is typed (`holds`) and drawn -- the act names its subject (the speaker, the effect's default), holds a claim on it, and folds at the undrawn band
-    out = utter_logged(w, d, Act(id="ar_u", actor=ARGUER, verb="utter", payload={"subject": ARGUER}))
-    assert _kinds(out) == ["proposition.uttered"]
-    return w, d, "prop:ar_u", (a, b)
+    aim = "goal_crown_peninsular_sovereignty"
+    w.propositions[aim] = Proposition(aim, "OUGHT", ARGUER, "held_by", ARGUER, 0)
+    return w, d, aim, (a, b)
 
 
 def _argue(pid, key, to=HEARER):
@@ -275,18 +275,42 @@ def test_control_a_subject_that_is_no_proposition_is_refused():
     assert w.persons[HEARER].pursuits == before
 
 
+def test_an_argument_moves_only_the_cares_its_subject_bears_on():
+    """ED-FA-0181. Through the fold: lost or won over an aim, the cares that aim serves move and the rest stand; over what somebody is said to have done, nobody cares for anything differently and the argument is won or lost all the same. A house's
+    creed bears on what that house's aims serve. And nobody is argued out of a care by somebody who has nothing to say for it."""
+    fx = P.DEFAULT_FIXTURES
+    assert PQ.cares_at_issue("goal_crown_peninsular_sovereignty", fx) == {"stability", "honour", "stewardship"} <= PQ.cares_at_issue("fac_valorsmark", fx) and PQ.cares_at_issue("homage:a:b", fx) == frozenset()
+    seen = set()
+    for i in range(12):
+        for topic in ("aim", "fact"):
+            w, d, pid, (a, b) = _argue_world()
+            if topic == "fact":
+                pid = "prop:said"
+                w.propositions[pid] = Proposition(pid, "HOLDS", ARGUER, "news.told", True, 0)
+            for who in (ARGUER, HEARER):
+                w.persons[who].pursuits["scholastics"] = 0.9 if who == HEARER else 0.1
+            w.persons[HEARER].pursuits["stewardship"] = 0.5
+            before = {who: dict(w.persons[who].pursuits) for who in (ARGUER, HEARER)}
+            kind = _kinds(_resolve(w, d, _argue(pid, f"at_{i}")))[0]
+            moved = {(who, e) for who in before for e in before[who] if before[who][e] != w.persons[who].pursuits[e]}
+            loser = {"argument.won": HEARER, "argument.lost": ARGUER}.get(kind)
+            assert moved == ({(loser, a), (loser, b)} if topic == "aim" and loser else set()), (topic, kind, moved)
+            seen.add((topic, kind))
+    assert {(t, k) for t in ("aim", "fact") for k in ("argument.won", "argument.lost")} <= seen, seen
+
+
 def test_argued_pursuits_moves_only_held_keys_and_needs_a_moving_band():
     """The reader alone, on planted persons: a pursuit the hearer does not hold is never minted; Partial
     and Failure move nothing; Overwhelming moves twice as far as Success (the one ladder)."""
     a, b, c = sorted(PURSUITS)[:3]
-    h, r = Person("h", "h"), Person("r", "r")
+    h, r, over = Person("h", "h"), Person("r", "r"), frozenset((a, b, c))
     h.pursuits, r.pursuits = {a: 0.2, b: 0.0}, {a: 1.0, c: 1.0}
-    s = PQ.argued_pursuits(h, r, DEGREE_STEP["Success"], 0.1)       # B27.05: the signature takes the steps, no band label
-    o = PQ.argued_pursuits(h, r, DEGREE_STEP["Overwhelming"], 0.1)
+    s = PQ.argued_pursuits(h, r, DEGREE_STEP["Success"], 0.1, over)       # B27.05: the signature takes the steps, no band label
+    o = PQ.argued_pursuits(h, r, DEGREE_STEP["Overwhelming"], 0.1, over)
     assert set(s) == {a, b} and s[b] == 0.0, s
     assert s[a] == pytest.approx(0.2 + 0.1 * 1 * 0.8) and o[a] == pytest.approx(0.2 + 0.1 * 2 * 0.8)
-    assert PQ.argued_pursuits(h, r, DEGREE_STEP["Partial"], 0.1) is None
-    assert PQ.argued_pursuits(h, r, DEGREE_STEP["Failure"], 0.1) is None
+    assert PQ.argued_pursuits(h, r, DEGREE_STEP["Partial"], 0.1, over) is None
+    assert PQ.argued_pursuits(h, r, DEGREE_STEP["Failure"], 0.1, over) is None
 
 
 # ======================================================================================
