@@ -8,6 +8,7 @@ import re
 from ..data.geography import place_names
 from ..data.instruments import HOMAGE_PREDICATE, ALSO_KEY, UNLESS_KEY
 from ..data.verbs import CLEARS_KEY, CONDEMNS_KEY, NOT_SO, counterparty_of
+from ..queries.person_q import LIED_OF
 from engine.substrate.names import CANONICAL
 
 from ..boot.realm import venues
@@ -476,7 +477,7 @@ class Words:
             v = next((c.text for c in tensions_data.deck() if c.id == rest), "something befell the place")
         if stem == UNLESS_KEY:
             v = self.t.promises.get(value, v)
-        if stem in (CONDEMNS_KEY, CLEARS_KEY, NOT_SO):
+        if stem in (CONDEMNS_KEY, CLEARS_KEY, NOT_SO, LIED_OF):
             v = self.name(value.split(ERRAND_SEP)[2])
         if stem == "plea":
             v = {world_q.REFUSED_PLEA: "it was refused", world_q.PASSED_PLEA: "it was sent on to one above"}.get(value, "it was granted")

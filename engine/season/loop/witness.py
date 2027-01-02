@@ -62,7 +62,7 @@ from ..queries import cache, trouble_q, world_q
 from ..data.instruments import UNLESS_KEY
 from ..queries.person_q import present_persons
 from ..data.verbs import CONDEMNED_KIND, CLEARED_KIND, CLEARS_KEY, CONDEMNS_KEY
-from ..queries.person_q import is_offence, _filed, known_persons, FORGED_KIND, LIE_CALLED, distrusts, doubted, paper_word, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance, oaths_kept, RELEASE_KIND, judgments_kept     # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import is_offence, _filed, known_persons, FORGED_KIND, LIE_CALLED, LIED_OF, saw_it_so, distrusts, doubted, paper_word, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance, oaths_kept, RELEASE_KIND, judgments_kept     # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.containment import ancestry, edge_named
@@ -1393,8 +1393,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             # because it is the same tick. `questions_for(w, p, since=(tick, lap))` compares the
             # pair. Unstamped, every claim would read `lap = 0` and a later lap's deposit would
             # sort BEFORE the deliberation that should see it -- Q2 dead inside the season.
-            if e.kind == LIE_CALLED and did is not None and subj == did[0] and did[1] not in (None, pid) and (_word := (_act.payload or {}).get("said")) is not None and any(
-                    k.firsthand and (k.subject, k.predicate, k.value, k.touched) == (_word.subject, _word.predicate, _word.value, _word.touched) for k in p.ledger):
+            if e.kind == LIE_CALLED and did is not None and subj == did[0] and did[1] not in (None, pid) and saw_it_so(p, (_act.payload or {}).get("said")):
                 continue            # FORGERIES: who saw for themself that it was so makes nothing of its teller being called a liar
             if doer == pid and _act is not None and _act.verb in LIE_VERBS and e.kind.startswith("news."):      # LIES: a liar remembers whom they lied to
                 touched = counterparty_of(_act.verb, _act.payload)
@@ -1530,7 +1529,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # relative to no holder, and it is what anyone standing at the drained larder or holding it
         # saw. `none` is still the control and deposits nothing.
         reads_all = obs_mode == "total" or actor is None or pid == actor or e.kind in (APPROACH_LAPSED, CONDEMNED_KIND, CLEARED_KIND, world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED, world_q.MEN_LEVIED, ARMY_PASSED)      # ORDERS: and a town how many were taken; v17 M.D3: either of the two learns who was missing, and why; v19 PLEA: the town learns its lord's answer
-        reads = [o for o in e.observed if (o.subject == pid if o.predicate == LATE_STEM else reads_all)] if obs_mode != "none" else []      # v19 ROADS: why a road was long is told to whoever was late, an army's men as well as its commander
+        reads = [o for o in e.observed if (o.subject == pid if o.predicate == LATE_STEM else reads_all or o.predicate == LIED_OF)] if obs_mode != "none" else []      # v19 ROADS: why a road was long is told to whoever was late, an army's men as well as its commander
         if reads:
             seen_obs = seen_obs_by_pid.setdefault(pid, set())
             # B11.71: the reads this Event's row LOOKS AT (`observes:`), by stem -- `()` for every row that declares none.
@@ -1540,10 +1539,14 @@ def witness(self, token: Token, events: list[Event]) -> int:
             for o in reads:
                 if o.value is UNKNOWN or o.value is None:
                     continue
-                if pid != actor and e.kind in (CONDEMNED_KIND, CLEARED_KIND, world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED) and o.predicate not in (CONDEMNS_KEY, CLEARS_KEY, LIE_CALLED, world_q.PLEA_PREDICATE, world_q.PLEA_WHY, UNLESS_KEY) and obs_mode != "total":
+                if pid != actor and e.kind in (CONDEMNED_KIND, CLEARED_KIND, world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED) and o.predicate not in (CONDEMNS_KEY, CLEARS_KEY, LIE_CALLED, LIED_OF, world_q.PLEA_PREDICATE, world_q.PLEA_WHY, UNLESS_KEY) and obs_mode != "total":
                     continue      # v19 PLEA: of the answer's reads only the answer itself is his
                 if pid != actor and e.kind == world_q.MEN_LEVIED and o.predicate != world_q.LEVIED_STEM and obs_mode != "total":
                     continue
+                if o.predicate == LIED_OF and (pid == o.subject or saw_it_so(p, (getattr(self.act_of.get(e.id), "payload", None) or {}).get("said"))):
+                    continue      # ED-FI-0062: nor does the one called a liar, or who saw for themself that it was so, hold it against them
+                if o.predicate == LIED_OF and o.subject == actor and not hand_seen:
+                    o = replace(o, subject=deposit_anchor(w, e, hand_seen))      # who went under another name is called a liar under it
                 if only is not None and o.subject not in only:
                     continue      # v9 IN-22: a read about a rung outside this governor's seat
                 # ⚠ AND A READ COMPUTED FROM THE LEDGER IS NEVER DEPOSITED INTO IT (see
@@ -1598,7 +1601,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     continue      # the ending (above) is this call's one claim on the cell
                 # v17 M.C: who struck him is paired with its own Event's wound by the day (`person_q._seen_index`), and one WITNESS now covers a stretch of days: two fights are two reads.
                 # And a thing read again on a later day is a second claim where it has changed, so what he holds is the last he saw and not the first.
-                key = (o.subject, o.predicate, e.day)
+                key = (o.subject, o.predicate, e.day, value if o.predicate == LIED_OF else None)      # and each lie called out in one day is its own
                 if key in seen_obs or (o.predicate != HAND_PREDICATE and last_read.get((pid, o.subject, o.predicate), UNKNOWN) == value):
                     continue
                 seen_obs.add(key)

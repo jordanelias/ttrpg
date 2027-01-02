@@ -60,7 +60,7 @@ from ..gaps import Forbidden, Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
 # imports `person_q` and `data/`); and `_stance_arm` calls it.
-from ..queries.person_q import (telling_costs, whose_hand, wrong_known, faith_in, cause_against, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
+from ..queries.person_q import (telling_costs, doubt_steps, whose_hand, wrong_known, faith_in, cause_against, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_joined, house_named,                      # v19 OWN DEED: `house_standing`
@@ -576,9 +576,9 @@ def fit_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = Non
     standing = 0.0 if (memo is not None and memo.get(_ANSWERING)) or _raised_for(to, c.subject) else house_standing(p, to, fx, memo)
     if standing == STRANGER_STANDING and to.startswith(NEWCOMER_PREFIX) and not _holds_a_post(p, to, c.subject, memo):
         standing = 0.0      # ED-FA-0141: nor is somebody sent for before, for whatever post, who still has none
-    value = weight * fit + able_at(p, to, c.subject) + standing
-    # v19 JOINING: WHO ALREADY HOLDS A POST DOES NOT BEAT A STRANGER FOR A SECOND (the coordinator, 2026-12-30): ranked below one; somebody known and without a post may still beat one.
     answering = memo is not None and memo.get(_ANSWERING)     # asked to accept a post, the one asking is nobody's candidate
+    value = weight * (fit - (0.0 if answering else doubt_steps(p, to))) + able_at(p, to, c.subject) + standing      # ED-FI-0062: a post is not trusted to whoever is not relied on
+    # v19 JOINING: WHO ALREADY HOLDS A POST DOES NOT BEAT A STRANGER FOR A SECOND (the coordinator, 2026-12-30): ranked below one; somebody known and without a post may still beat one.
     if answering or _raised_for(to, c.subject) or not _holds_a_post(p, to, c.subject, memo):
         return value
     # below a stranger and no lower, so the post is still offered to them where nobody else takes it; and among themselves by liking and ability, as anybody is (ED-FA-0158)
@@ -974,6 +974,12 @@ def _in_steps(steps: float, fx: "Fixtures") -> float:
     return (1.0 + g) * share * VALENCE_STEP * steps
 
 
+def secret_term(p: Person, c: Candidate, fx: "Fixtures") -> float:
+    """ED-FI-0062: what it costs to tell in confidence, or to bring into a plot, somebody `p` does not wholly rely on (`person_q.doubt_steps`). 0 for any other act, or anybody they know no fault of."""
+    ops = c.operands or {}
+    return _in_steps(doubt_steps(p, ops.get("to")), fx) if c.verb == "conspire" or ops.get(IN_CONFIDENCE_KEY) else 0.0
+
+
 def duty_against(p: Person, x: str, giver: Optional[str], sides, fx: "Fixtures", memo: dict) -> float:
     """WHAT `p` OWES `x`, who holds a post of each of `p`'s own `sides`, against an order of `giver`'s aimed at them, in steps of feeling: an occasion's worth for each step of wrong `p` would still need to have had of `x`
     before turning on them, more for their own head (`betrayal_band`, `betrayal_band_head`). `0.0` where `giver` leads a side they share: that is its own business."""
@@ -1070,7 +1076,7 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
     # by that lean (what the obstacle of the old draw read). Positive leans add nothing.
     if c.verb == "comply" and (made := first_deed_on(p.ledger, c.subject)) is not None:
         pursuit += min(0.0, _lean(axis_w, made))
-    stance = stance_term(p, c, fx, memo) + leaving_term(p, c, fx, memo) + peace_term(c, fx, q) + settling_term(c, fx, q) + charge_term(c, memo) + against_term(p, c, fx, memo)      # v19 JOINING: what they would give up is how they feel about going
+    stance = stance_term(p, c, fx, memo) + leaving_term(p, c, fx, memo) + peace_term(c, fx, q) + settling_term(c, fx, q) + charge_term(c, memo) + against_term(p, c, fx, memo) - secret_term(p, c, fx)      # v19 JOINING: what they would give up is how they feel about going
     row = VERB_TABLE.get(c.verb)
     if row is not None and row.weighs_wrong and c.subject:      # v19 ROLLS: a bigger wrong is chosen to be let go the less often
         stance -= fx.get("wrong_cost_step") * wrong_size(p, c.subject, fx, fade_of(p)[0])
