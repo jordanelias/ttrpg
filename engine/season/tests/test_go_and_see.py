@@ -65,7 +65,7 @@ def _sent():
 
 def _read(w, pid):
     said = w.records["rec:o1"].subject_matter
-    w.persons[pid].ledger.append(Claim("c_text", pid, "rec:o1", "content:dispensation", said, w.tick, "firsthand", 100, "own"))
+    w.persons[pid].ledger.append(Claim("c_text", pid, "rec:o1", "content:dispensation", person_q.content_value(said), w.tick, "firsthand", 100, "own"))
 
 
 def test_one_is_sent_asks_and_sends_word():

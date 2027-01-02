@@ -38,6 +38,10 @@ lanes:
         added: 4
         behaviour: >-
           a town's lord who belongs in secret to a cause keeps the town for their house; a cause with no head is judged, feared and heard of only through the members somebody has heard of, and a member known for a post can still be asked
+      - batch: a ruler does not judge the case they brought (`ED-SC-0110`, `ED-SC-0111`, 2027-01-01)
+        added: 4
+        behaviour: >-
+          a king, duke or duchess is not on the bench of a case they brought and no post of theirs rules it; the justice they named does; with that post empty and nobody else to sit it waits, and the empty post comes before the ruler
       - batch: THE LOSS OF THEIR RULE (after `ED-IN-0622`, 2027-01-01)
         added: 1
         behaviour: >-

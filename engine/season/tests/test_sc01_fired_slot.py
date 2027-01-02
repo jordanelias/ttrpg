@@ -47,7 +47,7 @@ from ..decision.choose import pack_scenes
 from ..loop.driver import mint_token
 from ..queries import world_q
 from ..state.carriers import Claim, Rung, Tenure, View
-from .test_u7_remit import (DUKE, JUDGE, OPENS, PARTY, SEAT, _act, _determine, _fold, _kinds, _knows, _open,
+from .test_u7_remit import (_judge_no_ruler, DUKE, JUDGE, OPENS, PARTY, SEAT, _act, _determine, _fold, _kinds, _knows, _open,
                             _world)
 
 VENUE = "S"                     # where the Duke stands, inside his seat's scope `D`
@@ -235,6 +235,7 @@ def test_each_sitting_is_asked_on_its_own_firing_and_not_on_a_later_one():
     FIRST sitting cites the FIRST firing's claim; a judge holding only the later claim is not asked
     about the earlier sitting (a firsthand `date.fired` lands on the tick the date fired)."""
     w, d = _world()
+    _judge_no_ruler(w)
     duke = w.persons[DUKE]
     first = _sitting(w, d)
     assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
@@ -384,6 +385,7 @@ def test_due_date_in_the_past_fires_once():
 def test_an_overdue_date_asks_its_bench_on_the_tick_it_fired():
     """H-1181: a Date that fires late (B36.09) is a sitting its bench is asked about, on the firing's own tick, and `sitting_asked` counts a failure from that tick, not from `due_at`. CONTROL: the on-time sitting reads `due_at`."""
     w, d = _world()
+    _judge_no_ruler(w)
     duke = w.persons[DUKE]
     did = _convene(w, d)
     due = w.dates[did]["due_at"]
@@ -394,5 +396,6 @@ def test_an_overdue_date_asks_its_bench_on_the_tick_it_fired():
     assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
     assert [(g[0], g[2]) for g in world_q.sittings_before(w, duke)] == [(did, (PARTY,))]
     w2, d2 = _world()
+    _judge_no_ruler(w2)
     did2 = _sitting(w2, d2)
     assert world_q.fired_tick(w2, w2.dates[did2]) == (w2.dates[did2]["due_at"], 1)
