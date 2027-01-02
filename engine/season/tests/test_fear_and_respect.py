@@ -75,7 +75,7 @@ def test_one_deed_is_thought_the_better_of_by_some_and_the_worse_of_by_others(re
     for name in ("justice", "wealth"):
         q = copy.deepcopy(p)
         q.pursuits = {name: 0.3}
-        moved[name] = person_q.respect(_hears(q, ("tenure.revoked", duke, "p_other")), duke).shown - person_q.respect(q, duke).shown, person_q.projected_axes(q)["deontological_instrumental"]
+        moved[name] = person_q.respect(_hears(q, ("riot.put_down", duke, "p_other")), duke).shown - person_q.respect(q, duke).shown, person_q.projected_axes(q)["deontological_instrumental"]
     lo, hi = sorted(moved.values(), key=lambda v: v[1])
     assert lo[1] < 0 < hi[1] and lo[0] < 0 < hi[0], moved
     worse = _hears(p, *(("record.forged", "p_forger", f"p_{n}") for n in range(3)))
@@ -271,3 +271,41 @@ def test_sending_word_is_an_answer_of_its_own(realm):
 
 def test_a_priest_of_a_parish_is_due_less_than_a_lord():
     assert 0 < person_q.place_due("off_priest_terr_T2") < person_q.place_due("off_lord_terr_T2") < person_q.place_due(DUKE_SEAT) < person_q.place_due("off_king")
+
+
+def _of(w, p, kind, subject, n=0, value=True, chain=("p_teller",), source="told_by", ago=0, **more):
+    return Claim(f"c_{kind}_{subject}_{n}", p.id, subject, kind, value, max(c.when for c in p.ledger) + ago, source, 90, "own", lap=n, chain=chain, **more)
+
+
+def test_duty_done_adds_up_slowly_and_one_grave_neglect_dents_it(realm):
+    """A lord whose town is kept well earns a little each season; a town kept ill costs more than one good season gave. Orders carried out and refused are laid to whoever they were sent to. CONTROL: the same said of somebody else."""
+    w = realm
+    duke, p = _officer(w)
+    shown = lambda *claims, of=duke: person_q.respect(_with(p, *claims), of).shown - person_q.respect(p, of).shown
+    well = [_of(w, p, "kept_well", "set_s_026", n, duke, ago=n) for n in range(4)]
+    grew = [shown(*well[:n]) for n in range(5)]
+    steps = [b - a for a, b in zip(grew, grew[1:])]
+    assert all(s > 0 for s in steps) and steps == sorted(steps, reverse=True) and grew[1] < 0.3 * person_q.FEELING_WORTH["shown_most"]
+    ill = _of(w, p, "kept_badly", "set_s_026", 9, duke, ago=4)
+    assert shown(ill) < -grew[1] and 0 < shown(*well, ill) < grew[4]
+    assert shown(*well, of=next(i for i in sorted(w.persons) if i not in (p.id, duke))) == 0.0
+    paper = lambda **says: _of(w, p, "content:dispensation", "rec:o", value={"to": [duke], **says})
+    done, refused = (shown(paper(order="mend"), _of(w, p, kind, "rec:o", 1)) for kind in ("compliance.given", "compliance.withheld"))
+    assert done > 0 > refused
+    assert shown(paper(), _of(w, p, "compliance.withheld", "rec:o", 1)) == 0.0, "CONTROL: a grant turned down is no duty left undone"
+
+
+def test_a_dismissal_shows_whether_it_was_deserved(realm):
+    """To dismiss somebody known to have kept their town ill speaks for a ruler, and to dismiss one of whom nothing is known speaks against them; either way they are feared more. The public news of it shows somebody far off nothing."""
+    w = realm
+    duke, p = _officer(w)
+    over = world_q.seats_over_person(w, p)
+    sacked = _of(w, p, "tenure.revoked", duke, touched="p_other")
+    idle = _of(w, p, "kept_badly", "set_s_026", 1, "p_other")
+    shown = lambda q: person_q.respect(q, duke).shown
+    assert shown(_with(p, sacked, idle)) > shown(_with(p, idle)) == shown(p) > shown(_with(p, sacked))
+    assert person_q.fear(_with(p, sacked), duke, w.fixtures, over).worth > person_q.fear(p, duke, w.fixtures, over).worth
+    assert [c.id for c in person_q.rests_on(_with(p, sacked), duke)["respect"] if c.id == sacked.id] == [c.id for c in person_q.rests_on(_with(p, sacked), duke)["fear"] if c.id == sacked.id] == [sacked.id]
+    far = next(q for i, q in sorted(w.persons.items()) if not q.is_cohort and i != duke and duke not in person_q.officers_named(q, person_q._houses(q)))
+    heard, news = (_with(far, _of(w, far, "tenure.revoked", duke, touched="p_other", chain=chain)) for chain in (("p_teller",), ()))
+    assert shown(news) == shown(far) > shown(heard)
