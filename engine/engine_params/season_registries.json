@@ -6469,10 +6469,10 @@
           "modifier": "minor",
           "conferral": "appointed",
           "revocation": "rung_above_same_faction",
-          "holder": "NPC-074",
+          "holder": "NPC-108",
           "obligees": [],
           "source": "ED-SC-0110",
-          "note": "[LIVE]. Ingrid Stenskald, who keeps Varfell's oral law."
+          "note": "[LIVE]. Halldora Ness, who keeps the Duke's Collection and answers to him alone. [ASSUMPTION; Jordan to correct]"
         },
         {
           "id": "off_military_jarl",
@@ -7367,6 +7367,15 @@
             "charge": 2,
             "friend": 2
           }
+        },
+        "worth_a_ride": {
+          "source": "the coordinating session's word, 2027-01-01: whoever wants a thing badly enough from someone in another town may ride there to ask it or argue it",
+          "note": "THE OCCASIONS THAT ARE CAUSE TO RIDE TO SOMEBODY (`world_q.worth_the_road`), and to call on them on coming in: they said no, they spoke against one, or a harm was done them by nobody knows whom. Not a plot, which is no business to be seen riding about. [ASSUMPTION; Jordan to correct]",
+          "values": [
+            "had_out",
+            "spoken_of",
+            "lead"
+          ]
         },
         "relief_acts": {
           "source": "ED-IN-0606 (what one feels for a place weighs on what is done to it; the coordinating session's word, 2026-12-30)",
@@ -12606,6 +12615,16 @@
               "speak"
             ],
             "steps": 6
+          },
+          "had_out": {
+            "answered_by": [
+              "interview"
+            ]
+          },
+          "ride_to": {
+            "answered_by": [
+              "move"
+            ]
           },
           "siege": {
             "answered_by": [

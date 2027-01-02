@@ -10,7 +10,7 @@ from ..harness import whole_view as V
 from ..harness.act_render import Words
 from ..state.carriers import Act, Record, Said, Tenure
 from .test_motion import BACKER, BRINGER, HOLDER, SEAT, SUPERIOR, THIRD, VIA, _bring_motion, _fold, _plot, _to_the_count
-from .test_u7_remit import PARTY, _determine, _open, _world
+from .test_u7_remit import PARTY, _determine, _judge_no_ruler, _open, _world
 from .test_u7_remit import _fold as _court
 
 
@@ -50,6 +50,7 @@ def test_an_attempt_is_over_when_its_motion_fails_and_a_case_when_it_is_judged()
     (one,) = [m for m in matters if m["who"][0] == HOLDER]
     assert "failed" in acts[one["steps"][-1]]["text"] and not one["open"]
     w, d = _world()
+    _judge_no_ruler(w)
     _court(w, d, _open("oc", said=Said(PARTY, "record.forged", True, 100, ())))
     assert [m["open"] for m in _told(w)[2] if m["kind"] == "case"] == [True]
     _court(w, d, _determine("dt", hearing=next(r.id for r in w.records.values() if r.kind == "case")))      # as a judge in play names the file

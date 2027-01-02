@@ -504,8 +504,9 @@ quarrels:
   wrong: "in the war with {whom} over the wrongs of {what}"
   claim: "in the war with {whom} for {what}, which they claim as theirs"
   people: "in the war with {whom} for {what}, where their own people live"
-  grain: "in the war with {whom} for {what} and its grain"
   redress: "in the war with {whom} for {what}, in redress for the harm done to them"
+  held: "in the war with {whom}, who will not free {what}"
+  killing: "in the war with {whom} over a killing"
   over: "in the war with {whom} over {what}"
   war: "in the war with {whom}"
   theirs: "in the war {whom} had declared on them"
@@ -620,6 +621,8 @@ occasions:
   report: "someone was waiting for word of it"
   drill: "their men were not yet trained, and a power they feared was near"
   siege: "a town of theirs was shut in and hungry"
+  had_out: "that one had told them no, and they meant to have it out"
+  ride_to: "somebody there was worth the road"
   two_oaths: "two they were sworn to had become enemies"
   ordered_against: "they were ordered to take one of their own"
   secret_of_ours: "they had learned something hidden about one of their own"
@@ -1071,6 +1074,8 @@ page:
 # A COUNT, A CASE AND AN APPOINTMENT, WITH THEIR NAMES (`harness/matters.py`): for a reader who may know everything, never the player's page.
 matters:
   unseat: "taking {post} from {whom}"                   # what a motion asks, as it stands in the lines below
+  name_heir: "naming {who} to follow {whom}"            # ED-FA-0186
+  account: "calling {whom} to account"                  # ED-FA-0185
   leave: "leave for {who} over {what}"
   called: "{who} moved that {whom} be unseated from {post}"
   called_leave: "{who} asked Parliament for leave over {what}"
