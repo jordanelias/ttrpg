@@ -7428,7 +7428,7 @@
         },
         "fear_and_respect": {
           "source": "ED-FA-0144 to 0149, 0172 (Jordan: people like, fear and respect one another, and fear gets less, and later); `proposals/2027-01-01-liking-fear-respect/01_FOR_THE_BUILDER.md` section 1",
-          "note": "WHAT FEAR AND RESPECT ARE READ FROM (`person_q.fear`, `person_q.respect`), beside liking; nothing of either is stored. Steps of feeling throughout. [ASSUMPTION; Jordan to correct: every number and every kind; revert: delete the kind.] `proofs`: for each thing somebody can take from one (a post, one's freedom, a town one rules, one's own body), the deeds that show they do take it and the ones that show it came to nothing. `shows`: what a deed shows of whoever did it: `good`, `bad`, or `bold`, which those who look to results think the better of and those who look to the rule think the worse of. `owed`: bad only where it was owed to somebody. `worth`: how often a threat is carried out before anything is known is `guess_done` in `guess_of`; `marks_of` is how many marks knowing nothing counts for; `shown_most`, the most that deeds can show; `rung_step`, what each rung of a seat above a town is due; `manner_step`, what the best and the worst manners add and take away; `bearing_gain`, how far the strongest and the slightest presence turn fear; `equal_gain` and `results_gain`, how far the two scales turn what is due to place and what a bold deed shows; `liking_most`, the most liking counts in an answer to an order; `half_step`, how far against an order one must be to put it off; `trouble`, what any errand costs. `owed_for`: what one owes whoever gives an order, the largest of which counts: to hold a post they may take away, to live on their land, and the most that thinking well of one's own house adds.",
+          "note": "WHAT FEAR AND RESPECT ARE READ FROM (`person_q.fear`, `person_q.respect`), beside liking; nothing of either is stored. Steps of feeling throughout. [ASSUMPTION; Jordan to correct: every number and every kind; revert: delete the kind.] `proofs`: for each thing somebody can take from one (a post, one's freedom, a town one rules, one's own body), the deeds that show they do take it and the ones that show it came to nothing. `shows`: what a deed shows of whoever did it: `good`, `bad`, or `bold`, which those who look to results think the better of and those who look to the rule think the worse of. `owed`: bad only where it was owed to somebody. `small`: what shows less than a whole mark (ED-IN-0647): a duty done is a small thing that adds up over seasons, while a town kept ill, a promise broken or a false paper is a whole mark against. A small thing done to nobody in particular, and a town's keeping, count once a season; an order once, as refused where it was both promised and left undone. What the whole realm is told (`event_reach`) shows nothing to whoever has it from that news alone, unless it was done by an officer of their own house or to them or theirs. A dismissal shows `deserved` for whoever did it to those who know of a duty the one dismissed left undone or a word they broke (`neglect`), and `undeserved` against them to everybody else who marks it (ED-IN-0649). `worth`: how often a threat is carried out before anything is known is `guess_done` in `guess_of`; `marks_of` is how many marks knowing nothing counts for; `shown_most`, the most that deeds can show; `rung_step`, what each rung of a seat above a town is due; `manner_step`, what the best and the worst manners add and take away; `bearing_gain`, how far the strongest and the slightest presence turn fear; `equal_gain` and `results_gain`, how far the two scales turn what is due to place and what a bold deed shows; `liking_most`, the most liking counts in an answer to an order; `half_step`, how far against an order one must be to put it off; `trouble`, what any errand costs. `owed_for`: what one owes whoever gives an order, the largest of which counts: to hold a post they may take away, to live on their land, and the most that thinking well of one's own house adds.",
           "values": [
             "post",
             "freedom",
@@ -7489,6 +7489,7 @@
               "determine.declared",
               "plea.granted",
               "compliance.given",
+              "town.kept_well",
               "body.tended",
               "peace.accepted"
             ],
@@ -7499,19 +7500,42 @@
               "confidence.broken",
               "petition.ignored",
               "requisition.taken",
-              "commitment.ended"
+              "commitment.ended",
+              "town.kept_badly",
+              "compliance.withheld"
             ],
             "bold": [
-              "tenure.revoked",
               "person.died",
               "rung.seized",
               "riot.put_down"
             ],
             "owed": [
               "commitment.ended"
+            ],
+            "neglect": [
+              "town.kept_badly",
+              "compliance.withheld",
+              "petition.ignored",
+              "commitment.ended",
+              "confidence.broken",
+              "record.forged",
+              "conceal.failed"
             ]
           },
+          "small": {
+            "argument.won": 0.25,
+            "motion.carried": 0.25,
+            "finding.made": 0.5,
+            "determine.declared": 0.25,
+            "plea.granted": 0.5,
+            "compliance.given": 0.5,
+            "town.kept_well": 0.5,
+            "compliance.withheld": 0.5,
+            "petition.ignored": 0.5
+          },
           "worth": {
+            "deserved": 0.5,
+            "undeserved": 0.5,
             "guess_done": 1,
             "guess_of": 4,
             "marks_of": 2,

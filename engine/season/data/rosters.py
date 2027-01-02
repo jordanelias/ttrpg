@@ -1876,6 +1876,7 @@ HARM_GRADES = roster_map("harm_grades", "values")  # ED-IN-0606: how grave a har
 FEAR_PROOFS = {at: {side: frozenset(kinds) for side, kinds in row.items()} for at, row in roster_map("fear_and_respect", "proofs").items()}      # ED-FA-0172: what is feared for, and what shows it is taken or is not
 FEAR_TAKES = roster_map("fear_and_respect", "takes")
 DEED_SHOWS = {what: frozenset(kinds) for what, kinds in roster_map("fear_and_respect", "shows").items()}      # what a deed shows of whoever did it
+DEED_SMALL = roster_map("fear_and_respect", "small")      # ED-IN-0647: what shows less than a whole mark
 FEELING_WORTH = roster_map("fear_and_respect", "worth")
 ORDERING_ACTS = frozenset(roster_list("fear_and_respect", "orders_by"))
 ORDER_HARMS = roster_map("fear_and_respect", "harm_of")

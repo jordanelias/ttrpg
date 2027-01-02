@@ -9,6 +9,11 @@ lanes:
   season_loop:
     base: 4196
     warrants:
+      - batch: respect follows duty (`ED-IN-0647`, `ED-IN-0649`, 2027-01-02)
+        added: 2
+        behaviour: >-
+          a lord's good name grows a little with each season their town is kept well, and one season kept ill dents it; an order carried out speaks for whoever did it; a dismissal speaks for a ruler to those who know it was deserved and against them to the rest,
+          and the public news of it shows nothing to somebody far off
       - batch: written orders to people named in play, and posts neither stripped for nothing nor heaped (`ED-FA-0141`, 2027-01-01)
         added: 7
         behaviour: >-
