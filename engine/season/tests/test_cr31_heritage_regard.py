@@ -65,6 +65,9 @@ def test_no_creed_moves_what_a_descent_costs_and_only_a_house_that_keeps_the_cas
         for house, cost in (("Valorsmark", 3.0), ("Hafenmark", 3.0), ("Varfell", 0.0), ("Restoration Movement", 0.0), ("Church of Solmund", 0.0), ("Guilds", 0.0)):
             assert heritage_regard(_hearer("h", conviction, house=house), TELLER, _fx(3.0)) == 0.0 - cost, house
     assert heritage_regard(_hearer("h", house="Valorsmark", heritage=SOUTH), TELLER, _fx(3.0)) == 0.0, "a southerner of a house that keeps the caste held it against one of their own"
+    doubter = _hearer("h", house="Valorsmark")
+    doubter.undecided = ("caste",)
+    assert heritage_regard(doubter, TELLER, _fx(3.0)) == 0.0, "one who has never decided on the caste took his house's side of it"
     for marks in ((NORTH,), (), None):
         assert heritage_regard(_hearer("h", house="Valorsmark", marks=marks), TELLER, _fx(3.0)) == 0.0, marks
 

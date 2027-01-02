@@ -95,7 +95,7 @@ def test_the_rosters_name_three_graded_and_the_skip_names_finding_none():
     assert live == set(GRADED), sorted(live)
     # B11.12: the refusal is its own kind. v12 B25.14: `interview.refused`, the kind `interview` took for `inquiry.refused` when it became contested, so a
     # refused interview still makes no event-kind claim.
-    assert UNDEPOSITED_KINDS == frozenset({"finding.none", "inquiry.refused", "interview.refused"}), UNDEPOSITED_KINDS
+    assert UNDEPOSITED_KINDS == frozenset({"finding.none", "inquiry.refused", "interview.refused", "strife.told", "strife.confided"}), UNDEPOSITED_KINDS
     for verb in GRADED:
         row = VERB_TABLE[verb]
         assert set(row.emits_by_degree) == {"Overwhelming", "Success", "Partial", "Failure"}, verb

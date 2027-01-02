@@ -1,0 +1,125 @@
+# THE FOUR CITIES' PEOPLE (ED-WR-0130). [ASSUMPTION; Jordan to correct: every row, drafted whole by a session]
+- id: NPC-091
+  name: Henning Brask
+  one_line: "Purveyor to the Palace of Valorsplatz. Keep the palace table full and the notes uncounted."
+  scale: person
+- id: NPC-092
+  name: Birgitta Lohse
+  one_line: "Master Baker and the palace's largest creditor of Valorsplatz. Be paid in coin for every loaf the palace has eaten."
+  scale: person
+- id: NPC-093
+  name: Emil Nordholt
+  one_line: "Clerk of Accounts of Valorsplatz. Get the true total in front of someone who will act on it."
+  scale: person
+- id: NPC-094
+  name: Ulrik Sander
+  one_line: "Dean of the cathedral of Valorsplatz. Have the Crown hand the care of the city's poor to the Church."
+  scale: person
+- id: NPC-095
+  name: Katrin Voll
+  one_line: "Wharf-mistress of Valorsplatz. Keep the wharf in the hands of the families who work it."
+  scale: person
+- id: NPC-096
+  name: Sverre Lohse
+  one_line: "Serjeant of the city watch of Valorsplatz. Be known as a serjeant who cannot be bought."
+  scale: person
+- id: NPC-097
+  name: Tilde Marsk
+  one_line: "Palace kitchen maid of Valorsplatz. Get her wages for the last two seasons."
+  scale: person
+- id: NPC-098
+  name: Pelle Rask
+  one_line: "River porter of Valorsplatz. See the porters paid by the day again."
+  scale: person
+- id: NPC-099
+  name: Griseldis Amtmann
+  one_line: "Keeper of the Roll of Burghers of Gransol. Hand on a Roll that can be trusted."
+  scale: person
+- id: NPC-100
+  name: Ruprecht Hallberg
+  one_line: "Alderman and salt merchant of Gransol. Close the Roll to newcomers."
+  scale: person
+- id: NPC-101
+  name: Signe Maurer
+  one_line: "Master Armourer of Gransol. Be entered on the Roll and own the forge she built."
+  scale: person
+- id: NPC-102
+  name: Margrit Hallberg
+  one_line: "Keeper of the Hallberg accounts of Gransol. Run the house of Hallberg in her own right."
+  scale: person
+- id: NPC-103
+  name: Dietrich Koller
+  one_line: "Advocate for the armourer of Gransol. Make his name on the armourer's case."
+  scale: person
+- id: NPC-104
+  name: Lothar Grimm
+  one_line: "Harbour Master of Gransol. Have the harbour dues granted to him for life."
+  scale: person
+- id: NPC-105
+  name: Ortlieb Hasse
+  one_line: "Father of the chapel of Gransol. Bring the Duchess back under the Church."
+  scale: person
+- id: NPC-106
+  name: Wenzel Pohl
+  one_line: "Apprentice at the archive of Gransol. Be the next keeper of the Roll."
+  scale: person
+- id: NPC-107
+  name: Ebba Krall
+  one_line: "Fishwife, and the armourer's barred witness of Gransol. Be heard in a court."
+  scale: person
+- id: NPC-108
+  name: Halldora Ness
+  one_line: "Keeper of the Duke's Collection of Sigurdshelm. Have the Collection in order before the Duke next asks to see it."
+  scale: person
+- id: NPC-109
+  name: Ragnfrid Aslaksdottir
+  one_line: "Elder and law-reciter of the southern Einhir of Sigurdshelm. Carry her people's book home."
+  scale: person
+- id: NPC-110
+  name: Styrbjorn Krag
+  one_line: "Jarl of the southern farms of Sigurdshelm. Hold his land against the tenants who say it is theirs."
+  scale: person
+- id: NPC-111
+  name: Ove Krag
+  one_line: "Officer of the Duke's guard of Sigurdshelm. Live openly with his wife."
+  scale: person
+- id: NPC-112
+  name: Liss Torv
+  one_line: "Tally clerk at the fjord wharf of Sigurdshelm. Keep a post no southerner has held before."
+  scale: person
+- id: NPC-113
+  name: Evert Rosing
+  one_line: "Provost of the cathedral of Sigurdshelm. Keep the infirmary open in a duchy that wants the Church gone."
+  scale: person
+- id: NPC-114
+  name: Grim Aasen
+  one_line: "Shipowner of Sigurdshelm. Be the only carrier on the fjord."
+  scale: person
+- id: NPC-115
+  name: Mette Skov
+  one_line: "Midwife of Sigurdshelm. Get the families Krag turned out back into their houses."
+  scale: person
+- id: NPC-116
+  name: Agathe Winter
+  one_line: "Mother Almoner of Himmelenger. Win back the almonry's endowment from the cathedral works."
+  scale: person
+- id: NPC-117
+  name: Lukas Ahrend
+  one_line: "Brother keeper of the spring of Himmelenger. Protect the spring and those it has healed."
+  scale: person
+- id: NPC-118
+  name: Hanne Bruck
+  one_line: "The girl healed at the spring of Himmelenger. Leave Himmelenger and be nobody."
+  scale: person
+- id: NPC-119
+  name: Bertram Bruck
+  one_line: "Keeper of the pilgrim hostel of Himmelenger. Have the spring declared a holy place."
+  scale: person
+- id: NPC-120
+  name: Rurik Stahl
+  one_line: "Templar Commander at the spring of Himmelenger. Keep his men out of the inquisitor's courtroom."
+  scale: person
+- id: NPC-121
+  name: Gerda Pfister
+  one_line: "Pilgrim and widow of Himmelenger. Have someone say how her son died."
+  scale: person

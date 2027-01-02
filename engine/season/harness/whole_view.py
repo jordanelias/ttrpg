@@ -113,6 +113,8 @@ def _acts(w, words: Words) -> tuple:
         e = max(events, key=lambda e: size.get(e.kind, 0))
         if e.kind == "card.drawn" and e.observed:
             text = f"At {words.name(e.observed[0].subject)}, {cards.get(str(e.observed[0].predicate).partition(':')[2], 'something befell the place')}"
+        elif e.kind in (trouble_q.STRIFE_TOLD, trouble_q.STRIFE_CONFIDED):
+            text = words.card(e)
         elif a is not None:
             text = words.act(a, e.kind, e.changes[0].subject if e.changes else None, tuple(c.subject for c in e.changes))
         elif e.kind == "body.changed" and (health := next((o for o in e.observed if o.predicate == "body"), None)) is not None:
@@ -143,12 +145,16 @@ def _troubles(w, words: Words, item_of: dict) -> list:
     rows = trouble_q.every_trouble(w, w.tick - 1)          # as of the last season played: read a season later, a harvest not yet taken would count
     key = lambda t: (t.kind, t.place, t.sides, t.opened)
     at = {key(t): i for i, t in enumerate(rows)}
+    told: dict = {}                                         # (place, the card's predicate) -> the items that told of it, or that it was over
+    for _i, e in w.log.of_kinds((trouble_q.STRIFE_TOLD, trouble_q.STRIFE_CONFIDED)):
+        told.setdefault((e.observed[0].subject, e.observed[0].predicate), []).append((e.emitted_at, item_of[e.id]))
     out = []
     for t in rows:
         row, over = TROUBLE_KINDS[t.kind], trouble_q.trouble_over(w, t, rows)
         out.append({"kind": t.kind, "deck": row.deck, "card": row.card, "place": t.place, "sides": list(t.sides), "opened": t.opened_season, "closed": t.closed_season,
                     "opener": item_of.get(t.opened), "closer": item_of.get(t.closed), "why": why.get(t.opened), "past": trouble_q.past_line(t, w.tick - 1), "line_season": trouble_q.line_season(t),
-                    "deadline": trouble_q.deadline_of(w, t), "root": at[key(trouble_q.strife_of(w, t, rows))], "over": None if over is None else at.get(key(over))})
+                    "deadline": trouble_q.deadline_of(w, t),
+                    "told": [i for season, i in told.get((trouble_q.card_subject(t), trouble_q.card_predicate(t)), ()) if season >= t.opened_season and (t.closed_season is None or season <= t.closed_season + 1)], "root": at[key(trouble_q.strife_of(w, t, rows))], "over": None if over is None else at.get(key(over))})
     last: dict = {}
     for r in w.readings:
         for kind, place, sides, opened, season in r["troubles"]:

@@ -38,11 +38,11 @@ from .requires import (
     CELL_STEMS, HEARING_KEY, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, SHORTFALL_SOURCED_OPERANDS, VIA, AllOf, Basis, Existence, Relation,
     ScalarThreshold, TypedRequires, WITH_STEM, build_typed_requires,
 )
-from .rosters import (
+from .rosters import (MOVE_SKILLS,
     CHALLENGE_KIND,
     CHALLENGE_TERMS, STAKES_KEY,                    # B28.06: `challenge`'s `stakes` choice (`CHOICE_RANGES`)
     FORM_KEY,                                       # v12 B32.05: `issue`'s and `covenant`'s `form` choice (`CHOICE_CARRIER`), `record_kinds.optional`'s key
-    ACTOR_DEED_KINDS, ARMY_COMMAND_KEYS, ARMY_VERBS, AMOUNT_SHARE_KEY, AMOUNT_SHARES, QUESTIONING_KEY, QUESTIONING_LEVELS, COHORT_MOVES, COMMANDER_ACTION_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
+    ACTOR_DEED_KINDS, ARMY_COMMAND_KEYS, ARMY_VERBS, AMOUNT_SHARE_KEY, AMOUNT_SHARES, QUESTIONING_KEY, QUESTIONING_LEVELS, COHORT_MOVES, COMMANDER_ACTION_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS, SEALED_PAPERS,
     RESTRAINT_KINDS, FABRIC_NEWS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind,
     RECORD_CLASS, STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, WORKS_VERBS, collection_class, load_yaml, record_qualifier, require_member, roster,
@@ -1756,7 +1756,7 @@ def _load_verb_table() -> dict:
     # skip nothing and report the deposit half built.
     # B07.01: the route carries `form:` (one of `ROUTE_FORMS`) and may carry `armed_by:`, a `Fixtures` member shipped
     # `on` or `off` (UNDECIDED (11) (iii)); nothing else.
-    _declared_kinds = {k for v in out.values() for k in (*v.emits, *v.emits_on_refusal)}
+    _declared_kinds = {k for v in out.values() for k in (*v.emits, *v.emits_on_refusal)} | {k for r in MATRIX.values() for k in r.emits or ()}
     _bad = sorted(
         [f"route {v!r}: no verb row" for v in GRADED_TASKS if v not in out]
         + [f"route {v!r}: fields {sorted(r) if isinstance(r, dict) else r!r}"
@@ -1768,7 +1768,7 @@ def _load_verb_table() -> dict:
         + [f"route {v!r}: `armed_by: {r['armed_by']!r}` names no `Fixtures` member shipped `on` or `off`"
            for v, r in GRADED_TASKS.items()
            if isinstance(r, dict) and "armed_by" in r and _arm_default(str(r["armed_by"])) not in ("on", "off")]
-        + [f"undeposited kind {k!r}: no verb row declares it"
+        + [f"undeposited kind {k!r}: no verb or matrix row declares it"
            for k in UNDEPOSITED_KINDS if k not in _declared_kinds])
     if _bad:
         raise SystemExit(f"rosters.yaml: `graded_tasks` / `undeposited_kinds`: {_bad}. A route is "
@@ -1889,7 +1889,7 @@ QUANTITY_STEMS = _quantity_stems(VERB_TABLE)
 # verb, not the skill (`inquiry` serves `examine`, `surveil` and `research`, which rely on different attributes). The skill row's
 # `base:` and `opposed_by:` columns, and `VOCATION_ATTRIBUTE` and `VOCATION_OPPOSED_BY` read off them, are deleted.
 VERB_CAPABILITY = {row.verb: row.capability for row in VERB_TABLE.values() if row.capability not in ("", "none")}
-VOCATIONS = frozenset(VERB_CAPABILITY.values())
+VOCATIONS = frozenset((*VERB_CAPABILITY.values(), *(skill for does in MOVE_SKILLS.values() for skill in does.values())))      # what can be taught: the skill of any act, and of any move in a sitting (ED-FA-0158)
 #: The verbs that give a verdict: their band says whether the matter carried, never how well it was judged, so every verdict given is practice (ED-FA-0158).
 VERDICT_VERBS = frozenset(row.verb for row in VERB_TABLE.values() if row.contests == "a verdict")
 #: The verbs that are only ever a word in passing (every proceeding they open is abridged): no practice in the skill they roll, or whoever talks most would argue best (ED-FA-0158).
@@ -1955,6 +1955,9 @@ def _check_record_verb_minting(name: str, mapping: dict, table: dict, minted: di
 _MINTED_RECORD_KINDS = _derive_minted_record_kinds()
 for _n, _m in (("read_to_addressee", READ_TO_ADDRESSEE), ("proclaimed", PROCLAIMED)):
     _check_record_verb_minting(_n, _m, VERB_TABLE, _MINTED_RECORD_KINDS)
+if _stray := frozenset().union(*SEALED_PAPERS.values()) - set(VERB_TABLE):      # the table alone: a survey's sheet is not minted by `_mint_document`
+    raise Forbidden(f"`rosters.yaml: sealed_papers` lists {sorted(_stray)}, which are no verbs", "rosters.yaml -- sealed_papers", needs="verbs of `verb_table.yaml`",
+                    law="ED-IN-0639 -- a misspelt verb would leave its paper open to the room")
 
 # CP-T03-09: `{verb: term}` -- the terms a verb's personal-combat scene is fought under (`rosters.yaml:
 # duel_terms`), read by `seam/wrappers/combat.py::combat_input`. REFUSED AT IMPORT for a verb the table lacks or
@@ -2061,7 +2064,7 @@ def act_key(verb: str, subject, operands) -> str:
     they would share an id and `state/acts.py` would refuse the second. Present only for such a
     Candidate -- a person with one seat carries no `VIA`.
     ⚠ AND THE VOCATION, FOR A ROW THAT CARRIES ONE (`VOCATION_SOURCED`, v10 REM-30's vocation rows, now
-    the verb table's `capability:` column). A `train` Candidate is formed once per vocation in `VOCATIONS` on the same subject, the
+    the verb table's `capability:` column). A `train` Candidate is formed once per vocation the teacher offers that subject (ED-FA-0168), the
     vocation riding on the `kind` operand (`decision/options.py::opening_set`); two chosen in one
     deliberation share `(actor, verb, subject)` and `state/acts.py` refuses the second. Present only on
     a row `vocation_sourced` names.

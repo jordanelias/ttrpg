@@ -21,9 +21,8 @@ The four EXIT clauses (#453 §10.4 step 9, verbatim), one block each:
   4. `train` -- *"`sigma.faculty` varies by person"* [under J-13 (iii): only where a case names a
      vocation]: in NPC-088's case world, Carin (`p_a`, `{copying: 3}`) forms `train` carrying `copying`,
      the fold raises it to 4, and `faculty` reads 4 for her and `pool_default` for the others. CONTROLS:
-     a pupil holding none is refused at the effect and nothing is minted; the formation is the same
-     whatever the actor's capability (#353 §9.2, probe P11) -- J-13 (iii)'s *"forms ... only where"*
-     half is NOT built, because it would be a capability gate (the receipt names this).
+     a pupil holding none is refused at the effect and nothing is minted; a lesson is offered only in
+     what the teacher has some rank in (ED-FA-0168, the one exception to #353 §9.2 and probe P11).
 
 MUTATIONS, each run at the build 2026-10-21 (RED, then restored and GREEN):
   * sabotage: `loop/effects_economy.py::_fall` returning 0 -> block 1's falsifier RED (`sabotage.refused`,
@@ -54,7 +53,7 @@ from ..loop import resolve as _resolve_mod
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q as PQ
 from ..seam.wrappers import pool, sigma
-from ..state.carriers import Act, Person, Question, StateChange
+from ..state.carriers import Act, Claim, Person, Question, StateChange
 from .test_in10_record_operands import _acts, _resolve
 
 pytestmark = pytest.mark.flat_fold
@@ -319,6 +318,7 @@ def test_faculty_varies_by_person_once_train_raises_carins_vocation():
     assert others, "no person without a capability to compare against"
     assert not _formed(w, CARIN, "train", CARIN)          # ED-FA-0158: nobody teaches themselves
     teacher = others[0]
+    teacher.capability = {"copying": 5}                    # ED-FA-0168: who offers a skill has some of it
     cands = [c for c in _formed(w, teacher.id, "train", CARIN) if c.operands.get("kind") == "copying"]
     assert len(cands) == 1, [c.operands for c in cands]
     teacher.capability, carin.capability = {"copying": 5}, {"copying": 2}
@@ -351,16 +351,53 @@ def test_a_planted_addend_registered_through_faculty_is_read_by_the_roll_and_the
     assert inp.pool == base[CARIN] + 2, inp.pool
 
 
-def test_capability_gates_no_train_the_formation_never_reads_the_actors_capability():
-    """#353 §9.2 / probe P11: the option set does not move with the actor's capability -- none, a zeroed
-    key, a high one. So J-13 (iii) is built as its WRITE half (the effect), never as a formation gate."""
+def test_a_person_offers_to_teach_what_they_know_and_not_to_a_pupil_they_believe_their_equal():
+    """ED-FA-0168. Nobody offers a skill they have no rank in; any rank will do; one who believes the pupil has as much, or has all that lessons teach, offers no lesson in it; and one who knows nothing of the
+    pupil's skill, or takes it for less, does."""
     w, _d = _npc088()
     other = next(pid for pid, p in sorted(w.persons.items()) if pid != CARIN and not p.capability)
-    seen = []
-    for cap in ({}, {"copying": 0}, {"copying": 9}):
-        w.persons[other].capability = dict(cap)
-        seen.append(sorted((c.subject, c.operands.get("kind")) for c in _formed(w, other, "train", CARIN)))
-    assert seen[0] and seen[0] == seen[1] == seen[2], seen
+    p = w.persons[other]
+
+    def offers(cap, believed=None):
+        p.capability = dict(cap)
+        p.ledger = [c for c in p.ledger if c.id != "c_skill"]
+        if believed is not None:
+            p.ledger.append(Claim("c_skill", other, CARIN, PQ.CAPABILITY_CLAIM + "copying", believed, w.tick, "told_by", 90, "own"))
+        return {c.operands.get("kind") for c in _formed(w, other, "train", CARIN)}
+    assert offers({}) == offers({"copying": 0}) == set()
+    assert offers({"copying": 1}) == {"copying"}
+    assert offers({"copying": 9, "argue": 1}, believed=None) == {"copying", "argue"}
+    assert offers({"copying": 2, "argue": 1}, believed=1) == {"copying", "argue"}
+    assert offers({"copying": 2, "argue": 1}, believed=2) == {"argue"}
+    assert offers({"copying": 9}, believed=w.fixtures.get("lesson_ceiling")) == set()
+
+
+def test_p11_still_fails_where_any_other_act_is_closed_to_the_unskilled(monkeypatch):
+    """ED-FA-0168's exception is teaching's alone: the probe passes as the game stands, and fails once one more act asks for a rank, or teaching stops asking."""
+    from ..harness import probes as PR
+    real = PR.decision.opening_set
+    assert "but `train`" in PR.p11()
+
+    def planted(extra, teach=True, rank=1):
+        def opening(p, v, q, fx):
+            skilled = max(p.capability.values()) >= rank
+            kept = [c for c in real(p, v, q, fx) if skilled or c.verb != extra]
+            if not teach and not skilled:
+                p.capability = {k: 1 for k in p.capability}
+                kept = real(p, v, q, fx)
+            return kept
+        return opening
+    some = next(c.verb for c in _formed_any(PR) if c.verb != "train")
+    for plant in (planted(some), planted(some, rank=2), planted(None, teach=False)):
+        monkeypatch.setattr(PR.decision, "opening_set", plant)
+        with pytest.raises(AssertionError, match="beyond teaching"):
+            PR.p11()
+
+
+def _formed_any(PR):
+    w = PR.tiny_world()
+    q = PR.Question("q:any", "need", ("rec_writ",))
+    return PR.decision.opening_set(w.persons["p_low"], PR.View("p_low", [], w.fixtures.get("view_k"), q), q, w.fixtures)
 
 
 # REM-30 (v10 B10-10) landed CP-T01-01's four deferred `verb_capability` rows: `argue: "argue"`, and `research`,
@@ -376,6 +413,7 @@ def test_train_forms_one_candidate_per_vocation_including_argue_and_inquiry(monk
     keys the rows add are formed; with the `inquiry` rows removed (the planted failure) or the `argue` row
     removed, that kind is not formed and the others are."""
     w, _d = _npc088()
+    w.persons[CARIN].capability = {k: 1 for k in VERBS.VOCATIONS}        # one who knows a little of everything (ED-FA-0168)
     assert _train_kinds(w, CARIN) == sorted(VERBS.VOCATIONS) and len(VERBS.VOCATIONS) > 2
     monkeypatch.setattr(OPT, "VOCATIONS", VERBS.VOCATIONS - {"inquiry"})
     assert _train_kinds(w, CARIN) == sorted(VERBS.VOCATIONS - {"inquiry"})
@@ -431,6 +469,7 @@ def test_the_three_train_candidates_on_one_subject_get_three_act_ids():
     subject mint three ids, and all three fold in one deliberation; without it they share `(actor, verb,
     subject)` and `state/acts.py` refuses the second (the failure this test was written on, seed 0 season 1)."""
     w, d = _npc088()
+    w.persons[CARIN].capability = {k: 1 for k in VERBS.VOCATIONS}        # one who knows a little of everything (ED-FA-0168)
     acts = _acts(w, CARIN, _formed(w, CARIN, "train", next(x for x in sorted(w.persons) if x != CARIN)))
     assert len(acts) == len({a.id for a in acts}) == len(VERBS.VOCATIONS), [a.id for a in acts]
     assert VERBS.act_key("train", CARIN, {"kind": "argue"}) != VERBS.act_key("train", CARIN, {"kind": "inquiry"})

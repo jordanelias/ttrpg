@@ -21,6 +21,7 @@ SHARES = {
     (WRONGED, VARFELL): {"wrong"},
     (ASKER, VARFELL): {"plea"},
     (TOWNSMAN, HAFENMARK): {"town"}, (HOUSEMAN, HAFENMARK): {"town"},   # the second is of the lord's house too, and is here for the town
+        **{(f"p_npc_{n:03d}", HAFENMARK): {"town"} for n in range(99, 108)}, **{(f"p_npc_{n:03d}", VARFELL): {"town"} for n in range(108, 116)},      # ED-WR-0130: the new people of the two towns
 }
 
 

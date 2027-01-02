@@ -144,6 +144,7 @@ from ..decision import sheet as SHEET
 from ..gaps import Unspecified
 from ..queries import world_q
 from ..queries.person_q import SOURCE_TAG, _seen_index, account, deed_doer, regard_parts
+from ..queries.trouble_q import STRIFE_CONFIDED, STRIFE_TOLD
 from ..queries.world_q import LAPSED_KIND
 from ..state.attribution import causing_act, event_by_id
 from ..state.carriers import View, interior_of, is_clock_stage, subject_of
@@ -1027,6 +1028,8 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
         if e.kind == "card.drawn" and e.observed:
             card = str(e.observed[0].predicate).partition(":")[2]
             return f"At {words.name(e.observed[0].subject)}, {cards.get(card) or 'something befell the place'}"
+        if e.kind in (STRIFE_TOLD, STRIFE_CONFIDED):
+            return words.card(e)
         if a is not None:
             text = words.act(a, e.kind, e.changes[0].subject if e.changes else None, tuple(c.subject for c in e.changes))
             if e.kind in ("field.won", "field.lost") and (foe := words.foe(a, e)):
