@@ -604,7 +604,7 @@ def test_a_letter_finds_a_reader_who_has_just_come_and_a_prisoner_sends_none():
     w = _world(**{STAYS: HOME, WHO: HOME})
     d = SeasonDriver(w)
     act = w.acts.append(Act("word", DUKE, "tell", payload={"subject": HOME, "to": WHO}, day=10, form=WROTE, sent_to=WHO))
-    told = Event("ev", "news.told", [], ["word"], 0, degree="Success", day=10)
+    told = Event("ev", "news.told", [], ["word"], 0, degree=DEGREE_LABEL[Degree.SUCCESS], day=10)
     d.act_of["ev"] = act
     w.step, token = Step.WITNESS, mint_token(w, WriteClass.INTERIOR)
     fan = send(d, token, [(DUKE, told, "co_located"), (STAYS, told, "co_located")], {}, "document_key")

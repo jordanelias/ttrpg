@@ -518,6 +518,7 @@ entries:
   event.conclusion.reached: {canonical: "conclusion reached", category: event_kind, enforce: warn}
   event.card.drawn: {canonical: "an event befell a place", category: event_kind, enforce: warn}
   event.card.spell: {canonical: "the year turned poor", category: event_kind, enforce: warn}
+  event.strife.confided: {canonical: "a strife was told in private", category: event_kind, enforce: warn}
   event.strife.told: {canonical: "a strife was made known", category: event_kind, enforce: warn}
   event.card.spread: {canonical: "an event befell a territory", category: event_kind, enforce: warn}
   event.condition.attached: {canonical: "condition attached to a sitting", category: event_kind, enforce: warn}
@@ -660,6 +661,7 @@ entries:
   event.plot.laid: {canonical: "plot laid", category: event_kind, enforce: warn}
   event.plot.declined: {canonical: "plot declined", category: event_kind, enforce: warn}
   event.plot.refused: {canonical: "plot refused", category: event_kind, enforce: warn}
+  event.deed.cleared: {canonical: "deed cleared", category: event_kind, enforce: warn}
   event.deed.condemned: {canonical: "deed condemned", category: event_kind, enforce: warn}
   event.proposition.believed: {canonical: "claim believed", category: event_kind, enforce: warn}
   event.proposition.uttered: {canonical: "claim spoken", category: event_kind, enforce: warn}

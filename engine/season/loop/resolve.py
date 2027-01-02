@@ -31,7 +31,7 @@ from ..data.rosters import (WRITTEN_TELLINGS, BED_VERBS, CUSTODY_REFUSED_BY_ROW,
 from types import SimpleNamespace
 from typing import Any, Optional
 from ..data.days import LATER, LETTERS, MET, ROAD, SMALL, YES
-from ..data.rosters import seat_opens, FORM_KEY, GAVE_AWAY_KEY, PRESS, QUESTIONING_KEY, pressed
+from ..data.rosters import seat_opens, FORM_KEY, GAVE_AWAY_KEY, HINT_KEY, MISFIT, UNEASY, PRESS, QUESTIONING_KEY, pressed
 from ..data.instruments import PEACE_FORMS
 from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, HEARING_KEY, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
@@ -54,11 +54,11 @@ from ..data.affiliations import engagement
 from .effects_combat import GROWN_KINDS, MARK_ROLE, _stopped, raised_capability, rose_lately
 from ..seam.wrappers.pool import faculty, pool_pair
 from ..seam.wrappers.edge import site_net_sigma
-from ..seam.wrappers.sigma import arranged_by, precedence_net, reads_as_lying, topic_of
+from ..seam.wrappers.sigma import arranged_by, precedence_net, reads_as_lying, noticed, topic_of
 from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..data.instruments import PROMISES, UNLESS_KEY
-from ..data.verbs import CONDEMNED_KIND, CONDEMNS_KEY
-from ..queries.person_q import (known_persons, LIE_CALLED, LIE_CALLED_BY, believes_otherwise, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, gives_away, addressed_to, conviction_after_crisis,
+from ..data.verbs import CONDEMNED_KIND, CONDEMNS_KEY, CLEARED_KIND, CLEARS_KEY
+from ..queries.person_q import (known_persons, LIE_CALLED, LIE_CALLED_BY, believes_otherwise, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, gives_away, unease, misfits, addressed_to, conviction_after_crisis, denial_sent, LIE_AGAINST_KEY,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries import world_q
@@ -1088,6 +1088,7 @@ def _fold(self, w: "World", token: Token, a: Act,
     kinds = (*kinds, IMPEACHMENT_FAILED) if _impeached else kinds
     kinds = tuple(k for k in kinds if k != PROPOSITION_BELIEVED or _heard(w, a))
     kinds = tuple(k for k in kinds if k != CONDEMNED_KIND or (a.payload or {}).get(CONDEMNS_KEY) is not None)      # ED-FA-0144: only a judgment on a deed is one
+    kinds = tuple(k for k in kinds if k != CLEARED_KIND or (a.payload or {}).get(CLEARS_KEY) is not None)
     if _lost:                                  # B28.04: a lost draw that wrote is reported as a lost draw, whatever the flat `emits:` earned
         kinds = row.refusal_for(DRAW_CLAUSE)
     # Causes: the act and its occasion, both stamped by `_act_events` (IN-50).
@@ -1120,6 +1121,11 @@ def _fold(self, w: "World", token: Token, a: Act,
                 e = replace(e, observed=tuple(e.observed) + extra, ending=_ending)
             if _causes:
                 e = replace(e, causes=list(dict.fromkeys([*e.causes, *_causes])))
+            if k == CONDEMNED_KIND:          # ED-FA-0144: a judgment says which deed it is on
+                e = replace(e, observed=(*e.observed, Observation(subject_of(a), CONDEMNS_KEY, a.payload[CONDEMNS_KEY])))
+            if k == CLEARED_KIND:            # and its taking back, which, and who first told a story that was not so
+                liar = a.payload.get(LIE_AGAINST_KEY)
+                e = replace(e, observed=(*e.observed, Observation(subject_of(a), CLEARS_KEY, a.payload[CLEARS_KEY]), *((Observation(a.actor, LIE_CALLED, liar),) if liar else ())))
             out.append(e)
     # IN-08 H3: THE SCAR, AFTER THE ACT'S EVENTS ARE FORMED, BY THE OUTCOME. `changed` is the
     # gate's own receipts for this act's writes, so it is empty on every path that is not a deed:
@@ -1788,6 +1794,12 @@ def _replies(self, w: "World", token: Token, a: Act, landed: Optional[float] = N
     me = interior_of(w.persons[who], w.tick, w.fixtures.claim_decay())
     hand = self._reply
     said = what_they_answer(me, a.actor, topic, w.fixtures, draw_factory(w.world_seed, lambda: w.tick), pick=None if hand is None else lambda options: hand(me, deepcopy(a), options), landed=landed)
+    if said != WILL_NOT_SAY and a.actor in w.persons:        # ED-FI-0061: what whoever asked notices of it; a refusal is plain to see
+        word, false = (None, False) if isinstance(said, str) else (said.operands["said"], VERB_TABLE[said.verb].false_word)
+        listening = tuple(x for x in sorted(world_q.presence(w, place_of(w, who))) if x in w.persons and x not in (who, a.actor) and not w.persons[x].is_cohort)
+        there = (UNEASY, "attunement", unease(me, a.actor, topic, word, false, w.fixtures, w.tick, listening)), (MISFIT, "reason", float(misfits(w.persons[a.actor], topic, who, word)))
+        if got := tuple(hint for hint, attribute, much in there if noticed(w, a.actor, f"{hint}:{who}:{topic}", attribute, much)):
+            a.payload[HINT_KEY] = got
     if isinstance(said, str):
         return _act_events(self, w, a, (ASKED_ANSWERS[said],))
     reply = Act(H(w.world_seed, w.tick, who, f"answers:{a.id}"), who, said.verb, payload=payload_of(said), day=a.day, form=SMALL, prompt=a.id, at=place_of(w, who))
@@ -1797,7 +1809,7 @@ def _replies(self, w: "World", token: Token, a: Act, landed: Optional[float] = N
 
 
 def _press(self, w: "World", token: Token, a: Act, lead: Act, sc: Any) -> list:
-    """FIELDWORK (ED-FI-0060; HAVE IT OUT): `a` WAS REFUSED, AND THE ONE WHO ASKED HAS IT OUT WITH THEM: the sitting `arrangements.yaml: pressing`, a played person making
+    """FIELDWORK (ED-FI-0060; HAVE IT OUT): `a` WAS REFUSED, OR ITS ANSWER GAVE A HINT, AND THE ONE WHO ASKED HAS IT OUT WITH THEM: the sitting `arrangements.yaml: pressing`, a played person making
     their own moves (`_host`). Nothing is decided by it: the one pressed chooses again what to answer, and how far it brought them round is one reason among theirs. `[]` where no such sitting can be
     held. Once in a visit, once in a season on one matter with one person, and whoever was pressed is asked nothing more that day (`_follow_ups`)."""
     who, on = a.payload["subject"], a.payload.get(TOPIC_OPERAND) or a.payload["subject"]
@@ -1843,8 +1855,8 @@ def _follow_ups(self, w: "World", token: Token, a: Act, done: list, sc: Any = No
         named.setdefault(on)
         named.update(dict.fromkeys(x for x in (() if said is None else named_in(said))
                                    if x != a.actor and (x in known or x in said.chain or w.class_of(x) is not None)))       # somebody who has died unheard of is asked about like anybody
-        if heard == ASKED_ANSWERS[WILL_NOT_SAY] and not pressed(q.payload) and (PRESS, who, on) not in self._realised.get(a.actor, ()):
-            refused[FollowUp(who, on, True)] = q
+        if (heard == ASKED_ANSWERS[WILL_NOT_SAY] or q.payload.get(HINT_KEY)) and not pressed(q.payload) and (PRESS, who, on) not in self._realised.get(a.actor, ()):
+            refused[FollowUp(who, on, True, hints=q.payload.get(HINT_KEY, ()))] = q
         if events[0].kind == ASKED_KIND:
             met.setdefault(who)
             worn[who] = worn.get(who, 0) + (2 if heard == ASKED_ANSWERS[WILL_NOT_SAY] else 1)
@@ -2460,7 +2472,7 @@ def resolve(self, token: Token, acts: list[Act],
             out.extend(_follow_ups(self, w, token, sc.acts[0], done, sc, may_press))
         elif may_press and sc.actor in w.persons and not held_in_place(w, sc.actor) and sc.actor not in getattr(self._host, "persons", ()):        # a player presses by their own choice
             me = interior_of(w.persons[sc.actor], w.tick, w.fixtures.claim_decay())
-            q = next((q for q, got in done if got[-1].kind == ASKED_ANSWERS[WILL_NOT_SAY] and (PRESS, q.payload["subject"], q.payload.get(TOPIC_OPERAND) or q.payload["subject"]) not in self._realised.get(sc.actor, ())
+            q = next((q for q, got in done if (got[-1].kind == ASKED_ANSWERS[WILL_NOT_SAY] or q.payload.get(HINT_KEY)) and (PRESS, q.payload["subject"], q.payload.get(TOPIC_OPERAND) or q.payload["subject"]) not in self._realised.get(sc.actor, ())
                       and presses(me, q.payload["subject"], q.payload.get(TOPIC_OPERAND) or q.payload["subject"], sc.occasion, w.fixtures)), None)
             out.extend(_press(self, w, token, q, sc.acts[0], sc) if q is not None else ())
 

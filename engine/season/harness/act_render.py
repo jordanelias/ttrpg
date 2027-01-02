@@ -7,17 +7,17 @@ import re
 
 from ..data.geography import place_names
 from ..data.instruments import HOMAGE_PREDICATE, ALSO_KEY, UNLESS_KEY
-from ..data.verbs import counterparty_of
+from ..data.verbs import CLEARS_KEY, CONDEMNS_KEY, NOT_SO, counterparty_of
 from engine.substrate.names import CANONICAL
 
 from ..boot.realm import venues
 from ..data import tensions as tensions_data
-from ..data.rosters import MARGIN_ENDING, SEASONS_OF_YEAR, SEEN_PREDICATE, WRITTEN_AS
+from ..data.rosters import MARGIN_ENDING, SEASONS_OF_YEAR, SEEN_PREDICATE, WRITTEN_AS, ERRAND_SEP
 from ..data.states import TROUBLE_KINDS
 from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
 from ..queries import world_q
 from ..queries.person_q import DEED_TOUCHES, PAIRED_KINDS, deed_doer
-from ..queries.trouble_q import OVER, STANDS, STRIFE_STEM, card_named
+from ..queries.trouble_q import OVER, STANDS, STRIFE_STEM, STRIFE_TOLD, card_named
 from ..state.attribution import causing_act
 from ..state.carriers import subject_of
 
@@ -410,7 +410,7 @@ class Words:
         """A strife's card in words (`states.yaml: troubles`, `says`): the trouble, since when, who holds the place, and the last season to act in, as it stood when it was told."""
         kind, sides = card_named(predicate)
         says, _, with_sides = TROUBLE_KINDS[kind].says.partition("|")
-        text = (says + with_sides * bool(sides)).format(whom=self.name(place), sides=" and ".join(map(self.name, sides)) or SOMEONE)
+        text = (says + with_sides * bool(sides)).format(whom=self.name(place), sides=" and ".join(self.name(x) for x in sides) or SOMEONE)
         if told.state == OVER:
             return f"this is over: {text}"
         if told.state == STANDS:
@@ -418,6 +418,11 @@ class Words:
         if told.lord is not None:
             text += f"; {self.name(told.lord)} holds it and is looked to"
         return text + (f", before {season_name(told.by)} is out" if told.by is not None else "")
+
+    def card(self, e) -> str:
+        """A strife's card as the record has it: to whom it was told, and what."""
+        o = e.observed[0]
+        return f"{'Word went out to the realm' if e.kind == STRIFE_TOLD else 'Told in private, to their kin and those sworn to them alone'}: {self.strife(o.subject, o.predicate, o.value)}"
 
     def claim(self, subject, predicate, value, doer: str = "", touched=None) -> str:
         """What a claim says, as a sentence: `subject` is what it is about, `predicate` an Event kind or a stem, `doer` the person the holder saw do it."""
@@ -467,6 +472,8 @@ class Words:
             v = next((c.text for c in tensions_data.deck() if c.id == rest), "something befell the place")
         if stem == UNLESS_KEY:
             v = self.t.promises.get(value, v)
+        if stem in (CONDEMNS_KEY, CLEARS_KEY, NOT_SO):
+            v = self.name(value.split(ERRAND_SEP)[2])
         if stem == "plea":
             v = {world_q.REFUSED_PLEA: "it was refused", world_q.PASSED_PLEA: "it was sent on to one above"}.get(value, "it was granted")
         if stem in _GOODS:

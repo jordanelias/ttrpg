@@ -2575,6 +2575,11 @@ if tuple(QUESTIONING_LEVELS) != (CALM, PRESS):
 
 #: B26.01 (R-19-10): the predicate of the one claim a questioned man holds of being asked, `(questioner, questioned_about, <the question's subject>)` (`loop/witness.py`); a `person_predicates` member.
 QUESTIONED_ABOUT = "questioned_about"
+#: FIELDWORK (ED-FI-0061): what somebody who asked noticed of the answer, `(the matter, <one of these>, whoever answered)`: that they were uneasy, or that it does not fit. Each is one's own impression and is told to nobody.
+UNEASY, MISFIT = HINTS = ("uneasy", "misfit")
+HINT_KEY = "hints"       # the same, on the act that asked
+if not set(HINTS) <= set(PERSON_PREDICATES):
+    raise Unspecified(f"`person_predicates` {list(PERSON_PREDICATES)!r} lacks one of {HINTS!r}", "rosters.yaml -- person_predicates", needs="both among the members", law="ED-FI-0061")
 if QUESTIONED_ABOUT not in PERSON_PREDICATES:
     raise Unspecified(f"`person_predicates` {list(PERSON_PREDICATES)!r} lacks {QUESTIONED_ABOUT!r}", "rosters.yaml -- person_predicates",
                       needs=f"{QUESTIONED_ABOUT!r} among the members", law="B26.01 -- the deposit's predicate is the roster's, as every claim's vocabulary is")

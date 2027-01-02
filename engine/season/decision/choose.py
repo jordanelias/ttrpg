@@ -40,9 +40,9 @@ from engine.dice_engine import fmath
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
-from ..data.days import DRAFT, LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, TALK, WORK, WROTE, YES, day_after, first_free, span, take_days
+from ..data.days import DRAFT, LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, TALK, WORK, WROTE, YES, after_work_on, day_after, first_free, span, take_days
 from ..data.instruments import ALSO_KEY
-from ..data.verbs import CONDEMNED_KIND, CONDEMNS_KEY
+from ..data.verbs import CLEARED_KIND, CLEARS_KEY, CONDEMNED_KIND, CONDEMNS_KEY
 from ..data.requires import ISSUER_SEAT_KEY
 from ..data.rosters import AMOUNT_SHARE_KEY, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, HEAD_SEAT, RUNG_KINDS, STANCE_MAX, collection_class, faction_prop_id
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
@@ -59,7 +59,7 @@ from ..gaps import Forbidden, Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
 # imports `person_q` and `data/`); and `_stance_arm` calls it.
-from ..queries.person_q import (telling_costs, wrong_known, faith_in, cause_against, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
+from ..queries.person_q import (telling_costs, whose_hand, wrong_known, faith_in, cause_against, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_joined, house_named,                      # v19 OWN DEED: `house_standing`
@@ -737,6 +737,8 @@ def house_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Option
         kinds -= {LAND_GIVEN}
     if (c.operands or {}).get(CONDEMNS_KEY) is None:          # to speak of somebody is no judgment on them (`loop/resolve.py` emits it for a judgment alone)
         kinds -= {CONDEMNED_KIND}
+    if (c.operands or {}).get(CLEARS_KEY) is None:
+        kinds -= {CLEARED_KIND}
     if not kinds:
         return 0.0
     about = [p.id] if kinds & DONE_FOR_SELF else sorted({x for x in (c.subject, stance_referent(p, c, fx, memo), (c.operands or {}).get("to")) if isinstance(x, str)})
@@ -1172,15 +1174,16 @@ def feeling_toward(p: Person, other: str, fx: "Fixtures", beside: float = 0.0) -
 
 
 class FollowUp(NamedTuple):
-    """FIELDWORK: a question somebody may put next, on what they have just heard: `who` they ask, and what it is `on`. `press`: they were asked it and would not say, and are pressed (once in a visit, ED-FI-0060)."""
+    """FIELDWORK: a question somebody may put next, on what they have just heard: `who` they ask, and what it is `on`. `press`: they were asked it and would not say, or said so that something seemed amiss, and are pressed (once in a visit, ED-FI-0060)."""
     who: str
     on: str
     press: bool = False
     above: bool = False     # they stand above whoever asks, who may ask to see them and be refused
+    hints: tuple = ()       # what whoever asks noticed of the answer they would press on (ED-FI-0061)
 
 
 def presses(p: Person, other: str, on: str, q: Any, fx: "Fixtures") -> bool:
-    """WHETHER `p`, WHOM `other` WOULD NOT ANSWER ABOUT `on`, HAS IT OUT WITH THEM: where what they want to know is worth more to them than their liking for `other` holds them back.
+    """WHETHER `p`, WHOM `other` WOULD NOT ANSWER ABOUT `on`, OR ANSWERED SO THAT SOMETHING SEEMED AMISS, HAS IT OUT WITH THEM: where what they want to know is worth more to them than their liking for `other` holds them back.
     [ASSUMPTION; medium; Jordan to correct]"""
     c = Candidate(KIND_VERB[ASKED_KIND], other, {TOPIC_OPERAND: on})
     return score_total(score_terms(p, c, fx, deliberation_memo(p, fx), None, q)) > max(0.0, feeling_toward(p, other, fx))
@@ -1204,7 +1207,7 @@ def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick:
     `pick(options)`, a played person's own hand, is given the same options and takes one. `landed`, on [-1, 1]: how far being pressed on it has brought them round (`loop/resolve.py::_press`):
     one reason to tell the truth among the rest, worth at its full what `press_weighs` steps of regard are. They choose afresh, so they may refuse again, or lie.
     What they stand to lose by the truth counts against telling it (`person_q.telling_costs`: a wrong of their own or of somebody dear to them, a thing told them in confidence), and not against a lie: they may then also say they know nothing of it (`UNKNOWN`, though they do).
-    [ASSUMPTION; medium; Jordan to correct: a refusal stands at 0, as `answer_request`'s no does; "not here" and a part of the truth are not formed yet]"""
+    [ASSUMPTION; medium; Jordan to correct: a refusal stands at 0, as `answer_request`'s no does; "not here" is not formed yet]"""
     if not any(x.subject == on for x in p.ledger):
         return UNKNOWN
     q = Question(f"q:asked:{asker}:{on}", ASKED_SOURCE, (on,), None, classes=((asker, ASKER_CLASS),))
@@ -1216,6 +1219,11 @@ def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick:
     wrong, tells = wrong_known(p, on, asker), {x.operands.get(IN_CONFIDENCE_KEY): x for x in cands if not VERB_TABLE[x.verb].false_word}       # one way of telling it of each that could be told aloud or in confidence
     if wrong is not None and all(x.operands["said"][:3] != wrong[:3] for x in cands):
         cands += [Candidate(x.verb, x.subject, {**{k: v for k, v in x.operands.items() if k != SAID_RANK_KEY}, "said": wrong}) for x in tells.values()]
+    # WHOSE DOING IT WAS, WHERE THEY KNOW AND ARE ASKED OF WHAT IT WAS DONE TO: of a thing, told beside what was done to it; of a person, told with it, or kept back where the name would cost them: a part of the truth
+    for x in [x for x in cands if not VERB_TABLE[x.verb].false_word and x.operands["said"].subject == on]:
+        if (hand := whose_hand(p, x.operands["said"])) is not None and (x.operands["said"].pairing is None or telling_costs(p, asker, hand[1])):
+            other = hand[1] if x.operands["said"].pairing is None else x.operands["said"]._replace(pairing=None)
+            cands.append(Candidate(x.verb, x.subject, {**x.operands, "said": other}))
     memo = deliberation_memo(p, fx)
     feels = feeling_toward(p, asker, fx)
     gain, share = stance_scalers(fx)
@@ -2124,6 +2132,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     joins: dict = {}                     # whom he meets, or the one sitting -> the scene that has it
     replied: set = set()      # v19 PLEA: the petitions answered in writing in this stretch
     packed, answered = set(), set()      # the opportunities he has taken in this stretch, one each a season (`opportunity_key`), and whom he has answered on what (`first_reply`)
+    begun: set = set()                   # what the long work he chose is on, begun or waiting its turn (`after_work_on`)
     waiting: list = []                   # what waits for the end of the work that holds him: placed last, so the days he has beside it are not lost to it
     gone = None                          # the journey he sets out on, if he does
     spoken: dict = {}                    # whom of the town he would speak to -> how much of a meeting it fills
@@ -2143,12 +2152,24 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         scenes.insert(at, _Packed([act(later, OWN, None)], [later], 0, c, day if gone is None else gone.at, False))
         packed.add(opportunity_key(c.verb, c.subject, _payload_of(c)))
 
+    # LOOK FIRST, ANSWER AFTER: where he would both answer a complaint and send somebody to ask about it, the sending comes before the answer, which then waits for their word (`world_q.answers_waiting`); where
+    # nobody is sent after all it is given in its own place. Not in the season's last stretch, which is the answer's own.
+    asks_after = {c.operands["about"] for c in ranked if c.verb == "dispatch" and (c.operands or {}).get("about") and (leans is None or leans(c))} if allow.last < allow.end else ()
+    matter_of = {row[0]: row[2] for row in (i.split(ERRAND_SEP) for i, name in occasion.occasions if name == "plea_ask") if row[2] in asks_after} if asks_after and occasion is not None else {}
+    answers_to = lambda c: matter_of.get((c.operands or {}).get("plea"))
+    for about in dict.fromkeys(filter(None, map(answers_to, ranked))) if matter_of else ():
+        at = next(n for n, c in enumerate(ranked) if answers_to(c) == about)
+        late = [c for c in ranked[at:] if c.verb == "dispatch" and (c.operands or {}).get("about") == about]      # one he wanted more than the answer keeps its place
+        ranked = ranked[:at] + late + [c for c in ranked[at:] if c not in late]
+
     for n, c in enumerate(chain(ranked, waiting)):
         # Past what he would do first he does only what he leans to: none of his five is used up for its own sake, and no unwanted thing joins a meeting. Word that an order waits is
         # nothing done (v17 M.D5). `leans` is asked LAST: the ride to a court (`road_to_court`) heads the order and has no score.
         if leans is not None and any(not put_off(sc.acts[0].payload) for sc in scenes) and not leans(c):
             continue
         payload, seat = _payload_of(c), seat_of(p, c)
+        if matter_of and (about := answers_to(c)) is not None and any(x.verb == "dispatch" and (x.payload or {}).get("about") == about for sc in scenes for x in sc.acts):
+            continue
         offer = (c.operands or {}).get(ISSUER_SEAT_KEY)
         chance = ("offer", offer[1]) if isinstance(offer, tuple) else opportunity_key(c.verb, c.subject, payload)      # v19 REGARD: a yes and a no to one offer are one answer, the first he packs
         if leans is not None and c.verb in SEAT_CONTESTS:
@@ -2175,7 +2196,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         keys = {chance, errand, ("town", town) if town else None, season} - {None}
         if keys & packed or allow.done(c.verb, payload, seat):
             continue
-        r = first_reply(allow.reach(c.verb, payload, seat), c.subject, answered)
+        r = after_work_on(first_reply(allow.reach(c.verb, payload, seat), c.subject, answered), c.subject, begun)
         if r.shut:          # v19 COURT: not to be done this stretch (`world_q.reach_query`)
             continue
         if r.leaves and any(x.verb == "motion" for sc in scenes for x in sc.acts):
@@ -2183,6 +2204,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         if away and not (r.form == SITTING and not r.days):
             wait(c)
             continue
+        if r.form == WORK:
+            begun.add(c.subject)         # before it may wait itself: what rests on it waits behind it
         if (r.days or r.walks) and not r.beside and held >= day and n < len(ranked):
             waiting.append(c)
             continue

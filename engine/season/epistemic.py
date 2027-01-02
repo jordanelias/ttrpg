@@ -59,9 +59,9 @@ from .state.gate import BENCH_BASIS, claim_titles, purview_reaches, is_plot
 from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .state.gate import TENURE_CLOSED
-from .queries import cache, world_q
+from .queries import cache, trouble_q, world_q
 from .queries.person_q import LIE_CALLED_BY
-from .queries.person_q import DEED_TOUCHES, DUEL_FOUGHT, GIVEN_UP_KINDS, RELEASE_KIND, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts, claims_by_id, DUTY_OATHS, addressees_of   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
+from .queries.person_q import DEED_TOUCHES, DUEL_FOUGHT, GIVEN_UP_KINDS, RELEASE_KIND, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts, claims_by_id, DUTY_OATHS, addressees_of, denial_sent   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
 from .state.carriers import OBEYED_WRIT, Event, Person, subject_of
 from .state.world import World, register_snapshot_type
 
@@ -1019,10 +1019,15 @@ def told_of(w: "World", e) -> frozenset:
     elif e.kind in world_q.GOODS_LOST_KINDS:      # v19 TRANSFER: the sender hears, wherever they are, that their goods did not arrive
         act = causing_act(w, e)
         out = {act.actor} if act is not None else set()
+    elif e.kind == trouble_q.STRIFE_CONFIDED:      # a holder failing in health: their kin, and those sworn to a seat of theirs
+        failing = w.persons.get(e.observed[0].subject)
+        out = {*world_q._kin_of(w, failing), *(t.subject for t in w.tenures if t.kind == "kin" and t.live and t.object == failing.id), *world_q._sworn_retainers(w, failing)} - {failing.id} if failing is not None else set()
     elif e.kind in VOTE_KINDS:      # v19 MOTION: each vote is told to the one it was against, wherever they are
         act = causing_act(w, e)
         about, did = act.payload.get("subject"), act.payload.get(world_q.MOTION_KEY)
         out = {about if about in w.persons else w.dates[did]["caller"]}      # v19 PARLIAMENT: on leave about land, to whoever asked it
+    elif e.kind == "news.told" and (reader := denial_sent(causing_act(w, e))) is not None:      # ED-FA-0144: a denial sent by letter
+        out = {reader}
     else:
         out = _served(w, e)
     out = out | _heads_hurt(w, e, lords)
@@ -1410,6 +1415,8 @@ def observers_for(w: "World", e: "Event", mode: str, everyone: list) -> list:
     dispatching on the literal string `"firsthand"` here is also deliberate, not an omission: naming
     a `claim_sources` member in this function's own body is the hardcoding this repo's rule already
     forbids -- reading the roster's position is the correct way to ask it."""
+    if mode != "total" and e.kind == trouble_q.STRIFE_CONFIDED:      # told in private: to those it is owed to by name (`told_of`), and to nobody for standing near
+        return []
     if mode != "total" and arrived_paper(e):      # SITES: a sealed paper put in a man's hands is seen by him and nobody beside him
         rec = w.records.get(e.changes[0].subject)       # to whom it arrived (its rung), whoever holds it by the time the day is witnessed
         return [(p, "document_key") for p in everyone if rec is not None and p == rec.rung]

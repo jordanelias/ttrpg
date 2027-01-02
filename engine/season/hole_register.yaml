@@ -8986,6 +8986,19 @@ rows:
     cite:      "`proposals/2027-01-01-fieldwork-visit/01_the_visit_and_the_conversation.md`. CONTROL: 0.0. FALSIFIER: `engine/season/tests/test_fieldwork_secrets.py`"
     source:    "ED-IN-0631 (the design's approval)"
 
+  - id:        H-2427
+    tier:      1
+    hole:      "WHAT A HINT TAKES FROM A WORD -- `hint_doubts`, the share left of how sure an answer leaves whoever asked, where they noticed it was uneasy or did not fit."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.hint_doubts` the one home. READER: `loop/witness.py`, where a word told is laid down"
+    grade:     "assumption"
+    default:   "0.5 -- SHIPPED [ASSUMPTION; Jordan to correct]. Moves a world only where somebody asked and noticed something amiss"
+    site:      "Fixtures hint_doubts, read by `loop/witness.py` where a word told is laid down"
+    sweep:     [1.0, 0.5, 0.25]
+    unblocks:  "a suspicion that costs the account something, and is not a finding"
+    cite:      "`proposals/2027-01-01-fieldwork-visit/02_for_the_builder.md` section 4: *that claim is weighed less in their own memory, not their regard for the teller*. CONTROL: 1.0. FALSIFIER: `engine/season/tests/test_fieldwork_hints.py`"
+    source:    "ED-FI-0061"
+
   - id:        H-1362
     tier:      1
     hole:      "HOW MUCH OF A PLACE ONE WATCH SEES -- `surveil_watch_rate`, by the band a watcher's `surveil` of a Rung drew this season (`14_VERBS_PHYSICAL_C` C2): the chance he is admitted, through the `surveil` witness channel, to an Event at that Rung or under it, one keyed draw per (Event, watcher). What he sees of it is `finding_terms[band]` (a Partial withholds the hand). No document sizes the rate."

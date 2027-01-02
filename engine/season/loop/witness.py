@@ -37,7 +37,7 @@ from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, C
                           VERB_TABLE, WISH_STEM)
 from engine.substrate.descriptors import capability
 from ..data.verbs import VERB_CAPABILITY, VERDICT_VERBS, VOCATION_SOURCED, ASKED_KIND, KIND_VERB, CHALLENGE_OVER, EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, SCHEDULED_KIND, TERMS_DRAFTED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
-from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, MOTION_LAPSED, SITTING_PUT_OFF, SITTING_UNKEPT, VOTE_UNCAST, QUESTIONED_ABOUT, QUESTIONING_KEY
+from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, MOTION_LAPSED, SITTING_PUT_OFF, SITTING_UNKEPT, VOTE_UNCAST, HINT_KEY, QUESTIONED_ABOUT, QUESTIONING_KEY
 # ⚠ `04:178` lists WITNESS's reads as the log, the presence cache, the channel predicates and the act
 # store. Refraction (v9 IN-15, H-201) is asker-first -- it grades what THIS holder believes -- so its rule lives
 # in `queries/person_q.py` (B11.21, D-74: `ledger_weigh` and `refracted_confidence` moved there; this step imports nothing from `decision/`);
@@ -61,8 +61,8 @@ from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, trouble_q, world_q
 from ..data.instruments import UNLESS_KEY
 from ..queries.person_q import present_persons
-from ..data.verbs import CONDEMNED_KIND
-from ..queries.person_q import _filed, known_persons, FORGED_KIND, LIE_CALLED, distrusts, doubted, paper_word, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance, oaths_kept, RELEASE_KIND     # `content_value`: moved to person_q at B11.71, still importable from here
+from ..data.verbs import CONDEMNED_KIND, CLEARED_KIND, CLEARS_KEY, CONDEMNS_KEY
+from ..queries.person_q import _filed, known_persons, FORGED_KIND, LIE_CALLED, distrusts, doubted, paper_word, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance, oaths_kept, RELEASE_KIND, judgments_kept     # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.containment import ancestry, edge_named
@@ -709,7 +709,7 @@ def forget(w, token, p, cap: int, cited) -> None:
     bear on, and the wrong held against them, are read before and after, and the difference is folded into `Person.remembered`."""
     fx, decay = w.fixtures, w.fixtures.claim_decay()
     house = world_q.faction_holding(w, p.id)
-    rank = held_longer(p, frozenset(cited) | world_q.harms_kept(w, p) | trouble_q.cards_kept(w, p) | oaths_kept(p), w.tick, world_q.wars_heard_over(w, p), _of_house(w, house) if house is not None else frozenset())
+    rank = held_longer(p, frozenset(cited) | world_q.harms_kept(w, p) | trouble_q.cards_kept(w, p) | oaths_kept(p) | judgments_kept(p), w.tick, world_q.wars_heard_over(w, p), _of_house(w, house) if house is not None else frozenset())
     going = ledgers.evict_over_cap(list(p.ledger), cap, w.tick, decay, rank)
     referents = [r for r in opinions_resting_on(p, going) if r in w.persons or r in FACTION_BY_PROP]
     rest = tuple(fx.get(k) for k in ("scar_weight_shift", "sworn_bond", "scar_hold", "scar_primary_mass",
@@ -758,6 +758,12 @@ def forget(w, token, p, cap: int, cited) -> None:
 
 
 # -- WITNESS -- barrier 4 -- THE JOIN (S28) -----------------------------
+def _doubted(w: "World", act, pid: str) -> bool:
+    """FIELDWORK (ED-FI-0061): did `pid`, whose question `act` answers, notice something amiss in it? They believe that one account the less."""
+    asked = w.acts.get(act.prompt) if act.prompt is not None else None
+    return asked is not None and asked.actor == pid and isinstance(asked.payload, dict) and bool(asked.payload.get(HINT_KEY))
+
+
 def settled_in(w: "World", token: Token, season_over: bool = True) -> None:
     """FIELDWORK: WHO LIVES SOMEWHERE COMES TO BE KNOWN THERE, as a stretch ends: of two people of name who live in one town, whichever does not know the other does now, at once where either keeps a post over the
     place, else as the season ends (`season_over`) and both have been there since an earlier one. By name and face, which is no liking (`census.acquaintance`). [ASSUMPTION; Jordan to correct: a season]"""
@@ -1036,7 +1042,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         admitted = {(pid, e.id) for pid, e, _ch in fan}
         worn: list = []      # a worn site's read goes to its holders alone, one a town a holder over the whole barrier
         for e in events:
-            if not e.observed or actor_of(w, e) is not None:
+            if not e.observed or actor_of(w, e) is not None or e.kind == trouble_q.STRIFE_CONFIDED:      # what is told in private is no report to the seats over where it befell
                 continue
             for o in e.observed:
                 if o.subject in w.sites:
@@ -1196,7 +1202,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
         if r.kind == "dispensation" and content.get(FORM_KEY) in INSTRUMENTS:     # v19 DELIVERED: a paper read by post binds only while its reader has its text (`person_q.paper_read`)
             cited.add((r.id, f"{terms_stem}:{r.kind}", str(content_value(content))))
             cited.add((r.id, TERMS_DECLINED, "True"))     # v19 DECLINE: and the no to it stays with whoever holds that, or the paper would reopen
-        if r.kind == world_q.PETITION_RECORD_KIND and content.get("cause") and r.id not in answered and not world_q.plea_closed(w, r.id):     # v19 PLEA: a waiting petition is not forgotten; answered, or its town fed, it may be
+        if (r.kind == world_q.PETITION_RECORD_KIND and r.id not in answered and not world_q.plea_closed(w, r.id) and w.class_of(world_q._petition_terms(content)) is not None
+                and any(a in w.persons for a in addressees_of(content)) and not world_q._ruled(w, r.id)):     # v19 PLEA: a waiting petition is not forgotten, of hunger or of a person; answered, or its town fed, it may be
             cited.add((r.id, f"{terms_stem}:{r.kind}", str(content_value(content))))
     cited.update((did, SCHEDULED_KIND) for did, d in w.dates.items()      # v19 PARLIAMENT: word of a sitting still to come is kept, months as it may wait
                  if world_q.for_parliament(w, d) and "votes" not in d and d["due_at"] >= w.tick)
@@ -1467,6 +1474,11 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if e.kind in asked_kinds and (asking.actor, QUESTIONED_ABOUT, e.day, topic) not in seen_obs:
                 seen_obs.add((asking.actor, QUESTIONED_ABOUT, e.day, topic))
                 _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"questioned:{asking.id}"), pid, asking.actor, QUESTIONED_ABOUT, topic, w.tick, src, conf, "own", e.day), e)
+        # FIELDWORK (ED-FI-0061): AND WHOEVER ASKED KEEPS WHAT THEY NOTICED OF THE ANSWER (`loop/resolve.py::_replies`), which puts the matter on their mind again.
+        if obs_mode != "none" and only is None and asking is not None and asking.actor == pid and asking.verb == KIND_VERB[ASKED_KIND] and e.degree is not None:      # asked, or pressed
+            about = asking.payload.get(TOPIC_OPERAND) or asking.payload["subject"]
+            for hint in asking.payload.get(HINT_KEY, ()):
+                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"{hint}:{asking.id}"), pid, about, hint, asking.payload["subject"], w.tick, src, conf, "own", e.day, doer=pid), e)
         # `W-B`. THE SECOND DEPOSIT: ONE CLAIM PER READ THE FOLD MADE, IN THE `requires`
         # VOCABULARY. `Observation` is `(subject, predicate, value)` and so is `Claim`; its
         # own docstring says an Observation *"is what a Claim would be if the reader wrote
@@ -1515,7 +1527,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # `observed` (`loop/matter.py`, `19d`). What it records is a named rung's shortfall,
         # relative to no holder, and it is what anyone standing at the drained larder or holding it
         # saw. `none` is still the control and deposits nothing.
-        reads_all = obs_mode == "total" or actor is None or pid == actor or e.kind in (APPROACH_LAPSED, world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED, world_q.MEN_LEVIED)      # ORDERS: and a town how many were taken; v17 M.D3: either of the two learns who was missing, and why; v19 PLEA: the town learns its lord's answer
+        reads_all = obs_mode == "total" or actor is None or pid == actor or e.kind in (APPROACH_LAPSED, CONDEMNED_KIND, CLEARED_KIND, world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED, world_q.MEN_LEVIED)      # ORDERS: and a town how many were taken; v17 M.D3: either of the two learns who was missing, and why; v19 PLEA: the town learns its lord's answer
         reads = [o for o in e.observed if (o.subject == pid if o.predicate == LATE_STEM else reads_all)] if obs_mode != "none" else []      # v19 ROADS: why a road was long is told to whoever was late, an army's men as well as its commander
         if reads:
             seen_obs = seen_obs_by_pid.setdefault(pid, set())
@@ -1526,7 +1538,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             for o in reads:
                 if o.value is UNKNOWN or o.value is None:
                     continue
-                if pid != actor and e.kind in (world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED) and o.predicate not in (world_q.PLEA_PREDICATE, world_q.PLEA_WHY, UNLESS_KEY) and obs_mode != "total":
+                if pid != actor and e.kind in (CONDEMNED_KIND, CLEARED_KIND, world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED) and o.predicate not in (CONDEMNS_KEY, CLEARS_KEY, LIE_CALLED, world_q.PLEA_PREDICATE, world_q.PLEA_WHY, UNLESS_KEY) and obs_mode != "total":
                     continue      # v19 PLEA: of the answer's reads only the answer itself is his
                 if pid != actor and e.kind == world_q.MEN_LEVIED and o.predicate != world_q.LEVIED_STEM and obs_mode != "total":
                     continue
@@ -1595,8 +1607,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 # two reads OF ONE EVENT; it spans the pass now and is still strictly
                 # increasing, so no two ids collide.
                 oc = Claim(H(w.world_seed, w.tick, pid, f"obs:{e.id}:{len(seen_obs)}"),
-                           pid, o.subject, o.predicate, value, w.tick, src, conf, "own",
-                           e.day, doer=doer)   # `U2`: see the deposit above
+                           pid, o.subject, o.predicate, True if o.predicate == LIE_CALLED else value, w.tick, src, conf, "own",
+                           e.day, doer=doer, touched=value if o.predicate == LIE_CALLED else None)      # ED-FA-0144: who takes a judgment back calls its first teller a liar, as `lie.called` has it
+                # `U2`: see the deposit above
                 if refracting:
                     oc = _refract(oc, p, channel, gain, fx=cfx)
                 _deposit(p, oc, e)
@@ -1729,6 +1742,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 _passed = _passed[len(_argued_point(w, _act, conf)):]             # the argued point is `_told_items`' first; what was cited is still heard
             elif e.kind == LOST_KIND and _takes_the_point(e, pid):
                 _passed += _argued_point(w, _act, conf)     # a rally lost on the whole still carried this man
+            if _doubted(w, _act, pid):
+                _passed = tuple(x._replace(confidence=round(x.confidence * w.fixtures.get("hint_doubts"))) for x in _passed)
         else:
             _passed = ()
         for _i, _held in enumerate(_passed):
