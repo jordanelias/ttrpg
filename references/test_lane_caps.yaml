@@ -301,6 +301,10 @@ lanes:
         added: 4
         behaviour: >-
           what is done alone with a paper waits until the long reading of it ends, in the same stretch or a later one; what is done with another paper is still done beside the reading
+      - batch: every ruler knows who heads each other house (ED-FA-0144)
+        added: 1
+        behaviour: >-
+          whoever heads a house starts out knowing who heads each other one, so what they feel about a rival counts when they weigh an act against that house
   engine:
     base: 1017
     warrants: []
