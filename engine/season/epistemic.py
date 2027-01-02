@@ -1031,7 +1031,13 @@ def told_of(w: "World", e) -> frozenset:
         out = {*world_q._kin_of(w, failing), *(t.subject for t in w.tenures if t.kind == "kin" and t.live and t.object == failing.id), *world_q._sworn_retainers(w, failing)} - {failing.id} if failing is not None else set()
     elif e.kind in DUTY_KINDS:      # ED-IN-0647: whoever knew the duty was due, and nobody else
         said, holder = e.observed[0].value, e.observed[0].subject
-        out = {holder, said.to} if said.to in w.persons else {holder} | {t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices and world_q.seat_faction(w, t.object) == said.to}
+        if said.to in w.persons:      # asked before the ground: a person is a rung too
+            out = {holder, said.to}
+        elif said.to in w.rungs:      # owed to a town: whoever lives there, and the head of the holder's house, to whom they answer
+            head = world_q.hold_force(w, HEAD_SEAT.get(w.offices[said.post].faction))
+            out = {holder, None if head is None else head.subject} | {p for p, home in world_q.residence_of(w).items() if world_q.settlement_at(w, home) == said.to}
+        else:
+            out = {holder} | {t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices and world_q.seat_faction(w, t.object) == said.to}
     elif e.kind in VOTE_KINDS:      # v19 MOTION: each vote is told to the one it was against, wherever they are
         act = causing_act(w, e)
         about, did = act.payload.get("subject"), act.payload.get(world_q.MOTION_KEY)

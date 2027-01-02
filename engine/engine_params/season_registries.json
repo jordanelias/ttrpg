@@ -4664,6 +4664,9 @@
           ]
         },
         "Parish Priest": {
+          "owes": [
+            "worship"
+          ],
           "from": "parish",
           "given_by": [
             "off_cardinal_fortitude",

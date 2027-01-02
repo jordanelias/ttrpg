@@ -13,17 +13,21 @@ from ..data.requires import Observation
 from ..data.rosters import BAN_KIND, DETAIN_KIND, DUTY_KEPT, DUTY_NEGLECTED, owes, seat_rank
 from ..queries import world_q
 from ..queries.person_q import addressees_of
-from ..state.attribution import actor_of
+from ..state.attribution import actor_of, causing_act
 from ..state.carriers import Event
 from ..state.containment import edge_named
 from ..state.gate import may_fill, seat_faction
 from ..state.ids import H, ROOT
 
-LATE = "late"
+BADLY = "badly"
+
+
+#: How an argument came out (`verb_table.yaml: argue`), the one that moved somebody first.
+SERMON_KINDS = ("argument.won", "argument.held", "argument.lost")
 
 
 class Duty(NamedTuple):
-    """What a claim about a duty says: the post (a seat id), which duty, to whom it was owed (a person, or a house's name) and `how`, `""` or `LATE`."""
+    """What a claim about a duty says: the post (a seat id), which duty, to whom it was owed (a person, a house's name, or a town) and `how`, `""` or `BADLY`: tried, and to no effect."""
     post: str
     duty: str
     to: str
@@ -48,8 +52,8 @@ def _pleas(w, seat: str, holder: str, last: int):
             if rec.kind != world_q.PETITION_RECORD_KIND or holder not in addressees_of(rec.subject_matter) or asker not in w.persons or asker == holder:
                 continue
             when = answered.get(rid)
-            if when is not None and when[0] == last:
-                yield asker, True, LATE if last - e.emitted_at > 1 else "", when[1]
+            if when is not None and when[0] == last and last - e.emitted_at <= 1:      # one answered later was left undone, and that was told at the time
+                yield asker, True, "", when[1]
             elif when is None and e.emitted_at == last - 1 and not world_q.plea_closed(w, rid):
                 yield asker, False, "", e.id
 
@@ -81,8 +85,22 @@ def _prisoners(w, seat: str, holder: str, last: int):
             yield t.subject, False, "", w.last_emission_of("arrest.made", t.subject)
 
 
+def _worship(w, seat: str, holder: str, last: int):
+    """SPEAKING ON THE FAITH TO THE PEOPLE OF THEIR OWN TOWN, where a church stands: done where any sermon moved a crowd, done badly where none did, left undone by whoever held the post all season and gave none.
+    Owed to the town."""
+    crowds, town = set(world_q.flock(w, holder)), world_q.home_settlement(w, holder)
+    if not crowds:
+        return
+    given = [e for _, e in w.log.of_kinds(SERMON_KINDS) if e.emitted_at == last and (a := causing_act(w, e)) is not None and a.actor == holder and (a.payload or {}).get("to") in crowds]
+    if given:
+        won = [e for e in given if e.kind == SERMON_KINDS[0]]
+        yield town, bool(won), "" if won else BADLY, (won or given)[0].id
+    elif any(t.kind == "hold" and t.object == seat and t.live and t.since < last for t in w.persons[holder].tenures):
+        yield town, False, "", None
+
+
 #: duty -> what reads it: each yields `(to whom, kept, how, the Event it rests on)`. `offices.yaml: posts` names these and no others.
-DUTIES = {"pleas": _pleas, "posts": _posts, "prisoners": _prisoners}
+DUTIES = {"pleas": _pleas, "posts": _posts, "prisoners": _prisoners, "worship": _worship}
 
 
 def duty_news(w) -> list:

@@ -52,3 +52,21 @@ def test_a_prisoner_unheard_for_a_season_is_owed_a_hearing_and_one_under_sentenc
     assert [duty.to for _k, _w, duty, _e in _said(w, "prisoners")] == [held]
     monkeypatch.setitem(rosters._POST_RULE, "off_king", {"owes": ["pleas"]})
     assert _said(w, "prisoners") == [], "what a post owes is read off its row"
+
+
+def test_a_priest_who_speaks_to_the_town_has_kept_the_duty_and_the_confessor_and_the_town_hear_of_it():
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    priest = _holder(w, "off_priest_terr_T11")      # Halvardshelm's, in the post from the first day
+    crowd = epistemic.world_q.flock(w, priest)[0]
+    for n in range(40):      # until one sermon moves them
+        out = _fold(w, d, Act(f"s{n}", priest, "argue", payload={"subject": epistemic.world_q.church_faction(), "to": crowd}))
+        if any(e.kind == "argument.won" for e in out):
+            break
+    w.tick += 1
+    (kind, who, duty, e), = _said(w, "worship")
+    told = epistemic.told_of(w, e)
+    assert (kind, who, duty.to, duty.how) == ("duty.kept", priest, epistemic.world_q.home_settlement(w, priest), "")
+    assert {_holder(w, "off_confessor"), priest} <= told and _holder(w, "off_king") not in told
+    w.tick += 2
+    assert [(k, x) for k, x, _d, _e in _said(w, "worship")] == [("duty.neglected", priest)], "a season with no sermon at all"
