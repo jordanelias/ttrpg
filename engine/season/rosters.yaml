@@ -5491,7 +5491,7 @@ rosters:
       his own full ally), `kindness` one term added (what the onlooker feels for him), `none` recorded and not weighed. `wrong: false`: nothing was attempted against the one touched (he was yielded to, forgiven, nursed), so it grounds no dispute. A KINDNESS IS WRITTEN BY HAND, BEGINNING WITH
       A POST GIVEN: no kind already weighed by its victim is one. `duty.declined` and every failed work that touches no one have no row.
       [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]
-    values: [travel.set_out, travel.moved, residence.changed, deed.condemned, deed.cleared, tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
+    values: [travel.set_out, travel.ordered, travel.moved, residence.changed, deed.condemned, deed.cleared, tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
              duel.yielded, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
              raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, men.levied, siege.pressed, person.captured,
              confer.declined, approach.refused, army.arrived, army.passed, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called, confidence.broken, wrong.told, matter.determined, arrest.made, date.scheduled, record.forged, warning.given]
@@ -5500,6 +5500,7 @@ rosters:
       army.arrived:        {doer: actor, touched: subject, weigh: none, patient: false}
       # WHERE THEY WENT (after `ED-IN-0622`): whoever sees somebody set out or arrive keeps where to, on the word they kept already (`person_q.place_told`)
       travel.set_out:      {doer: actor, touched: bound, weigh: none, patient: false, wrong: false}
+      travel.ordered:      {doer: actor, touched: bound, weigh: none, patient: false, wrong: false}
       travel.moved:        {doer: actor, touched: bound, weigh: none, patient: false, wrong: false}
       residence.changed:   {doer: actor, touched: bound, weigh: none, patient: false, wrong: false}
       army.passed:         {doer: actor, touched: passed, weigh: none, patient: false, wrong: false}      # v19: soldiers go by; whether they had leave is not weighed here

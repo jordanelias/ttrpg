@@ -167,7 +167,7 @@ def answers_had(p: Person) -> dict:
     return out
 
 
-JOURNEY_KINDS = frozenset(VERB_TABLE["move"].emits) | frozenset(VERB_TABLE["migrate"].emits)      # setting out, arriving, and settling
+JOURNEY_KINDS = frozenset(VERB_TABLE["move"].emits) | frozenset(VERB_TABLE["migrate"].emits) | {k for k in VERB_TABLE["comply"].emits if k.startswith("travel.")}      # setting out, of one's own accord or as ordered, arriving, and settling
 
 
 def place_told(c) -> Optional[str]:
@@ -250,9 +250,9 @@ def held_longer(p: Person, cited, tick: int, over=frozenset(), house=frozenset()
                                                  or c.chain and (c.subject, c.chain[-1]) in sent and c.when >= sent[c.subject, c.chain[-1]].when}
 
     after = {said.get("terms") if said.get("warrant") else said.get("about") for c in given.values() if (said := content_said(c))} | {c.touched for c in p.ledger if c.predicate == VERB_TABLE["open_case"].emits[0] and c.doer == p.id and tick - c.when < len(SEASONS_OF_YEAR)}
-    seen_at = {}                          # WHERE THEY WENT: the newest word of where each person is. Any older one goes first; this one is kept of whoever they have somebody out after, or have brought a case against
+    seen_at = {}                          # WHERE THEY WENT: the newest word of where each person is, by when they were seen there and not when it was heard. Any older one goes first; this one is kept of whoever they have somebody out after, or have brought a case against
     for c in p.ledger:
-        if place_told(c) is not None and (c.subject not in seen_at or (c.when, c.lap) >= (seen_at[c.subject].when, seen_at[c.subject].lap)):
+        if place_told(c) is not None and (c.subject not in seen_at or c.seen_at >= seen_at[c.subject].seen_at):
             seen_at[c.subject] = c
     served |= {id(c) for who, c in seen_at.items() if who in after}
 
@@ -4839,8 +4839,8 @@ def warned_of(c) -> Optional[str]:
 
 
 def heard_held(p: Person, whom: str, since: float = -math.inf) -> bool:
-    """Whether the last `p` heard, in season `since` or after, is that `whom` was taken and not since pardoned."""
-    words = [(c.when, c.lap, c.predicate) for c in p.ledger if c.subject == whom and c.when >= since and c.predicate in QUARRY_TAKEN | QUARRY_FREED]
+    """Whether the last `p` heard, in season `since` or after, is that `whom` was taken and not since pardoned. An arrest and a pardon are known of whoever did them too, which says nothing of themselves."""
+    words = [(c.when, c.lap, c.predicate) for c in p.ledger if c.subject == whom and c.touched in (None, whom) and c.when >= since and c.predicate in QUARRY_TAKEN | QUARRY_FREED]
     return bool(words) and max(words, key=lambda x: x[:2])[2] in QUARRY_TAKEN
 
 

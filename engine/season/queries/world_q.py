@@ -3839,7 +3839,7 @@ def whereabouts_told(w: World, officer: str, wanted: str, town: str) -> Optional
     """v19 ARREST: WHAT AN OFFICER WHO DOES NOT FIND THEM CAN LEARN IN `town`: the place the newest `at` claim about `wanted` gives, held by somebody standing there who does not favour
     them (a friend keeps quiet, and so do kin who do not think ill of them), where it is another town and newer than the officer's own. `None`: nobody there knows more. It is what that person believes, which may be out of date."""
     def newest(pid):
-        held = [(c.when, c.lap, at) for c in w.persons[pid].ledger if c.subject == wanted and w.class_of(at := place_told(c)) == "Rung"]
+        held = [(*c.seen_at, at) for c in w.persons[pid].ledger if c.subject == wanted and w.class_of(at := place_told(c)) == "Rung"]
         return max(held, default=None)
     best = newest(officer)
     for pid in sorted(w.persons):
@@ -11729,7 +11729,7 @@ def whereabouts_named(w: World, p: Person, persons: tuple) -> tuple:
     """FOR EACH PERSON ID IN `persons` (the question's own Person referents): THE VALUE OF THE NEWEST `at` CLAIM ABOUT HIM IN `p`'S OWN LEDGER, IF IT IS A RUNG THE LADDER WOULD SEAT `p` IN
     (`contain_ascends`) AND `p` IS NOT ALREADY THERE (14-VM-A, B22.06; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for`]), sorted, each once. *Go to where I
     heard he is*: the destination `move` forms on is the PLACE the claim gives, never the person (H-329). `p`'s own ledger and own edges only; a claim naming no Rung (a value that is no rung id)
-    is no place. Newest is `(when, lap, ledger index)`."""
+    is no place. Newest is `(*seen_at, ledger index)`."""
     if not persons:
         return ()
     want = set(persons) - {p.id}          # his own ledger's `at` claims about HIMSELF are his own journeys, stale once anything else moves him (`comply`, a march): never a place to go to
@@ -11738,7 +11738,7 @@ def whereabouts_named(w: World, p: Person, persons: tuple) -> tuple:
     newest: dict = {}
     for i, c in enumerate(p.ledger):
         if c.subject in want and (at := place_told(c)) is not None:
-            key = (c.when, c.lap, i)
+            key = (*c.seen_at, i)
             if c.subject not in newest or key > newest[c.subject][0]:
                 newest[c.subject] = (key, at)
     stood = [t.object for t in p.tenures if t.kind == "contain" and t.live]
@@ -17581,17 +17581,17 @@ def drills_due(w: World, p: Person) -> tuple:
 
 
 def _words_of_place(w: "World", holder: str, wanted: str) -> list:
-    """`[(season, day, its place in the ledger, where), ...]`: every word of where `wanted` is in `holder`'s own ledger."""
+    """`[(season, day, its place in the ledger, where, when it was heard), ...]`: every word of where `wanted` is in `holder`'s own ledger, by when they were seen there."""
     p = w.persons.get(holder)
-    return [(c.when, c.lap, i, at) for i, c in enumerate(p.ledger if p is not None else ()) if c.subject == wanted and w.class_of(at := place_told(c)) == "Rung"]
+    return [(*c.seen_at, i, at, (c.when, c.lap)) for i, c in enumerate(p.ledger if p is not None else ()) if c.subject == wanted and w.class_of(at := place_told(c)) == "Rung"]
 
 
 def looked_in_vain(w: "World", officer: str, wanted: str) -> bool:
-    """HAS `officer` TRIED TO ARREST `wanted`, NOT FOUND THEM, AND HEARD NOTHING OF WHERE THEY ARE SINCE: there is nowhere better to look. Their own tries alone, and not one that failed because somebody else held them."""
+    """HAS `officer` TRIED TO ARREST `wanted`, NOT FOUND THEM, AND HEARD NOTHING NEWER OF WHERE THEY ARE SINCE: there is nowhere better to look. Their own tries alone, and not one that failed because somebody else held them."""
     about = [c for c in w.persons[officer].ledger if c.subject == wanted]
     held = {(c.when, c.lap) for c in about if c.predicate == DETAIN_KIND}
     tried = max(((c.when, c.lap) for c in about if c.predicate in VERB_TABLE["arrest"].emits_on_refusal and c.doer == officer and (c.when, c.lap) not in held), default=None)
-    return tried is not None and max((h[:2] for h in _words_of_place(w, officer, wanted)), default=(-1, 0)) < tried
+    return tried is not None and max(_words_of_place(w, officer, wanted), key=lambda h: h[:3], default=((-1, 0),))[-1] < tried
 
 
 def last_known(w: "World", issuer: str, wanted: str) -> Optional[str]:

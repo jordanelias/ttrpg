@@ -69,19 +69,40 @@ def test_whoever_sent_the_officer_hears_in_their_report_where_the_wanted_went(mo
 
 
 def test_nobody_known_to_be_in_custody_is_given_a_post_or_an_order():
-    """A lord who heard somebody was taken, however long ago, gives them nothing to do until they hear of the pardon. CONTROL: before they hear, they may."""
+    """A lord who heard somebody was taken, however long ago, gives them nothing to do until they hear of the pardon, but judges them still. CONTROL: before they hear, they may, and so they may whoever made an arrest."""
     w = build_realm(0)
     king = w.persons[KING]
-    gifts = [Candidate("confer", "off_royal_steward", {"to": VOSS}), Candidate("dispatch", VOSS, {"subject": VOSS})]
+    gifts = [Candidate("confer", "off_royal_steward", {"to": VOSS}), Candidate("dispatch", VOSS, {"subject": VOSS}), Candidate("determine", VOSS, {"subject": VOSS})]
 
     def given():
         offers = Ranked(gifts)
         offers.leans = lambda c: True
         packed = pack_scenes(king, offers, Allowance(5, wrote=5, day=1, last=90, end=90), w.fixtures, lambda *a: ":".join(map(str, a)))
         return sorted(a.verb for sc in packed for a in sc.acts)
-    heard = lambda kind, when: king.ledger.append(Claim(f"c_{kind}", KING, VOSS, kind, True, when, "told_by", 90, "own"))
-    assert given() == ["confer", "dispatch"], "CONTROL"
+    heard = lambda kind, when, whom=VOSS: king.ledger.append(Claim(f"c_{kind}{whom}", KING, VOSS, kind, True, when, "told_by", 90, "own", touched=whom))
+    free = ["confer", "determine", "dispatch"]
+    assert given() == free, "CONTROL"
+    heard("arrest.made", -6, KOLBRUN)
+    assert given() == free, "CONTROL: they made that arrest"
     heard("arrest.made", -5)
-    assert given() == []
+    assert given() == ["determine"]
     heard("detention.ended", w.tick)
-    assert given() == ["confer", "dispatch"]
+    assert given() == free
+
+
+def test_the_newest_sighting_is_believed_and_kept_however_late_an_older_one_is_heard():
+    w = build_realm(0)
+    king = w.persons[KING]
+    here, home = (world_q.settlement_at(w, world_q.place_of(w, x)) for x in (KING, KOLBRUN))
+    there = next(s for p in w.persons if (s := world_q.settlement_at(w, world_q.place_of(w, p))) not in (here, home, None))
+    king.ledger.append(Claim("c_case", KING, "case", "case.opened", True, w.tick, "firsthand", 100, "own", doer=KING, touched=KOLBRUN))
+    seen = Claim("c_seen", KING, KOLBRUN, "travel.moved", True, w.tick, "firsthand", 100, "own", 30, doer=KOLBRUN, touched=here)
+    told = Claim("c_told", KING, KOLBRUN, "travel.ordered", True, w.tick, "told_by", 90, "own", 40, chain=(VOSS,), doer=KOLBRUN, touched=there, as_of=(w.tick, 5))
+    king.ledger.append(told)
+    w.discard_caches()
+    assert world_q.last_known(w, KING, KOLBRUN) == there, "CONTROL: it is all they have heard, and an order's road is a road"
+    king.ledger.append(seen)
+    w.discard_caches()
+    assert world_q.last_known(w, KING, KOLBRUN) == here
+    rank = person_q.held_longer(king, set(), w.tick + 1)
+    assert (rank(told), rank(seen)) == (0, 2), "whoever brings a case against them keeps the newest sighting alone"

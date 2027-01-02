@@ -931,7 +931,7 @@ def choice_lean(key: str, value, axis: str) -> float:
 _CHARGED = ("charged",)     # `memo`'s: what each officer is worth beside the best who could be charged with the same (`whom_to_charge`)
 
 
-_GIVEN_TO = PROCLAIMED["dispensation"] | {"confer", "warrant"}      # a post or an order, which somebody in custody can do nothing with
+_GIVEN_TO = PROCLAIMED["dispensation"] - {"determine"} | {"confer", "warrant"}      # a post or an order, which somebody in custody can do nothing with; a judgment is passed on them all the same
 _THEIRS_ALONE = frozenset({_MUSTER_ORDER, _DRILL_ORDER, _HOLD_ORDER, _ATTEND_ORDER})      # orders only the one sent could carry out: their own army, their own post, their own summons
 
 
