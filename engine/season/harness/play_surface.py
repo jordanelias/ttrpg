@@ -86,7 +86,7 @@ from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, H
 from ..data.instruments import ANSWERS_KEY
 from ..data.verbs import CONCLUDED_KEY, CONCLUDED_RANK_KEY, DEED_KINDS, RECORD_REFERENT_KINDS, SAID_KEY, SAID_RANK_KEY, ASKED_KIND, KIND_VERB, TOPIC_OPERAND, VERB_TABLE, act_key, NOTHING_TO_GIVE, PLEADER_KEY
 from ..decision.budget import Allowance
-from ..decision.choose import FollowUp, TERM_NAMES, _payload_of, reasons_for
+from ..decision.choose import OATH, FollowUp, TERM_NAMES, between_oaths, _payload_of, reasons_for
 from ..decision.options import seat_of
 from ..decision.sheet import Picks, account, chronicle, creation_sheet, development_space, offer, situation, take_ranked
 from ..gaps import Forbidden
@@ -102,7 +102,7 @@ from ..queries.person_q import BESTED, known_persons, COMPLIANCE_WITHHELD, HELD_
 from ..queries.trouble_q import OVER, STRIFE_TOLD, card_named, in_common
 from ..queries.world_q import continuations, offer_at_death, playable
 from ..state.attribution import actor_of
-from ..state.carriers import EFFORT, interior_of, put_off, subject_of
+from ..state.carriers import EFFORT, GRUDGED, PUT_OFF, interior_of, put_off, subject_of
 from ..state.containment import lives_in
 from ..state.ids import H, draw_factory
 from ..state.world import canonical, digest128
@@ -466,6 +466,7 @@ def plan_key(verb: str, subject: Any, operands: Any) -> tuple:
     ops = operands if isinstance(operands, dict) else {}
     said = ops.get(SAID_KEY)
     what = (*((said.subject, said.predicate, str(said.value)) if said is not None else ()), *((str(ops[CONCLUDED_KEY]),) if ops.get(CONCLUDED_KEY) is not None else ()))
+    what = (*what, *(("put off",) if ops.get(PUT_OFF) == GRUDGED else ()))      # ED-FA-0172: to send word that an order waits is not to obey it
     key = act_key(verb, subject, {k: v for k, v in ops.items() if k not in (SAID_RANK_KEY, CONCLUDED_RANK_KEY)})
     return verb, "=".join((key, *what)), tuple(x for x in (subject, ops.get("to")) if isinstance(x, str) and x)
 
@@ -918,11 +919,9 @@ class Pages:
         """Why it might appeal to them and how it might go: what in their own judgement set it apart from what else is offered (`_reasons`), or that nothing does, and their own guess at the chance in
         words. The cuts are thirds, `sheet.firmness`' own [ASSUMPTION; low; Jordan to correct]."""
         r, page = self.off.rows[i], self.t.page
-        out = self.words.because(self.why[i])
+        out = [x] if (x := self.words.account(self.why[i])) else []
         if not out and sum(r.terms) < 0:
             out = [page["against"]]
-        elif out:
-            out = ["because " + ", and because ".join(out)]
         if r.odds is not None:
             out.append(self.chance(r.odds))
         if r.reach.days > 1:
@@ -932,9 +931,10 @@ class Pages:
         return "; ".join([*out, *([page["line"]] if r.line else [])])
 
     def _reasons(self) -> list:
-        """What is said for each row of the offer (`set_apart` of all that speaks for it, `choose.reasons_for`)."""
+        """What is said for each row of the offer (`set_apart` of all that speaks for it, `choose.reasons_for`), and the oath it would go against (`choose.between_oaths`)."""
         memo: dict = {}
-        return set_apart([reasons_for(self.p, r.candidate, r.terms, self.sheet.question, self.w.fixtures, memo) for r in self.off.rows])
+        apart = set_apart([reasons_for(self.p, r.candidate, r.terms, self.sheet.question, self.w.fixtures, memo) for r in self.off.rows])
+        return [[*said, *([OATH] if between_oaths(self.p, r.candidate, self.w.fixtures, memo) else [])] for said, r in zip(apart, self.off.rows)]
 
     def chance(self, odds: float) -> str:
         return self.t.page["likely" if 3 * odds >= 2 else "even" if 3 * odds >= 1 else "unlikely"]

@@ -14,7 +14,7 @@ from typing import Optional
 
 from ..data.rosters import PERSON_DIED, SEASONS_OF_YEAR, SEEN_PREDICATE
 from ..queries import world_q
-from ..queries.person_q import HELD_BY_PREDICATE, SOURCE_TAG, _seen_index, account, deed_doer, heard_dead, is_deed
+from ..queries.person_q import HELD_BY_PREDICATE, SOURCE_TAG, _seen_index, account, deed_doer, heard_dead, house_of, is_deed, kin_known
 from ..state.ledgers import present_confidence
 from . import chronicle as CH
 from .act_render import Words, as_they, sentence as _sentence
@@ -53,6 +53,14 @@ def thought_dead(p, fx) -> dict:
         if c.subject != p.id and ((c.predicate == GONE and not c.value) or c.predicate == PERSON_DIED) and heard_dead(p, c.subject, (c.when, c.lap), fx):
             said[c.subject] = c
     return {x: c for x, c in said.items() if x not in met or (met[x].when, met[x].lap) <= (c.when, c.lap)}
+
+
+def who_they_are(p, x: str, words: Words) -> dict:
+    """`{"who": a line on whose kin `x` is and of what house}`, as `p` has it, their own memory or what everybody in their town knows (`person_q.kin_known`, `house_of`); `{}` where they know neither."""
+    kin = [f"{words.name(y)}, their {role}" for y, role in sorted(kin_known(p, x).items(), key=lambda kv: (kv[1], words.name(kv[0])))]
+    house = house_of(p, x) if x in words.names else None
+    said = ([f"Of {words.name(house)}"] if house is not None and house != x else []) + (["Kin: " + "; ".join(kin)] if kin else [])
+    return {"who": ". ".join(said) + "."} if said else {}
 
 
 def known(w, pid: str, words: Words) -> dict:
@@ -103,7 +111,7 @@ def known(w, pid: str, words: Words) -> dict:
         for cid in accounts.values() if len(accounts) > 1 else ():
             entries[ways[cid][0]]["but"] = beside_it(next(x for x in accounts.values() if x != cid))
     return {"who": me, "year": list(SEASONS_OF_YEAR), "entries": entries,
-            "topics": {x: {"name": words.name(x), "kind": topic(w, words, x)} for x in sorted({x for e in entries for x in e["about"]})}}
+            "topics": {x: {"name": words.name(x), "kind": topic(w, words, x), **who_they_are(p, x, words)} for x in sorted({x for e in entries for x in e["about"]})}}
 
 
 def beside(w, line: tuple, ending: Optional[str], words: Words) -> list:

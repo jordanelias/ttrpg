@@ -210,8 +210,8 @@ def test_in34_a_seat_holders_death_by_age_deposits_claims_naming_him_where_he_st
         return {p: [c for c in w.persons[p].ledger if c.subject == holder
                     and (only is None or c.predicate == only)] for p in who if p in w.persons}
 
-    # Seed 1 (ED-SE-0098): whether anyone in the room marks the death is their own chance, and at seed 0 none of the seven does in the season as it is now played
-    w, holder, office, place, home = _realm_with_an_old_holder(arm, seed=1)
+    # Seed 0: whether anyone in the room marks the death is their own chance; of the five there, two do at seed 0, one at 3 and none at 1 or 2 in the season as it is now played
+    w, holder, office, place, home = _realm_with_an_old_holder(arm, seed=0)
     _lethal(w, [holder])
     # v11 CR-81: the realm starts with acquaintances, so a co-member away from his place holds a BUILD-TIME `exists:Person`
     # claim naming him (`populated.seed_acquaintances`). That claim is no news of the death; the reach asserted below is
@@ -227,7 +227,7 @@ def test_in34_a_seat_holders_death_by_age_deposits_claims_naming_him_where_he_st
     others_hazard = [world_q.body_hazard(w, p) for p in w.persons if p != holder]
     assert not any(others_hazard), "someone else is old enough to die; the arm is not about one holder"
 
-    POP.run(seasons=1, seed=1, w=w)
+    POP.run(seasons=1, seed=0, w=w)
 
     died = [e for e in w.log if e.kind == "person.died" and any(c.subject == holder for c in e.changes)]
     assert len(died) == 1, f"{len(died)} `person.died` events name the holder"

@@ -13,15 +13,17 @@ from ..data.matrix import Step, WriteClass
 from ..data.rosters import HEAD_SEAT, SEEN_PREDICATE
 from ..data.verbs import VERB_TABLE
 from ..decision import assemble, choose, options
+from ..data.days import MET
 from ..decision.sheet import development_space
 from ..epistemic import Seen
 from ..harness import chronicle as CH
 from ..harness.act_render import Words
 from ..harness.probes import apparatus_receipt
+from ..loop.deliberate import _as_heard
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.witness import forget
 from ..queries import world_q as Q
-from ..queries.person_q import held_longer, stands_for, thought_to_hold
+from ..queries.person_q import held_longer, own_by, regard, stands_for, thought_to_hold
 from ..state.carriers import Act, Candidate, Claim, Event, Proposition, Question, Record, Tenure, Term, interior_of
 from ._no_old_quarrels import no_old_quarrels  # noqa: F401
 from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
@@ -949,3 +951,36 @@ def _filed(w, n, who, man, to):
     w.acts.append(Act(f"a_pet{n}", who, "petition", payload={"subject": man, "to": to}, day=1))
     w.log.append(Event(f"ev_pet{n}", "petition.filed", [apparatus_receipt(w, rid, "write", "planted", "body")], [f"a_pet{n}"], w.tick, day=1))
     return rid
+
+
+def test_a_head_hears_out_one_they_dislike_who_brings_terms_on_the_demand_between_them():
+    """The war session's King and Duke: the King thought ill of the Duke by 1.4 steps and refused eleven times to meet, over terms on the very demand that then became a war. What is brought counts beside who brings it. CONTROLS: nothing
+    said of it, the King refuses as before; a deep hatred refuses whatever is brought; terms on something that is nothing to the King are no reason."""
+    w = build_realm(0)
+    _wronged(w, DUKE, DUCHESS)
+    assert _declare(w, DUKE, VAR, HAF) == ["demand.made"]
+    demand, king = Q.demand_standing(w, VAR, HAF).id, w.persons[DUCHESS]
+    king.stance = [x for x in king.stance or [] if x[0] != DUKE]
+    at = regard(king, DUKE, w.fixtures)
+    king.stance.append((DUKE, -1.0, 1.4 + at))
+    assert regard(king, DUKE, w.fixtures) == pytest.approx(-1.4)
+
+    def says(subject, verb="covenant", **more):
+        v = assemble(king, None, 12, questions=tuple(Q.questions_for(w, king)))
+        return choose.answer_request(king, v, Act("a_come", DUKE, verb, payload={"subject": subject, "to": DUCHESS, **more}), w.fixtures)
+    assert says(demand, form="settlement") == "yes"
+    assert says(DUCHESS, "interview", on=DUCHESS) == says("goal_crown_peninsular_sovereignty", form="farm") == "no"
+    other = next(x for x in sorted(w.persons) if x not in (DUCHESS, DUKE) and not own_by(king, x)[1] and not regard(king, x, w.fixtures))
+    king.stance.append((other, 1.0, 5))
+    assert says(DUCHESS, "interview", on=other) == "no", "somebody liked, who is not theirs, is no matter of theirs"
+    w.add_tenure(Tenure("t_kin_king", DUCHESS, other, "kin", since=0, payload="sibling"))
+    assert says(DUCHESS, "interview", on=other) == "yes", "and the same question about their own kin is"
+    (paper,) = [c.subject for e in _fold(w, SeasonDriver(w), Act("a_drawn", DUKE, "covenant", payload={"subject": demand, "to": DUCHESS, "form": "settlement"}, via=SEATS[VAR])) for c in e.changes if c.subject in w.records]
+    hand = Act("a_hand", DUKE, "give", payload={"subject": paper, "to": DUCHESS}, form=MET)
+    _move(w, DUKE, Q.place_of(w, DUCHESS))
+    idle, v = Act("a_idle", DUKE, "interview", payload={"subject": DUCHESS, "on": DUCHESS}), assemble(king, None, 12, questions=tuple(Q.questions_for(w, king)))
+    told = _as_heard(SimpleNamespace(w=w), SimpleNamespace(acts=[idle, hand]), idle, DUCHESS, (king, v))
+    assert (told.verb, told.payload[choose.BRINGS_KEY]) == ("give", demand) and choose.answer_request(king, v, told, w.fixtures) == "yes", "the paper brought later, and not first said, is heard too"
+    assert says(demand, form="settlement") == "yes"
+    king.stance.append((DUKE, -1.0, 4))
+    assert says(demand, form="settlement") == "no"

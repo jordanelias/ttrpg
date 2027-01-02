@@ -40,6 +40,8 @@ def _base() -> dict:
         _row("g_against", {"faction": "Varfell"}, {"kind": "deed_doers", "against": "g_body"}),
         _row("g_engage", {"faction": "Church of Solmund"},
              {"kind": "deed_doers", "engaging": "einhir_restoration"}),
+        _row("g_belong", {"faction": "Church of Solmund"},
+             {"kind": "deed_doers", "belonging": "Restoration Movement"}),
         _row("g_rung", {"faction": "Hafenmark"}, {"kind": "rung", "rung": "terr_T9"}),
     ]}
 
@@ -84,7 +86,7 @@ def test_in66_a_valid_hand_built_document_loads():
     assert {g.object["kind"] for g in got} == set(roster("goal_object_kinds")), \
         "the base exercises every rostered object kind"
     forms = set(roster_map("goal_object_kinds", "forms")["deed_doers"])
-    assert len(forms) == 3 and {f for g in got if g.object["kind"] == "deed_doers"
+    assert len(forms) == 4 and {f for g in got if g.object["kind"] == "deed_doers"
                                 for f in forms if f in g.object} == forms, \
         "the base exercises every rostered deed_doers form"
 

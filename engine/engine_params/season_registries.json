@@ -1627,6 +1627,7 @@
             "NPC-030",
             "NPC-031",
             "NPC-032",
+            "NPC-034",
             "NPC-036",
             "NPC-075",
             "NPC-083",
@@ -1647,6 +1648,7 @@
             "NPC-030",
             "NPC-031",
             "NPC-032",
+            "NPC-034",
             "NPC-036",
             "NPC-075",
             "NPC-083",
@@ -1962,7 +1964,6 @@
           "holders": [
             "NPC-004",
             "NPC-013",
-            "NPC-034",
             "NPC-037",
             "NPC-038",
             "NPC-039",
@@ -1979,7 +1980,6 @@
           "holders": [
             "NPC-004",
             "NPC-013",
-            "NPC-034",
             "NPC-037",
             "NPC-038",
             "NPC-039",
@@ -4190,12 +4190,10 @@
           "org": {
             "faction": "Church of Solmund"
           },
-          "text": "the Church suppresses the Restoration Movement -- its leader is the Church's rival",
+          "text": "the Church suppresses the Restoration Movement -- whoever a churchman has heard belongs to it",
           "object": {
-            "kind": "seat_holders",
-            "seats": [
-              "off_restoration_leader"
-            ]
+            "kind": "deed_doers",
+            "belonging": "Restoration Movement"
           },
           "deeds": "against",
           "axis": {
@@ -4206,7 +4204,7 @@
             "doctrine": 0.6,
             "stability": 0.4
           },
-          "source": "Intent only: `faction_canon_v30` Part B Church, Strategic Goals (\"suppress Restoration Movement\") and Foil Dynamics (axes 2, 4: the Restoration the Church's primary opposition). A rival goal: `stance -1` toward the rival head's seat. DECLARED RISK as FA-05's evade-capture row: `fight` may form on the Restoration leader. [ASSUMPTION; medium; Jordan to correct -- revert: delete the row.]"
+          "source": "Intent only: `faction_canon_v30` Part B Church, Strategic Goals (\"suppress Restoration Movement\") and Foil Dynamics (axes 2, 4: the Restoration the Church's primary opposition). A rival goal: `stance -1` toward whoever a churchman has heard belongs (ED-IN-0660: it has no head's seat): at the start, Aldric Hann. [ASSUMPTION; medium; Jordan to correct -- revert: delete the row.]"
         },
         {
           "id": "goal_holy_see_orthodoxy",
@@ -4804,41 +4802,6 @@
               }
             }
           ]
-        },
-        {
-          "id": "stages_church_suppress_restoration",
-          "for": [
-            "goal_church_suppress_restoration"
-          ],
-          "opens": "mandatory",
-          "stages": [
-            {
-              "id": "know_the_heresiarch",
-              "term": "short",
-              "predicate": {
-                "form": "existence",
-                "of": "subject",
-                "kind": "Person"
-              },
-              "pursuits": {
-                "doctrine": 0.6,
-                "stability": 0.4
-              }
-            },
-            {
-              "id": "bring_him_down",
-              "term": "medium",
-              "predicate": {
-                "form": "relation",
-                "of": "subject",
-                "relation": "held_by"
-              },
-              "pursuits": {
-                "doctrine": 0.7,
-                "stability": 0.3
-              }
-            }
-          ]
         }
       ]
     },
@@ -4951,6 +4914,25 @@
           ],
           "grade": "assumption",
           "source": "v17 part 2 card ACCORD; 11_time J2's default"
+        },
+        {
+          "id": "passage",
+          "made_by": "covenant",
+          "in_person": false,
+          "grantor_act": "issue",
+          "offered_when": "never",
+          "term": 3,
+          "lapse": "reverts",
+          "due": [],
+          "forbears": [
+            {
+              "by": "grantor",
+              "kind": "requisition.taken",
+              "over": "grantee"
+            }
+          ],
+          "grade": "assumption",
+          "source": "proposals/2027-01-01-the-disputed-town/00_FOR_JORDAN.md, Marching through (approved, ED-SE-0125); ED-SE-0127"
         },
         {
           "id": "settlement",
@@ -5427,8 +5409,7 @@
           "posts": [
             "Archbishop's Representative",
             "Guild Leader",
-            "Commune Representative (Banneret)",
-            "Leader"
+            "Commune Representative (Banneret)"
           ]
         },
         "priest": {
@@ -6592,6 +6573,7 @@
         },
         {
           "id": "off_riskbreaker_covert",
+          "secret": true,
           "post": "Riskbreaker",
           "rung": {
             "territory": "T1"
@@ -6625,26 +6607,6 @@
           "obligees": [],
           "source": "references/npc_registry.yaml NPC-080 `faction: L\u00f6wenritter (Riskbreakers)`; ED-IN-0293 (7)",
           "note": "[LIVE]. v9 IN-64. Loop-built from the registry cell; this row overlays rung, remit and bases."
-        },
-        {
-          "id": "off_restoration_leader",
-          "post": "Leader",
-          "rung": {
-            "territory": "T15"
-          },
-          "body": null,
-          "faction": "Restoration Movement",
-          "remit_acts": [
-            "issue"
-          ],
-          "conferral": "elected",
-          "revocation": null,
-          "holder": "NPC-003",
-          "obligees": [
-            "NPC-041"
-          ],
-          "source": "systems/world/reference/worldbuilding_v30.md \u00a78 (\"informal\")",
-          "note": "[NEW]. r2 03 \u00a7A.15 flags this as the weakest row: canon gives the movement no organ and no territory, so `body: null` is honest and the rung (T15 Askeheim, the one realm territory no faction holds) is authored. `revocation: null` follows from canon's own \"informal\"."
         },
         {
           "id": "off_priest_terr_T1",
@@ -7339,6 +7301,7 @@
             "town.refused": "realm",
             "riot.made": "realm",
             "riot.put_down": "realm",
+            "commitment.made": "realm",
             "site.built": "settlement",
             "duty.lapsed": "settlement",
             "from_strife": "settlement",
@@ -7517,6 +7480,151 @@
             ]
           }
         },
+        "fear_and_respect": {
+          "source": "ED-FA-0144 to 0149, 0172 (Jordan: people like, fear and respect one another, and fear gets less, and later); `proposals/2027-01-01-liking-fear-respect/01_FOR_THE_BUILDER.md` section 1",
+          "note": "WHAT FEAR AND RESPECT ARE READ FROM (`person_q.fear`, `person_q.respect`), beside liking; nothing of either is stored. Steps of feeling throughout. [ASSUMPTION; Jordan to correct: every number and every kind; revert: delete the kind.] `proofs`: for each thing somebody can take from one (a post, one's freedom, a town one rules, one's own body), the deeds that show they do take it and the ones that show it came to nothing. `shows`: what a deed shows of whoever did it: `good`, `bad`, or `bold`, which those who look to results think the better of and those who look to the rule think the worse of. `owed`: bad only where it was owed to somebody. `worth`: how often a threat is carried out before anything is known is `guess_done` in `guess_of`; `marks_of` is how many marks knowing nothing counts for; `shown_most`, the most that deeds can show; `rung_step`, what each rung of a seat above a town is due; `manner_step`, what the best and the worst manners add and take away; `bearing_gain`, how far the strongest and the slightest presence turn fear; `equal_gain` and `results_gain`, how far the two scales turn what is due to place and what a bold deed shows; `liking_most`, the most liking counts in an answer to an order; `half_step`, how far against an order one must be to put it off; `trouble`, what any errand costs. `owed_for`: what one owes whoever gives an order, the largest of which counts: to hold a post they may take away, to live on their land, and the most that thinking well of one's own house adds.",
+          "values": [
+            "post",
+            "freedom",
+            "town",
+            "hand"
+          ],
+          "proofs": {
+            "post": {
+              "done": [
+                "tenure.revoked"
+              ],
+              "naught": [
+                "revocation.resisted"
+              ]
+            },
+            "freedom": {
+              "done": [
+                "arrest.made",
+                "person.captured"
+              ],
+              "naught": [
+                "arrest.resisted",
+                "warrant.ignored"
+              ]
+            },
+            "town": {
+              "done": [
+                "rung.seized",
+                "siege.pressed",
+                "rung.razed"
+              ],
+              "naught": [
+                "field.lost"
+              ]
+            },
+            "hand": {
+              "done": [
+                "person.died",
+                "body.changed",
+                "person.captured"
+              ],
+              "naught": []
+            }
+          },
+          "takes": {
+            "post": "tenure.revoked",
+            "freedom": "arrest.made"
+          },
+          "shows": {
+            "good": [
+              "argument.won",
+              "motion.carried",
+              "field.won",
+              "duel.fought",
+              "site.built",
+              "site.restored",
+              "finding.made",
+              "determine.declared",
+              "plea.granted",
+              "compliance.given",
+              "body.tended",
+              "peace.accepted"
+            ],
+            "bad": [
+              "challenge.declined",
+              "conceal.failed",
+              "record.forged",
+              "confidence.broken",
+              "petition.ignored",
+              "requisition.taken",
+              "commitment.ended"
+            ],
+            "bold": [
+              "tenure.revoked",
+              "person.died",
+              "rung.seized",
+              "riot.put_down"
+            ],
+            "owed": [
+              "commitment.ended"
+            ]
+          },
+          "worth": {
+            "guess_done": 1,
+            "guess_of": 4,
+            "marks_of": 2,
+            "shown_most": 4,
+            "rung_step": 0.75,
+            "manner_step": 1,
+            "bearing_gain": 0.75,
+            "equal_gain": 2,
+            "results_gain": 4,
+            "liking_most": 5,
+            "half_step": 0.5,
+            "trouble": 1
+          },
+          "owed_for": {
+            "post": 2,
+            "land": 1,
+            "house": 3
+          },
+          "harm_of": {
+            "warrant": "arrest.made",
+            "muster": "men.levied"
+          },
+          "orders_by": [
+            "issue",
+            "dispatch"
+          ]
+        },
+        "seen_words": {
+          "source": "ED-FA-0149 (Jordan: presence and grace shape what others feel); `proposals/2027-01-01-liking-fear-respect/01_FOR_THE_BUILDER.md` section 5",
+          "note": "WHAT SOMEBODY'S PRESENCE AND GRACE LOOK LIKE TO WHOEVER SEES THEM: one word for each point of the attribute's scale, lowest first. WITNESS marks a sighting with them (`epistemic._term_marks`), and hearsay carries neither. [ASSUMPTION; Jordan to correct: the words]",
+          "values": [
+            "bearing",
+            "manners"
+          ],
+          "of": {
+            "bearing": "attr.social.charisma",
+            "manners": "attr.social.grace"
+          },
+          "words": {
+            "bearing": [
+              "overlooked",
+              "unassuming",
+              "quiet",
+              "steady",
+              "striking",
+              "commanding",
+              "formidable"
+            ],
+            "manners": [
+              "boorish",
+              "rough",
+              "blunt",
+              "civil",
+              "courteous",
+              "polished",
+              "exquisite"
+            ]
+          }
+        },
         "harm_grades": {
           "source": "ED-IN-0606 (the same design, changes B and C)",
           "note": "HOW GRAVE A HARM EACH KIND OF DEED DOES TO THE ONE IT TOUCHES, and every kind that harms at all: a death 3, a seizure of a person, a post or land 2, a wound or a siege's hunger 1, anything else a third. Men raised from a town harm the town (ED-FA-0166, for Jordan to overturn), but not while an enemy is on its land (`effects_army._towns_levied`). `person_q._harms` weighs each by how much the one touched is the onlooker's own. Each must say whom it was done to: a paired deed, or a `deed_touches` row. LEFT OUT, because their claims name nobody harmed: a seized or destroyed paper, prisoners taken on a field. [ASSUMPTION; Jordan to correct: which grade each kind takes; revert: delete the member.]",
@@ -7562,7 +7670,8 @@
             "warning.given"
           ],
           "broken_oath": {
-            "homage": 2
+            "homage": 2,
+            "promised_post": 1
           },
           "values": {
             "person.died": 3,
@@ -7587,6 +7696,27 @@
             "confidence.broken": 0.33,
             "wrong.told": 0.33,
             "warning.given": 0.33
+          }
+        },
+        "word_faults": {
+          "source": "ED-FI-0062 (Jordan, 2027-01-02: people are far more sceptical of whoever has been found out; \"lying about a peer isn't a huge deal\", \"lying about your King is\")",
+          "note": "WHAT MAKES SOMEBODY'S WORD WORTH LESS to whoever knows of it, and how much (`person_q.faults_known`, `fault_weight`, `relied_on`): to have been called a liar before others (`lied_of`), caught watching somebody in secret, found to have forged a paper, or known to have plotted. It is no list of crimes and names no punishment. `scale`: each rank the one it was about stands above the one who did it adds `a_rank` of it; it counts `faith` times where they owed that person faith, `deadly` times where what was said is a harm of grade `deadly_from` or more (`harm_grades`), and `to_oneself` times with the one it was done to; no fault weighs more than `most`. `wear` comes off for each later season of honest dealing. A whole want of reliance takes `trust_steps` steps of feeling off trusting somebody with anything; below `no_credit`, where a word can only be taken or left, it is left. [ASSUMPTION; Jordan to correct: every number.]",
+          "values": {
+            "lied_of": 1,
+            "watcher.seen": 1.5,
+            "record.forged": 2,
+            "plot.laid": 2
+          },
+          "scale": {
+            "a_rank": 0.5,
+            "faith": 2,
+            "deadly": 2,
+            "deadly_from": 1,
+            "to_oneself": 2,
+            "most": 10,
+            "wear": 0.25,
+            "trust_steps": 4,
+            "no_credit": 0.5
           }
         },
         "taken_kinds": {
@@ -8228,6 +8358,14 @@
             "territory"
           ]
         },
+        "crossing_price": {
+          "source": "ED-SE-0125 (Jordan, 2027-01-01), ED-SE-0127",
+          "note": "WHAT IT TAKES FROM A MARCH'S WORTH TO CROSS ANOTHER RULER'S LAND WITHOUT LEAVE, in reasons, one being all an occasion to march is worth (`world_q.reasons_to_march`): `land`, a duchy but not its capital; `capital`, through it. It weighs and bars nothing. [ASSUMPTION; Jordan to correct: both sizes]",
+          "values": {
+            "land": 0.5,
+            "capital": 1.5
+          }
+        },
         "march_occasions": {
           "source": "B23.12 (IS-B3-FA-04 (1); A-74, A-103, A-47; U4 G-16). The occasions on which a person may think of marching on a place another defends.",
           "note": "A CLOSED, ORDERED ROSTER of three members: `war` (the defender is a faction he knows his own is at war with), `claim` (he, or his faction's head, has a claim to the place: a `successions` title to a seat anchored on it, a seat of his there that another's `seize` or `revoke` closed, or a live `commit` to his faction's `claim:<faction>:<rung>`), `grievance` (his regard for the person holding the place is below the Fixture `march_grievance_regard`). Between powers of the realm only `war` is one (v19 WAR AND PEACE: war is the last resort); the other two are for ground a power from outside holds. What each member MEANS is code, one reader per member in `queries/world_q.py::MARCH_OCCASION_READERS`, which refuses at import any member here that names no reader; the first that holds, in this order, is the occasion the place is offered on (`world_q.field_occasions`). AN OCCASION, NEVER AN ADMISSION (A-103): no `requires_typed` conjunct of `march` names one, and the fold refuses no march for want of one; the threshold opens the occasion and decides nothing (A-47). [ASSUMPTION: the member names, from IS-B3-FA-04's text; Jordan to correct; revert: the roster `[war]`, which is B22.29's march.]",
@@ -8687,6 +8825,7 @@
           "fight": "seam/wrappers/combat.py::combat_input -> PersonalCombatInput (applied by the module: the fight's attribute input is the six attributes on `PersonalCombatInput.attributes`, sigma-assembled in `modules/combat`, so the site carries no host-side `edge` row and `advantage_sigma` adds no second attribute term to a fight)",
           "kit": "combat_systems.act_cost's caller -- no reader of this row on this tree; B05 (CAP B1, B7) builds it",
           "choice_temper": "decision/choose.py::temper",
+          "fear": "queries/person_q.py::fear",
           "own_state_gate": "queries/person_q.py::OwnStateReader",
           "crisis": "loop/resolve.py::_crisis_net_sigma",
           "notice": "notice.py::notice",
@@ -9475,17 +9614,48 @@
             "Varfell": "off_duke_varfell",
             "Church of Solmund": "off_confessor",
             "L\u00f6wenritter": "off_grand_master",
-            "Restoration Movement": "off_restoration_leader",
             "Wardens": "off_warden_chief"
           },
-          "compatible_with": {},
+          "compatible_with": {
+            "Restoration Movement": [
+              "Valorsmark",
+              "Hafenmark",
+              "Varfell",
+              "L\u00f6wenritter",
+              "Guilds",
+              "Church of Solmund"
+            ]
+          },
           "serves": {
             "L\u00f6wenritter": "Valorsmark"
           },
           "openly_led_by": {
             "Restoration Movement": [
-              "NPC-003",
               "NPC-041"
+            ]
+          },
+          "circles": {
+            "Restoration Movement": [
+              [
+                "NPC-041",
+                "NPC-003"
+              ],
+              [
+                "NPC-003",
+                "NPC-088"
+              ],
+              [
+                "NPC-088",
+                "NPC-109"
+              ],
+              [
+                "NPC-003",
+                "NPC-032"
+              ],
+              [
+                "NPC-041",
+                "NPC-002"
+              ]
             ]
           },
           "creed": {
@@ -9599,7 +9769,7 @@
         "goal_object_kinds": {
           "source": "v9 IN-66 (`workplans/valoria_master_workplan_v9_part5.md` A-31; ED-IN-0293 (8)) -- what a goal's `object:` may be, each kind with its reader (IN-67).",
           "open": false,
-          "note": "WHAT AN ORGANIZATION'S GOAL IS ABOUT, read by `data/goals.py` (the ONE loader of `engine/season/goals.yaml`), which refuses a row whose `object.kind` is off this list. `person` -- one named person (`case:`, a cast case id). `seat_holders` -- the live holders of the listed `seats:` (\"the monarch\", \"the royal family\"), so the goal survives a succession. `rung` -- a place (`rung:`, a rung id; checked at seeding, IN-68, because a rung exists only once built). `deed_doers` -- the doers of a declared deed class, read from the holder's OWN ledger (\"threats\", \"heretical activity\", \"corruption\"): ONE of the `forms:` below. `orientation` -- a pure condition (\"stability\", \"security\") that mints no Proposition (an OUGHT about nobody is not a motive, the rule in `harness/populated.py::build_realm`'s want block); its `pursuits:` join the organization's expected vector. `open: false`: a sixth kind is a new reader, a design change and not a table edit. \u26a0 `forms:` IS THE `deed_doers` KIND'S OWN CLOSED SET, kept on this row because it is that kind's referent grammar and nothing else reads it. `against` -- the doers of deeds whose patient is in a named goal's referents (`against: <goal id>`). `engaging` -- the doers of a deed whose kind engages a named affiliation (`engaging: <affiliation>`). `kinds` -- the doers of the listed deed kinds (`kinds: [<deed kind>, ...]`). A `deed_doers` object names EXACTLY ONE form.",
+          "note": "WHAT AN ORGANIZATION'S GOAL IS ABOUT, read by `data/goals.py` (the ONE loader of `engine/season/goals.yaml`), which refuses a row whose `object.kind` is off this list. `person` -- one named person (`case:`, a cast case id). `seat_holders` -- the live holders of the listed `seats:` (\"the monarch\", \"the royal family\"), so the goal survives a succession. `rung` -- a place (`rung:`, a rung id; checked at seeding, IN-68, because a rung exists only once built). `deed_doers` -- the doers of a declared deed class, read from the holder's OWN ledger (\"threats\", \"heretical activity\", \"corruption\"): ONE of the `forms:` below. `orientation` -- a pure condition (\"stability\", \"security\") that mints no Proposition (an OUGHT about nobody is not a motive, the rule in `harness/populated.py::build_realm`'s want block); its `pursuits:` join the organization's expected vector. `open: false`: a sixth kind is a new reader, a design change and not a table edit. \u26a0 `forms:` IS THE `deed_doers` KIND'S OWN CLOSED SET, kept on this row because it is that kind's referent grammar and nothing else reads it. `against` -- the doers of deeds whose patient is in a named goal's referents (`against: <goal id>`). `engaging` -- the doers of a deed whose kind engages a named affiliation (`engaging: <affiliation>`). `kinds` -- the doers of the listed deed kinds (`kinds: [<deed kind>, ...]`). `belonging` -- whoever the holder has heard belongs to a named body (`belonging: <faction>`, ED-IN-0660), for a body with no seat to name. A `deed_doers` object names EXACTLY ONE form.",
           "values": [
             "person",
             "seat_holders",
@@ -9611,7 +9781,8 @@
             "deed_doers": [
               "against",
               "engaging",
-              "kinds"
+              "kinds",
+              "belonging"
             ]
           },
           "aim": {
@@ -11717,7 +11888,8 @@
             "confidence.broken",
             "wrong.told",
             "warning.given",
-            "birth.refused"
+            "birth.refused",
+            "watcher.seen"
           ]
         },
         "deed_touches": {
@@ -12037,7 +12209,7 @@
             },
             "watcher.seen": {
               "doer": "actor",
-              "touched": "of_subject",
+              "touched": "subject",
               "weigh": "none"
             },
             "conclusion.reached": {
@@ -12749,6 +12921,13 @@
             "asking": true,
             "steps": 0
           },
+          "leave": {
+            "answered_by": [
+              "covenant"
+            ],
+            "slot": "answers",
+            "steps": 6
+          },
           "terms_held": {
             "answered_by": [
               "commit",
@@ -13395,6 +13574,13 @@
               "key": "attr.mind.focus",
               "side": "actor",
               "gain": "temper_gain"
+            },
+            {
+              "use": "fear",
+              "role": "judgement",
+              "key": "attr.spirit.will",
+              "side": "actor",
+              "gain": "dread_gain"
             },
             {
               "use": "own_state_gate",
@@ -15927,15 +16113,15 @@
         },
         {
           "id": "tension_einhir_incident",
-          "text": "an Einhir confrontation is brewing in Varfell's highlands and southern fjords, and the Restoration's leader is drawn to it",
-          "source": "conflict_architecture_proposal.md:139 (archived, intent): \"| 5 | **Einhir Incident** | T4 + T13 Varfell-RM friction | Public Einhir cultural confrontation forces all factions to declare position |\". The confrontation and the declarations are the people's; the card keeps the leader's attention on T4 (Grauwald) and T13 (Oastad), one goal row each, no stance. [ASSUMPTION; medium; Jordan to correct; revert: the row goes]",
+          "text": "an Einhir confrontation is brewing in Varfell's highlands and southern fjords, and the Restoration is drawn to it",
+          "source": "conflict_architecture_proposal.md:139 (archived, intent): \"| 5 | **Einhir Incident** | T4 + T13 Varfell-RM friction | Public Einhir cultural confrontation forces all factions to declare position |\". The confrontation and the declarations are the people's; the card keeps its people's attention on T4 (Grauwald) and T13 (Oastad), one goal row each, no stance. [ASSUMPTION; medium; Jordan to correct; revert: the row goes]",
           "effects": [
             {
               "kind": "goal",
               "goal": {
                 "id": "goal_tension_einhir_grauwald",
                 "org": {
-                  "seat": "off_restoration_leader"
+                  "faction": "Restoration Movement"
                 },
                 "text": "the Einhir of Grauwald should be seen and heard",
                 "object": {
@@ -15955,7 +16141,7 @@
               "goal": {
                 "id": "goal_tension_einhir_oastad",
                 "org": {
-                  "seat": "off_restoration_leader"
+                  "faction": "Restoration Movement"
                 },
                 "text": "the Einhir of Oastad should be seen and heard",
                 "object": {
@@ -23319,7 +23505,7 @@
             "own",
             "hold:<store>"
           ],
-          "eligibility_note": "`H-160` LIMIT 1, THROUGH `H-158`'s FIRST REMEDY -- *'an eligibility alternative that names a seat'* -- [ASSUMPTION; medium; Jordan to correct; revert: the other remedy, a ruling that an `own` verb may be exercised through a seat]. `remit:issue` is the existing grammar's way to name one (`decision/options.py::exercised_seat` returns the hold that grants it, `pack_scenes` puts it on `Act.via`, `loop/resolve.py::_eligible` admits through `seat_hold`), so no fifth eligibility kind and no new form. FIRST, because the first alternative that admits decides which one `via` reflects: a holder of a seat granting `issue` gives THROUGH it, and his `from` is the seat's rung, its treasury (`treasury_of`, off the grant's `seat_rung` snapshot); anyone else falls through to `own` exactly as before. Eligibility admits the same acts either way (`own` still follows), so WHO PAYS FROM WHERE moves, and with it what `Act.via` reaches: the seat's obligees at its rung witness the transfer (`epistemic._ch_post_remit`; `off_restoration_leader` grants `issue` and has one), `_renewals` clauses 1-2 become meetable, and the seat is asked again at the fold by the cell's `keeps` conjunct (REFUSE/3), not by eligibility: a withdrawal queued before a same-round revoke, or before a re-stamp that moves the seat off `from`, is refused unless he holds or lives at `from`; a rungless seat is passed over (`need_treasury`). \u26a0 `issue` IS `requisition`'s SUBSTITUTION CARRIED ONE VERB OVER, not a ruling -- `transfer` is not a remit act (`rosters.yaml: remit_acts` is closed), and a payment out of a treasury is read as issued, the converse of a requisition into it (`H-52`'s neighbour; its `eligibility_substitution_note`). \u26a0 AND A HOLDER OF SUCH A SEAT NO LONGER FORMS A TRANSFER AS HIMSELF: one alternative per row decides, so his gifts from his own home are not formed. A candidate per admitting alternative is where that choice would go if it ever matters.",
+          "eligibility_note": "`H-160` LIMIT 1, THROUGH `H-158`'s FIRST REMEDY -- *'an eligibility alternative that names a seat'* -- [ASSUMPTION; medium; Jordan to correct; revert: the other remedy, a ruling that an `own` verb may be exercised through a seat]. `remit:issue` is the existing grammar's way to name one (`decision/options.py::exercised_seat` returns the hold that grants it, `pack_scenes` puts it on `Act.via`, `loop/resolve.py::_eligible` admits through `seat_hold`), so no fifth eligibility kind and no new form. FIRST, because the first alternative that admits decides which one `via` reflects: a holder of a seat granting `issue` gives THROUGH it, and his `from` is the seat's rung, its treasury (`treasury_of`, off the grant's `seat_rung` snapshot); anyone else falls through to `own` exactly as before. Eligibility admits the same acts either way (`own` still follows), so WHO PAYS FROM WHERE moves, and with it what `Act.via` reaches: the seat's obligees at its rung witness the transfer (`epistemic._ch_post_remit`), `_renewals` clauses 1-2 become meetable, and the seat is asked again at the fold by the cell's `keeps` conjunct (REFUSE/3), not by eligibility: a withdrawal queued before a same-round revoke, or before a re-stamp that moves the seat off `from`, is refused unless he holds or lives at `from`; a rungless seat is passed over (`need_treasury`). \u26a0 `issue` IS `requisition`'s SUBSTITUTION CARRIED ONE VERB OVER, not a ruling -- `transfer` is not a remit act (`rosters.yaml: remit_acts` is closed), and a payment out of a treasury is read as issued, the converse of a requisition into it (`H-52`'s neighbour; its `eligibility_substitution_note`). \u26a0 AND A HOLDER OF SUCH A SEAT NO LONGER FORMS A TRANSFER AS HIMSELF: one alternative per row decides, so his gifts from his own home are not formed. A candidate per admitting alternative is where that choice would go if it ever matters.",
           "beneficiary": "to",
           "brute": "own",
           "brute_note": "v19 TRANSFER (coordinator's ruling, 2026-12-30): no roll; what may be sent arrives, taking the road's days, and only what is on the road holds it or takes it (`loop/effects_economy.py`). His store covers it (`requires`).",
@@ -24057,6 +24243,17 @@
         },
         {
           "kind": "Rung",
+          "field": "known",
+          "steps": [
+            "WIT"
+          ],
+          "class": "INTERIOR",
+          "social": "false",
+          "by": "COMMON KNOWLEDGE (ED-IN-0655): what everybody of a town is taken to know, corrected when public word comes there",
+          "emits": "\u2014"
+        },
+        {
+          "kind": "Rung",
           "field": "stores",
           "steps": [
             "MAT",
@@ -24498,6 +24695,8 @@
           "manner",
           "relations",
           "kin",
+          "promised_post",
+          "house_secret",
           "unaware",
           "goals",
           "beliefs"
@@ -24615,13 +24814,17 @@
           "first_name": "Maret",
           "last_name": "Uln",
           "faction": "Varfell",
+          "house_secret": [
+            "NPC-052"
+          ],
           "role": "Practitioner / Succession Fallback",
           "lifepath": "3-VA1",
           "status": "canonical",
           "kin": [
             {
               "to": "NPC-041",
-              "as": "spouse"
+              "as": "spouse",
+              "secret": true
             }
           ],
           "age": null,
@@ -26176,6 +26379,12 @@
               }
             ]
           },
+          "promised_post": [
+            {
+              "to": "NPC-034",
+              "post": "off_priest_terr_T1"
+            }
+          ],
           "goals": [
             "Root out heresy wherever it is found",
             "Extend the Church's care to every territory"
@@ -27427,7 +27636,8 @@
           "kin": [
             {
               "to": "NPC-002",
-              "as": "spouse"
+              "as": "spouse",
+              "secret": true
             }
           ],
           "age": null,
@@ -31936,7 +32146,10 @@
             },
             {
               "to": "NPC-112",
-              "as": "spouse"
+              "as": "spouse",
+              "secret": [
+                "NPC-115"
+              ]
             }
           ],
           "goals": [
@@ -32057,7 +32270,10 @@
             },
             {
               "to": "NPC-111",
-              "as": "spouse"
+              "as": "spouse",
+              "secret": [
+                "NPC-115"
+              ]
             }
           ],
           "goals": [
@@ -33850,6 +34066,7 @@
           "name": "Valorsplatz",
           "territory": "T1",
           "type": "Seat",
+          "capital": true,
           "controller": "Crown",
           "coords": [
             1380,
@@ -34131,6 +34348,7 @@
           "name": "Gransol",
           "territory": "T8",
           "type": "City",
+          "capital": true,
           "controller": "Hafenmark",
           "coords": [
             700,
@@ -34346,6 +34564,7 @@
           "name": "Sigurdshelm",
           "territory": "T12",
           "type": "Seat",
+          "capital": true,
           "controller": "Varfell",
           "coords": [
             540,

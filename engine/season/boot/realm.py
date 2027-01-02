@@ -16,6 +16,8 @@ The census of what was built, the season run and the creed sweep belong to the i
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import re
 import itertools
 from copy import deepcopy
@@ -27,12 +29,13 @@ from ..data import cast, claims_seed, files
 from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
-from ..queries.person_q import stands_for, BOND_STEM, DUTY_TAKEN, CAPABILITY_CLAIM, skill_as_known, HELD_BY_PREDICATE, JOINED_KIND, SEAT_FOUNDING_KINDS, SELF_STEM, as_read, content_value, paper_words, holds_self_key, known_persons
+from ..queries import world_q
+from ..queries.person_q import PROMISED_POST, stands_for, KIN_STEM, BOND_STEM, DUTY_TAKEN, CAPABILITY_CLAIM, skill_as_known, HELD_BY_PREDICATE, JOINED_KIND, SEAT_FOUNDING_KINDS, SELF_STEM, as_read, content_value, paper_words, holds_self_key, known_persons
 from ..queries.world_q import (WORD_SENT, neighbours, HUNGER_KIND, settlement_at as town_of_rung, townspeople, SITE_WORN_PREDICATE, worn_news, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, rulers_known, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, SITE_YIELD, endowment_for, training_for, works_plans
-from ..data.rosters import (CARDS_DEALT, DONE_TO_HOLDER, SEAT_ROW_BY_ID, ACCOUNT_KIND, AXIS_SIDES, given_by, GOAL_DEEDS, NEWCOMER_PREFIX, SHRINE_KIND, HEAD_SEAT, HEAD_SEATS, OPENLY_LED_BY, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
+from ..data.rosters import (CARDS_DEALT, DONE_TO_HOLDER, SEAT_ROW_BY_ID, ACCOUNT_KIND, AXIS_SIDES, given_by, GOAL_DEEDS, NEWCOMER_PREFIX, SHRINE_KIND, HEAD_SEAT, HEAD_SEATS, OPENLY_LED_BY, SECRET_SEATS, hidden_house, OPEN_LEADERS, CIRCLES, known_by_its_people, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
                             OFFICES_SEATS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, province_rung_id, territory_rung_id, title_domain)
@@ -833,12 +836,38 @@ def acquaintance_pairs(w: World, seat_rows, authored: dict) -> list:
     COMPLETE within a faction (Jordan said "many"; every pair is the reading that needs no draw to thin it).
     A cohort (`is_cohort`) commits to no faction and holds no seat, so neither source reaches one."""
     floor = RUNG_KINDS.index(HIGH_STATUS_FLOOR)
-    groups = [members(w, faction_prop_id(f)) for f in sorted(FACTIONS) if faction_prop_id(f) in w.propositions]
+    groups = [members(w, faction_prop_id(f)) for f in sorted(FACTIONS) if faction_prop_id(f) in w.propositions and not known_by_its_people(f)]      # of such a body, those in one circle (`circle_pairs`)
+    groups += [[a, b] for _f, a, b in circle_pairs(w)]
     high = sorted({h for row in seat_rows
                    if (dom := title_domain(row.get("post"))) is not None and RUNG_KINDS.index(dom) >= floor
                    and (h := _first_holder(w, authored.get(row["id"]))) is not None})
     pairs = {(a, b) for g in groups + [high] for a in g for b in g if a != b} | {(a, b) for a in w.persons for b in neighbours(w, a)}
     return sorted(pairs)
+
+
+def circle_pairs(w: World, partial: bool = True) -> list:
+    """`[(body's Proposition, a, b)]`, sorted: WHO KNOWS OF WHOM IN A BODY WITH NO SEAT (ED-IN-0660): members who live in one town, and the written pairs (`rosters.yaml: factions.circles`), either of
+    whom may be no member. A pair a `cap` left unseated is skipped (`partial`); a name nobody has is refused."""
+    out = set()
+    for body, pairs in CIRCLES.items():
+        prop = faction_prop_id(body)
+        ours = members(w, prop) if prop in w.propositions else []
+        out |= {(prop, a, b) for a in ours for b in neighbours(w, a) if b in ours and a < b}
+        if not partial and (unknown := sorted({x for pair in pairs for x in pair if f"p_{_slug(x)}" not in w.persons})):
+            raise Unspecified(f"`factions.circles` names {unknown} in {body!r}, and nobody of that id was built", "rosters.yaml -- factions", needs="cast ids", law="ED-IN-0660 -- a circle is of people the realm holds")
+        out |= {(prop, *sorted((a, b))) for x, y in pairs if (a := f"p_{_slug(x)}") in w.persons and (b := f"p_{_slug(y)}") in w.persons}
+    return sorted(out)
+
+
+def seed_circles(w: World, partial: bool = False) -> None:
+    """EACH OF A `circle_pairs` PAIR KNOWS THAT THE OTHER BELONGS, if they do, and holds it in confidence (`Claim.visibility`, the two of them): to tell anybody else is to break it (ED-IN-0660).
+    `seed_open_leaders`' shape: `when` before the first floor, value `1`, no deed of the season's. Of its open leader it is no confidence."""
+    conf, when = w.fixtures.get("confidence_default"), landing_floor(w)[0] - 1
+    for prop, a, b in circle_pairs(w, partial):
+        ours = set(members(w, prop))
+        for knows, of in ((a, b), (b, a)):
+            if of in ours and not any(c.subject == of and c.touched == prop for c in w.persons[knows].ledger):
+                w.persons[knows].ledger.append(Claim(f"c_circle_{knows}_{of}", knows, of, JOINED_KIND, 1, when, CHANNEL_CLAIM_SOURCE["reach"], conf, "own" if of in OPEN_LEADERS else (a, b), touched=prop))
 
 
 def goal_named_seats(w: World) -> dict:
@@ -924,7 +953,7 @@ def seed_seat_news(w: World) -> list:
         e = Event(f"e_seat_{seat}", "tenure.opened", [StateChange(t.id, "set", "Event"), StateChange(seat, "set", "Event")], [ROOT], 0)
         subjects = claim_subjects(w, e, "per_change")
         for pid in sorted(w.persons):
-            if not CHANNEL_PREDICATES["reach"](w, e, pid):
+            if not CHANNEL_PREDICATES["reach"](w, e, pid) or not world_q.in_on_post(w, pid, seat):
                 continue
             if seat in named and pid != t.subject and not (seat in HEAD_SEATS and pid in rulers) and draw(pid, f"knows_holder:{seat}").random() >= chances[
                     holder_known_class(w, pid, seat, t.subject, named[seat], homes)]:
@@ -1081,7 +1110,7 @@ def seed_held_by(w: World) -> None:
     held = {t.object: t.subject for t in w.tenures if t.kind == "hold" and t.live and t.subject in w.persons}
     for seat in sorted(o for o in w.offices if o in held):
         for pid in sorted(w.persons):
-            if purview_reaches(w, w.offices[seat], homes.get(pid)) or is_sworn_to(w, pid, seat):
+            if (purview_reaches(w, w.offices[seat], homes.get(pid)) or is_sworn_to(w, pid, seat)) and world_q.in_on_post(w, pid, seat):
                 cid = f"c_held_{pid}_{seat}"
                 w.persons[pid].ledger.append(Claim(cid, pid, seat, HELD_BY_PREDICATE, held[seat], when, source, conf, "own"))
     for pid in sorted(w.persons):
@@ -1118,7 +1147,7 @@ def seed_creed_news(w: World) -> list:
     kind, *_ = VERB_TABLE["utter"].emits_at("Failure")     # B25.06: `utter` is banded; that he said it is not in doubt, so every band reports this kind
     seated = sorted({t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices and t.subject in w.persons})
     written = []
-    for n_kept, fid in enumerate(f for f in sorted(FACTION_BY_PROP) if f in w.propositions):
+    for n_kept, fid in enumerate(f for f in sorted(FACTION_BY_PROP) if f in w.propositions and not known_by_its_people(FACTION_BY_PROP[f])):      # a hidden house says its creed to nobody it has not brought in (ED-IN-0660)
         e = Event(f"e_creed_{fid}", kind, [StateChange(fid, "set", "Event")], [ROOT], 0)
         subjects = claim_subjects(w, e, "per_change")
         for pid in seated:
@@ -1242,12 +1271,49 @@ def seed_relations(w: World, relations) -> list:
     return written
 
 
+def write_common_knowledge(w: World, secrets=None) -> None:
+    """WHAT EVERYBODY OF A TOWN IS TAKEN TO KNOW AS THE GAME OPENS (ED-IN-0655), written once on the town (`Rung.known`) and copied into nobody's memory: of each person of name who lives there, and of the great
+    (whoever holds a head seat, or a post over a duchy or a realm), THEIR KIN and THE HOUSE THEY ARE OPENLY OF. Dated before anything is news, as `seed_seat_news`' claims are, and the value `1`, no deed.
+    LEFT OUT: every one of `secrets` (`{(person, kin or house): who else knows}`, off the cast rows), which whoever else knows it is given as a memory of their own; and, of a house whose people are hidden
+    (`OPENLY_LED_BY`), everyone but its open leaders. Who holds a post is in people's own memories already (`seed_seat_news`). [ASSUMPTION; Jordan to correct: who the great are]"""
+    secrets = secrets or {}
+    conf, when, src = w.fixtures.get("confidence_default"), landing_floor(w)[0] - 1, CHANNEL_CLAIM_SOURCE["reach"]
+    homes = {pid: world_q.home_town(w, pid) for pid in sorted(w.persons) if not w.persons[pid].is_cohort}
+    great = {t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices and t.object not in SECRET_SEATS
+             and (t.object in HEAD_SEATS or (rung := w.rungs.get(w.offices[t.object].rung)) is not None and rung.kind in ("duchy", world_q.REALM_KIND))}
+    led = {faction_prop_id(house): {f"p_{_slug(case)}" for case in cases} for house, cases in OPENLY_LED_BY.items()}
+    said: dict = {pid: [] for pid in homes}
+    for pid in homes:
+        for t in w.persons[pid].tenures:
+            if not t.live or not (t.kind == "kin" or t.kind == "commit" and t.object in FACTION_BY_PROP):
+                continue
+            kin = t.kind == "kin"
+            c = Claim(f"c_common_{pid}_{t.object}", "", pid, KIN_STEM + t.payload if kin else JOINED_KIND, t.object if kin else 1, when, src, conf, "own", touched=None if kin else t.object)
+            if (pid, t.object) in secrets:
+                for who in secrets[pid, t.object]:
+                    w.persons[who].ledger.append(replace(c, id=f"{c.id}_{who}", holder=who))
+            elif kin or not hidden_house(t.object) or pid in led[t.object]:
+                said[pid].append(c)
+    for town in sorted({h for h in homes.values() if h is not None}):
+        w.rungs[town].known[:] = [c for pid, claims in said.items() if homes[pid] == town or pid in great for c in claims]
+
+
 def seed_kin(w: World, kin) -> list:
     """OPEN EACH AUTHORED KIN TIE AS A `kin` TENURE, ON THE SIDE THAT HOLDS IT (B37p.01). For each `(holder, other, role)` one edge `t_kin_<holder>_<other>`,
     holder -> other, `since` 0, the role (a `rosters.yaml: kin_roles` member) as its payload. A symmetric tie is two rows, one on each person, so a spouse
     is two edges and a `release` by one closes only his own (`loop/effects_governance.py::_eff_release`). `kin` comes from `data/cast.py::kin_of`, read per
     case row by `build_realm`. Returns the edge ids, in row order."""
     return [w.add_tenure(Tenure(f"t_kin_{holder}_{other}", holder, other, "kin", 0, payload=role)).id for holder, other, role in kin]
+
+
+def seed_promises(w: World, promised, holders: bool = True) -> None:
+    """ED-FA-0188: EACH POST PROMISED BEFORE THE GAME OPENS, `(maker, to, post)`, as both of them remember it, dated as `seed_held_by`'s claims are so that it is no news; and, where nobody sits there, that it stands empty (not where `seed_holders` is off)."""
+    when, conf = landing_floor(w)[0] - 1, w.fixtures.get("confidence_default")
+    for maker, to, post in promised:
+        empty = holders and not any(t.kind == "hold" and t.object == post and t.live for t in w.tenures)
+        for who in (maker, to):
+            w.persons[who].ledger += [Claim(f"c_promised_{maker}_{post}_{to}_{who}", who, maker, f"{PROMISED_POST}:{post}", to, when, "firsthand", conf, "own"),
+                                      *([Claim(f"c_empty_{who}_{post}", who, post, HELD_BY_PREDICATE, None, when, "firsthand", conf, "own")] if empty else [])]
 
 
 def seed_self_knowledge(w: World, unaware=None) -> list:
@@ -2125,6 +2191,12 @@ def build_realm(seed: int = 0, cap: int | None = None,
                        for to, ground, valence, weight in cast.relations_of(cast.row(cid) or {})
                        if f"p_{_slug(to)}" in w.persons])
     # B37p.01: each authored `kin:` entry, as a `kin` Tenure on the side that holds it (`seed_kin`); a tie toward a case a `cap` left unseated is dropped with the case.
+    secrets: dict = {}
+    for cid in (str(c.get("id")) for c in cases):
+        row, pid, seated = cast.row(cid) or {}, f"p_{_slug(cid)}", lambda ids: tuple(x for x in (f"p_{_slug(k)}" for k in ids) if x in w.persons)
+        secrets.update({(pid, f"p_{_slug(to)}"): seated(who) for to, who in cast.kin_kept_secret(row).items()})
+        if (who := cast.house_kept_secret(row)) is not None:
+            secrets.update({(pid, prop): seated(who) for prop in FACTION_BY_PROP})
     seed_kin(w, [(f"p_{_slug(cid)}", f"p_{_slug(to)}", role)
                  for cid in (str(c.get("id")) for c in cases)
                  for to, role in cast.kin_of(cast.row(cid) or {})
@@ -2165,7 +2237,8 @@ def build_realm(seed: int = 0, cap: int | None = None,
         if fac_name in absent:            # v9 IN-36: a foreign faction this world did not seat has no creed to utter
             continue
         fid = faction_prop_id(fac_name)   # one owner: data/rosters.py
-        lead_cid = cast.faction_leader(fac_name)
+        # a body with no seat puts forward its known face, and no member is set thinking each season about a leader they may never have heard of (ED-IN-0660)
+        lead_cid = OPENLY_LED_BY[fac_name][0] if known_by_its_people(fac_name) and OPENLY_LED_BY.get(fac_name) else cast.faction_leader(fac_name)
         lead_pid = f"p_{_slug(lead_cid)}" if lead_cid else None
         template = ROLE_TEMPLATE_OF.get(fac_name)
         if template is None or lead_pid not in w.persons:
@@ -2597,11 +2670,14 @@ def build_realm(seed: int = 0, cap: int | None = None,
     # `seed_holders=False` is the control arm.
     if seed_holders:
         seed_held_by(w)
+    seed_promises(w, [(f"p_{_slug(cid)}", f"p_{_slug(to)}", post) for cid in (str(c.get("id")) for c in cases) for to, post in cast.promised_posts_of(cast.row(cid) or {})
+                      if f"p_{_slug(cid)}" in w.persons and f"p_{_slug(to)}" in w.persons], seed_holders)
     seed_worn_sites(w)
     seed_grievance(w, tension.seeds if tension is not None else (), {str(c.get("id")): f"p_{_slug(str(c.get('id')))}" for c in cases})
     # v14 B43.08 (c_war BS-1; A-32 by precedent): AND WHICH PARTIES THE REALM HOLDS, as its seated persons heard their creeds -- beside the seat news.
     w._creed_news = seed_creed_news(w)
     seed_open_leaders(w, partial=cap is not None)
+    seed_circles(w, partial=cap is not None)
     # ROY-1 (K07a, K10): THE CLAIMS THE CONTENT FRAGMENTS SEED, and the vacancy of every seat built empty. No row and no vacant seat writes nothing.
     seed_content(w, seat_rows, anchors, partial=cap is not None)
     # B21.55 repair (A-22): WHAT EACH SEAT'S HOLDER KNOWS OF WHOM IT COMMANDS -- after every seat, oath (the guards' too) and
@@ -2637,4 +2713,6 @@ def build_realm(seed: int = 0, cap: int | None = None,
                                       and not any(x.about in (c.subject, c.value) for c in w.persons[x.holder].ledger
                                                                             if c.predicate != HELD_BY_PREDICATE)}))      # so that `seed_holders` adds its claims and changes nothing else
     w.fixtures = w.fixtures.sweep("met_at_build", seed_met(w))      # WANTS: after every hold and claim the world is made with
+    write_common_knowledge(w, secrets)
+    world_q.lend_common(w)
     return w
