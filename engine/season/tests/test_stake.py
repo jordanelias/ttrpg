@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from ..boot.realm import build_realm
 from ..decision import choose as CH
+from ..data import goals
 from ..data.rosters import HARM_GRADES
 from ..data.verbs import VERB_TABLE
 from ..queries import stake_q as S
@@ -168,6 +169,7 @@ def test_the_reasons_of_a_choice_add_up_to_it():
         reasons = CH.why(p, c, terms, None, fx, memo)
         assert abs(sum(r.pull for r in reasons) - CH.score_total(terms)) < 1e-6, (verb, reasons)
         seen |= {r.source for r in reasons}
+        assert all(goals.want(r.of, fx).holder == pid for r in reasons if r.source == "want"), "a want that is not said to be theirs"
         # what is left for the plain liking is what is felt for them less what they did and are, and nothing that the other reasons missed
         who = CH.stance_referent(p, c, fx, memo)
         plain = memo[who] - sum(S.turned_parts(p, who, fx, S.nature(p, fx)))

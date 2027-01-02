@@ -800,15 +800,19 @@ def house_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Option
     return (1.0 + g) * share * VALENCE_STEP * steps * odds_weight(p, c, fx, odds)
 
 
-def want_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable]) -> float:
-    """WHAT THE THINGS A PERSON WANTS ADD TO A CANDIDATE, on any question (ED-IN-0656): what each they are after is worth (`want_q.worth`), by their share in it and how far the act brings it nearer (`want_q.nearer`), on the ladder
-    `occasion_term` reads, with the believed chance."""
+def _by_want(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> list:
+    """`[(steps, the want's Proposition), ...]`: how much `c` bears on each want `p` is after (`want_q.worth`), by their share in it and how far the act brings it nearer (`want_q.nearer`)."""
     if _WANTS not in memo:
         memo[_WANTS] = want_q.live(p, fx)
     if not memo[_WANTS] or c.verb not in VERB_TABLE:
-        return 0.0
+        return []
     to, toward = (c.operands or {}).get("to"), stance_referent(p, c, fx, memo)
-    steps = ltr_sum(want_q.worth(way.want) * way.share * want_q.nearer(p, way, c.verb, c.subject, to, toward) for way in memo[_WANTS])
+    return [(want_q.worth(way.want) * way.share * want_q.nearer(p, way, c.verb, c.subject, to, toward), way.want.prop) for way in memo[_WANTS]]
+
+
+def want_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable]) -> float:
+    """WHAT THE THINGS A PERSON WANTS ADD TO A CANDIDATE, on any question (ED-IN-0656): `_by_want`, on the ladder `occasion_term` reads, with the believed chance."""
+    steps = ltr_sum(n for n, _prop in _by_want(p, c, fx, memo))
     return _in_steps(steps, fx) * odds_weight(p, c, fx, odds) if steps else 0.0
 
 
@@ -1918,7 +1922,8 @@ def why(p: Person, c: "Candidate", terms: tuple, q: Optional[Question], fx: "Fix
     if fit:
         out.append(Reason("merit", (c.operands or {}).get("to"), "", fit))
     if aim:
-        out.append(Reason("house" if house_term(p, c, fx, memo, odds) > 0 else "want", q.about if q is not None and q.source == "need" else None, "", aim))
+        ours = house_term(p, c, fx, memo, odds) > 0
+        out.append(Reason("house" if ours else "want", None if ours else max((x for x in _by_want(p, c, fx, memo) if x[0]), key=lambda x: abs(x[0]), default=(0.0, None))[1], "", aim))
     if duty:
         out.append(Reason("duty", c.subject, "", duty))
     if asked:
@@ -1932,7 +1937,7 @@ def _felt(p: Person, c: "Candidate", stance: float, q: Optional[Question], fx: "
     addends = [(source, of, v) for source, of, v in stance_addends(p, c, fx, memo, q) if v]
     whole = ltr_sum(v for _s, _o, v in addends)
     left = stance / whole if abs(whole) > ATTRIBUTION_EPS and c.verb not in GRAVE_ACTS else admission_weight(p, c, fx, memo)
-    out = [Reason(source, of, max(steps, key=lambda k: abs(steps[k])) if source == "owe" and (steps := leaving_steps(p, c, fx, memo)) else "", v * left) for source, of, v in addends]
+    out = [Reason(source, of, max(steps, key=lambda k: abs(steps[k])) if source == "owe" and (steps := leaving_steps(p, c, fx, memo)) else "gap" if source == "duty" else "", v * left) for source, of, v in addends]
     if c.verb in GRAVE_ACTS and (stake := stake_pull(p, c, fx, memo, odds, q))[0] == "threat":
         out.append(Reason("threat", p.id, "", stake[1] * left))
     who, felt = stance_referent(p, c, fx, memo), memo.get(stance_referent(p, c, fx, memo))
