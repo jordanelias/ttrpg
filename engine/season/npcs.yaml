@@ -84,7 +84,7 @@ npcs:
   home: b_s_001_townhouse
   wants:
     - {text: "Win a recall home", how: done, done: {kind: residence.changed, by: NPC-012}, place: set_s_037}
-    - {text: "Have his house's goods safe from the Crown's taking on the capital's wharf", how: get, thing: immunity, place: b_s_001_wharf, from: NPC-020, against: [NPC-095]}   # inv
+    - {text: "Have his house's goods safe from the Crown's taking on the capital's wharf", how: get, thing: immunity, place: b_s_001_wharf, from: NPC-020}   # inv
     - {text: "See his house's loan to the baker repaid", how: done, done: null}
 - case: NPC-002
   name: Maret Uln
@@ -305,7 +305,7 @@ npcs:
   institution: Crown
   home: b_s_001_court
   wants:
-    - {text: "Have the Crown's own man command at Ehrenfeld", how: done, done: {kind: tenure.revoked, to: NPC-083}, against: [NPC-070, NPC-083]}
+    - {text: "Have a soldier of his own choosing govern Ehrenfeld, since the Order will not give up its walls", how: done, done: {kind: tenure.revoked, to: NPC-083}, against: [NPC-070, NPC-083]}
     - {text: "See his daughter out of the Riskbreakers alive", how: done, done: {kind: tenure.closed, by: NPC-005}, against: [NPC-070], thing: off_riskbreaker_covert}   # inv
 - case: NPC-037
   name: Annalie Reichard
@@ -473,9 +473,9 @@ npcs:
   home: b_s_001_wharf
   sides: {caste: keep}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] her goal: "Keep the wharf in the hands of the families who work it"
   wants:
-    - {text: "Keep the wharf in the hands of the families who work it", how: keep, thing: charter, place: b_s_001_wharf, against: [NPC-012]}
+    - {text: "Keep the wharf in the hands of the families who work it", how: keep, thing: charter, place: b_s_001_wharf}
     - {text: "Keep her brother out of a cell", how: avoid, done: {kind: arrest.made, to: NPC-091}, against: [NPC-093, NPC-092]}
-    - {text: "Have the baker's landing stage, which the baker never uses", how: get, thing: charter, place: b_s_001_market, from: NPC-020, against: [NPC-092], worth: 7}   # inv
+    - {text: "Have the ground by the market that the baker is after, for the barges to land on", how: get, thing: charter, place: b_s_001_market, from: NPC-020, against: [NPC-092], worth: 7}   # inv
 - case: NPC-096
   name: Sverre Lohse
   age_years: 29
