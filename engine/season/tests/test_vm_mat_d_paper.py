@@ -128,10 +128,10 @@ def test_a_partial_survey_is_a_thin_sheet_and_a_success_is_the_full_one():
 
 @pytest.mark.stretches(2)
 def test_survey_forms_only_where_the_surveyors_own_claims_name_one_faction():
-    """Realm seeds 0 and 1, one season each through the real chooser: every `survey` chosen answers `faction_named` on the chooser's own claims AS THEY STOOD WHEN HE CHOSE (the decline), and
+    """Realm seeds 0 and 1, one season each through the real chooser: every `survey` chosen answers `faction_named` on the chooser's own claims, or is of somebody whose house their town knows (`house_of`, ED-IN-0655), AS THEY STOOD WHEN HE CHOSE (the decline), and
     each realm refuses no more than it surveys or fails. Two seeds because a survey is now rare (liking is no reason to draw one up): a floor over both keeps the check from passing with
     nothing read. CONTROL: `faction_named` answers for the faction's own Proposition and answers `None` for a person the surveyor's ledger pairs with no faction."""
-    from ..queries.person_q import faction_named
+    from ..queries.person_q import faction_named, house_of
     checked = 0
     for seed in (0, 1):
         w = build_realm(seed)
@@ -140,7 +140,7 @@ def test_survey_forms_only_where_the_surveyors_own_claims_name_one_faction():
 
         def chosen(*args, w=w, deliberate=deliberate, surveys=surveys):
             scenes = deliberate(*args)
-            surveys.extend((a, faction_named(w.persons[a.actor].ledger, a.payload["subject"])) for sc in scenes.values() for a in sc.acts if a.verb == "survey")
+            surveys.extend((a, faction_named(w.persons[a.actor].ledger, a.payload["subject"]) or house_of(w.persons[a.actor], a.payload["subject"])) for sc in scenes.values() for a in sc.acts if a.verb == "survey")
             return scenes
         d.deliberate = chosen
         d.season(P.chooser(w, verbs=resolvable_verbs()), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))

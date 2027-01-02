@@ -36,6 +36,7 @@ Tenure read here is already homed -- and builds the per-person question projecti
 
 from __future__ import annotations
 from ..decision import standing_of
+from ..decision.choose import BRINGS_KEY, at_stake
 from ..gaps import InstrumentDefect
 from ..state.carriers import Asked, Scene, Sensation, subject_of as _subject_of
 from ..state.ids import H, draw_factory
@@ -441,6 +442,19 @@ def _say_before_they_go(self, scenes: dict, departs: set) -> None:
             a.day = day
 
 
+def _as_heard(self, sc: Any, lead: Act, who: str, decider: tuple) -> Act:
+    """WHAT `who` IS TOLD SOMEBODY HAS COME FOR: of all `sc` would do with them, what matters most to them (`choose.at_stake`), else `lead`, the first. A copy: another person's act is not a callback's to write on, a lie comes as news, and a paper of
+    terms its maker brings is said to be on those terms (`BRINGS_KEY`)."""
+    w = self.w
+
+    def heard(a: Act) -> Act:
+        out = replace(deepcopy(a), verb=seems(a.verb))
+        if world_q.hands_own_terms(w, a) and (terms := w.records[a.payload["subject"]].subject_matter.get("terms")) is not None:
+            out.payload[BRINGS_KEY] = terms
+        return out
+    return max((heard(a) for a in (lead, *(x for x in sc.acts if x is not lead and world_q.approached(w, x) == who))), key=lambda a: at_stake(*decider, a, w.fixtures)[1])
+
+
 def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders: dict, promised: dict, last: int, answer: Callable, for_birth: Optional[Callable] = None) -> None:
     """v17 M.D3: EVERYONE HAS CHOSEN; NOW EACH PERSON SOMEBODY MEANS TO MEET SAYS WHETHER THEY WILL GIVE THE DAY, on the same frozen world, before anything is folded.
 
@@ -489,7 +503,7 @@ def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders:
     requests, births = [], set()      # those whose no was for the asker's birth (ED-FA-0176)
     for a in _canonical_order(w, [lead for _sc, lead, _who in approach.values()]):
         sc, _lead, who = approach[a.id]
-        said = answer(*deciders[who], asked := replace(deepcopy(a), verb=seems(a.verb)))          # a copy: another person's act is not a callback's to write on, and a lie comes as news
+        said = answer(*deciders[who], asked := _as_heard(self, sc, a, who, deciders[who]))
         if said not in (YES, NO, LATER):
             raise InstrumentDefect(f"{who} was asked for a day and the answer was {said!r}, which is none of {(YES, NO, LATER)}")
         if said == NO and for_birth is not None and for_birth(deciders[who][0], asked):
