@@ -19,8 +19,8 @@
 #                the rest do. Read of covenant-made forms; a writ (`issue`) is delivered by its own routes.
 #   grantor_act  a `remit_acts` member the exercised seat's grant must carry for the form to be offered (`decision/options.py`'s form fan)
 #   offered_when the reason a person would draw it up, a closed name `decision/options.py::_form_fan` reads off what that person knows (FORMS, v19; decision C9):
-#                war_other_side: on a war they heard declared, to someone not of their side. head_accepting: they hold the highest head seat, `to` another head, on no war,
-#                no creed, no plot and nobody's homage. demand_between: on a demand between a house they head and another, to its head. to_lower_unsworn: `to` stands lower and holds no seat of their faction. holds_land: they hold a territory. rules_a_place: they hold a seat.
+#                war_other_side: on a war they heard declared, to someone not of their side. head_accepting: they hold the highest head seat, `to` another head, for the
+#                house they speak for and on no other matter. demand_between: on a demand between a house they head and another, to its head. to_lower_unsworn: `to` stands lower and holds no seat of their faction. holds_land: they hold a territory. rules_a_place: they hold a seat.
 #                commands_men: the seat's grant carries `dispatch`. to_officer: `to` holds a seat of their faction. church_on_land: the
 #                maker heads the Church and the terms are the tithe's (who holds land is the fan's). never: not offered -- a lease (`farm`) may rest only on what yields money, and no
 #                offer of terms can name a town; a ward needs an age the game does not
@@ -125,6 +125,7 @@ forms:
 
   # ACCORD (v17 part 2, S7): one faction's head accepts the holder of the realm's highest office and keeps their own lands. `queries/world_q.py::bound_to` reads which territories that binds; the one
   # clause is the term itself seen from the accepted side: they do not march on the acceptor. `release` ends it, as it ends any covenant.
+  # It rests on the two and on no other matter, as homage does (ED-FA-0144, `data/instruments.py::tie_of`): a yes to some other thing would have bound the giver's land.
   - id:          accord
     made_by:     covenant
     in_person:   false

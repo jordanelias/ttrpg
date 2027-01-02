@@ -25,7 +25,7 @@ from ..data.content import asks, order_kinds
 from ..data.verbs import AGAIN_KEY, CLEARS_KEY, CONDEMNS_KEY, DENIES_KEY, NOT_SO, DOCKET_PETITION, NO_DEFIANCE, NOTHING_TO_GIVE, PLEADER_KEY
 from ..data.rosters import AMOUNT_SHARE_KEY, BESIEGE, MARCH_POSTURE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
-from ..data.rosters import DEMAND_ID, PLOT_PREDICATE, seat_admits, seat_opens, HEAD_SEATS, faction_prop_id
+from ..data.rosters import DEMAND_ID, seat_admits, seat_opens, HEAD_SEATS, faction_prop_id
 from ..data.rosters import PARISH, TITHE_PROP              # v19 PARISH: the tithe's question and whose head may ask it
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
 from ..data.rosters import NAMES_VOTE_KEY
@@ -35,7 +35,7 @@ from ..data.rosters import OFFERED_ONCE
 from ..queries.person_q import asks_back, offers_made, turned_down
 from ..data.rosters import CHALLENGE_TERM_WHEN, STAKES_KEY, territory_rung_id
 from ..data.rosters import is_warrant                        # v17 NOTICE/2: the one reading of which paper is a warrant
-from ..data.instruments import ALSO_KEY, ANSWERS_KEY, HOMAGE_FORM, HOMAGE_PREDICATE, UNLESS_KEY, homage_to, INSTRUMENTS, OFFERED_WHEN, PEACE_FORMS, forms_made_by    # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
+from ..data.instruments import ALSO_KEY, ANSWERS_KEY, TIE_FORMS, UNLESS_KEY, tie_of, INSTRUMENTS, OFFERED_WHEN, PEACE_FORMS, forms_made_by    # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
 from ..data.fixtures import UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
@@ -2465,10 +2465,14 @@ def _war_other_side(o: _Offer, subject, to) -> bool:
     return subject in o.wars and not o.seats.isdisjoint(HEAD_SEATS) and to != o.p.id and any(war == subject and (to, foe) in o.leaders for war, foe in o.foes)      # v19 WAR AND PEACE: from one side's head to the other's
 
 
+def _for_their_house(o: "_Offer", subject) -> bool:
+    return subject in FACTION_BY_PROP and any(t.kind == "commit" and t.live and t.object == subject for t in o.p.tenures)
+
+
 def _to_lower_unsworn(o: "_Offer", subject, to) -> bool:
-    """HOMAGE IS OFFERED to someone who stands lower and holds no seat of the maker's faction, of whatever house they are: it is done to the maker, and a yes moves nobody from theirs (ED-FA-0144, `instruments.homage_to`).
+    """HOMAGE IS OFFERED to someone who stands lower and holds no seat of the maker's faction, of whatever house they are: it is done to the maker, and a yes moves nobody from theirs (ED-FA-0144, `instruments.tie_of`).
     Only by one of the house they speak for, and on no other matter; no company swears."""
-    if (subject not in FACTION_BY_PROP or not any(t.kind == "commit" and t.live and t.object == subject for t in o.p.tenures)):
+    if not _for_their_house(o, subject):
         return False
     if to is not None and to.startswith(COHORT_PREFIX):
         return False
@@ -2479,7 +2483,7 @@ def _to_lower_unsworn(o: "_Offer", subject, to) -> bool:
 FORM_REASONS = {
     "war_other_side": _war_other_side,
     "war_other_side_here": lambda o, s, to: _war_other_side(o, s, to) and to in present_persons(o.p.ledger, o.p.id),      # handed over at a meeting, or it stays with its maker
-    "head_accepting": lambda o, s, to: to in o.heads and s not in o.wars and s not in FACTION_BY_PROP and not s.startswith((f"{PLOT_PREDICATE}:", f"{HOMAGE_PREDICATE}:")),       # on no war, no creed, no plot and nobody's homage (`_eff_covenant`)
+    "head_accepting": lambda o, s, to: to in o.heads and _for_their_house(o, s),       # ED-FA-0144: between the two and about nothing else, so each head is asked once (`instruments.tie_of`)
     "demand_between": lambda o, s, to: any(d == s and (to, foe) in o.leaders for d, foe in o.foes),      # ED-FA-0127: a demand between their house and another, to that house's head
     "to_lower_unsworn": _to_lower_unsworn,
     "holds_land": lambda o, s, to: any(x.startswith(territory_rung_id("")) for x in o.seats),
@@ -2533,7 +2537,7 @@ def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None,
     return [{**b, FORM_KEY: f} for b in bags for f in drawn(b) if FORM_REASONS[INSTRUMENTS[f].offered_when](offer, b.get("subject"), b.get("to"))
             and (b.get("subject") != TITHE_PROP or INSTRUMENTS[f].offered_when == "church_on_land")      # v19 PARISH: the tithe's question is drawn up as a tithe and nothing else
             and str(b.get("subject")).startswith(DEMAND_ID) == (INSTRUMENTS[f].offered_when == "demand_between")      # ED-FA-0127: over a demand, standing or settled, theirs or others', there is nothing to agree on but its settlement
-            and (f, homage_to(p.id, b.get("to")) if f == HOMAGE_FORM and b.get("subject") in FACTION_BY_PROP else b.get("subject"), b.get("to")) not in (lately(b) if f in PEACE_FORMS else made)]
+            and (f, tie_of(f, p.id, b.get("to")) if f in TIE_FORMS and b.get("subject") in FACTION_BY_PROP else b.get("subject"), b.get("to")) not in (lately(b) if f in PEACE_FORMS else made)]
 
 
 def _stores_giver(row: "VerbRow") -> Optional[str]:
