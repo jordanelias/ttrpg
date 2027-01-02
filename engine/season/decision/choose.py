@@ -49,13 +49,13 @@ from ..data.rosters import INVESTED, AMOUNT_SHARE_KEY, CHALLENGE_KIND, FACTION_B
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data.rosters import SCENE_PACKING_RULES, SEAT_ROW_BY_ID, require_member, require_use_site, roster, post_skills
 from ..data.verbs import (
-    CHOSEN_ANSWERS,
+    CHOSEN_ANSWERS, aimed_at,
     CHOICE_RANGES, CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, SEAT_CONTESTS, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, VOCATION_SOURCED, act_key, align, align_choice, choice_values, opportunity_key,
     LIE_VERBS, counterparty_of, leans_as, PLEADER_KEY, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
 from ..data.rosters import ERRAND_SEP, RELIEF_ACTS, SHOWN_KEY, UNKNOWN_HAND, held_by_right, one_bench
-from ..data.rosters import FORM_KEY, HARM_GRADES
+from ..data.rosters import FORM_KEY, HARM_GRADES, PROCLAIMED
 from ..gaps import Forbidden, Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
@@ -64,7 +64,7 @@ from ..queries.person_q import (named_lately, listed_wrong, thought_to_hold, tel
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_joined, house_named,                      # v19 OWN DEED: `house_standing`
-    SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, opening_kinds, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, answers_had, sent_after, giver_named, giver_seen, gives_warning, warns,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
+    SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, opening_kinds, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, answers_had, sent_after, giver_named, giver_seen, gives_warning, warns, heard_held,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     declined_post, grievance_against, known_persons, officers_named, order_read, present_persons, tied_to,                                             # ED-FA-0141: whom there is to put in a post
     DEED_TOUCHES, DONE_FOR_SELF, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
     content_said, heritage_regard, offer_weighed, promise_cost, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
@@ -970,6 +970,7 @@ def choice_lean(key: str, value, axis: str) -> float:
 _CHARGED = ("charged",)     # `memo`'s: what each officer is worth beside the best who could be charged with the same (`whom_to_charge`)
 
 
+_GIVEN_TO = PROCLAIMED["dispensation"] - {"determine"} | {"confer", "warrant"}      # a post or an order, which somebody in custody can do nothing with; a judgment is passed on them all the same
 _THEIRS_ALONE = frozenset({_MUSTER_ORDER, _DRILL_ORDER, _HOLD_ORDER, _ATTEND_ORDER})      # orders only the one sent could carry out: their own army, their own post, their own summons
 
 
@@ -2305,6 +2306,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         # ED-FA-0141: nobody who has turned a post down this year is offered it again; a player may still ask
         no_to = functools.cache(lambda seat: declined_post(p, seat))
         ranked = [c for c in ranked if c.verb != "confer" or (c.operands or {}).get("to") not in no_to(c.subject)]
+        # nor is anybody they know to be in custody offered a post or sent an order
+        ranked = [c for c in ranked if c.verb not in _GIVEN_TO or not heard_held(p, aimed_at(c.verb, _payload_of(c)))]
         benches: dict = {}      # nor is anybody offered a second seat on a bench they are known to sit on
         ranked = [c for c in ranked if c.verb != "confer" or not any(one_bench(s, c.subject) for s in _posts_of(p, str((c.operands or {}).get("to")), c.subject, benches))]
         # ED-FA-0141: WHO IS AT HAND IS ASKED BEFORE ANYBODY IS SENT FOR: somebody sent for before, or here with them now, whom they rate no lower than

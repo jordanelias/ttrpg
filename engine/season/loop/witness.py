@@ -24,7 +24,7 @@ from ..state.gate import BENCH_BASIS, TENURE_CLOSED, Token
 from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_STEM, WORLD_ONLY_STEMS, binding_from_act
 from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
 from ..data.instruments import INSTRUMENTS
-from ..data.rosters import CASE_KIND, CHALLENGE_KIND, DEGREE_STEP, ENDING_VERDICT, FABRIC_NEWS, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
+from ..data.rosters import AT_STEM, DETAIN_KIND, CASE_KIND, CHALLENGE_KIND, DEGREE_STEP, ENDING_VERDICT, FABRIC_NEWS, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
 from ..data.rosters import (ARMY_PASSED, HARM_GRADES, 
     ABSENT_PREDICATE, WRITTEN_TELLINGS, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
     KEPT_KINDS, capability_rows, BESIEGED_KINDS, PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, SEALED_PAPERS, WRITTEN_AS, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
@@ -1544,7 +1544,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # saw. `none` is still the control and deposits nothing.
         consulted = []      # LITERATURE: the writings they read where these are kept, without taking them
         reads_all = obs_mode == "total" or actor is None or pid == actor or e.kind in (APPROACH_LAPSED, CONDEMNED_KIND, CLEARED_KIND, world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED, world_q.MEN_LEVIED, ARMY_PASSED)      # ORDERS: and a town how many were taken; v17 M.D3: either of the two learns who was missing, and why; v19 PLEA: the town learns its lord's answer
-        reads = [o for o in e.observed if (o.subject == pid if o.predicate == LATE_STEM else reads_all)] if obs_mode != "none" else []      # v19 ROADS: why a road was long is told to whoever was late, an army's men as well as its commander
+        report = channel == DELIVERY_CHANNEL and getattr(self.act_of.get(e.id), "verb", None) == "arrest"      # WHERE THEY WENT: an officer who did not take them reports where they were told the person went, and who holds them
+        reads = [o for o in e.observed if (o.subject == pid if o.predicate == LATE_STEM else reads_all or report and o.predicate in (AT_STEM, DETAIN_KIND))] if obs_mode != "none" else []      # v19 ROADS: why a road was long is told to whoever was late, an army's men as well as its commander
         if reads:
             seen_obs = seen_obs_by_pid.setdefault(pid, set())
             # B11.71: the reads this Event's row LOOKS AT (`observes:`), by stem -- `()` for every row that declares none.

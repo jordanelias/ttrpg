@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4197
     warrants:
+      - batch: WHERE THEY WENT (after `ED-IN-0622`, 2027-01-01)
+        added: 5
+        behaviour: >-
+          an older sighting heard late is not believed over a newer one; nobody known to be in custody is given a post or an order; whoever sees somebody set out or arrive knows where to, a lord keeps the newest word of whoever they hunt, and hears from their officer where that person is said to have gone
       - batch: written orders to people named in play, and posts neither stripped for nothing nor heaped (`ED-FA-0141`, 2027-01-01)
         added: 7
         behaviour: >-

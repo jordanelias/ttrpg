@@ -44,7 +44,7 @@ from typing import Optional
 
 from .data.instruments import is_tie
 from .data.matrix import MATRIX
-from .data.rosters import ARMY_PASSED, HARM_GRADES, SHOWN_KEY, UNSENT_HARMS, GAVE_AWAY_KEY, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
+from .data.rosters import ARMY_PASSED, HARM_GRADES, JOURNEY_VERBS, SHOWN_KEY, UNSENT_HARMS, GAVE_AWAY_KEY, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
 from .state.gate import TENURE_CLOSED
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
@@ -337,6 +337,8 @@ def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
 
     if role in ("to", "subject"):
         return pay.get(role)
+    if role == "bound":                           # the place somebody sets out for, or comes to: their own choice, or the order's they obey
+        return pay.get("to") if act.verb in JOURNEY_VERBS and pay.get("to") in w.rungs else world_q.order_destination(w, subject)
     if role == "passed":                          # the town an army went by
         return e.observed[0].subject
     if role in ("wrong", "confidence"):           # FIELDWORK: whom a telling gave away, as its teller had it when they told

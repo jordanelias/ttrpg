@@ -192,9 +192,13 @@ def _gone_world():
 
 def test_an_officer_learns_where_the_person_went_only_from_somebody_who_knows_and_does_not_favour_them():
     w = _gone_world()
+    w.persons[OTHER].tenures[:] = [t for t in w.persons[OTHER].tenures if t.kind != "tie"]      # a stranger to them
     assert world_q.whereabouts_told(w, OFFICER, WANTED, "S") == "S2"
     w.persons[OTHER].stance.append((WANTED, 1.0, 1))
     assert world_q.whereabouts_told(w, OFFICER, WANTED, "S") is None, "a friend told the officer where they went"
+    w.persons[OTHER].stance.clear()
+    w.persons[OTHER].tenures.append(Tenure("t_kin", OTHER, WANTED, "kin", since=0))
+    assert world_q.whereabouts_told(w, OFFICER, WANTED, "S") is None, "kin told the officer where they went"
 
 
 def test_an_officer_follows_the_person_to_where_they_hear_they_are_and_not_before():

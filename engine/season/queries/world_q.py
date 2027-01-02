@@ -49,7 +49,7 @@ from ..data.requires import (ARMY_STATE_STEMS, SPELL_STEM,
     RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
 from ..data.rosters import (CHANNEL_CLAIM_SOURCE, is_stand_in, FAITH_CREEDS, cohort_sides, cohort_weights, MATERIALS, FALSIFYING_KINDS,
-    ABSENT_PREDICATE, SEEN_PREDICATE, WHERE_REFUSED, WRITTEN_TELLINGS, WORD_KEY, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
+    ABSENT_PREDICATE, SEEN_PREDICATE, AT_STEM, WHERE_REFUSED, WRITTEN_TELLINGS, WORD_KEY, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
     CAUSE_FACTIONS, COMPATIBLE_WITH, known_by_its_people, FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     ARMY_PASSED, DECLARED, GROWN_KINDS, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
@@ -126,7 +126,7 @@ from .person_q import (
     _seen_index, deed_valence, paired_deed_term, projected_axes)
 # v9 SC-02 `22a`: `reception` and `proofs` read which claims record a person's deeds, what each is worth
 # to its holder, and which deeds were done TO him, off the same person-side owners `regard` reads.
-from .person_q import _last_moved, is_news, sent_after      # ORDERS: what one sent to see has learned since he came
+from .person_q import _last_moved, is_news, own_worth, place_told, sent_after      # ORDERS: what one sent to see has learned since he came
 from .person_q import attributed_deeds, deed_term, grievance_fade, regard, holds_dispute, known_persons, suffered_deeds   # `holds_dispute`: v11 CR-87, the `dispute` stem's one owner
 from .person_q import WAR_ON_PLACES, forgiven_since                                                             # B28.05: the forgiveness mark `reception`'s own term reads
 from .person_q import leads_held                                                                 # v12 B26.18: the deeds whose doer his ledger does not name
@@ -3843,13 +3843,13 @@ def residence_of(w: World) -> dict:
 
 def whereabouts_told(w: World, officer: str, wanted: str, town: str) -> Optional[str]:
     """v19 ARREST: WHAT AN OFFICER WHO DOES NOT FIND THEM CAN LEARN IN `town`: the place the newest `at` claim about `wanted` gives, held by somebody standing there who does not favour
-    them (a friend keeps quiet), where it is another town and newer than the officer's own. `None`: nobody there knows more. It is what that person believes, which may be out of date."""
+    them (a friend keeps quiet, and so do kin who do not think ill of them), where it is another town and newer than the officer's own. `None`: nobody there knows more. It is what that person believes, which may be out of date."""
     def newest(pid):
-        held = [(c.when, c.lap, c.value) for c in w.persons[pid].ledger if c.predicate == AT_STEM and c.subject == wanted and isinstance(c.value, str) and w.class_of(c.value) == "Rung"]
+        held = [(*c.seen_at, at) for c in w.persons[pid].ledger if c.subject == wanted and w.class_of(at := place_told(c)) == "Rung"]
         return max(held, default=None)
     best = newest(officer)
     for pid in sorted(w.persons):
-        if pid in (officer, wanted) or settlement_at(w, ground_of(w, pid)) != town or stance_toward(w.persons[pid], wanted) > 0:
+        if pid in (officer, wanted) or settlement_at(w, ground_of(w, pid)) != town or stance_toward(w.persons[pid], wanted) + own_worth(w.persons[pid], wanted) > 0:
             continue
         said = newest(pid)
         if said is not None and settlement_at(w, said[2]) not in (None, town) and (best is None or said[:2] > best[:2]):
@@ -12029,10 +12029,6 @@ def home_when_away(w: World, p: Person) -> tuple:
     return (home,)
 
 
-# B22.07: THE PREDICATE OF A CLAIM SAYING WHERE A PERSON IS -- `(mover, AT_STEM, dest)`, which a journey's Event carries (`loop/effects_migration.py::at_observed`) and
-# `whereabouts_named` reads back. One owner, read by both.
-AT_STEM = "at"
-
 # S-R04.c6.01: THE PREDICATES OF THE TWO REASONS A DECLINE GIVES ON ITS REFUSAL EVENT (`state/gate.py::declined`), one owner each for the effect that names it and the test that reads it.
 # `(works, PRICED_STEM, False)`: no `works_cost` row prices the works' plan (`loop/effects_founding.py::_eff_found`). `(rung, LIVED_IN_STEM, False)`: the rung is a kind nobody settles
 # in (`loop/effects_migration.py::_eff_migrate`). `(place, f"{LACKS_STEM}:{material}", True)`: a works there cannot get the material (`_eff_build`, `without_material`).
@@ -12045,7 +12041,7 @@ def whereabouts_named(w: World, p: Person, persons: tuple) -> tuple:
     """FOR EACH PERSON ID IN `persons` (the question's own Person referents): THE VALUE OF THE NEWEST `at` CLAIM ABOUT HIM IN `p`'S OWN LEDGER, IF IT IS A RUNG THE LADDER WOULD SEAT `p` IN
     (`contain_ascends`) AND `p` IS NOT ALREADY THERE (14-VM-A, B22.06; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for`]), sorted, each once. *Go to where I
     heard he is*: the destination `move` forms on is the PLACE the claim gives, never the person (H-329). `p`'s own ledger and own edges only; a claim naming no Rung (a value that is no rung id)
-    is no place. Newest is `(when, lap, ledger index)`."""
+    is no place. Newest is `(*seen_at, ledger index)`."""
     if not persons:
         return ()
     want = set(persons) - {p.id}          # his own ledger's `at` claims about HIMSELF are his own journeys, stale once anything else moves him (`comply`, a march): never a place to go to
@@ -12053,10 +12049,10 @@ def whereabouts_named(w: World, p: Person, persons: tuple) -> tuple:
         return ()
     newest: dict = {}
     for i, c in enumerate(p.ledger):
-        if c.predicate == AT_STEM and c.subject in want:
-            key = (c.when, c.lap, i)
+        if c.subject in want and (at := place_told(c)) is not None:
+            key = (*c.seen_at, i)
             if c.subject not in newest or key > newest[c.subject][0]:
-                newest[c.subject] = (key, c.value)
+                newest[c.subject] = (key, at)
     stood = [t.object for t in p.tenures if t.kind == "contain" and t.live]
     here = stood[-1] if stood else None
     return tuple(sorted({v for _k, v in newest.values()
@@ -18047,17 +18043,17 @@ def drills_due(w: World, p: Person) -> tuple:
 
 
 def _words_of_place(w: "World", holder: str, wanted: str) -> list:
-    """`[(season, day, its place in the ledger, where), ...]`: every word of where `wanted` is in `holder`'s own ledger."""
+    """`[(season, day, its place in the ledger, where, when it was heard), ...]`: every word of where `wanted` is in `holder`'s own ledger, by when they were seen there."""
     p = w.persons.get(holder)
-    return [(c.when, c.lap, i, c.value) for i, c in enumerate(p.ledger if p is not None else ()) if c.predicate in (AT_STEM, WHERE_REFUSED) and c.subject == wanted and w.class_of(c.value) == "Rung"]
+    return [(*c.seen_at, i, at, (c.when, c.lap)) for i, c in enumerate(p.ledger if p is not None else ()) if c.subject == wanted and w.class_of(at := place_told(c)) == "Rung"]
 
 
 def looked_in_vain(w: "World", officer: str, wanted: str) -> bool:
-    """HAS `officer` TRIED TO ARREST `wanted`, NOT FOUND THEM, AND HEARD NOTHING OF WHERE THEY ARE SINCE: there is nowhere better to look. Their own tries alone, and not one that failed because somebody else held them."""
+    """HAS `officer` TRIED TO ARREST `wanted`, NOT FOUND THEM, AND HEARD NOTHING NEWER OF WHERE THEY ARE SINCE: there is nowhere better to look. Their own tries alone, and not one that failed because somebody else held them."""
     about = [c for c in w.persons[officer].ledger if c.subject == wanted]
     held = {(c.when, c.lap) for c in about if c.predicate == DETAIN_KIND}
     tried = max(((c.when, c.lap) for c in about if c.predicate in VERB_TABLE["arrest"].emits_on_refusal and c.doer == officer and (c.when, c.lap) not in held), default=None)
-    return tried is not None and max((h[:2] for h in _words_of_place(w, officer, wanted)), default=(-1, 0)) < tried
+    return tried is not None and max(_words_of_place(w, officer, wanted), key=lambda h: h[:3], default=((-1, 0),))[-1] < tried
 
 
 def last_known(w: "World", issuer: str, wanted: str) -> Optional[str]:
