@@ -1,6 +1,6 @@
 # What people read, write, own and forbid
 
-## Status: PROPOSED (`ED-IN-0650`: "we also will need to build out literature as something that characters can access, read, write, own / and its relevancy for the game ties into Einhir texts vs Church of Solmund texts vs miscellaneous whatever else politics"). Not built.
+## Status: Steps 1 to 3 of the builder's page APPROVED by the coordinating session, 2027-01-02 (not Jordan's words); the rest PROPOSED. Every title and everything a writing says is an [ASSUMPTION; Jordan to correct]. Section 8 point 2 is open, and nothing that rests on it is built. It answers `ED-IN-0650` (Jordan): "we also will need to build out literature as something that characters can access, read, write, own / and its relevancy for the game ties into Einhir texts vs Church of Solmund texts vs miscellaneous whatever else politics".
 **(A)** marks a guess, for Jordan to correct. Every number and every title is one. Stories: `02_three_stories.md`. Costs, tests and sources: `03_for_the_builder.md`.
 
 ## In short
@@ -90,12 +90,12 @@ Each power begins where Jordan has put it on the old texts. Valorsmark keeps the
 
 **When a closed writing is found,** the finder may hand it in, hide it, sell it, copy it, or use it against its owner. **Read aloud,** it reaches everybody in the room, and can no longer be closed by taking the book. **Burnt,** it is gone if it was the only one, unless somebody has it by heart; the burning is itself a deed that people hold against whoever ordered it. **Copied,** it can be denied but not ended.
 
-## 8. Choices for Jordan
+## 8. Choices, and where each stands
 
-1. **No printing.** I recommend it: one fire, one theft or one honest copyist then matters.
-2. **The Church writes in the Empire's tongue.** It makes the plain-speech Sayings dangerous and ties faith to Altonia. It also leaves a question for play: does an older version survive? The other way is a Church tongue of its own.
-3. **Is the Farm Law a fair centre?** It sets the Duke against his own principle.
-4. **Faith and books.** I have left the rare case open, as you put it: "typically". It can be closed altogether.
-5. **The Settlement's two copies:** which is the altered one is fixed when a world begins, and may differ between worlds. Or you may say.
+1. **No printing.** Taken by the coordinating session; Jordan may overturn it. One fire, one theft or one honest copyist then matters.
+2. **OPEN, with Jordan: does the Church write in the Empire's tongue?** It would make the plain-speech Sayings dangerous and tie faith to Altonia, and leave a question for play: does an older version survive? The other way is a Church tongue of its own.
+3. **The Farm Law as the centre:** yes, as the trial (coordinating session).
+4. **Faith and books:** settled by Jordan's "typically" (`ED-FA-0159`). The rare case stays.
+5. **The Settlement's two copies:** which is the altered one differs from world to world (coordinating session).
 
 **Mine, to be corrected:** every title and every "says"; the Southern Pilot and who has it; the Duchess's copies of the Sayings; the unlisted letters, the nine days at the pass and Pohl's knowing of them; the clause in the Settlement; that Vedel copied the Farm Law. **Another session's draft, also for correction:** the missing book, its empty case, the shipowner who took it and the provost who has it; that it was Klapp who paid; that a cardinal wrote to have it burnt (which one is not decided); the false line in the Roll; the palace's unpaid bread.

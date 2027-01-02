@@ -1,6 +1,6 @@
 # Three stories, worked through
 
-## Status: PROPOSED with `01_what_people_read.md`. Written by hand to those rules, not run. The people are from the draft cast. Everything they do here is a guess **(A)**, and each could choose otherwise.
+## Status: reference, with `01_what_people_read.md`, whose status it shares. Written by hand to those rules, not run. The people are from the draft cast. Everything they do here is a guess **(A)**, and each could choose otherwise.
 
 ## 1. A parish priest: Father Ortlieb Hasse, Gransol
 

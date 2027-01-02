@@ -1,6 +1,6 @@
 # For the builder: what exists, what is added, what would show it wrong, sources
 
-## Status: PROPOSED. Reference; resolves nothing at runtime. Lane IN (reaches FI, SC, FA, WR). Every number [ASSUMPTION; Jordan to correct]. Read at `9b646a4ce`; nothing here was run.
+## Status: steps 1 to 3 APPROVED by the coordinating session, 2027-01-02, each its own pull request, stopping after 3; the rest PROPOSED. Reference; resolves nothing at runtime. Lane IN (reaches FI, SC, FA, WR). Every number [ASSUMPTION; Jordan to correct]. Read at `9b646a4ce`; nothing here was run.
 
 ## 1. What is there
 
@@ -40,7 +40,7 @@ Tales carry no claim of any kind, so nothing can cite them.
 
 | | the least to add | done when |
 |---|---|---|
-| **1. A paper may say several things** | optional keys on `account`: `title`, `tongue`, `also` (further claims), `copy_of`. The reading loop takes each claim in turn, for first-day holders and for `research` as for a new holder. An unsigned paper names an unknown hand | a hand-built book with three lines gives each of the three kinds of reader three claims; so do one by a dead author, one unsigned and one under a false name; a one-line account gives what it does today |
+| **1. A paper may say several things** | optional keys on `account`: `title`, `tongue`, `also` (further claims), `copy_of`. The reading loop takes each claim in turn, for first-day holders and for `research` as for a new holder. An unsigned paper names an unknown hand | a hand-built book with three lines gives each of the three kinds of reader three claims; so do one by a dead author, one unsigned and one under a false name; a one-line account gives what it does today. Two copies can differ by a whole missing line, and two people can hold different versions in good faith |
 | **2. Who can read** | tongues derived from post and upbringing, with a written exception per person. Applies only to papers that name a tongue, so no letter or writ in play changes | someone without the tongue holds the book and learns nothing of it |
 | **3. The Farm Law and its web** | one seeded book, Rosing its holder; one copy, Vedel its holder; the cardinal's letter and the receipt as accounts | over three worlds and four seasons, at least one of the six people acts on it in each, and not all in the same way; **and more comes of it than in the same worlds with its lines given as plain seeded claims and a charter**, which costs nothing |
 | **4. Asking to see, and reading aloud** | the keeper's leave on `research`, and a part of a day in place of ten; the line read given to everybody present. The fieldwork session asks that it be the same conversation and not a second one | a refusal is met in play; a reading reaches someone who cannot read |
