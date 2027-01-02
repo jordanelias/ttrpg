@@ -68,7 +68,7 @@ from ..queries.person_q import (
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lies_worth_telling, LIE_AGAINST_KEY, LIE_GAIN_KEY, listed_wrong, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     APPOINTMENT_LOST, declined_post,
-    teller_weight, petition_addressee, vacant_named, charge_offence, _filed, _Filed, once_as_they_stand, believed_holder, peace_answered, present_persons, believed_known as _believed_known, thought_to_hold, HELD_BY_PREDICATE,
+    teller_weight, petition_addressee, vacant_named, charge_offence, _filed, _Filed, once_as_they_stand, known_to_hold, believed_holder, peace_answered, present_persons, believed_known as _believed_known, thought_to_hold, HELD_BY_PREDICATE,
     _judgement_factor, _judgement_rows, listed_wrong,
     BUILD_TIME_GRIEVANCE, grievance_against, serious_wrong, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
     REFUSING_ANSWERS, answered_writs,                                                                          # v19 DECLINE
@@ -1259,7 +1259,7 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
                     ops = c.operands or {}
                     if c.verb != verb or "plea" in ops:
                         continue
-                    if verb == "march" and c.subject not in targets or verb == "revoke" and ground not in holders_named(p.ledger, c.subject) or verb == "covenant" and (ops.get(FORM_KEY) not in PEACE_FORMS or ops.get("to") not in targets or c.subject not in targets):
+                    if verb == "march" and c.subject not in targets or verb == "revoke" and ground != known_to_hold(p, c.subject) or verb == "covenant" and (ops.get(FORM_KEY) not in PEACE_FORMS or ops.get("to") not in targets or c.subject not in targets):
                         continue
                     out.append(Candidate(verb, c.subject, {**ops, **mark}))
     for rid, sent in up.items():      # A LORD WHO CAN GIVE NOTHING SENDS IT UP, AND THAT IS THE ANSWER, NOT A NO

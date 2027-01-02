@@ -46,8 +46,8 @@ def payer_of(w, commander, faction: str, ruling: set) -> str:
         return faction
     person = w.persons.get(commander)
     for t in (person.tenures if person is not None else ()):
-        if t.live and t.sworn and t.object in w.offices and w.offices[t.object].faction:      # the office's own house: a vacant seat still keeps them
-            return faction_prop_id(w.offices[t.object].faction)
+        if t.live and t.sworn and world_q.seat_faction(w, t.object):      # the office's own house: a vacant seat still keeps them
+            return world_q.seat_faction(w, t.object)
     return faction
 
 

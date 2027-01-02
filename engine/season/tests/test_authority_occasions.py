@@ -13,7 +13,6 @@ from ..decision import assemble as _assemble
 from ..decision import options as _options
 from ..decision import choose as CH
 from ..decision.choose import occasion_of
-from ..data.rosters import faction_prop_id
 from ..harness import scarce as S
 from ..harness import scenarios
 from ..queries import world_q
@@ -42,7 +41,7 @@ def test_oblige_forms_only_on_a_seat_of_a_faction_he_is_in():
     for p in w.persons.values():
         told = set(world_q.seats_named(w, p, world_q.ledger_names(p.ledger)))
         mine = {t.object for t in p.tenures if t.kind == "commit" and t.live}      # his factions, read off his own commits, not through the function under test
-        own = {s for s in told if faction_prop_id(w.offices[s].faction) in mine}
+        own = {s for s in told if world_q.seat_faction(w, s) in mine}
         formed = _formed(w, p, "oblige")
         assert formed <= own, f"{p.id}: oblige formed on {sorted(formed - own)}, seats of no faction of his"
         checked += bool(formed)

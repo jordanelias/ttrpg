@@ -145,7 +145,7 @@ def test_the_three_rulers_are_covered_by_rule_and_after_eight_seasons_only_from_
     seat = world_q.target_seat(w, king)
     home = world_q.residence_of(w)
     mine = next(p for p, r in sorted(home.items()) if p != king and r == home[king])
-    outsider = next(p for p, q in sorted(w.persons.items()) if not q.is_cohort and home.get(p) != home[king] and p not in person_q._kin(w.persons[king]) and p not in RULERS)
+    outsider = next(p for p, q in sorted(w.persons.items()) if not q.is_cohort and home.get(p) != home[king] and p not in person_q.kin_known(w.persons[king]) and p not in RULERS)
     late = w.fixtures.get("ruler_plot_seasons")
     for n, (member, age, spared) in enumerate(((outsider, late, True), (mine, 1, True), (mine, late, False))):      # strangers' plot, one too fresh, one that counts
         pid = f"plot:t{n}"

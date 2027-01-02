@@ -8,17 +8,21 @@ from copy import copy
 from dataclasses import replace
 from types import SimpleNamespace
 
-from ..data.rosters import one_bench, NEWCOMER_PREFIX, SEEN_PREDICATE, is_stand_in
+from ..data.rosters import one_bench, NEWCOMER_PREFIX, SEEN_PREDICATE, faction_prop_id, is_stand_in
 from ..boot.realm import build_realm
 from ..data.days import MET, WROTE
 from ..data.matrix import Step, WriteClass
 from ..decision.choose import _sender_of, answer_request, asker_standing, deliberation_memo, fit_term, leaving_term
 from ..epistemic import Seen, realm_news, told_of
 from ..loop.deliberate import _settle_approaches
+from ..loop.census import _individuate
 from ..loop.driver import SeasonDriver, mint_token
+from ..loop.matter import _die
+from ..loop.predicates import _req_confer
 from ..queries.person_q import house_named
 from ..queries import person_q, world_q
 from ..state.carriers import Act, Claim, Scene, Tenure
+from ..state.gate import may_fill, may_revoke, seat_faction
 
 GUILDS = "fac_guilds"
 
@@ -193,8 +197,21 @@ def test_no_post_crosses_to_a_rivals_man_and_no_oath_goes_downward():
     holder = lambda o: world_q.hold_force(w, o).subject
     duke = holder("off_duke_varfell")
     crown_post = w.offices["off_guard_captain"]
-    assert world_q.sits_for_a_rival(w, duke, crown_post)                 # a Varfell post, and a Crown one asked
-    assert not world_q.sits_for_a_rival(w, duke, w.offices["off_lord_terr_T4"])      # two posts of one house may stand
+    assert world_q.of_a_rival_house(w, duke, crown_post)                 # a Varfell post, and a Crown one asked
+    assert not world_q.of_a_rival_house(w, duke, w.offices["off_lord_terr_T4"])      # two posts of one house may stand
+    # ED-IN-0652: nor to somebody sworn to another house who holds no post; a house that serves this one is no other
+    of = lambda house: next(p for p, q in sorted(w.persons.items()) if not q.is_cohort and not w.seat_holds(p) and faction_prop_id(house) in {t.object for t in q.tenures if t.kind == "commit" and t.live})
+    guildsman, knight, noble = of("Guilds"), of("Löwenritter"), of("Hafenmark")
+    inquiry = w.offices["off_investigator"]
+    assert world_q.of_a_rival_house(w, guildsman, inquiry) and world_q.of_a_rival_house(w, guildsman, w.offices["off_cardinal_justice"])
+    assert not world_q.of_a_rival_house(w, knight, crown_post) and not world_q.of_a_rival_house(w, guildsman, w.offices["off_guild_leader"])
+    assert not world_q.of_a_rival_house(w, noble, w.offices["off_lord_treasurer"]) and world_q.of_a_rival_house(w, noble, crown_post), "the Treasurer's is the Duchess's share of the realm's posts"
+    assert not world_q.of_a_rival_house(w, holder("off_lord_treasurer"), w.offices["off_lord_terr_T11"])
+    give = Act("a", holder("off_king"), "confer", via="off_king", payload={"subject": crown_post.id, "to": guildsman})
+    assert not _req_confer(w, give).ok and _req_confer(w, give).clause == "self_across_chains", _req_confer(w, give)
+    raised = f"{NEWCOMER_PREFIX}off_knight_of_the_peace"
+    _individuate(w, raised, world_q.place_of(w, holder("off_king")), holder("off_king"))
+    assert {t.object for t in w.persons[raised].tenures if t.kind == "commit"} == {"fac_löwenritter"}, "somebody raised for a house's post is not of that house"
     under = next(w.offices[o] for o in sorted(w.offices) if o.startswith("off_lord_terr_") and w.offices[o].faction == "Varfell")
     assert world_q.stands_over(w, duke, under)
     assert not world_q.stands_over(w, holder(under.id), w.offices["off_duke_varfell"])
@@ -221,7 +238,7 @@ def test_a_post_empty_a_season_is_kept_by_a_stand_in_who_gives_way():
     assert is_stand_in(standing) and w.persons[standing].name.startswith("the acting "), w.persons[standing].name
     assert "tenure.opened" not in [e.kind for e in w.log]      # nobody is told the post is filled
     named = next(p for p in sorted(world_q.members(w, "fac_valorsmark")) if p != king and not world_q.holds_a_town(w, p) and not w.persons[p].is_cohort
-                 and not world_q.sits_for_a_rival(w, p, w.offices[seat]) and not any(one_bench(t.object, seat) for t in w.seat_holds(p)))      # nor whoever judges there already
+                 and not world_q.of_a_rival_house(w, p, w.offices[seat]) and not any(one_bench(t.object, seat) for t in w.seat_holds(p)))      # nor whoever judges there already
     w.step, w.frozen = Step.RESOLVE, False
     for n in range(12):
         kinds = [e.kind for e in d.resolve(mint_token(w, WriteClass.ACTS), [Act(id=f"give{n}", actor=king, verb="confer", via="off_king", payload={"subject": seat, "to": named})],
@@ -427,3 +444,63 @@ def test_a_known_house_is_forgotten_when_word_comes_that_the_member_left_it():
     assert person_q.house_named(ledger, "p_member") == GUILDS
     ledger.append(heard("c_left", person_q.RELEASE_KIND, 1))
     assert person_q.house_named(ledger, "p_member") is None
+
+
+def _takes(w, who, rung):
+    if (held := world_q.hold_force(w, rung)) is not None:
+        held.until = w.tick
+    w.add_tenure(Tenure(f"t_taken_{rung}_{who}", who, rung, "hold", w.tick))
+    w.discard_caches()
+
+
+def test_a_lords_post_goes_with_the_land():
+    """ED-IN-0652. FALSIFIERS: a town taken by the Duke still has the King's post on it; whoever he sends for to keep it is sworn to the King; it goes back to the King when the Duke dies; a ruler sworn to another house
+    names no lord of her own."""
+    w = build_realm(0)
+    king, duke, duchess = (world_q.hold_force(w, s).subject for s in ("off_king", "off_duke_varfell", "off_duchess_hafenmark"))
+    post, hers = w.offices["off_lord_terr_T5"], w.offices["off_lord_terr_T11"]
+    may = lambda who, seat: (may_fill(w, who, seat, post), may_revoke(w, who, seat, post))
+    assert seat_faction(w, post.id) == "fac_valorsmark" and may(king, "off_duke_valorsmark") == (True, True) and may(duke, "off_duke_varfell") == (False, False)
+    assert not may_fill(w, king, "off_king", hers) and may_fill(w, duchess, "off_duchess_hafenmark", hers)
+    lord = world_q.hold_force(w, post.id).subject
+    assert not world_q.of_a_rival_house(w, lord, post)
+    _takes(w, duke, post.rung)
+    assert seat_faction(w, post.id) == "fac_varfell" and may(king, "off_duke_valorsmark") == (False, False) and may(duke, "off_duke_varfell") == (True, True)
+    assert world_q.of_a_rival_house(w, lord, post), "the old lord's people are still the town's"
+    w.tick += 1
+    raised = f"{NEWCOMER_PREFIX}{post.id}"
+    _individuate(w, raised, world_q.place_of(w, duke), duke)
+    assert not world_q.of_a_rival_house(w, raised, post), "whoever he sent for is not his"
+    w.add_tenure(Tenure("t_elsewhere", duchess, "fac_varfell", "commit", w.tick))      # she heads her house whatever else she is sworn to
+    for t in w.persons[duchess].tenures:
+        if t.kind == "commit" and t.object == "fac_hafenmark":
+            t.until = w.tick
+    w.discard_caches()
+    assert seat_faction(w, hers.id) == "fac_hafenmark" and may_fill(w, duchess, "off_duchess_hafenmark", hers) and not may_fill(w, duke, "off_duke_varfell", hers)
+    w.step, w._emitted_by_write = Step.MATTER, []
+    _die(w, mint_token(w, WriteClass.MATTER), duke)
+    w.discard_caches()
+    assert seat_faction(w, post.id) == "fac_varfell" and not may_revoke(w, king, "off_duke_valorsmark", post), "a dead conqueror's town went back to the King"      # he may fill it while nobody heads that house
+
+
+def test_a_post_of_the_realm_is_the_house_s_whose_share_it_is():
+    """ED-IN-0608, ED-IN-0612, ED-IN-0652. FALSIFIERS: the Treasurer's post is the Crown's to fill; the gate reads it as the Crown's once somebody of no house is seated in it; whoever is sent for to fill it is the Crown's."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    king, duchess = (world_q.hold_force(w, s).subject for s in ("off_king", "off_duchess_hafenmark"))
+    assert {o: seat_faction(w, o) for o in w.offices if w.offices[o].revocation == "parliament"} == {
+        "off_royal_marshal": "fac_valorsmark", "off_parliamentary_clerk": "fac_valorsmark", "off_lord_treasurer": "fac_hafenmark", "off_lord_steward": "fac_varfell"}
+    world_q.hold_force(w, "off_lord_treasurer").until = w.tick
+    w.discard_caches()
+    treasury = w.offices["off_lord_treasurer"]
+    assert seat_faction(w, treasury.id) == "fac_hafenmark" and may_fill(w, duchess, "off_duchess_hafenmark", treasury) and not may_fill(w, king, "off_king", treasury)
+    raised = f"{NEWCOMER_PREFIX}{treasury.id}"
+    _individuate(w, raised, world_q.place_of(w, duchess), duchess)
+    assert not world_q.of_a_rival_house(w, raised, treasury)
+    for t in w.persons[raised].tenures:      # somebody sworn to nobody may be named too, and the write stands
+        if t.kind == "commit":
+            t.until = w.tick
+    w.step = Step.RESOLVE
+    act = (Act("a_names", duchess, "confer", via="off_duchess_hafenmark", payload={"subject": treasury.id, "to": raised}))
+    d.resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth"))
+    assert world_q.hold_force(w, treasury.id).subject == raised and seat_faction(w, treasury.id) == "fac_hafenmark"

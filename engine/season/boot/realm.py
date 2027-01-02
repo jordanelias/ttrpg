@@ -954,7 +954,7 @@ def seat_parish_questions(w: World) -> None:
 
 def seat_the_raised(w: World, rows) -> None:
     """ED-SE-0119: A POST WHOSE ROW NAMES WHO HAD SOMEBODY PUT IN IT BEFORE THE GAME BEGAN (`raised_by:`), filled as play fills an empty one: somebody of its place is raised to it
-    (`census._individuate`) and thinks well of whoever raised them, a whole person as any such one is; but they have been there a while, so they belong to the post's house. After the crowds, whose descent and names they take. A raiser the cast did not build leaves it empty."""
+    (`census._individuate`) and thinks well of whoever raised them, a whole person of the post's house as any such one is. After the crowds, whose descent and names they take. A raiser the cast did not build leaves it empty."""
     for row in rows:
         by = f"p_{_slug(str(row.get('raised_by')))}"
         if row.get("raised_by") is None or by not in w.persons or row["id"] not in w.offices:
@@ -962,9 +962,7 @@ def seat_the_raised(w: World, rows) -> None:
         pid, home = f"{NEWCOMER_PREFIX}{row['id']}", _seat_home(w, row["id"], None)
         _individuate(w, pid, home, by)
         w.persons[pid].ledger.clear()      # who rules them they are told with everyone else (`seed_held_by`)
-        house = faction_prop_id(w.offices[row["id"]].faction)
-        for name, obj, kind in (("member", house, "commit"), ("hold", row["id"], "hold")):
-            w.add_tenure(Tenure(f"t_{pid}_{name}", pid, obj, kind, 0))
+        w.add_tenure(Tenure(f"t_{pid}_hold", pid, row["id"], "hold", 0))
 
 
 def seat_shrines(w: World) -> None:

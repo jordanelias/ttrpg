@@ -79,7 +79,7 @@ def test_the_head_raises_only_a_local_to_a_priest_post():
     posts = sorted(o for o in w.offices if o.startswith("off_priest_") and o != RAISED)
     assert RAISED not in q.vacancies(w, w.persons[head]) and set(q.vacancies(w, w.persons[head])) >= set(posts)
     homes = q.residence_of(w)
-    post, local = next((p, x) for p in posts for x in sorted(w.persons) if not w.persons[x].is_cohort and x != head
+    post, local = next((p, x) for p in posts for x in sorted(w.persons) if not w.persons[x].is_cohort and x != head and not q.of_a_rival_house(w, x, w.offices[p])
                        and x in homes and q.area_rung(w, homes[x]) == q.area_rung(w, w.offices[p].rung))
     stranger = next(x for x in sorted(w.persons) if not w.persons[x].is_cohort and x in homes and q.area_rung(w, homes[x]) != q.area_rung(w, w.offices[post].rung))
     out = _fold(w, d, Act("c0", head, "confer", payload={"subject": post, "to": stranger}, via=_HEAD))

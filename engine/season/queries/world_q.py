@@ -89,7 +89,7 @@ from .person_q import dispute_grounds, officers_named  # v19 STRAWS: `strawed`
 from ..data.rosters import TOWN_TAKEN, WARNING_KINDS
 from .person_q import RELEASE_KIND, bodies_heard_of, heard_to_belong
 from .person_q import own_station
-from .person_q import _kin, BOND_STEM, deed_doer, strongest_wrong   # v19 AFTERMATH: `bereaved_by`, and the reader handed to the gate
+from .person_q import kin_known, known_to_hold, BOND_STEM, deed_doer, strongest_wrong   # v19 AFTERMATH: `bereaved_by`, and the reader handed to the gate
 from ..data.rosters import seat_rank, UNKNOWN_HAND
 from ..data.rosters import RULERS_GROUND, title_domain      # ED-SC-0110
 from .person_q import cited_said, held_cites, listed_wrong      # v17 OFFER/5: what he could cite
@@ -4296,28 +4296,16 @@ def leaders(w: World, faction: str) -> list[str]:
     the faction is the Proposition plus its commits, so leadership has to be read THROUGH
     membership rather than beside it.
 
-    ⚠ `Office.faction` IS DERIVED AT CONSTRUCTION from `body` (`Office.__post_init__`), so this
-    never re-derives it and cannot disagree with the constructor.
-
-    ⚠⚠ TWO IDENTIFIERS NAME ONE FACTION. `members` keys on the PROPOSITION ID
-    (`fac_hafenmark`) because that is what a `commit` edge points at; `Office.faction` carries the
-    FACTION NAME (`Hafenmark`) because that is what `rosters.yaml: factions` holds and what
-    `office_faction` validates against. So a translation is needed, and WHERE IT READS THE NAME
-    FROM is the whole question.
-
-    It reads `FACTION_BY_PROP`, which `data/rosters.py` DERIVES from the roster, so there is no
-    field to guess and no mood to dispatch on: `Proposition.subject` is the LEADER'S PERSON ID for
-    every faction that has a creed, and the name is in `value`. ⚠ A WRONG TRANSLATION IS
+    The house behind a seat is `gate.seat_faction`'s answer, a Proposition id as a `commit`'s object is, so the two are compared as they come (ED-IN-0652). ⚠ A WRONG ANSWER IS
     INVISIBLE: `[]` is a plausible answer for a faction with no office-holders, so nothing
     raises, and a test asserting `leaders <= members` is satisfied by the empty
     set. `test_leaders_are_found_for_every_faction_that_holds_a_seat` asserts the non-empty case."""
     TRACE.query("leaders", "resolver")
-    name = FACTION_BY_PROP.get(faction, faction)
     held = {t.object: t.subject for t in edges_all(w, "hold") if t.live}
     inside = set(members(w, faction))
     return sorted(who for oid, who in held.items()
                   if who in inside
-                  and oid in w.offices and w.offices[oid].faction == name)
+                  and seat_faction(w, oid) == faction)
 
 
 def footprint(w: World, faction: str) -> list[str]:
@@ -4744,7 +4732,7 @@ def town_votes(w: World) -> dict:
             continue
         head, seat = vote_holder(w, town), next((lords[r] for r in over if r in lords), None)      # a holder dead and not yet followed: their lords vote on
         lord = hold_force(w, seat) if seat is not None and (head is None or seat_faction(w, seat) == faction_holding(w, head)) else None
-        if lord is not None and is_stand_in(lord.subject):      # ED-FA-0126: a stand-in has no vote, so the town has no lord
+        if lord is not None and (is_stand_in(lord.subject) or of_a_rival_house(w, lord.subject, w.offices[seat])):      # ED-FA-0126: a stand-in has no vote, so the town has no lord; nor has the lord of a house the land is no longer held by
             lord = None
         own = lord is None or lord.subject == head
         named = own and (head is None or head in crowned)
@@ -6738,7 +6726,7 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
             r = r._replace(misses=keeps_from(w, p.id, r.form, verb, payload, opening(w), r.days, days_ahead))
         # v19 DEPUTIES: NO TOWN IS OFFERED TO ONE BARRED FROM IT, NOR TO ONE WHO ALREADY SITS AS LORD OF A TOWN. [ASSUMPTION: world-read, as `governors_named` reads what a seat may truly do]
         off = w.offices.get(payload.get("subject")) if verb == "confer" and isinstance(payload, dict) else None
-        if off is not None and (restrained(w, to := payload.get("to"), BAN_KIND, at=off.rung) or sits_for_a_rival(w, to, off) or not of_the_parish(w, to, off) or is_stand_in(to)      # nor any seat to one barred, sworn to a rival's post, from outside a priest's area, or standing in
+        if off is not None and (restrained(w, to := payload.get("to"), BAN_KIND, at=off.rung) or of_a_rival_house(w, to, off) or not of_the_parish(w, to, off) or is_stand_in(to)      # nor any seat to one barred, of a rival's house, from outside a priest's area, or standing in
                                 or (lord_seat(w, off) and to != p.id and holds_a_town(w, to))):      # one may always take their own town back
             return r._replace(shut=True)
         if verb in ("covenant", "oblige") and isinstance(payload, dict) and is_stand_in(payload.get("to")):      # ED-FA-0126: nobody courts a stand-in
@@ -8847,13 +8835,21 @@ def of_the_parish(w: World, person, off) -> bool:
     return home is not None and area_rung(w, home) == area_rung(w, off.rung)
 
 
-def sits_for_a_rival(w: World, person: str, off) -> bool:
-    """DOES `person` HOLD A POST OF A HOUSE THAT `off`'s IS NOT ONE WITH (ED-FA-0117: whoever holds a post for another house lays it down first)? Two posts of one house may stand, as may those of
-    houses one may belong to together (`factions_compatible`) or where one serves the other (`factions.serves`). A post of no house bars nothing."""
-    if not off.faction or person not in w.persons:
+def of_a_rival_house(w: World, person: str, off) -> bool:
+    """IS `person` OF A HOUSE THAT `off`'s (`gate.seat_faction`) IS NOT ONE WITH, so that nobody offers them `off` and they do not take it (Jordan, ED-IN-0652: nobody leaves their faction to fill a post in another)? They
+    are where they hold a post of such a house (ED-FA-0117: it is laid down first), or are sworn to one and to none that is one with `off`'s, and hold no post of `off`'s house. Houses are one with each other where one may
+    belong to both (`factions_compatible`) or one serves the other (`factions.serves`). A post of no house bars nothing."""
+    house = seat_faction(w, off.id)
+    if house is None or person not in w.persons:
         return False
-    theirs = (w.offices[t.object].faction for t in w.seat_holds(person) if t.object in w.offices and t.object != off.id)
-    return any(f and not factions_compatible(f, off.faction) and SERVES.get(f) != off.faction and SERVES.get(off.faction) != f for f in theirs)
+    name = lambda prop: FACTION_BY_PROP.get(prop, prop)
+    theirs = name(house)
+    one = lambda prop: factions_compatible(f := name(prop), theirs) or SERVES.get(f) == theirs or SERVES.get(theirs) == f
+    posts = {seat_faction(w, t.object) for t in w.seat_holds(person) if t.object in w.offices and t.object != off.id} - {None}
+    if any(not one(f) for f in posts):
+        return True
+    sworn = {t.object for t in w.persons[person].tenures if t.kind == "commit" and t.live and t.object in faction_props(w)}
+    return bool(sworn) and not posts and not any(one(f) for f in sworn)
 
 
 def stands_over(w: World, person: str, off) -> bool:
@@ -9180,7 +9176,7 @@ def _cause_on_record(w: World, pid: str) -> bool:
     household (their kin, or one who lives under their roof) or by a guard sworn to a seat of theirs (the head of a house, sworn to the King, is no guard). [ASSUMPTION; Jordan to correct: the one who strikes need not be in the plot.] The third cause,
     capture in a war and a sentence, has no road to a death: no sentence kills."""
     p, homes = w.persons[pid], residence_of(w)
-    household = _kin(p) | {q for q, r in homes.items() if q != pid and homes.get(pid) is not None and r == homes[pid]}
+    household = kin_known(p) | {q for q, r in homes.items() if q != pid and homes.get(pid) is not None and r == homes[pid]}
     heads = _house_heads(REALM_HOUSES)
     guards = {t.subject for s in w.seat_holds(pid) for t in sworn_to(w, s.object) if t.sworn and not any(h.object in heads for h in w.seat_holds(t.subject))}
     laid = w.tick - w.fixtures.get("ruler_plot_seasons")
@@ -9203,7 +9199,7 @@ def ruler_spared(w: World, pid: str, at_a_hand: bool) -> bool:
 
 def _kin_of(w: World, p: Person) -> list:
     """`kin`: those `p` is bound to by kinship, by their own edges or by what they hold of their own kin."""
-    return sorted(_kin(p))
+    return sorted(kin_known(p))
 
 
 def _friends_of(w: World, p: Person) -> list:
@@ -13621,7 +13617,7 @@ def inherited_from(w: World, actor: Optional[str], obj: str) -> Optional[str]:
                 obj in post_army(w, w.offices[o]) for o in objects if o in w.offices):      # v19 small offices: an army waits on its post
             continue
         heir = heir_of(w, dead, obj)
-        if heir == actor or (heir is None and any(seat_hold(w, actor, HEAD_SEAT.get(w.offices[o].faction)) is not None
+        if heir == actor or (heir is None and any(seat_hold(w, actor, HEAD_SEAT.get(FACTION_BY_PROP.get(seat_faction(w, o)))) is not None
                                                   for o in objects if o in w.offices)):
             return dead
     return None
@@ -15207,7 +15203,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     held_terms.append(("unsettled", tuple((u[0], "Proposition") for u in between)))      # ED-FA-0127: a demand the two heads may settle
     held_terms.append(("war_appeal", tuple((x, COMPLAINT_CLASS) for x in quarrel[1])))      # v19 WAR AND PEACE: a demand to be laid before the King
     held_terms.append(("plea_about", tuple((s, w.class_of(s)) for m in petitions_held(w, p) if m in w.persons     # v19 PLEA: the seats he knows the man complained of to hold, so a removal can form
-                                           for s in sorted(w.offices) if m in holders_named(p.ledger, s))))
+                                           for s in sorted(w.offices) if m == known_to_hold(p, s))))      # ED-FA-0184: whom they know to sit there, and not whoever named them to it
     refusers = tithe_refusers(w, p)
     held_terms.append(("tithe_refused", tuple((x, COMPLAINT_CLASS) for x, over in refusers if unfiled_matters(w, p, (x,), over))))     # v19 PARISH: the head carries a refused tithe to a lord over the refuser
     mine = short_here(w, p) if p.is_cohort else None

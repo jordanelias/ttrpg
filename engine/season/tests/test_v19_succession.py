@@ -72,6 +72,7 @@ def test_a_seat_that_descends_by_blood_goes_to_kin_before_the_officers(roles, he
     w, kin = _bereaved(HAFENMARK, roles)
     off = w.offices[HAFENMARK]
     assert [p for p in kin if G.may_claim(w, p, off, set())] == [kin[heir]]
+    assert world_q.of_a_rival_house(w, kin[heir], off), "fixture: blood claims whatever house the heir is sworn to (ED-IN-0652 bars an appointment alone)"
     assert not any(G.may_claim(w, p, off, {t.object for t in w.seat_holds(p)}) for p in _sitters(w, G.claim_titles(w, HAFENMARK)))
 
 
