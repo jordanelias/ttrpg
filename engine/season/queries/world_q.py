@@ -124,7 +124,7 @@ from .person_q import (
     _seen_index, deed_valence, paired_deed_term, projected_axes)
 # v9 SC-02 `22a`: `reception` and `proofs` read which claims record a person's deeds, what each is worth
 # to its holder, and which deeds were done TO him, off the same person-side owners `regard` reads.
-from .person_q import _last_moved, is_news      # ORDERS: what one sent to see has learned since he came
+from .person_q import _last_moved, is_news, sent_after      # ORDERS: what one sent to see has learned since he came
 from .person_q import attributed_deeds, deed_term, grievance_fade, regard, holds_dispute, known_persons, suffered_deeds   # `holds_dispute`: v11 CR-87, the `dispute` stem's one owner
 from .person_q import WAR_ON_PLACES, forgiven_since                                                             # B28.05: the forgiveness mark `reception`'s own term reads
 from .person_q import leads_held                                                                 # v12 B26.18: the deeds whose doer his ledger does not name
@@ -6610,6 +6610,10 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
         return towns[x]
 
     @functools.cache
+    def listed() -> frozenset:
+        return frozenset(m for _c, ms in _docketed_in_ledger(w, p) for m in ms if any(case_file_held(w, d) for d in docketed(w, m)))      # a case whose file is gone may be brought afresh
+
+    @functools.cache
     def waiting() -> frozenset:
         return answers_waiting(w, p)
 
@@ -6633,6 +6637,10 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
             return r._replace(shut=True)
         # LETTERS: an argument is two people answering each other, so none is had by letter; and a prisoner speaks to whoever comes, and sends none
         if r.form in LETTERS and (verb == "argue" or verb in WRITTEN_TELLINGS and in_custody(p.tenures)):
+            return r._replace(shut=True)
+        of = payload.get("subject") if isinstance(payload, dict) else None
+        # NOT ALONE: who may empty a post is public law, and what land is theirs they know; and nobody brings a case against whoever they have heard is already before a court and not yet judged
+        if verb == "revoke" and of in w.offices and not may_revoke(w, p.id, via, w.offices[of]) or verb == "open_case" and (of in listed() or bringer_of(w, of) == p.id):
             return r._replace(shut=True)
         if named is not None and strands(verb, payload, r):
             return r._replace(shut=True)
@@ -9429,9 +9437,12 @@ def custody_seat(w: World, actor: str, via: Optional[str], prisoner: str) -> Opt
     """REFUSE/2: THE SEAT A CAPTURE OF `prisoner` BY `actor` THROUGH `via` WOULD HOLD HIM ON, or `None` where the fight could hold nobody: he is already in custody
     (`restrained`), the exercised seat may not take him (`may_warrant`), or no warrant's court (`_warrant_custody_seat`) and no seat at or above `via`
     (`_nearest_custody_seat`) could close the custody. One owner, asked by `capture`'s cell before the fight (`holdable`) and by `_eff_capture` after it."""
-    if via is None or restrained(w, prisoner, DETAIN_KIND) or not may_warrant(w, actor, via, prisoner):
+    if via is None or restrained(w, prisoner, DETAIN_KIND):
         return None
-    return _warrant_custody_seat(w, actor, prisoner) or _nearest_custody_seat(w, via, prisoner)
+    court = _warrant_custody_seat(w, actor, prisoner)
+    if not may_warrant(w, actor, via, prisoner, court):
+        return None
+    return court or _nearest_custody_seat(w, via, prisoner)
 
 
 def keeps_store(w: World, actor: str, via: Optional[str], rung: str) -> bool:
@@ -14638,7 +14649,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     held_terms.append(("pulpit", tuple((q, "Proposition") for q, _ids, spoken in occasions if spoken and q != TORN_PROP)))
     held_terms.append(("torn", tuple((q, "Proposition") for q, _ids, _s in occasions if q == TORN_PROP)))
     held_terms.append(("tithe", tuple((q, "Proposition") for q, _ids, spoken in occasions if not spoken)))
-    held_terms.append(("accused", tuple((m, DOCKETED_CLASS) for m in accused_before(w, p))))        # S-R04.c3.02: the accused a live docket item names before his bench, as `Docketed`; `warrant` forms only on them
+    out_after = {x for x, _sent in sent_after(p, w.tick)}
+    held_terms.append(("accused", tuple((m, DOCKETED_CLASS) for m in accused_before(w, p) if m not in out_after)))        # one officer at a time: a warrant is offered for nobody they already have somebody out to take (`sent_after`). S-R04.c3.02: the accused a live docket item names before his bench, as `Docketed`; `warrant` forms only on them
     if out or added or any(pcs for _, pcs in held_terms):
         held_terms.append(("enemy", tuple((e, ENEMY_CLASS) for e in enemies_heard(w, p))))
         # v12 B26.09 (`14_VERBS_MATERIAL_D` §3; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `forge`'s `referent_class` to `Record`]): AND THE PAPERS OF A FORGEABLE KIND HE HOLDS (`papers_held`), as `Paper`, which `forge`
@@ -17405,11 +17417,24 @@ def drills_due(w: World, p: Person) -> tuple:
     return tuple(sorted(out))
 
 
+def _words_of_place(w: "World", holder: str, wanted: str) -> list:
+    """`[(season, day, its place in the ledger, where), ...]`: every word of where `wanted` is in `holder`'s own ledger."""
+    p = w.persons.get(holder)
+    return [(c.when, c.lap, i, c.value) for i, c in enumerate(p.ledger if p is not None else ()) if c.predicate in (AT_STEM, WHERE_REFUSED) and c.subject == wanted and w.class_of(c.value) == "Rung"]
+
+
+def looked_in_vain(w: "World", officer: str, wanted: str) -> bool:
+    """HAS `officer` TRIED TO ARREST `wanted`, NOT FOUND THEM, AND HEARD NOTHING OF WHERE THEY ARE SINCE: there is nowhere better to look. Their own tries alone, and not one that failed because somebody else held them."""
+    about = [c for c in w.persons[officer].ledger if c.subject == wanted]
+    held = {(c.when, c.lap) for c in about if c.predicate == DETAIN_KIND}
+    tried = max(((c.when, c.lap) for c in about if c.predicate in VERB_TABLE["arrest"].emits_on_refusal and c.doer == officer and (c.when, c.lap) not in held), default=None)
+    return tried is not None and max((h[:2] for h in _words_of_place(w, officer, wanted)), default=(-1, 0)) < tried
+
+
 def last_known(w: "World", issuer: str, wanted: str) -> Optional[str]:
     """WHERE `issuer` LAST KNEW `wanted` TO BE, never where they are: the town of the newest place their own ledger holds of them (an `at` claim, or `stands_at`, what a refusal for want of reach
     leaves), else their home."""
-    p = w.persons.get(issuer)
-    held = [(c.when, c.lap, i, c.value) for i, c in enumerate(p.ledger if p is not None else ()) if c.predicate in (AT_STEM, WHERE_REFUSED) and c.subject == wanted and w.class_of(c.value) == "Rung"]
+    held = _words_of_place(w, issuer, wanted)
     at = max(held, key=lambda h: h[:3])[3] if held else residence_of(w).get(wanted)
     town = settlement_at(w, at) if at is not None else None
     if town is None and (home := residence_of(w).get(wanted)) is not None:      # last heard of in no town (on a march, say): their home

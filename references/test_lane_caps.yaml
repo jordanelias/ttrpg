@@ -18,6 +18,38 @@ lanes:
         added: 1
         behaviour: >-
           men raised from a town while an enemy stands on its land are taken from nobody: no levy is told of it, while its neighbours are told of theirs
+      - batch: THE LOSS OF THEIR RULE (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          the head of a house an officer comes to take weighs the loss of their rule against going, most among their own people; whoever would far sooner obey still goes
+      - batch: ONE AT A TIME (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          a lord with an officer out after somebody sends no second one until they hear how it went or a season has gone by
+      - batch: WHOM AN ORDER IS AGAINST (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          whoever is ordered to do something to somebody weighs what that person is to them beside what they feel for the giver; their own lord weighs most
+      - batch: WHAT WAS PUT OFF COMES FIRST (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          whoever put an order off answers it, one way or the other, before any new business when they next choose
+      - batch: NO RIDING TO AND FRO (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          an officer who looked for somebody and found nobody does not ride there again until they hear more
+      - batch: THE COURT'S REACH (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          the King's officers hold the wanted person in any duchy, and a duke's in the duke's land alone
+      - batch: NOT ALONE (after `ED-IN-0622`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          nobody is offered the emptying of a post that is not theirs to empty, nor a case against whoever they know is before a court already
+      - batch: WHOM TO CHARGE (after `ED-IN-0622`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          of those who could be charged with the same, a lord prefers one who has obeyed to one who has refused, and one they like to a rival, and bars nobody; they remember for a year how their orders were answered
       - batch: the cardinals name parish priests (`ED-FA-0141`, the PARISH card, 2027-01-01)
         added: 1
         behaviour: >-

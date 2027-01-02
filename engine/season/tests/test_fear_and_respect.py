@@ -82,7 +82,7 @@ def _answers(w, p, weighed):
     q.ledger = [*q.ledger, Claim("c_order", q.id, order, "order.given", True, max(c.when for c in q.ledger), "firsthand", 100, "own")]
     asked = Question("q:order", "need", (order,), order, occasions=((order, "writ"),))
     memo = CH.deliberation_memo(q, w.fixtures)
-    memo["order", order] = {"trouble": 0.0, "liking": 0.0, "owed": 0.0, "respect": 0.0, "fear": 0.0, "of": "post", **weighed}
+    memo["order", order] = {"deed": 0.0, "trouble": 0.0, "liking": 0.0, "owed": 0.0, "respect": 0.0, "fear": 0.0, "of": "post", **weighed}
     cands = [Candidate(v, order, {ISSUER_SEAT_KEY: DUKE_SEAT}) for v in sorted(CH.ANSWER_VERBS)]
     score = lambda c: CH.score_total(CH.score_terms(q, c, w.fixtures, memo, None, asked))
     name = lambda c: "refuses" if c.verb in person_q.REFUSING_ANSWERS else "puts it off" if c.operands.get(PUT_OFF) == GRUDGED else "does it"
