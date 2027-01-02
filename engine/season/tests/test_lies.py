@@ -220,7 +220,8 @@ def test_a_bystander_who_knows_better_calls_the_lie_before_everybody_there_and_i
         weighed = PQ.LedgerReader([c for c in hears.ledger if c.chain], PQ.teller_weight(hears, fx, w.tick)).read(*CELL)
         assert (weighed == 4) is not reads_it, weighed
         if reads_it:
-            assert [o.value for o in called[0].observed if o.predicate == PQ.LIE_CALLED_BY] == [KNOWS]
+            assert [c.value.split(PQ.ERRAND_SEP) for c in hears.ledger if c.predicate == PQ.LIED_OF] == [[KNOWS, CELL[1], "Hh", HEARS]], "who called it, over what, said of what, and to whom"
+            assert not [c for c in w.persons[T].ledger if c.predicate == PQ.LIED_OF]
         monkeypatch.undo()
 
 
@@ -323,16 +324,20 @@ def test_a_lie_about_an_equal_is_little_and_one_about_the_king_is_grave(monkeypa
     assert PQ.fault_weight(p, PQ.FORGED_KIND, KING, T) == PQ.FAULT_SCALE["most"]
 
 
-def test_a_known_liars_word_story_and_trustworthiness_are_all_worth_the_less():
+def test_a_known_liars_word_story_and_trustworthiness_are_all_worth_the_less(monkeypatch):
     """One number, in each thing it touches: what they say, what they say somebody did, and whether they are trusted with a post, a promise or a secret."""
     w = P.tiny_world()
     p, fx = w.persons[HEARS], w.fixtures
     told = _claim(p, *CELL, 9, 4, chain=(T,))
     _claim(p, "p_fourth", "body.changed", True, 4, chain=(T,), touched=HEARS, as_of=(0, 4))
-    weight, harm = PQ.teller_weight(p, fx)(told), PQ._harms(p, "p_fourth")[1]
+    monkeypatch.setattr(PQ, "terms_worth", lambda *a: 0.0)
+    seat = choose.Candidate("confer", "seat_chancellor", {"to": T})
+    fit, offer = (lambda: choose.fit_term(p, seat, fx)), (lambda: PQ.offer_weighed(p, T, "Hh", ("x", "rec:x", None), fx))
+    weight, harm, fitted, offered = PQ.teller_weight(p, fx)(told), PQ._harms(p, "p_fourth")[1], fit(), offer()
     assert weight > 0 and harm < 0 and PQ.doubt_steps(p, T) == 0
     _lied_of(p, T, 5)
     assert PQ.teller_weight(p, fx)(told) == pytest.approx(weight / 2) and PQ._harms(p, "p_fourth")[1] == pytest.approx(harm / 2)
+    assert fitted - fit() == pytest.approx(2 * fx.get("confer_fit_weight")) and offered - offer() == pytest.approx(2)
     assert PQ.doubt_steps(p, T) == PQ.FAULT_SCALE["trust_steps"] / 2 and PQ.doubt_steps(p, KNOWS) == 0
     plot, secret, aloud = (choose.Candidate(v, "Hh", {"to": T, **more}) for v, more in (("conspire", {}), ("tell", {choose.IN_CONFIDENCE_KEY: True}), ("tell", {})))
     assert choose.secret_term(p, plot, fx) == choose.secret_term(p, secret, fx) > 0 == choose.secret_term(p, aloud, fx)
