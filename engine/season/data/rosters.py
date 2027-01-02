@@ -1879,6 +1879,9 @@ for _people, _power in PEOPLE_OF.items():
 RELIEF_ACTS = roster("relief_acts")                # ED-IN-0606: the acts of war that can save a place
 UNSENT_HARMS = frozenset(roster_list("harm_grades", "unsent"))      # and those no word is sent of to the head of the house (`epistemic._heads_hurt`)
 ENDING_KINDS = frozenset(roster_list("harm_grades", "ends"))        # the harms that end the one they are done to, and with it every tie to them
+HARM_ASKS = {k: ask for ask, kinds in roster_map("harm_grades", "asks").items() for k in kinds}      # ED-FA-0144: what a demand over each kind asks: whoever did it, or that it be made good
+if not set(HARM_ASKS) <= set(HARM_GRADES) or set(HARM_ASKS.values()) - {"back", "doer", "good"}:
+    raise Unspecified("`harm_grades.asks` names a kind `values` does not grade, or an ask that is none of `back`, `doer` and `good`", "rosters.yaml -- harm_grades", needs="graded kinds under `back`, `doer` and `good`", law="ED-FA-0144 -- a demand is read off the wrong")
 SLIGHT_KINDS = frozenset(roster_list("harm_grades", "slights"))      # the harms that cool liking and build no quarrel between two houses
 DEMAND_ID = "demand:"          # a demand's id begins with it (`loop/effects_information.py::_eff_declare`)
 PLOT_PREDICATE = "plot"        # a plot's predicate and its id begin with it (`state/gate.py::is_plot`, `queries/world_q.py::plot_id`)
@@ -2604,6 +2607,10 @@ if not set(HINTS) <= set(PERSON_PREDICATES):
 if QUESTIONED_ABOUT not in PERSON_PREDICATES:
     raise Unspecified(f"`person_predicates` {list(PERSON_PREDICATES)!r} lacks {QUESTIONED_ABOUT!r}", "rosters.yaml -- person_predicates",
                       needs=f"{QUESTIONED_ABOUT!r} among the members", law="B26.01 -- the deposit's predicate is the roster's, as every claim's vocabulary is")
+
+
+#: FIELDWORK: the occasions that are cause to ride to somebody in another town (`world_q.worth_the_road`), each a row of `occasion_answers` that a call on them answers.
+WORTH_A_RIDE = roster("worth_a_ride")
 
 
 def pressed(payload) -> bool:
@@ -3460,10 +3467,11 @@ WRITTEN_TELLINGS = frozenset(OCCASION_ANSWERS["asked"]["answered_by"])
 #: v19 STRAWS: the one list of straws, `{Event kind: how a claim of it touches a lord or town}` (`queries/world_q.py::strawed`, which holds it to the Event kinds).
 STRAWS = {k: frozenset(v) for k, v in roster_map("straws", "kinds").items()}
 #: v14 B49.02: `{verb: frozenset(occasion names)}` for each verb EVERY row answering it narrows (`narrows: true`): the verb forms only on ids his question carries
-#: under one of those names (`decision/options.py::opening_set`). A verb one of whose rows does not narrow is absent: that row's ids are not the narrowed ones, so the verb stays as formed.
-OCCASION_NARROWS = {v: frozenset(o for o, r in OCCASION_ANSWERS.items() if v in r["answered_by"])
+#: under one of those names (`decision/options.py::opening_set`). A verb one of whose rows does not narrow is absent: that row's ids are not the narrowed ones, so the verb stays as formed. A row that
+#: names its id in another slot than the subject says nothing of what the verb may be formed on, and is not read.
+OCCASION_NARROWS = {v: frozenset(o for o, r in OCCASION_ANSWERS.items() if v in r["answered_by"] and r["slot"] == "subject")
                     for v in {v for r in OCCASION_ANSWERS.values() if r["narrows"] for v in r["answered_by"]}
-                    if all(r["narrows"] for r in OCCASION_ANSWERS.values() if v in r["answered_by"])}
+                    if all(r["narrows"] for r in OCCASION_ANSWERS.values() if v in r["answered_by"] and r["slot"] == "subject")}
 #: (Jordan, 2026-12-24) `{verb: frozenset(occasion names)}` for each verb EVERY row answering it gates for the common people (`cohorts_only: true`): a cohort
 #: (`Person.is_cohort`) forms it only on a question that names one of those (`decision/options.py::_opening_set`); a named person forms it as before.
 OCCASION_COHORT_NARROWS = {v: frozenset(o for o, r in OCCASION_ANSWERS.items() if v in r["answered_by"])

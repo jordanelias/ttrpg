@@ -147,6 +147,10 @@ lanes:
         added: 1
         behaviour: >-
           of the deeds whose doer they do not know, people look into the harms and not the gossip, save what touches an aim of theirs
+      - batch: FIELDWORK, travelling to somebody (the coordinator's word, 2027-01-01)
+        added: 7
+        behaviour: >-
+          whoever has an occasion to call on somebody in another town may ride to where they last heard of them, the less the longer the road, and not back to an empty house until they hear more; a no had out is done with
       - batch: FIELDWORK, a refused offer had out (workplan v19 part 11, 2027-01-01)
         added: 9
         behaviour: >-
@@ -418,6 +422,18 @@ lanes:
         added: 3
         behaviour: >-
           a member of Parliament who brings their own wrong has the King censured and never unseated; moved by or for a head of a house, the same count empties the throne, and the record names that head
+      - batch: Parliament names an heir (ED-FA-0186, 2027-01-02)
+        added: 8
+        behaviour: >-
+          whoever Parliament named to follow the King claims the empty throne before anybody passed over, a named boy's regent for him; refused, set aside, of another seat or with nobody able to claim under it, the seat goes as it would have
+      - batch: an argument moves its own matter (ED-FA-0181)
+        added: 1
+        behaviour: >-
+          an argument over an aim or a creed moves the cares those serve and no others; over a fact, an oath or a bargain it is won or lost and moves none
+      - batch: a demand answers the wrong (ED-FA-0144)
+        added: 1
+        behaviour: >-
+          what one house demands of another is read off the wrong it holds: a captive, a place, whoever did it, or the thing made good; each is met by its own answer, and a war for it ends on that
   engine:
     base: 1017
     warrants: []

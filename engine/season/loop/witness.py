@@ -24,7 +24,7 @@ from ..state.gate import BENCH_BASIS, TENURE_CLOSED, Token
 from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_STEM, WORLD_ONLY_STEMS, binding_from_act
 from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
 from ..data.instruments import INSTRUMENTS
-from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FABRIC_NEWS, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
+from ..data.rosters import CASE_KIND, CHALLENGE_KIND, DEGREE_STEP, ENDING_VERDICT, FABRIC_NEWS, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
 from ..data.rosters import (ARMY_PASSED, HARM_GRADES, 
     ABSENT_PREDICATE, WRITTEN_TELLINGS, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
     KEPT_KINDS, capability_rows, BESIEGED_KINDS, PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, SEALED_PAPERS, WRITTEN_AS, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
@@ -57,7 +57,7 @@ from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, MOTION_LAPSED, SITTI
 from ..epistemic import (CHANNEL_PREDICATES, STRIFE_REACH, _ended_entities, told_of, doer_known, taken_place, quarrel_heir, announced, town_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, contest_mark, deed_touch, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
-from ..notice import gave_verdict, notice, notice_on
+from ..notice import notice, notice_on
 from ..queries import cache, trouble_q, world_q
 from ..data.instruments import UNLESS_KEY
 from ..queries.person_q import present_persons
@@ -231,11 +231,10 @@ def _wish(predicate: str) -> str:
 
 
 def _takes_the_point(e: Event, pid: str) -> bool:
-    """v17 NEWS/4: IS `pid` LEFT THE POINT ARGUED AT `e`? A rally is graded per hearer (`_eff_argue`), so a man with a verdict of his own takes it where it moved him, whichever way
-    the whole went; a bystander, who has none, takes it where the argument was won. Read off the Event alone: the sitting's verdicts and whom it changed."""
-    if gave_verdict(e, pid):
-        return any(c.subject == pid for c in e.changes)
-    return e.kind == ARGUED_KIND
+    """v17 NEWS/4: IS `pid` LEFT THE POINT ARGUED AT `e`? A rally is graded per hearer (`_eff_argue`), so whoever gave a verdict of their own takes it where that verdict was for the speaker, whichever way
+    the whole went and whether or not it bore on anything they care for (ED-FA-0181); a bystander, who gave none, takes it where the argument was won. Read off the Event alone: the sitting's verdicts."""
+    read = {line[1]: line[2] for line in e.ending if line[0] == ENDING_VERDICT}
+    return DEGREE_STEP.get(read[pid], 0) > 0 if len(read) > 1 and pid in read else e.kind == ARGUED_KIND          # of one hearer, the act's own band is the answer: an argument yielded to is won before its verdict
 
 
 def _argued_point(w, act, conf) -> tuple:

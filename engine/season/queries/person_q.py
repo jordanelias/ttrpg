@@ -509,6 +509,32 @@ def put_right(p: Person, doer: str, kind: str, to: str, since: tuple) -> bool:
     return any((c.when, c.lap) > since and (c.predicate in USE_HELPS | {"site.restored"} and _done_to(c) == to or kind == "rung.seized" and c.predicate == "rung.ceded") for c in attributed_deeds(p.ledger, doer))
 
 
+def helpers_named(p: Person) -> tuple:
+    """Everybody `p` holds a deed of, by id."""
+    return tuple(sorted(x for x in _filed(p.ledger).deeds if isinstance(x, str) and x != p.id))
+
+
+def answered_for(p: Person, doer: str, since: tuple, killing: bool, fx) -> bool:
+    """ED-FA-0144: HAS `doer`, AS `p` HAS HEARD, ANSWERED FOR A GRAVE WRONG SINCE `(when, lap)`: a court has judged them, or they are dead; or, where the wrong was no killing, they have lost a post and hold none now. An arrest alone is no answer.
+    [ASSUMPTION; Jordan to correct]"""
+    filed = _filed(p.ledger)
+    after = [c for c in p.ledger if (c.when, c.lap) > since]
+    closed = {(c.when, c.lap) for c in after if c.predicate in HOLD_CLOSE_KINDS and c.subject in SEAT_ROW_BY_ID}
+    return (any(c.predicate == DETERMINED_KIND and _done_to(c) == doer and not _given(filed, c, doer) for c in after) or believed_dead(p, doer, fx)
+            or not killing and any(c.subject == doer and c.predicate in HOLD_CLOSE_KINDS and (c.when, c.lap) in closed for c in after) and not any(doer in holders_named(p.ledger, s) for s in SEAT_ROW_BY_ID))
+
+
+def made_good(p: Person, doers, whom: frozenset, since: tuple) -> bool:
+    """ED-FA-0144: has any of `doers`, as `p` has heard, done any of `whom` a good turn since `(when, lap)` (`USE_HELPS`), or built up again what was broken there: any help counts, however small, as in `put_right`."""
+    return any((c.when, c.lap) > since and c.predicate in USE_HELPS | {"site.restored"} and (_done_to(c) in whom or c.subject in whom and c.predicate == "site.restored") for x in doers for c in attributed_deeds(p.ledger, x))
+
+
+def heard_held(p: Person, whom: str, since: Optional[int] = None) -> bool:
+    """Whether the last `p` heard, in the season `since` or later, is that `whom` was taken and not since let go."""
+    words = [(c.when, c.lap, c.predicate) for c in p.ledger if c.subject == whom and (since is None or c.when >= since) and c.predicate in QUARRY_TAKEN | QUARRY_FREED]
+    return bool(words) and max(words, key=lambda x: x[:2])[2] in QUARRY_TAKEN
+
+
 def judged_wrongs(p: Person, x: str) -> tuple:
     """ED-FA-0144, CHURCHMEN REMEMBER: `((what it was, whom it was done to, what forgiveness leaves of it), ...)` for each deed of `x`'s that, as `p` gave out or heard, somebody of a house of `p`'s declared wrong (`deed.condemned`), and that `x` has not put
     right since (`put_right`). Their own ledger (AX-2)."""
@@ -3443,7 +3469,15 @@ def consequence_pursuits(p: Person, verb: str, degree, gain: float):
     return None if moved == held else moved
 
 
-def argued_pursuits(mover: Person, toward: Person, steps: float, gain: float):
+def cares_at_issue(topic, fx) -> frozenset:
+    """ED-FA-0181: THE PURSUITS AN ARGUMENT ABOUT `topic` BEARS ON: an aim's own (`goals.yaml: pursuits`), or, for a house's creed, those of every aim that house has. None for anything else: what somebody said or did, an oath, a bargain or a
+    plot is argued on its facts, and nobody cares less for the peace for having lost it. [ASSUMPTION; Jordan to correct]"""
+    aim = _goals.goal(topic, fx) if isinstance(topic, str) else None
+    aims = (aim,) if aim is not None else tuple(g for g in _goals.world_rows(fx) if _goals.org_faction(g.org_kind, g.org) == FACTION_BY_PROP[topic]) if topic in FACTION_BY_PROP else ()
+    return frozenset(e for g in aims for e in g.pursuits or ())
+
+
+def argued_pursuits(mover: Person, toward: Person, steps: float, gain: float, over: frozenset):
     """v9 IN-12 step 9 (#453 §9.4, `argue`) -- `mover`'s pursuits after he is moved `steps` ladder steps toward
     `toward`'s (B27.05: the caller turns a band into steps, `DEGREE_STEP`; this holds no band logic), or `None` when
     nothing moves. `mover` is the hearer of a won argument, and (B27.07) the arguer of a lost one. A READER, `consequence_pursuits`' sibling: it computes the
@@ -3455,14 +3489,14 @@ def argued_pursuits(mover: Person, toward: Person, steps: float, gain: float):
     pursuit the hearer HOLDS moves TOWARD THE ARGUER'S OWN WEIGHT on it by `gain * DEGREE_STEP[degree]` of
     the gap -- the swept `Fixtures.pursuit_shift` (`H-221`) and the one degree ladder `consequence_pursuits`
     reads, so the field's two movers share one methodology. ONLY HELD KEYS MOVE (`consequence_pursuits`'
-    rule: a weight above zero), so an argument mints no pursuit the mover did not hold; a pursuit `toward`
-    does not hold pulls toward 0. No steps (0 or fewer) moves nothing (the row writes `[]` at `Partial`).
+    rule: a weight above zero), so an argument mints no pursuit the mover did not hold; and only those it is `over` (`cares_at_issue`) that `toward` holds too: nobody is argued out of a care by somebody who
+    has nothing to say for it (ED-FA-0181). No steps (0 or fewer) moves nothing (the row writes `[]` at `Partial`).
     Person-side, no World (AX-2)."""
     held = {e: float(w) for e, w in (mover.pursuits or {}).items()}
     if not gain or steps <= 0 or not held:
         return None
     pull = {e: float(w) for e, w in (toward.pursuits or {}).items()}
-    moved = {e: w + float(gain) * steps * (pull.get(e, 0.0) - w) if w > 0 else w for e, w in held.items()}
+    moved = {e: w + float(gain) * steps * (pull[e] - w) if w > 0 and e in over and pull.get(e, 0.0) > 0 else w for e, w in held.items()}
     return None if moved == held else moved
 
 
@@ -4880,12 +4914,6 @@ def warned_of(c) -> Optional[str]:
     return content.get(ABOUT_KEYS[content_kind(c)]) if content is not None and is_warrant(content_kind(c), content) else None
 
 
-def _heard_held(p: Person, whom: str, tick: int) -> bool:
-    """Whether the last `p` heard, this season or last, is that `whom` was taken and not since pardoned: whichever warrant they then hear of, that one is past warning."""
-    words = [(c.when, c.lap, c.predicate) for c in p.ledger if c.subject == whom and c.when >= tick - 1 and c.predicate in QUARRY_TAKEN | QUARRY_FREED]
-    return bool(words) and max(words, key=lambda x: x[:2])[2] in QUARRY_TAKEN
-
-
 def gives_warning(c) -> bool:
     """Whether to say the claim (or `Said`) `c` is to let a danger out: it warns somebody (`warned_of`), or is any other word of a plot, as that one was asked to join it and would not."""
     return warned_of(c) is not None or c.predicate in _verbs.VERB_TABLE["conspire"].deeds
@@ -4905,7 +4933,7 @@ def live_warnings(p: Person, tick: int, fx) -> list:
                 continue
         else:
             false = doubted(p.ledger) if false is None else false
-            if c.subject in false or _heard_held(p, whom, tick):
+            if c.subject in false or heard_held(p, whom, tick - 1):          # whichever warrant they then hear of, that one is past warning
                 continue
         if whom == p.id or not heard_dead(p, whom, since, fx):
             out.append((c, whom))

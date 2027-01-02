@@ -85,7 +85,6 @@ sentences:
   birth.refused: "{whom} turned {who} away for their birth"
   argument.held: "{who} argued with {whom} and neither gave way"
   argument.lost: "{who} lost an argument with {whom}"
-  argument.moot: "{who} argued a point with {whom} that no longer mattered"
   argument.refused: "{whom} would not argue with {who}"
   argument.won: "{who} won an argument with {whom}"
   army.arrived: "{who} brought an army to {whom}"
@@ -281,13 +280,14 @@ sentences:
   petition.refused: "{who} could not petition about {whom}"
   place.surrendered: "{who} surrendered {whom}"
   motion.carried: "{who} counted the votes on {whom}, and the motion carried"
+  heir.named: "Parliament has named {whom} to follow {who}"
   throne.censured: "most of the lords in Parliament voted against the King, and he keeps the throne"
   motion.failed: "a motion {who} counted failed, and {whom} is named in it"
   motion.refused: "{who} could not bring a motion about {whom}"
   vote.for: "{who} voted for the motion about {whom}"
   vote.against: "{who} voted against the motion about {whom}"
-  vote.grant: "{who} voted to give {whom} the leave asked"
-  vote.deny: "{who} voted to refuse {whom} the leave asked"
+  vote.grant: "{who} voted to grant what was asked of Parliament about {whom}"
+  vote.deny: "{who} voted to refuse what was asked of Parliament about {whom}"
   plot.declined: "{whom} would not join {who}'s plot"
   plot.joined: "{whom} joined {who} in a plot"
   plot.laid: "{who} laid a plot against {whom}"
@@ -487,12 +487,16 @@ papers:
 
 # What one power demanded of another, by why (`queries/world_q.py::DEMAND_REASONS`).
 demands:
+  held: "demanded that {whom} let {what} go"
   taken: "demanded that {whom} give back {what}, which had been taken from them"
-  wrong: "demanded that {whom} answer for the wrongs of {what}"
   claim: "demanded {what} of {whom}, claiming it as theirs"
-  people: "demanded {what} of {whom}, for their own people there"
-  grain: "demanded {what} of {whom}, for its grain"
-  redress: "demanded {what} of {whom}, in redress for the harm done to them"
+  people: "demanded {what} of {whom}, for what was done to their own people there"
+  killing: "demanded that {whom} answer for a killing by {what}"
+  wrong: "demanded that {whom} answer for the wrongs of {what}"
+  redress: "demanded that {whom} make good the harm done to {what}"
+  "redress:tenure.revoked": "demanded that {whom} make good the post taken from {what}"
+  "redress:requisition.taken": "demanded that {whom} make good what was taken from {what}"
+  "redress:commitment.ended": "demanded that {whom} make good the oath broken with {what}"
 
 # The quarrel a march was made in (`world_q.march_quarrel`), by what the war was declared for.
 quarrels:
@@ -500,8 +504,9 @@ quarrels:
   wrong: "in the war with {whom} over the wrongs of {what}"
   claim: "in the war with {whom} for {what}, which they claim as theirs"
   people: "in the war with {whom} for {what}, where their own people live"
-  grain: "in the war with {whom} for {what} and its grain"
   redress: "in the war with {whom} for {what}, in redress for the harm done to them"
+  held: "in the war with {whom}, who will not free {what}"
+  killing: "in the war with {whom} over a killing"
   over: "in the war with {whom} over {what}"
   war: "in the war with {whom}"
   theirs: "in the war {whom} had declared on them"
@@ -606,6 +611,8 @@ occasions:
   war_appeal: "their demand had not been met, and the King could be asked"
   war_spent: "a war had gone on long enough to seek terms"
   demanded: "a town of theirs had been demanded"
+  redress_owed: "another house had asked them to put a wrong right"
+  post_owed: "another house had asked them for a post in place of the one they took"
   homeward: "there was peace, and their soldiers stood in the other's land"
   fallen: "a town of theirs had been taken"
   taker: "that one had wronged them by it"
@@ -614,6 +621,8 @@ occasions:
   report: "someone was waiting for word of it"
   drill: "their men were not yet trained, and a power they feared was near"
   siege: "a town of theirs was shut in and hungry"
+  had_out: "that one had told them no, and they meant to have it out"
+  ride_to: "somebody there was worth the road"
   two_oaths: "two they were sworn to had become enemies"
   ordered_against: "they were ordered to take one of their own"
   secret_of_ours: "they had learned something hidden about one of their own"
@@ -661,6 +670,7 @@ weights:
   deed.condemned: 60
   deed.cleared: 60
   throne.censured: 80
+  heir.named: 80
   field.won: 80
   field.lost: 80
   place.surrendered: 75
@@ -965,6 +975,7 @@ choices:
   marshal: "lay down standing orders for {whom}"
   migrate: "go to live at {whom}"
   motion: "put a motion about {whom}"
+  motion@seat: "ask Parliament to name who will follow them in {whom}"      # ED-FA-0186
   move: "go to {whom}"
   oblige: "ask to enter service under {whom}"
   open_case: "open a case against {whom}"
@@ -1018,6 +1029,7 @@ choices:
 # THE PLAYER'S PAGE: how a chance and a doubt are put, which are never shown as a number, and what became of a choice ({what} is the choice's phrase).
 page:
   motion_account: "{who} called {whom} to account before Parliament"          # ED-FA-0185: a member's own wrong, which empties no seat
+  motion_heir: "{who} asked Parliament to name {whom} to follow them"      # ED-FA-0186
   motion_own: "{who} moved that {whom} be unseated"
   motion_for: "{who} moved, for {what}, that {whom} be unseated"
   likely: "likely to go well"
@@ -1062,6 +1074,8 @@ page:
 # A COUNT, A CASE AND AN APPOINTMENT, WITH THEIR NAMES (`harness/matters.py`): for a reader who may know everything, never the player's page.
 matters:
   unseat: "taking {post} from {whom}"                   # what a motion asks, as it stands in the lines below
+  name_heir: "naming {who} to follow {whom}"            # ED-FA-0186
+  account: "calling {whom} to account"                  # ED-FA-0185
   leave: "leave for {who} over {what}"
   called: "{who} moved that {whom} be unseated from {post}"
   called_leave: "{who} asked Parliament for leave over {what}"
