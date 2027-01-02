@@ -311,7 +311,6 @@ def test_a_dismissal_shows_whether_it_was_deserved(realm):
     shown = lambda q: person_q.respect(q, duke).shown
     assert shown(_with(p, sacked, idle)) > shown(_with(p, idle)) == shown(p) > shown(_with(p, sacked))
     assert person_q.fear(_with(p, sacked), duke, w.fixtures, over).worth > person_q.fear(p, duke, w.fixtures, over).worth
-    assert [c.id for c in person_q.rests_on(_with(p, sacked), duke, w.fixtures, over)["respect"] if c.id == sacked.id] == [c.id for c in person_q.rests_on(_with(p, sacked), duke, w.fixtures, over)["fear"] if c.id == sacked.id] == [sacked.id]
     builder = [_of(w, p, "site.built", "p_other", n, touched=f"set_{n}") for n in range(2)]
     assert shown(_with(p, sacked, idle, *builder)) > shown(p), "what else they did does not undo the neglect"
     duels = _of(w, p, "challenge.declined", "p_other", 2)

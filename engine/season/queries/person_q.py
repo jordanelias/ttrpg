@@ -3266,12 +3266,6 @@ def marks_shown(p: Person, x: str, dismissals: bool = True) -> dict:
     return out
 
 
-def rests_on(p: Person, x: str, fx, over: tuple = ()) -> dict:
-    """`{"fear": claims, "respect": claims}`: the deeds and duties of `x`'s in `p`'s memory that `fear` and `respect` count, beside what `x` sits in, how `x` struck them, and any refusal `x` let go."""
-    proofs = {k for kinds in FEAR_PROOFS.get(fear(p, x, fx, over).of, {}).values() for k in kinds}
-    return {"fear": tuple(c for (kind, _whom), claims in _each_deed(p, x).items() if kind in proofs for c in claims), "respect": tuple(c for _mark, claims in marks_shown(p, x).values() for c in claims)}
-
-
 def respect(p: Person, x: str) -> Respect:
     """WHAT `p` HOLDS `x` IN: what is due to the highest seat `p` believes them to sit in, what the deeds `p` knows of have shown of them, and their manners, once `p` has met them.
     A deed is one mark for its kind and each one it touched, whoever it was done for; a harm to `p` themself is weighed in liking and not again here. Whoever believes people equal gives less to place and more to deeds."""
