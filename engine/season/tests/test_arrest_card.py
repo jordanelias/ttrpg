@@ -3,6 +3,8 @@ Hand-built worlds (`probes.tiny_world`), the real formation path and the real ow
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..decision import assemble
 from ..decision.options import opening_set
@@ -49,6 +51,10 @@ def test_a_warrant_is_offered_only_to_someone_who_can_arrest():
         warrants = [c for c in _offers(w, JUDGE) if c.verb == "warrant"]
     assert warrants, "the Duke was offered no warrant at all"
     assert {c.operands["to"] for c in warrants} == {OFFICER}, [(c.subject, c.operands["to"]) for c in warrants]
+    w.persons[JUDGE].ledger.append(Claim("kw", JUDGE, "wr0", "content:dispensation", {"terms": WANTED, "to": [OFFICER], "warrant": True, "by": JUDGE}, w.tick, "firsthand", 100, "own"))
+    with mock.patch.object(world_q, "_docketed_in_ledger", lambda _w, _p: [(Claim("kd", JUDGE, WANTED, "case.opened", True, 0, "firsthand", 100, "own"), (WANTED,))]):
+        assert not [c for c in _offers(w, JUDGE) if c.verb == "warrant"], "a second officer was sent after somebody the first is still out for"
+        assert world_q.accused_before(w, w.persons[JUDGE]) == (WANTED,), "CONTROL: they stand accused before the Duke all the same"
 
 
 def test_nobody_is_wanted_who_is_the_sovereign_or_already_held():
@@ -198,9 +204,14 @@ def test_an_officer_follows_the_person_to_where_they_hear_they_are_and_not_befor
     d.day = 0
     assert not d.pursue_warrants(1), "the officer set out with nothing but the warrant's own town to go on"
     w.persons[OFFICER].ledger.append(Claim("heard", OFFICER, WANTED, "at", "S2", w.tick, "told_by", 80, "own", chain=(OTHER,)))
+    w.rungs["D2"] = Rung("D2", "duchy")
+    w.add_tenure(Tenure("t_d2", "D2", "R", "contain", since=0))
+    town = next(t for t in w.tenures if t.id == "t_s2")
+    town.object = "D2"
+    w.discard_caches()
     kinds = [e.kind for e in d.pursue_warrants(1)]
-    assert not any(k.startswith("travel.") for k in kinds), ("a seat that covers one town sent its officer out of it", kinds)
-    w.offices[CAPTAIN].rung = "D"
+    assert not any(k.startswith("travel.") for k in kinds), ("a duke's officer followed them out of the duke's land", kinds)
+    town.object = "D"        # `ED-SC-0107`: a duke's officers act in all the duke's land, wherever in it their own post stands
     w.discard_caches()
     kinds = [e.kind for e in d.pursue_warrants(1)]
     assert any(k.startswith("travel.") for k in kinds), kinds
@@ -211,7 +222,7 @@ def test_whoever_is_wanted_chooses_to_go_or_resist_and_only_resisting_is_contest
     from ..decision.choose import answer_request
     from ..state.carriers import Act
     w = _gone_world()
-    act = Act("x", OFFICER, "arrest", payload={"subject": WANTED, "serving": "wr", "issuer": JUDGE, "outnumbered": False})
+    act = Act("x", OFFICER, "arrest", payload={"subject": WANTED, "serving": "wr", "issuer": JUDGE, "company": (0, 0)})
     me = w.persons[WANTED]
     view = assemble(me, None, w.fixtures.get("view_k"))
     me.stance.append((JUDGE, 5.0, 5))
@@ -223,6 +234,31 @@ def test_whoever_is_wanted_chooses_to_go_or_resist_and_only_resisting_is_contest
     assert not d._goes_quietly(OFFICER, WANTED, {"subject": WANTED, "serving": "wr"})
     d._answer = lambda p, v, a: "yes"
     assert d._goes_quietly(OFFICER, WANTED, {"subject": WANTED, "serving": "wr"})
+
+
+def test_the_head_of_a_house_weighs_the_loss_of_their_rule_most_among_their_own():
+    """THE HEAD OF A HOUSE does not go for a small matter as anybody else would, and less among their own people; it is a weight, so one who would far sooner obey still goes. CONTROL: the same person ruling nothing goes."""
+    from ..data.rosters import HEAD_SEAT
+    from ..decision.choose import answer_request
+    from ..state.carriers import Act
+    w = _gone_world()
+    me = w.persons[WANTED]
+
+    def says(regard, company):
+        me.stance[:] = [(JUDGE, regard, 1)]
+        act = Act("x", OFFICER, "arrest", payload={"subject": WANTED, "serving": "wr", "issuer": JUDGE, "company": company})
+        return answer_request(me, assemble(me, None, w.fixtures.get("view_k")), act, w.fixtures)
+
+    steps = range(0, 41)
+    least = {}
+    for lab, company in (("nobody", (0, 0)), ("theirs", (0, 9))):
+        assert says(1.0, company) == "yes", "control: whoever rules nothing goes"
+    seat = next(iter(HEAD_SEAT.values()))
+    me.tenures.append(Tenure("t_rule", WANTED, seat, "hold", since=0))
+    for lab, company in (("nobody", (0, 0)), ("theirs", (0, 9))):
+        least[lab] = next((n for n in steps if says(float(n), company) == "yes"), None)
+    assert None not in least.values() and 1 < least["nobody"] < least["theirs"], least
+    assert says(1.0, (9, 1)) == "yes", "outnumbered, and with no ill will to whoever issued it, they do not fight"
 
 
 def test_a_telling_is_said_before_its_hearer_goes():
@@ -257,3 +293,44 @@ def test_a_telling_is_said_before_its_hearer_goes():
     s["so"] = NS(id="so", actor=OTHER, day=3, days=1, asked=True, acts=[Act("o", OTHER, "tend", payload={}, form=SMALL, day=3, scene="so")])
     _say_before_they_go(NS(w=w, _busy={OTHER: {3, 9}}), s, {"sg"})
     assert (tell.day, s["so"].day) == (9, 3)
+
+
+def test_the_kings_officer_takes_the_wanted_in_another_duchy_and_a_dukes_does_not(monkeypatch):
+    """`ED-SC-0107`: the King's marshal, whose own post is over one town, holds the Duchess in hers on the King's warrant. CONTROLS: without a warrant; on a warrant from a court that could not free her; and the Duchess's
+    own commander, who acts in all of her land and, even for the King, nowhere else."""
+    from ..boot.realm import build_realm
+    from ..state.carriers import Act
+    from ..state.gate import may_warrant, warrant_reaches
+    marshal, duchess, post = "p_npc_036", "p_npc_050", "off_royal_marshal"
+    w = build_realm(0)
+    assert may_warrant(w, marshal, post, duchess, "off_king")
+    assert not may_warrant(w, marshal, post, duchess), "CONTROL: no warrant"
+    theirs = next(t for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_military_commander_hm")
+    assert may_warrant(w, theirs.subject, theirs.object, duchess, "off_duchess_hafenmark") and not may_warrant(w, theirs.subject, theirs.object, "p_npc_070", "off_king"), "CONTROL: a duchess's officer"
+    steward = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_lord_steward")
+    w.add_tenure(Tenure("t_oath", steward, "off_duchess_hafenmark", "oblige", since=0))
+    assert warrant_reaches(w, theirs.object, "terr_T17") and not warrant_reaches(w, theirs.object, "terr_T1"), "all of her land, and not where a man sworn to her holds a post"
+    w.records["wr"] = Record("wr", w.offices["off_king"].rung, "dispensation", subject_matter={"terms": duchess, "to": [marshal], "at": None, "force": "Success", "warrant": True})
+    w.add_tenure(Tenure("t_wr", marshal, "wr", "hold", since=0))
+    act = Act(id="a", actor=marshal, verb="arrest", payload={"subject": duchess}, via=post)
+    for court, held in (("off_king", 1), ("off_duke_varfell", 0)):
+        monkeypatch.setattr(world_q, "issuing_seat", lambda _w, _rid, court=court: court)
+        assert len(EI._eff_arrest(w, act).subjects) == held, court
+
+
+def test_an_officer_who_looked_and_found_nobody_waits_to_hear_before_riding_there_again():
+    """With two people to find they rode to and fro between the two homes for season after season, and answered nothing else. CONTROLS: before they have looked; and once somebody tells them more."""
+    from ..loop.driver import SeasonDriver
+
+    def rides(*claims):
+        w = _gone_world()
+        w.persons[OFFICER].ledger += [Claim("heard", OFFICER, WANTED, "at", "S2", w.tick, "told_by", 80, "own", lap=1, chain=(OTHER,)), *(c(w) for c in claims)]
+        d = SeasonDriver(w)
+        d.day = 0
+        return any(e.kind.startswith("travel.") for e in d.pursue_warrants(1))
+    looked = lambda w: Claim("looked", OFFICER, WANTED, "arrest.refused", True, w.tick, "firsthand", 100, "own", lap=2, doer=OFFICER)
+    assert rides(), "CONTROL: they have not looked there"
+    assert not rides(looked)
+    assert rides(lambda w: replace(looked(w), doer=OTHER)), "CONTROL: somebody else looked, where they have not"
+    assert rides(looked, lambda w: Claim("kept", OFFICER, WANTED, "detain", "off_duke", w.tick, "firsthand", 100, "own", lap=2)), "CONTROL: it failed because somebody else held them"
+    assert rides(looked, lambda w: Claim("more", OFFICER, WANTED, "at", "S2", w.tick, "told_by", 80, "own", lap=3, chain=(OTHER,))), "CONTROL: they have heard since"
