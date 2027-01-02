@@ -3937,7 +3937,7 @@ rows:
     kind:      "MECHANISM"
     owner:     "the IN-12 step 5 builder (B-R)"
     grade:     "measured"
-    default:   "the claim is held and never asked about; IN-72's tier 2 acts on wound (`body.changed`) and `contest.undecided` claims only"
+    default:   "CLOSED FOR ONE'S OWN DEAD (ED-IN-0654): a death of somebody who was something to the holder (`person_q.ties_to`, `gone`) raises its question wherever the dead now are, naming whoever the holder knows to have killed them (`test_attention.py`). Still open for a death of nobody of theirs: the claim is held and never asked about"
     site:      "`engine/season/queries/world_q.py` `questions_for` (the `reach` admission), `reach`, `place_of`"
     sweep:     ["leave as is (shipped): RS-23's petition conjunct stays unfed", "admit a dead subject's claim through the place `World.departed_from` records (the actorless-event limb's source), an Event-tick-bound place", "widen `reach` for a dead subject to the place he last stood, which moves every reader of an old claim"]
     unblocks:  "IN-12 step 5's RS-23 conjunct (a petition against a killer from a hearer whose regard moved)"

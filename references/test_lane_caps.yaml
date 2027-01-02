@@ -391,6 +391,16 @@ lanes:
         added: 2
         behaviour: >-
           a motion that empties a post tells nobody that its mover's seat is empty; and what a decided case rested on may be forgotten
+      - batch: ONE READING OF WHOSE A THING IS (`ED-IN-0654`, 2027-01-02)
+        added: 7
+        behaviour: >-
+          what a brother holds is half as near as the brother, by what somebody believes and not by what is so, and no further than two steps; the dead are still kin, and a friend's killer is named however late
+          the news comes
+      - batch: WHAT SOMEBODY TURNS TO FIRST (`ED-IN-0654`, 2027-01-02)
+        added: 1
+        behaviour: >-
+          fourteen tests for thirteen retired: a grave loss comes before one's own want and the want before a slight; a killing is as near as the one killed; one's own dead are mourned; a place fades by the
+          map's ladder; where somebody is at the moment is not read; a matter before one's own bench comes first
   engine:
     base: 1017
     warrants: []

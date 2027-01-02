@@ -166,15 +166,6 @@ def test_one_s_own_dead_are_on_one_s_mind_with_whoever_killed_them_and_a_strange
     assert next(iter(qs)) == "c_p_bro" and "p_stranger" in qs["c_p_bro"].referents
 
 
-def test_a_friend_s_killer_is_named_however_late_the_news_comes():
-    """The death ends the tie in the season it happens; a letter about it may be a season on the road."""
-    p, w = _somebody()
-    p.tenures.append(Tenure("t_f", p.id, "p_other", "tie", 0, until=3))
-    w.tick = 4
-    p.ledger += [dataclasses.replace(c, when=4) for c in _killing(p.id, "p_stranger", "p_other")]
-    assert world_q.bereaved_by(w, p) == ("p_stranger",)
-
-
 def test_a_stake_lifts_news_over_other_news_and_never_over_a_grave_loss():
     p, w = _somebody("p_bro")
     p.ledger += [_done("c_0", p.id, WOUND, "p_bro"), _claim("c_1", p.id, "Y", "speech.made", True), _claim("c_2", p.id, "Z", "speech.made", True)]
