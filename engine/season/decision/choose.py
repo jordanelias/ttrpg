@@ -924,7 +924,8 @@ def score_total(terms: tuple) -> float:
         s = s + terms[4]
     if terms[5]:
         s = s + terms[5]
-    return s + (terms[6] + terms[7]) if terms[6] or terms[7] else s
+    *_, fear_of_them, respect_for_them = terms
+    return s + (fear_of_them + respect_for_them) if fear_of_them or respect_for_them else s
 
 
 def chosen_values(c) -> tuple:
