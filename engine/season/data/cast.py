@@ -34,7 +34,7 @@ import re
 from typing import Optional
 
 from . import files
-from .rosters import FACTION_ALIAS, FACTIONS, KIN_ROLES, LIFEPATH_RANKS, LIFEPATH_TEMPLATES, MANNER_OFFSET_AXES, RELATION_GROUNDS, SELF_BELIEVED, STANCE_VALENCE_SCALE, load_yaml, roster
+from .rosters import SEAT_ROW_BY_ID, FACTION_ALIAS, FACTIONS, KIN_ROLES, LIFEPATH_RANKS, LIFEPATH_TEMPLATES, MANNER_OFFSET_AXES, RELATION_GROUNDS, SELF_BELIEVED, STANCE_VALENCE_SCALE, load_yaml, roster
 from ..gaps import Unspecified
 from ...substrate.descriptors import (
     ATTRIBUTE_CEILING, ATTRIBUTE_FLOOR, ATTRIBUTES, CAPABILITIES, HERITAGES, PRACTITIONER_STATS, TRAIT_BY_SEATING,
@@ -545,7 +545,30 @@ def relations_of(r: dict) -> tuple:
     return tuple(out)
 
 
+KIN_MARK = "secret"       # ED-IN-0655: on a kin entry, a tie kept secret (`_knowers`), which no town's common knowledge holds
 KIN_FIELDS = frozenset({"to", "as"})   # [JUSTIFIED: B37p.01 -- the two fields the entry names: `{to: NPC-nnn, as: <kin_role>}`]
+
+
+def _knowers(r, mark) -> Optional[tuple]:
+    """Who knows a secret beside those it is about, off its `mark`: `()` for `true`, the case ids of a list, `None` where there is no mark. Anything else, or an id of no row, refuses."""
+    if mark is None:
+        return None
+    if mark is True:
+        return ()
+    if isinstance(mark, list) and mark and all(isinstance(x, str) and x in _rows() for x in mark):
+        return tuple(mark)
+    raise Unspecified(f"cast row {(r or {}).get('id', '?')}: secret {mark!r} is neither `true` nor a list of case ids", "references/npc_registry.yaml",
+                      needs="`true`, or the case ids of who else knows", law="ED-IN-0655 -- a secret says who is in on it")
+
+
+def kin_kept_secret(r: dict) -> dict:
+    """`{case id of the kin: who else knows}` for the kin ties this row keeps secret."""
+    return {e["to"]: who for e in ((r or {}).get("kin") or ()) if (who := _knowers(r, e.get(KIN_MARK))) is not None}
+
+
+def house_kept_secret(r: dict) -> Optional[tuple]:
+    """Who else knows what house this row is of, where that is a secret (`house_secret:`), or `None`."""
+    return _knowers(r, (r or {}).get("house_secret"))
 
 
 def kin_of(r: dict) -> tuple:
@@ -564,7 +587,7 @@ def kin_of(r: dict) -> tuple:
     known = _rows()
     out = []
     for e in raw:
-        if not isinstance(e, dict) or set(e) != KIN_FIELDS:
+        if not isinstance(e, dict) or set(e) - {KIN_MARK} != KIN_FIELDS:
             raise Unspecified(f"cast row {who}: kin entry {e!r} is not a mapping of exactly {sorted(KIN_FIELDS)}", "references/npc_registry.yaml",
                               needs="`{to, as}`", law="B37p.01 -- a kin entry names its two fields and no other")
         to, role = e["to"], e["as"]
@@ -582,6 +605,19 @@ def kin_of(r: dict) -> tuple:
                               needs="one entry per `to`", law="B37p.01 -- a repeated pair would mint the one edge id twice")
         out.append((to, role))
     return tuple(out)
+
+
+PROMISED_POST_FIELDS = frozenset({"to", "post"})   # [JUSTIFIED: ED-FA-0188 -- the two fields the entry names: `{to: NPC-nnn, post: <offices.yaml id>}`]
+
+
+def promised_posts_of(r: dict) -> tuple:
+    """The row's authored `promised_post:` (ED-FA-0188), as a tuple of `(to, post)`, or `()` where there is none: whom this person had promised which post before the game opened. `kin_of`'s shape: anything it cannot read REFUSES, naming the row."""
+    raw, who = (r or {}).get("promised_post"), (r or {}).get("id", "?")
+    if raw is None:
+        return ()
+    if not isinstance(raw, list) or not all(isinstance(e, dict) and set(e) == PROMISED_POST_FIELDS and e["to"] in _rows() and e["to"] != who and e["post"] in SEAT_ROW_BY_ID for e in raw):
+        raise Unspecified(f"cast row {who}: promised_post {raw!r}", "references/npc_registry.yaml", needs="a list of `{to, post}`: another case of this registry, and an `offices.yaml` id", law="ED-FA-0188 -- a promise names whom it was made to and which post")
+    return tuple((e["to"], e["post"]) for e in raw)
 
 
 def unaware_of(r: dict) -> frozenset:

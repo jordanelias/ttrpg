@@ -8,12 +8,14 @@ import pytest
 from ..epistemic import Seen
 from ..data.matrix import WriteClass
 from ..harness import chronicle, probes as P
+from ..decision import choose
 from ..harness.act_render import Words
 from ..loop import resolve
 from ..loop.driver import mint_token
 from ..queries import person_q as PQ, world_q
 from ..seam.wrappers import sigma
 from ..state.carriers import Act, Claim, Event, Said
+from . import test_cp_t09_conspire as plots
 from .test_cr27_lie import CELL, HOLDER as KNOWS, KNOWNOT as HEARS, T, _cands, _season, _world
 
 ALIVE = PQ.KNOWN_PERSON_CLAIM["predicate"]
@@ -28,6 +30,11 @@ def _claim(p, subject, predicate, value, day, when=0, chain=(), as_of=None, **kw
 
 def _saw(p, who, day, when=0):
     return _claim(p, "R", PQ.SEEN_PREDICATE, Seen(who=who), day, when)
+
+
+def _lied_of(p, liar, day, by=KNOWS, kind=CELL[1], about="Hh", to=KNOWS, **kw):
+    """`p` knows that `by` called `liar` a liar."""
+    return _claim(p, liar, PQ.LIED_OF, PQ.ERRAND_SEP.join((by, kind, about, to)), day, **kw)
 
 
 # ---- 1. what somebody has seen for themselves ---------------------------------------------------
@@ -74,7 +81,7 @@ def test_what_his_eyes_have_disproved_is_neither_acted_on_nor_passed_on():
     assert PQ.stores_said(p, "Hh", fx) == {"grain": 20}
     _claim(p, *CELL, 6, 60, chain=(T,), as_of=(0, 55))
     assert PQ.stores_said(p, "Hh", fx) == {"grain": 6}
-    _claim(p, KNOWS, PQ.LIE_CALLED, True, 61, touched=T)
+    _lied_of(p, T, 61, to=HEARS)
     assert PQ.stores_said(p, "Hh", fx) == {"grain": 20}, "nor is a known liar's word acted on"
 
 
@@ -214,7 +221,8 @@ def test_a_bystander_who_knows_better_calls_the_lie_before_everybody_there_and_i
         weighed = PQ.LedgerReader([c for c in hears.ledger if c.chain], PQ.teller_weight(hears, fx, w.tick)).read(*CELL)
         assert (weighed == 4) is not reads_it, weighed
         if reads_it:
-            assert [o.value for o in called[0].observed if o.predicate == PQ.LIE_CALLED_BY] == [KNOWS]
+            assert [c.value.split(PQ.ERRAND_SEP) for c in hears.ledger if c.predicate == PQ.LIED_OF] == [[KNOWS, CELL[1], "Hh", HEARS]], "who called it, over what, said of what, and to whom"
+            assert not [c for c in w.persons[T].ledger if c.predicate == PQ.LIED_OF]
         monkeypatch.undo()
 
 
@@ -262,6 +270,115 @@ def test_who_saw_it_was_so_makes_nothing_of_the_accusation(monkeypatch):
     assert not PQ.distrusts(w.persons[HEARS], T, w.fixtures)
 
 
+# ---- a liar found out is relied on less (ED-FI-0062) ------------------------------------------------------
+
+
+def test_a_lie_told_to_oneself_weighs_more_and_faults_add_up_and_each_counts_once_however_often_it_is_told():
+    p = P.tiny_world().persons[HEARS]
+    assert PQ.relied_on(p, T) == 1.0
+    _lied_of(p, T, 5)
+    assert PQ.relied_on(p, T) == 0.5
+    _lied_of(p, T, 9, chain=(KNOWS,), as_of=(0, 5))
+    assert PQ.relied_on(p, T) == 0.5, "the same lie, heard of again"
+    _lied_of(p, T, 12, to=HEARS)
+    assert PQ.relied_on(p, T) == pytest.approx(1 / 4)
+
+
+def test_it_wears_off_only_by_honest_dealing_since_and_never_by_what_came_before():
+    p = P.tiny_world().persons[HEARS]
+    for when in range(3):
+        _claim(p, "R", "stores:grain", when, 5, when=when, chain=(T,))
+    _lied_of(p, T, 5, when=3)
+    p.ledger.append(Claim("later", p.id, "R", "stores:grain", 3, 9, "firsthand", 100, "own", 5))
+    assert PQ.relied_on(p, T) == 0.5, "nor by time alone"
+    for when in range(4, 6):
+        _claim(p, "R", "stores:grain", when, 5, when=when, chain=(T,))
+    assert PQ.relied_on(p, T) == pytest.approx(1 / 1.5)
+    _claim(p, *CELL, 9, 5, when=6, chain=(T,), as_of=(6, 5))
+    _claim(p, *CELL, 2, 5, when=6)
+    assert PQ.shown_false(p, p.ledger[-2]) and PQ.relied_on(p, T) == pytest.approx(1 / 1.5), "a season in which they told what was not so is no honest one"
+    for when in (7, 8):
+        _claim(p, "R", "stores:grain", when, 5, when=when, chain=(T,))
+    _lied_of(p, T, 6, when=8, about="R")
+    _lied_of(p, T, 7, when=8, about="Hh", chain=("p_third",), as_of=(8, 7))
+    assert PQ.relied_on(p, T) == pytest.approx(1 / (1 + 0.25 + 2)), "a season they are caught in is no honest one"
+    del p.ledger[-2:]
+    assert PQ.relied_on(p, T) == 1.0, "a year of honest dealing, and they are believed as before"
+    _lied_of(p, T, 5, when=9)
+    assert PQ.relied_on(p, T) == 0.5, "and a second lie costs what the first did"
+
+
+def test_whoever_is_called_a_liar_by_somebody_less_dear_is_believed_and_a_known_liars_tale_of_a_lie_is_not():
+    p = P.tiny_world().persons[HEARS]
+    _lied_of(p, T, 5)
+    p.stance = [(T, 2.0, 2.0)]
+    assert PQ.relied_on(p, T) == 1.0
+    p.stance = [(T, 2.0, 2.0), (KNOWS, 3.0, 3.0)]
+    assert PQ.relied_on(p, T) == 0.5
+    _lied_of(p, "p_third", 6, by="p_fourth", chain=(T,))
+    assert PQ.relied_on(p, "p_third") == 1.0, "told by somebody p saw called a liar"
+    _lied_of(p, "p_third", 7, by="p_fourth")
+    assert PQ.relied_on(p, "p_third") == 0.5
+
+
+def test_a_plot_counts_with_whoever_heard_of_it_or_was_its_mark_and_not_with_whoever_was_let_in_on_it():
+    for who, mark, chain, relied in ((HEARS, "p_mark", (), 1.0), (HEARS, "p_mark", (KNOWS,), 1 / 3), (KNOWS, KNOWS, (), 1 / 5)):
+        people = P.tiny_world().persons
+        p = people[who]
+        _claim(p, T, "plot.laid", True, 5 + len(chain), chain=chain, as_of=(0, 5), touched=mark)
+        assert PQ.relied_on(p, T) == pytest.approx(relied), (mark, chain)
+    for touched in (None, "p_mark"):
+        _claim(people[KNOWS], "p_mark", PQ.FORGED_KIND, True, 7, touched=touched)
+    assert PQ.relied_on(people[KNOWS], "p_mark") == 1.0, "nor is what was done to somebody any fault of theirs"
+    w = plots._laid()
+    d, asked = next((d, out) for d, out in (plots._conspire(w, f"a_rec_{n}") for n in range(40)) if out[0].kind in ("plot.joined", "plot.declined"))
+    d.witness(mint_token(w, WriteClass.INTERIOR), asked)
+    let_in, hears = w.persons[plots.MAN], w.persons[plots.UNASKED]
+    for p in (let_in, hears):
+        _claim(p, plots.PLOTTER, "plot.laid", True, 9, chain=(HEARS,), as_of=(0, 9), touched=plots.TARGET)
+    assert PQ.relied_on(let_in, plots.PLOTTER) == 1.0 > PQ.relied_on(hears, plots.PLOTTER), "nor with somebody asked into it, who hears of it again"
+
+
+def test_a_lie_about_an_equal_is_little_and_one_about_the_king_is_grave(monkeypatch):
+    p = P.tiny_world().persons[HEARS]
+    seats = {KING: 7, "p_duke": 6}
+    monkeypatch.setattr(PQ, "named_station", lambda ledger, x: seats.get(x, 0))
+    monkeypatch.setattr(PQ, "_sat", lambda p, seat, *_: [KING] if seat == PQ.HEAD_SEAT[PQ.SOVEREIGN_FACTION] else [])
+    assert PQ.stands_above(p, KNOWS, T) == (0, False) and PQ.stands_above(p, T, KING) == (0, False)
+    assert PQ.stands_above(p, KING, T) == (7, True) and PQ.stands_above(p, "p_duke", T) == (6, False)
+    peer, duke, king = (PQ.fault_weight(p, PQ.LIED_OF, x, T) for x in (KNOWS, "p_duke", KING))
+    assert (peer, duke, king) == (1.0, 4.0, 9.0)
+    assert PQ.fault_weight(p, PQ.LIED_OF, KNOWS, T, "person.died") == 2 * peer, "to say of an equal that they killed is no small lie"
+    assert PQ.fault_weight(p, PQ.FORGED_KIND, KING, T) == PQ.FAULT_SCALE["most"]
+
+
+def test_a_known_liars_word_story_and_trustworthiness_are_all_worth_the_less(monkeypatch):
+    """One number, in each thing it touches: what they say, what they say somebody did, and whether they are trusted with a post, a promise or a secret."""
+    w = P.tiny_world()
+    p, fx = w.persons[HEARS], w.fixtures
+    told = _claim(p, *CELL, 9, 4, chain=(T,))
+    _claim(p, "p_fourth", "body.changed", True, 4, chain=(T,), touched=HEARS, as_of=(0, 4))
+    monkeypatch.setattr(PQ, "terms_worth", lambda *a: 0.0)
+    seat = choose.Candidate("confer", "seat_chancellor", {"to": T})
+    fit, offer = (lambda: choose.fit_term(p, seat, fx)), (lambda: PQ.offer_weighed(p, T, "Hh", ("x", "rec:x", None), fx))
+    weight, harm, fitted, offered = PQ.teller_weight(p, fx)(told), PQ._harms(p, "p_fourth")[1], fit(), offer()
+    assert weight > 0 and harm < 0 and PQ.doubt_steps(p, T) == 0
+    _lied_of(p, T, 5)
+    assert PQ.teller_weight(p, fx)(told) == pytest.approx(weight / 2) and PQ._harms(p, "p_fourth")[1] == pytest.approx(harm / 2)
+    assert fitted - fit() == pytest.approx(2 * fx.get("confer_fit_weight")) and offered - offer() == pytest.approx(2)
+    assert PQ.doubt_steps(p, T) == PQ.FAULT_SCALE["trust_steps"] / 2 and PQ.doubt_steps(p, KNOWS) == 0
+    plot, secret, aloud = (choose.Candidate(v, "Hh", {"to": T, **more}) for v, more in (("conspire", {}), ("tell", {choose.IN_CONFIDENCE_KEY: True}), ("tell", {})))
+    assert choose.secret_term(p, plot, fx) == choose.secret_term(p, secret, fx) > 0 == choose.secret_term(p, aloud, fx)
+
+
+def test_nobody_is_called_a_liar_over_how_good_somebody_else_is_at_a_thing(monkeypatch):
+    w = _world()
+    monkeypatch.setattr(resolve, "reads_as_lying", lambda w, x, a, lying: True)
+    monkeypatch.setattr(resolve, "believes_otherwise", lambda *a: True)
+    said = lambda of: Act("a", T, "tell", payload={"to": HEARS, "said": Said(of, PQ.CAPABILITY_CLAIM + "deceit", 4, 90)})
+    assert resolve._lie_called_by(w, said(T)) == HEARS and resolve._lie_called_by(w, said(KNOWS)) is None
+
+
 def test_a_teller_is_taken_for_a_liar_now_and_then_and_a_liar_oftener():
     w = _world()
     read = {lying: sum(sigma.reads_as_lying(w, KNOWS, Act(f"a{n}", T, "tell", payload={}), lying) for n in range(400)) for lying in (True, False)}
@@ -290,6 +407,6 @@ def test_an_honest_teller_is_called_a_liar_by_one_who_believes_otherwise_and_is_
     held = [c for c in teller.ledger if c.predicate == PQ.LIE_CALLED and c.subject != c.touched]
     assert [(c.subject, c.touched) for c in held] == [(KNOWS, T)], "the accuser's deed, done to T"
     assert PQ.regard(teller, KNOWS, fx) < before, "and T holds it against them"
-    assert PQ.distrusts(hears, T, fx), "one who thinks no less of the accuser gives T no credit"
+    assert PQ.relied_on(hears, T) < 0.5 and PQ.distrusts(hears, T, fx), "one who thinks no less of the accuser gives T no credit"
     hears.stance = [*hears.stance, (T, 2.0, 2.0)]
     assert not PQ.distrusts(hears, T, fx), "and one who thinks better of T takes T's part"

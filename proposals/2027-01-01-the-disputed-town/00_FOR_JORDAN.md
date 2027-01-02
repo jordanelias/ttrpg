@@ -1,6 +1,6 @@
 # Halvardshelm, the disputed town
 
-## Status: PROPOSED, 2027-01-01, and HELD BACK until Jordan approves it. Merging this file approves nothing. It answers `ED-SE-0119`. Resolves nothing at runtime.
+## Status: APPROVED by Jordan, 2027-01-01 (`ED-SE-0125`), with both recommendations at its end. It answers `ED-SE-0119`. Resolves nothing at runtime.
 
 *(i) marks what is invented. The rest is your words, canon or the map. Older papers give the town to Varfell; your words replace them.*
 

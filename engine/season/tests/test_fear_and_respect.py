@@ -9,8 +9,8 @@ import pytest
 
 from ..boot.realm import build_realm
 from ..data.requires import ISSUER_SEAT_KEY
+from ..data.rosters import PURSUITS
 from ..data.matrix import WriteClass
-from ..data.verbs import PURSUIT_PROJECTION
 from ..decision import choose as CH
 from ..decision.budget import Allowance
 from ..data.days import OWN, Reach
@@ -73,12 +73,11 @@ def test_one_deed_is_thought_the_better_of_by_some_and_the_worse_of_by_others(re
     w = realm
     duke, p = _officer(w)
     moved = {}
-    leans = lambda name: PURSUIT_PROJECTION[name]["deontological_instrumental"]
-    for name in (min(sorted(PURSUIT_PROJECTION), key=leans), max(sorted(PURSUIT_PROJECTION), key=leans)):      # the two who differ most on rule against results
+    for name in PURSUITS:
         q = copy.deepcopy(p)
         q.pursuits = {name: 0.3}
         moved[name] = person_q.respect(_hears(q, ("riot.put_down", duke, "p_other")), duke).shown - person_q.respect(q, duke).shown, person_q.projected_axes(q)["deontological_instrumental"]
-    lo, hi = sorted(moved.values(), key=lambda v: v[1])
+    lo, *_, hi = sorted(moved.values(), key=lambda v: v[1])
     assert lo[1] < 0 < hi[1] and lo[0] < 0 < hi[0], moved
     worse = _hears(p, *(("record.forged", "p_forger", f"p_{n}") for n in range(3)))
     assert sum(person_q.respect(p, "p_forger")) == 0 > sum(person_q.respect(worse, "p_forger"))               # contempt for somebody of no place

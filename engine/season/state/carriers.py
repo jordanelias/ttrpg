@@ -904,7 +904,7 @@ class Act:
     # `prompt` (CONVENTION departure, as `after` is).
     prompt: Optional[str] = field(default=None, compare=False)
     # v19 WORDS (B10.05; SEAT-009): WHAT SPOKE FOR THE ACT CHOSEN -- `choose.spoke`'s labels over its own score (`pursuit:<name>`, `stance`, `fit`, `aim`, `duty`,
-    # `occasion:<name>`; two joined by `+` where close). No score and no list of what lost. Stamped by `choose.pack_scenes`; `""` for an act nothing spoke for or no chooser ranked. Read by the chronicle alone, so it is UNHASHED and not saved (`state/world.py::_object_head`): no world's fingerprint holds it.
+    # `occasion:<name>`; two joined by `+` where close), and last `oath` where it went against one of two oaths of theirs (`choose.between_oaths`, ED-IN-0660). No score and no list of what lost. Stamped by `choose.pack_scenes`; `""` for an act nothing spoke for or no chooser ranked. Read by the chronicle alone, so it is UNHASHED and not saved (`state/world.py::_object_head`): no world's fingerprint holds it.
     # A CONVENTION departure from `04` §B.9's `Act`, as `after` and `prompt` are.
     decided: str = field(default="", compare=False, metadata={"unhashed": True})
 
@@ -1067,6 +1067,7 @@ class Letter:
 @dataclass
 class Person:
     """S9. A COHORT IS A PERSON AT weight > 1. ONE CLASS (S9.1)."""
+    common = ()     # ED-IN-0655: the `Rung.known` of the town they live in, lent to them by `world_q.lend_common` and held by the town; unannotated, so no part of the record
     _UNWRITTEN_EMPTY = ("remembered",)     # GO-07: absent from the canonical encoding while empty, so a world in which nobody has forgotten encodes as before
     id: str
     name: str = ""
@@ -1255,6 +1256,7 @@ class PersonInterior:
     remembered: Mapping = field(default_factory=lambda: MappingProxyType({}))     # `Person.remembered`, read-only (`kept_opinion`)
     lines: tuple = ()     # `Person.lines`
     sides: Mapping = field(default_factory=lambda: MappingProxyType({}))     # `Person.sides`
+    common: object = ()     # what everybody where they live is taken to know (`Person.common`)
 
     @property
     def is_cohort(self) -> bool:
@@ -1275,7 +1277,7 @@ def interior_of(p: Person, tick: int, claim_decay: int) -> PersonInterior:
         p.id, p.name, frozen(p.capability), frozen(p.pursuits), frozen(p.conviction), frozen(p.scar),
         frozen(p.attributes), frozen(p.manner_offset),
         p.body, p.thread_sensitivity, tuple(p.stance), tuple(p.tenures), tuple(p.ledger),
-        p.weight, p.heritage, tick, claim_decay, frozen(p.remembered), p.lines, frozen(p.sides))
+        p.weight, p.heritage, tick, claim_decay, frozen(p.remembered), p.lines, frozen(p.sides), p.common)
 
 
 def fade_of(p) -> tuple:
@@ -1604,7 +1606,10 @@ class Rung:
     # `(record_kind, fieldname)` key the write gate, the write class and the emission all share
     # (§8) — the key is the same string Part D uses, and Part D says `yield`. A matrix row naming a
     # field the class lacks is reported by `matrix_rows_without_a_field`, which reads `_DECLARED`.
-    _DECLARED = {"id", "kind", "stores", "sites", "records", "dates", "yield"}
+    _DECLARED = {"id", "kind", "stores", "sites", "records", "dates", "yield", "known"}
+    # COMMON KNOWLEDGE (ED-IN-0655): `known`, on a town: what everybody of it is taken to know of who people are, as claims nobody in particular holds (`boot/realm.py::write_common_knowledge`).
+    # WHAT IS BELIEVED THERE, NEVER A VIEW OF THE WORLD: written once, corrected at WITNESS when public word comes, and overruled by a person's own memory (`person_q.house_of`).
+    _UNWRITTEN_EMPTY = ("known",)
 
     def __init__(self, id: str, kind: str, **kw: Any):
         if kind not in RUNG_KINDS:
@@ -1614,7 +1619,7 @@ class Rung:
         # `yield` is #353 §25's *"only here"* row: what this rung PRODUCED this season, per
         # matter kind. Empty for a rung that produces nothing, which is most of them.
         for f_, d in (("stores", dict), ("sites", list), ("records", list),
-                      ("dates", list), ("yield", dict)):
+                      ("dates", list), ("yield", dict), ("known", list)):
             object.__setattr__(self, f_, kw.pop(f_, None) or d())
         if kw:
             raise Forbidden(f"Rung given undeclared fields {sorted(kw)}", "S10.1",

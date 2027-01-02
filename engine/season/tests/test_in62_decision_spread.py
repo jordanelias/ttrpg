@@ -332,7 +332,7 @@ def test_in62_people_with_their_own_pursuits_part_and_people_given_the_average_m
     shipped = DS.read_decisions(build_realm(0))
     with DS.no_goals():
         control = DS.read_decisions(DS._build(0, True))
-    cast = lambda read: [row for row in read["rows"] if row["stratum"] == "cast"]
+    cast = lambda read: [row for row in read["rows"] if row["stratum"] == "cast" and row["referent"] != "fac_restoration_movement"]      # a hidden house: most of the cast know nothing of its people to act on (ED-IN-0660)
     assert all(row["common"] > 2 for row in cast(shipped) + cast(control)), "the cast's common set is back to the cohorts' narrow one"
     won = lambda read: [sum(row["deciders"].get(d, 0) for row in cast(read)) for d in ("pursuit", "draw")]
     (by_own, drawn), (by_mean, drawn_mean) = won(shipped), won(control)

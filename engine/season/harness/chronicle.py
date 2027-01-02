@@ -353,7 +353,7 @@ def load_telling(text: Optional[str] = None) -> Telling:
                 _refuse_telling(f"`{name}` row {key!r} is {text!r}", name, f"a sentence over {list(fields)}")
     strays = sorted({*(k.partition("@")[0] for k in doc["unattributed"]), *(k for k in doc["weights"] if k != "capital")} - set(EVENT_KINDS))
     strays += sorted(set(doc["feelings"]) ^ (set(OWN_WORTH) - {"self"} | {"harmed", "faith", "deeds", "house", "whom", "trouble"})) + sorted(set(doc["owings"]) ^ {"oath", *OWED_FOR}) + sorted(set(doc["respects"]) ^ {"place", "deeds", "manners"}) + sorted(set(doc["fears"]) ^ set(FEAR_PROOFS))
-    strays += sorted(set(doc["reasons"]) ^ {"house", *CHOOSE.TERM_NAMES} - {"occasion"}) + sorted(set(doc["occasions"]) ^ set(OCCASION_ANSWERS)) + sorted(set(doc["pursuits"]) ^ set(PURSUITS)) + sorted({d for d in doc["demands"] if d.partition(":")[2] not in HARM_ASKS} - {*world_q.DEMAND_REASONS} | {*world_q.DEMAND_REASONS} - {*doc["demands"]}) + sorted(set(doc["quarrels"]) ^ {*world_q.DEMAND_REASONS, "war", "over", "theirs", "theirs_over"}) + sorted(set(doc["promises"]) ^ PROMISES)
+    strays += sorted(set(doc["reasons"]) ^ {"house", CHOOSE.OATH, *CHOOSE.TERM_NAMES} - {"occasion"}) + sorted(set(doc["occasions"]) ^ set(OCCASION_ANSWERS)) + sorted(set(doc["pursuits"]) ^ set(PURSUITS)) + sorted({d for d in doc["demands"] if d.partition(":")[2] not in HARM_ASKS} - {*world_q.DEMAND_REASONS} | {*world_q.DEMAND_REASONS} - {*doc["demands"]}) + sorted(set(doc["quarrels"]) ^ {*world_q.DEMAND_REASONS, "war", "over", "theirs", "theirs_over"}) + sorted(set(doc["promises"]) ^ PROMISES)
     strays += sorted({k.partition("@")[0] for k in doc["choices"]} - set(VERB_TABLE)) + sorted(set(VERB_TABLE) - set(doc["choices"]))
     if strays:
         _refuse_telling(f"`unattributed`, `weights`, `reasons`, `occasions`, `pursuits`, `demands`, `quarrels`, `promises` or `choices` miss or hold {strays}", "tables", "an Event kind, a term of the score, an occasion, a pursuit or a verb")
@@ -1105,21 +1105,9 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
         a = items[k][0]
         if head[k].kind.startswith("field."):       # why he marched is no reason why he won or lost
             return ""
-        said = []
-        for label in (a.decided.split("+") if a is not None and a.decided else []):
-            term, _, name = label.partition(":")
-            if term == "occasion":
-                if not led:                         # said only where no line above has said what led to it
-                    said.append(t.occasions[name] + (words.quarrel(a, head[k].emitted_at) if name == "field" else ""))
-            elif term == "pursuit" and name:
-                said.append(t.pursuits[name])
-            elif term == "stance" and name:
-                said.append(t.feelings[name])
-            elif name and (by_what := {"fear": t.fears, "duty": t.owings, "respect": t.respects}.get(term)) is not None:
-                said.append(by_what[name])
-            elif term in t.reasons:
-                said.append(t.reasons[term])
-        return ("because " + ", and because ".join(said)) if said else ""
+        labels = a.decided.split("+") if a is not None and a.decided else []
+        war = {"occasion:field": words.quarrel(a, head[k].emitted_at)} if "occasion:field" in labels and not led else {}
+        return words.account([x for x in labels if not (led and x.startswith("occasion:"))], war)      # the occasion is said only where no line above has said what led to it
 
     n = len(SEASONS_OF_YEAR)
     out: list = []

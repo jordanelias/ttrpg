@@ -330,19 +330,20 @@ def test_a_no_to_one_who_stands_over_is_still_defiance():
     assert checked
 
 
-@pytest.mark.parametrize("felt", (1.0, -1.0))
-def test_an_answer_to_a_plea_is_weighed_by_the_asker(monkeypatch, felt):
-    """game-state. One plea, the asker liked and then disliked: the grant gains what the no loses, and the other way about."""
+def test_an_answer_to_a_plea_is_weighed_by_the_asker_and_by_what_it_promises(monkeypatch):
+    """game-state. One plea, by how the asker is liked: the grant gains what the no loses. A year free of levies costs the lord what they promise besides (ED-FA-0144): they give it to somebody they are fond of and
+    sooner not to one they care little for. CONTROL: the same answer promising nothing costs nothing."""
     w = build_realm(0)
-    d = SeasonDriver(w)
     pid = PLEADERS[0]
-    lord = _plead(w, d, pid, "pet0")
-    got = _answers(w, lord, "pet0")
-    q = next(q for q in W.questions_for(w, w.persons[lord]))
-    monkeypatch.setattr(C, "regard", lambda p, s, fx: felt if s == pid else 0.0)
-    p = w.persons[lord]
-    stance = {v: dict(zip(TERM_NAMES, score_terms(p, got[v], w.fixtures, deliberation_memo(p, w.fixtures), None, q)))["stance"] for v in ("issue", "evade / defy")}
-    assert stance["issue"] == -stance["evade / defy"] and stance["issue"] * felt > 0, stance
+    p = w.persons[_plead(w, SeasonDriver(w), pid, "pet0")]
+    got = _answers(w, p.id, "pet0")
+    worth = lambda liked, c: C._stance_arm(p, c, w.fixtures, {pid: liked})
+    spare, no = got["issue"], got["evade / defy"]
+    free = replace(spare, operands={**spare.operands, "form": None})
+    for liked in (4.0, 1.0, -1.0):
+        assert worth(liked, free) == -worth(liked, no) == liked
+        assert worth(liked, spare) - liked == pytest.approx(worth(0.0, spare))
+    assert worth(1.0, spare) < 0.0 < worth(4.0, spare)
 
 
 def test_a_lord_who_can_give_nothing_sends_the_plea_up_and_the_town_hears(monkeypatch):

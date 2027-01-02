@@ -530,6 +530,8 @@ DUCHY_RESERVE_SHARE = float(_OFFICES_DOC.get("duchy_reserve_share", 0.0))   # v1
 FOREIGN_SEATS = tuple(_OFFICES_DOC.get("foreign_seats") or ())
 #: seat id -> its row over BOTH keys. The ids share one namespace (`_load_offices` refuses a repeat), so nothing is lost.
 SEAT_ROW_BY_ID = {s["id"]: s for s in (*OFFICES_SEATS, *FOREIGN_SEATS) if isinstance(s, dict) and "id" in s}
+#: ED-IN-0655: the posts nobody is told of (`offices.yaml`, `secret: true`).
+SECRET_SEATS = frozenset(s for s, row in SEAT_ROW_BY_ID.items() if row.get("secret") is True)
 _POST_SKILLS = {post: (row["main"], tuple(row["also"])) for row in _OFFICES_DOC["post_kinds"].values() for post in row["posts"]}
 #: seat id -> the title whose holder it is regent for (`offices.yaml: regent_for`, v19 SUCCESSION): while that holder is a child, a claim through this seat is a regency.
 REGENT_FOR = {sid: row["regent_for"] for sid, row in SEAT_ROW_BY_ID.items() if "regent_for" in row}
@@ -1868,6 +1870,8 @@ PROMISE_SIGNS = {kind: frozenset(signs) for kind, signs in roster_map("promise_s
 QUARREL_GAINS = roster_map("quarrel_gains", "values")      # ED-FA-0144: how far each quiet gain on a house builds a quarrel
 SOFT_MEANS = {verb: tuple(at) for verb, at in roster_map("soft_means", "values").items()}
 BROKEN_OATH = roster_map("harm_grades", "broken_oath")      # ED-FA-0144: how grave a harm a broken oath is, by the form it was sworn in
+WORD_FAULTS = roster_map("word_faults", "values")      # ED-FI-0062: what makes somebody's word worth less to whoever knows of it, and how much
+FAULT_SCALE = roster_map("word_faults", "scale")
 HARM_GRADES = roster_map("harm_grades", "values")  # ED-IN-0606: how grave a harm each kind of deed is
 FEAR_PROOFS = {at: {side: frozenset(kinds) for side, kinds in row.items()} for at, row in roster_map("fear_and_respect", "proofs").items()}      # ED-FA-0172: what is feared for, and what shows it is taken or is not
 FEAR_TAKES = roster_map("fear_and_respect", "takes")
@@ -2575,6 +2579,9 @@ MARCH_TARGET_KINDS = roster("march_target_kinds")
 #: B23.12 (IS-B3-FA-04 (1); A-74, A-103): the occasions a march is formed on, in the order they are asked. ORDERED: the first that holds names the occasion.
 #: What each member means is `queries/world_q.py::MARCH_OCCASION_READERS`, which refuses an unknown member at import.
 MARCH_OCCASIONS = roster("march_occasions", ordered=True)
+CROSSING_PRICE = roster_map("crossing_price", "values")      # ED-SE-0127: what crossing another ruler's land without leave takes from a march's worth
+if set(CROSSING_PRICE) != {"land", "capital"} or not 0 < CROSSING_PRICE["land"] < CROSSING_PRICE["capital"]:
+    raise Unspecified(f"`crossing_price` is {CROSSING_PRICE}", "rosters.yaml -- crossing_price", needs="`land` and `capital`, the capital the dearer", law="ED-SE-0125 -- a crossing is a small wrong, a capital's a grave one")
 #: v12 B21b.13 (CR-91 (1), A-103): the grounds a claim to a territory may be uttered on, in the order they are asked. ORDERED: the first that
 #: holds is the claim's ground. What each member means is `queries/world_q.py::CASUS_GROUND_READERS`, which refuses an unknown member at import.
 CASUS_GROUNDS = roster("casus_grounds", ordered=True)
@@ -2835,6 +2842,11 @@ def factions_compatible(a: str, b: str) -> bool:
     return a == b or b in (COMPATIBLE_WITH.get(a) or ()) or a in (COMPATIBLE_WITH.get(b) or ())
 
 
+def stands_beside(body: Optional[str], house: Optional[str]) -> bool:
+    """MAY SOMEBODY SWORN TO `house` BELONG TO `body` BESIDES, keeping both (a key of `compatible_with` that lists the house)? One direction alone: the house is where they stand (ED-IN-0660)."""
+    return house in (COMPATIBLE_WITH.get(body) or ())
+
+
 BODY_FACTION = roster_map("office_bodies", "faction")
 BODY_FUNCTION = roster_map("office_bodies", "function")
 # v11 CR-37 (B21c.05): THE BODIES WHOSE SEAT MAY CONCUR IN A JOINT-CONCURRENCE REVOCATION (`rosters.yaml: concurring_bodies`), read by
@@ -2854,13 +2866,37 @@ OPENLY_LED_BY = roster_map("factions", "openly_led_by")
 for _name in OPENLY_LED_BY:
     require_member(_name, FACTIONS, f"`factions.openly_led_by` names {_name!r}, which is not a faction", "rosters.yaml -- factions",
                    law="a house somebody leads openly is a faction the roster names", needs="key it by a `token_class: faction` name")
+
+
+def hidden_house(prop) -> bool:
+    """ED-IN-0655: IS THE FACTION `prop` (its Proposition's id) ONE WHOSE PEOPLE KEEP IT HIDDEN? It is where the roster says who leads it openly (`OPENLY_LED_BY`): they are known for its own, and nobody else. THE ONE MARK:
+    no town's common knowledge holds its other people (`boot/realm.py::write_common_knowledge`), and nobody's joining it is announced (`epistemic.py::joins_openly`)."""
+    return FACTION_BY_PROP.get(prop) in OPENLY_LED_BY
+
+
 CAUSE_FACTIONS = frozenset(f for f, t in ROLE_TEMPLATE_OF.items() if t in roster("cause_templates"))
+#: `{body: [[cast id, cast id], ...]}`: who knows of whom, at the start, in a body with no seat (`rosters.yaml: factions.circles`; ED-IN-0660).
+CIRCLES = roster_map("factions", "circles")
+for _name in CIRCLES:
+    require_member(_name, FACTIONS, f"`factions.circles` names {_name!r}, which is not a faction", "rosters.yaml -- factions",
+                   law="ED-IN-0660 -- a circle is of a faction the roster names", needs="key it by a `token_class: faction` name")
 
 
 def known_by_its_people(faction) -> bool:
-    """IS `faction` (a name) A CAUSE WITH NO HEAD'S SEAT, so that nobody knows of it but through somebody they have heard belongs: no post tells of it, and it has no roll (ED-IN-0659).
-    [ASSUMPTION; Jordan to correct]"""
-    return faction in CAUSE_FACTIONS and faction not in HEAD_SEAT
+    """IS `faction` (a name) A HIDDEN HOUSE: one with a row in `rosters.yaml: factions.openly_led_by`, whose only open people are those the row names? Nobody knows of it but through somebody they have heard belongs: no post
+    tells of it, and it has no roll (ED-IN-0659). THE ONE MARK IS THAT ROW (the coordinator, 2027-01-02); `hidden_house` of ED-IN-0655 reads it too, and this folds into it once both are on main. [ASSUMPTION; Jordan to correct]"""
+    return faction in OPENLY_LED_BY
+
+
+for _name in OPENLY_LED_BY:
+    if _name in HEAD_SEAT:
+        raise Unspecified(f"`factions.openly_led_by` hides {_name!r}, whose head's seat {HEAD_SEAT[_name]!r} tells everybody who leads it", "rosters.yaml -- factions",
+                          needs="a hidden house with no `head_seat` row", law="ED-IN-0660 -- whoever most of it follow leads it, and there is no post for an outsider to fill")
+    if _posts := sorted(s for s, r in SEAT_ROW_BY_ID.items() if r.get("faction") == _name):
+        raise Unspecified(f"`factions.openly_led_by` hides {_name!r}, and `offices.yaml` gives it the posts {_posts}", "offices.yaml -- seats",
+                          needs="no seat of a hidden house", law="ED-IN-0660 -- a post tells everybody whose its holder is, and lets somebody be taken in by asking it")
+#: The open leaders of the hidden houses, as person ids: the only ones of whom it is no confidence that they belong.
+OPEN_LEADERS = frozenset(f"p_{slug(x)}" for cases in OPENLY_LED_BY.values() for x in cases)
 
 
 #: v19 JOINING: what a tie is worth against an offer (`rosters.yaml: theirs_worth`).

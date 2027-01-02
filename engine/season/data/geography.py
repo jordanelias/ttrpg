@@ -152,9 +152,10 @@ def altonian_passes() -> tuple:
 
 
 def capitals() -> dict:
-    """v19 WORDS: `{rung id: the first sentence of its description}` for each settlement the file types `Seat`, the seat of a land, whose fall reads larger than other events."""
+    """v19 WORDS: `{rung id: the first sentence of its description}` for each settlement the file marks `capital: true`, where the ruler of a duchy sits: its fall reads larger than other events, and an army that
+    crosses it without leave does its ruler a grave wrong (ED-SE-0127)."""
     return {settlement_rung_id(s): str(row.get("description") or "").split(". ")[0].rstrip(".")
-            for s, row in (geography().get("settlements") or {}).items() if row.get("type") == "Seat"}
+            for s, row in (geography().get("settlements") or {}).items() if row.get("capital")}
 
 
 def ruins() -> frozenset:
