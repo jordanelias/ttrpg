@@ -6161,6 +6161,8 @@ rosters:
     # `demanded` (`world_q.demands_on`): a town of theirs another power has asked for; giving it up answers it and silence is a no. Worth less than most occasions: nobody gives up a town lightly.
     demanded:    {answered_by: [surrender], narrows: true, steps: 1}
     # ED-FA-0144: `redress_owed` (`world_q.redress_asked`): what another power has demanded that is no town, and what would meet it: goods to the town that was wronged, a captive's pardon, a case against whoever did the wrong, or that one's post taken from them. [ASSUMPTION; Jordan to correct: three steps]
+    # ED-FA-0187: `demand_put` (`world_q.demands_to_answer`): what another power asks of a power they head, which they may refuse in writing. Worth a little of itself: a plain no is owed to whoever asks. [ASSUMPTION; Jordan to correct: one step]
+    demand_put:   {answered_by: ["evade / defy"], steps: 1}
     redress_owed: {answered_by: [transfer, pardon, open_case, revoke], steps: 3}
     post_owed:    {answered_by: [confer], slot: to, steps: 3}      # whom they have asked a post for, in place of one taken from them
     war_spent:   {answered_by: [covenant], steps: 6}

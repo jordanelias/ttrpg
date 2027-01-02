@@ -6760,7 +6760,7 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
     def by_row(verb: str, payload: Any, via: Optional[str]) -> Reach:
         rid = payload.get("subject") if isinstance(payload, dict) else None
         if verb in REFUSING_ANSWERS and is_offer(w, rid):
-            return Reach(WROTE, 0, maker_of(w, rid), True)     # v19 DECLINE: a no to a paper read by post is one written piece, and takes no day
+            return Reach(WROTE, 0, demand_maker(w, rid) or maker_of(w, rid), True)     # v19 DECLINE: a no to a paper read by post is one written piece, and takes no day
         if put_off(payload):
             return Reach(OWN, 0, None, True)        # v17 M.D5: word sent back takes no day
         row, other = VERB_TABLE.get(verb), other_party(w, verb, payload)
@@ -7930,6 +7930,24 @@ def demand_standing(w: World, own: str, target: str) -> Optional[Proposition]:
     return None if asked is None or demand_met(w, w.persons.get(head(w, own)), target, asked.value, asked.predicate, (asked.when, -1)) else asked
 
 
+def demand_maker(w: World, did) -> Optional[str]:
+    """ED-FA-0187: WHO IS ANSWERED ON THE DEMAND `did`: whoever heads the power that made it; `None` for anything that is no demand."""
+    asked = w.propositions.get(did) if isinstance(did, str) else None
+    return head(w, asked.subject) if asked is not None and asked.mood == DEMAND_MOOD else None
+
+
+def demands_to_answer(w: World, p: Person) -> tuple:
+    """ED-FA-0187: THE DEMANDS PUT TO A POWER `p` HEADS, STANDING, THAT THEY HAVE NOT SAID NO TO. They may refuse one in writing (`evade / defy`), meet it, settle it, or not answer: a no is honest, and silence past a season is the discourtesy."""
+    refused = answered_writs(p)
+    return tuple(asked.id for own in (f for f in FACTION_BY_PROP if head(w, f) == p.id) for asker in FACTION_BY_PROP
+                 if asker != own and (asked := demand_standing(w, asker, own)) is not None and asked.id not in refused and not at_war(w, own, asker) and (maker := demand_maker(w, asked.id)) in w.persons and maker != p.id)
+
+
+def heard_refused(p: Person, did: str) -> Optional[tuple]:
+    """When `p` first heard that the demand `did` was refused, `(season, lap)`; `None` where they have not."""
+    return min(((c.when, c.lap) for c in p.ledger if c.subject == did and c.predicate == TERMS_DECLINED), default=None)
+
+
 def _taken_from(w: World, own: str, target: str) -> Optional[str]:
     """The first of `_all_taken`, or `None`."""
     return next(iter(_all_taken(w, own, target)), None)
@@ -8210,10 +8228,13 @@ def built_up(w: World, harms: tuple) -> bool:
 
 
 def last_straw(w: World, p: Person, harms: tuple, asked: Proposition) -> Optional[tuple]:
-    """`(the straw, the first harm it was piled on)`, claim ids: the newest harm `p` heard of this season or the last, and in a later season than the demand `asked`; or `None`, and a built-up quarrel opens no war. It must be as grave as
-    `WAR_STRAW_GRADE` until the demand has stood refused for a year (`WAR_BUILD`), and from then any fresh wrong will do, for a last straw is a small thing on a large pile; ground gained on them quietly (`QUARREL_GAINS`) builds and never tips."""
-    heavy, kinds = w.tick - asked.when < WAR_BUILD, {c.id: c.predicate for c in p.ledger}
-    fresh = next((i for when, grade, i in reversed(harms) if when >= max(w.tick - 1, asked.when + 1) and (grade >= WAR_STRAW_GRADE or not heavy and kinds.get(i) not in QUARREL_GAINS)), None)
+    """`(the straw, the first harm it was piled on)`, claim ids: the newest harm `p` heard of this season or the last, and in a later season than the demand `asked`, or since they heard it refused (`heard_refused`; ED-FA-0187); or `None`, and a built-up quarrel opens no war. It must be as grave as
+    `WAR_STRAW_GRADE` until the demand has stood unmet for a year (`WAR_BUILD`), and from then any fresh wrong will do, for a last straw is a small thing on a large pile; ground gained on them quietly (`QUARREL_GAINS`) builds and never tips. What was heard before the no, the wrong that led them to ask among it,
+    is no straw, nor is the no itself."""
+    heavy, kinds, moment = w.tick - asked.when < WAR_BUILD, {c.id: c.predicate for c in p.ledger}, {c.id: (c.when, c.lap) for c in p.ledger}
+    refused = heard_refused(p, asked.id)
+    since = lambda when, i: when > asked.when or refused is not None and moment.get(i, (when, 0)) > refused
+    fresh = next((i for when, grade, i in reversed(harms) if when >= w.tick - 1 and since(when, i) and (grade >= WAR_STRAW_GRADE or not heavy and kinds.get(i) not in QUARREL_GAINS)), None)
     return None if fresh is None or fresh == harms[0][2] else (fresh, harms[0][2])
 
 
@@ -8250,7 +8271,7 @@ def means_untried(w: World, p: Person, targets) -> tuple:
 
 def war_stage(w: World, p: Person, own: str, target: str) -> Optional[str]:
     """HOW FAR THE QUARREL OF `own` WITH `target` HAS COME, for its head `p`: `ask`, a demand may be made; `appeal`, it is made and the King is to be asked; `open`, both have stood a season
-    unmet and a last straw has fallen: war may be declared, whatever else they have tried (`means_untried`); `None`, the quarrel has not built up (`built_up`), there is nothing to ask for, or the answer or the straw is still awaited. A town taken by force is the gravest of harms and no war by itself. No war is had with a power that holds no land,
+    unmet, or the demand was refused, and a last straw has fallen: war may be declared, whatever else they have tried (`means_untried`); `None`, the quarrel has not built up (`built_up`), there is nothing to ask for, or the answer or the straw is still awaited. A town taken by force is the gravest of harms and no war by itself. No war is had with a power that holds no land,
     nor with or by one from outside the realm (ED-FA-0112, 0113)."""
     if own == target or head(w, target) == p.id or {own, target} & FOREIGN_FACTION_IDS or at_war(w, own, target) or not any(
             holder_faction_of(w, r) == target for r in w.rungs if w.rungs[r].kind in MARCH_TARGET_KINDS):
@@ -8263,7 +8284,7 @@ def war_stage(w: World, p: Person, own: str, target: str) -> Optional[str]:
         return WAR_ASK
     if _king_apart(w, own, target) not in (None, p.id) and not _king_asked(w, asked.id, w.tick):
         return None if _king_asked(w, asked.id, w.tick + 1) else WAR_APPEAL
-    if asked.when >= w.tick or last_straw(w, p, harms, asked) is None:
+    if asked.when >= w.tick and heard_refused(p, asked.id) is None or last_straw(w, p, harms, asked) is None:      # ED-FA-0187: a no ends the waiting
         return None
     return WAR_OPEN
 
@@ -9028,11 +9049,11 @@ def accepts_offer(w: World, a: Act) -> bool:
 
 
 def is_offer(w: World, rid) -> bool:
-    """MAY THE PAPER `rid` BE TURNED DOWN WITHOUT DEFYING ANYONE (v19 DECLINE; v19 PLEA): a paper of terms (a `terms_drafted` verb minted it), a petition (a lord's "no" takes the same shape), or a
+    """MAY THE PAPER `rid` BE TURNED DOWN WITHOUT DEFYING ANYONE (v19 DECLINE; v19 PLEA): a paper of terms (a `terms_drafted` verb minted it), a petition (a lord's "no" takes the same shape), a demand of another power (ED-FA-0187), or a
     grant whose form asks nothing of the one it is made to (no `due` and no `forbears` clause of the grantee: an immunity). A grant that asks something, and a bare writ, stay orders."""
     rec = w.records.get(rid) if isinstance(rid, str) else None
     if rec is None:
-        return False
+        return demand_maker(w, rid) is not None
     if rec.kind == PETITION_RECORD_KIND or minting_verb(w, rid) in TERMS_DRAFTED:
         return True
     form = instrument_of(w, rid)
@@ -11069,7 +11090,7 @@ def offers_answered(w: World, act: "Act | None", e: Event) -> frozenset:
         return frozenset()
     if act.verb in WRIT_ANSWERS:      # v19 DECLINE: the no to a paper of terms, the draw of it lost included
         rid = (act.payload or {}).get("subject")
-        maker = issuer_of(w, rid) if is_offer(w, rid) else None
+        maker = (demand_maker(w, rid) or issuer_of(w, rid)) if is_offer(w, rid) else None
         return frozenset({maker} - {None, act.actor})
     if act.verb not in PLEDGE_SOURCED:
         return frozenset()
@@ -14267,7 +14288,7 @@ MARCH_REASONS = ("field", "relief", "rising", "foreign_hold", "ungoverned")
 OCCASION_TERMS = (
     *ARMY_STATE_STEMS,      # what an army he commands has for an order to do (`army_needs`)
     "asked", "vacancy", "recall", "seat", "writ", "challenge", "warrant", "record", "place", "matter", "larder", "holding", "territory",
-    "own_referent", "works", "crossed", "joinable", "war_target", "war_aim", "war_appeal", "war_means", "demand_refused", "war_spent", "unsettled", "demanded", "redress_owed", "post_owed", "homeward", "inherited", "standing", "stage", "wounded", "conclusion", "peace_offered", "flow_stake",
+    "own_referent", "works", "crossed", "joinable", "war_target", "war_aim", "war_appeal", "war_means", "demand_refused", "war_spent", "unsettled", "demanded", "demand_put", "redress_owed", "post_owed", "homeward", "inherited", "standing", "stage", "wounded", "conclusion", "peace_offered", "flow_stake",
     "grievance_creed", "war_field", "claim_creed", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "settlement", "haven",
@@ -15203,6 +15224,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     complaints = complaints_held(w, p)
     held_terms.append(("complaint", tuple((x, COMPLAINT_CLASS) for x in complaints)))
     between = unsettled(w, p) if heads_any(w, p.id) else ()
+    to_answer = demands_to_answer(w, p) if heads_any(w, p.id) else ()
+    held_terms.append(("demand_put", tuple((d, "Record.dispensation") for d in to_answer)))      # ED-FA-0187
     held_terms.append(("redress_owed", redress_asked(w, p) if heads_any(w, p.id) else ()))
     held_terms.append(("unsettled", tuple((u[0], "Proposition") for u in between)))      # ED-FA-0127: a demand the two heads may settle
     held_terms.append(("war_appeal", tuple((x, COMPLAINT_CLASS) for x in quarrel[1])))      # v19 WAR AND PEACE: a demand to be laid before the King
@@ -15391,7 +15414,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # (`decision/choose.py::pack_scenes`); of several offers on the same terms the newest speaks. A forged paper names nobody.
     makers = tuple((i, offer_named(w, rid, maker, p.id)) for rid in sorted((r for r in {*terms_asking, *(x for x in writs if x in w.records and w.records[x].subject_matter.get(FORM_KEY) not in PEACE_FORMS)} if r in w.records), key=lambda r: (made_at(w, r) or 0, _made_day(w, r), r))
                    if minting_verb(w, rid) in TERMS_DRAFTED and (maker := issuer_of(w, rid)) is not None for i in (rid, w.records[rid].subject_matter.get("terms")))
-    if out and (issuers := tuple((rid, seat) for rid in writs if (seat := issuing_seat(w, rid)) is not None) + makers):
+    if out and (issuers := tuple((rid, seat) for rid in writs if (seat := issuing_seat(w, rid)) is not None) + tuple((d, (demand_maker(w, d), d, None)) for d in to_answer) + makers):      # ED-FA-0187: a settlement offered on a demand speaks for it, after the demand itself
         out[:1] = [replace(out[0], issuers=issuers)]
     # v19 MOTION: AND WHO IS ALREADY IN HIS PLOT (`Question.backers`; he asked them, so he knows), so the same invitation is not made again to one of them.
     if out and (plot := plot_held(w, p)) is not None:
@@ -15579,7 +15602,7 @@ class WorldReader:
         if stem == "exists":
             if "|" in arg:      # v19 PLEA: any one of several record kinds (a written no answers a paper of terms or a petition)
                 r = w.records.get(subject)
-                return 1 if r is not None and r.kind in arg.split("|") else 0
+                return 1 if r is not None and r.kind in arg.split("|") or "demand" in arg.split("|") and demand_maker(w, subject) is not None else 0
             # An EDGE kind is a `tenure_kinds` member and an OBJECT class is one of `World`'s own
             # collections. Both are DATA -- neither is a list written here.
             if arg in TENURE_KINDS:
@@ -15697,6 +15720,8 @@ class WorldReader:
             # ED-FA-0059: IS THE WRIT `subject` ADDRESSED TO THE ACTOR (`arg`) AND NOT YET ANSWERED BY HIM -- the addressee key off the Record (`person_q.addressed_to`) and no answer of
             # his own doing in his ledger (`WRIT_ANSWERED_KINDS`, as `writs_addressed` nets) or in the log of this season's earlier days (`_answered_already`). UNKNOWN for an actor who is not this reader's, or a subject that is no Record (`ID-5`).
             rec = w.records.get(subject)
+            if rec is None and arg == self._actor and arg in w.persons and demand_maker(w, subject) is not None:
+                return subject in demands_to_answer(w, w.persons[arg]) and not _answered_already(w, arg, subject)
             if arg != self._actor or arg not in w.persons or rec is None:
                 return UNKNOWN
             if grievance_unmet(w, arg, subject) is not None:      # v19 RISING: their own refused or unanswered petition is also theirs to answer, by refusing
@@ -15736,6 +15761,8 @@ class WorldReader:
             # mature and is open (it can never lapse). `arg` (the actor) is not read. UNKNOWN for a subject
             # that is no Record (`ID-5`). The person side never answers this (`WORLD_ONLY_STEMS`).
             rec = w.records.get(subject)
+            if demand_maker(w, subject) is not None:      # it stands until it is met, settled or dropped (`awaiting` asks that)
+                return True
             # v19 DECLINE: an offer of terms does not lapse with its stages -- its word may still be given, so it may still be refused
             return UNKNOWN if rec is None else (not rec.stages or a_stage_unmatured(w, rec) or is_offer(w, subject) or rec.kind == PETITION_RECORD_KIND and grievance_unmet(w, issuer_of(w, subject), subject) is not None)
         if stem == "admitted":

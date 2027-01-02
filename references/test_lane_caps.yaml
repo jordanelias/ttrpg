@@ -434,6 +434,10 @@ lanes:
         added: 1
         behaviour: >-
           what one house demands of another is read off the wrong it holds: a captive, a place, whoever did it, or the thing made good; each is met by its own answer, and a war for it ends on that
+      - batch: a written no to a demand (ED-FA-0187, 2027-01-02)
+        added: 1
+        behaviour: >-
+          a head refuses a demand in writing, whoever made it is told, the demand stands, and the season of waiting before a war is over
   engine:
     base: 1017
     warrants: []

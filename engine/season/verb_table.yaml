@@ -798,7 +798,7 @@ verbs:
       all:
         - form:      existence
           of:        subject
-          kind:      "dispensation|petition"      # v19 PLEA: a lord's written no to a petition takes the same road
+          kind:      "dispensation|petition|demand"      # v19 PLEA: a lord's written no to a petition takes the same road; and a head's to a demand (ED-FA-0187)
         - form:      own_ledger
           of:        subject
         - form:      relation

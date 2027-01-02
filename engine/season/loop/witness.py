@@ -729,6 +729,7 @@ def what_papers_rest_on(w) -> set:
             cited.add((r.id, TERMS_DECLINED, "True"))     # v19 DECLINE: and the no to it stays with whoever holds that, or the paper would reopen
         if waiting:     # v19 PLEA: a waiting petition is not forgotten, of hunger or of a person; answered, or its town fed, it may be
             cited.add((r.id, f"{terms_stem}:{r.kind}", str(content_value(content))))
+    cited.update((did, TERMS_DECLINED, "True") for did, x in w.propositions.items() if x.mood == world_q.DEMAND_MOOD)      # ED-FA-0187: nor is the no to a demand
     cited.update((did, SCHEDULED_KIND) for did, d in w.dates.items()      # v19 PARLIAMENT: word of a sitting still to come is kept, months as it may wait
                  if world_q.for_parliament(w, d) and "votes" not in d and d["due_at"] >= w.tick)
     return cited

@@ -12903,6 +12903,12 @@
             "narrows": true,
             "steps": 1
           },
+          "demand_put": {
+            "answered_by": [
+              "evade / defy"
+            ],
+            "steps": 1
+          },
           "redress_owed": {
             "answered_by": [
               "transfer",
@@ -18722,7 +18728,7 @@
               {
                 "form": "existence",
                 "of": "subject",
-                "kind": "dispensation|petition"
+                "kind": "dispensation|petition|demand"
               },
               {
                 "form": "own_ledger",
