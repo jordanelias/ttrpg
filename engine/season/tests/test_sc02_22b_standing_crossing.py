@@ -308,13 +308,11 @@ def test_step23_the_h223_sweep_the_control_arm_crosses_nothing():
 # WHAT IT DOES NOT DO, PINNED AS IT READS
 # ======================================================================================
 
-def test_step23_limit_the_attention_order_puts_the_crossing_question_last():
+def test_step23_limit_the_attention_order_puts_the_crossing_question_after_news_of_himself():
     """THE LIMIT `H-222` (1) RECORDS: *his first question next season names the tellers* is not
-    something this step makes true. `attention_key` (v9 IN-57) puts the crossing's question in tier 1
-    (the tellers stand inside his seat's purview) BESIDE the claims about himself, and inside a tier it
-    ranks nothing (IN-57's own LIMIT): the tie goes to the question id, a hash. Here it sorts last, so
-    `question_aggregation_rule: first` delivers another; under `all` the tellers ARE delivered. Ranking
-    a crossing within its tier is IN-57's design, not this step's."""
+    something this step makes true. `attention_key` (ED-IN-0654) weighs the crossing's question by how near
+    the tellers are, who are to him people on ground his seat governs, and news about himself is nearer. It
+    comes after all of that, so `question_aggregation_rule: first` delivers another; under `all` the tellers ARE delivered."""
     w, d = _world()
     _matter(w, d)
     bailiff = w.persons[BAILIFF]
@@ -322,7 +320,8 @@ def test_step23_limit_the_attention_order_puts_the_crossing_question_last():
     q, = _crossing_question(w)
     key = world_q.attention_key(w, bailiff)
     assert key(q)[0] == key(qs[0])[0] == 1, (key(q), key(qs[0]))
-    assert qs[0] != q and qs[-1] == q, [x.id for x in qs]
+    himself = [x for x in qs if x.referents == (BAILIFF,)]
+    assert qs[0] in himself and max(map(qs.index, himself)) < qs.index(q), [x.id for x in qs]
     assert ORIGIN not in aggregate_questions(qs, "first").referents
     assert set(TELLERS) <= set(aggregate_questions(qs, "all").referents)
 

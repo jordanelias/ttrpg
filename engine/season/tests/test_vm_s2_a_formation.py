@@ -170,12 +170,15 @@ def _interviews_at_fold(monkeypatch, seed):
     docs: dict = {}
     admits = SeasonDriver._admits
 
+    def town(place):
+        return None if place is None else world_q.settlement_at(w, place)
+
     def reading(self, w, a, row):
         out = admits(self, w, a, row)
         s = a.payload.get("subject") if isinstance(a.payload, dict) else None
         if a.verb == "interview" and a.id not in seen:
             kind = ("self" if s == a.actor else "non-person" if s not in people or (s not in w.persons and s in believed_gone(w.persons[a.actor], w.fixtures))
-                    else "present" if world_q.place_of(w, s) in {world_q.place_of(w, a.actor), a.at} - {None} else "absent")        # one who has died since he was sought (v17 M.C: days pass) is a person, and absent, unless the asker already held him dead
+                    else "present" if world_q.place_of(w, s) in {world_q.place_of(w, a.actor), a.at} - {None} or a.at is None and town(world_q.place_of(w, a.actor)) == town(world_q.place_of(w, s)) is not None else "absent")        # `Act.at` is written only once the fold has admitted the call, so a call across the town is read here by the town; one who has died since he was sought (v17 M.C: days pass) is a person, and absent, unless the asker already held him dead
             seen[a.id] = (kind, bool(out[0]))
         if a.verb in ("speak", "open_case") and a.id not in docket:
             docket[a.id] = (a.verb, bool(s) and bool(world_q.docketed(w, s)))
