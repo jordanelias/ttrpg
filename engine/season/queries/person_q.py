@@ -4789,8 +4789,8 @@ def live_warnings(p: Person, tick: int, fx) -> list:
 
 
 def warnings_for(p: Person, about: Optional[str], hearer: str, tick: int, fx) -> list:
-    """The live warnings `p` may give `hearer` when speaking of `about`: that `about` laid a plot, to anyone but the plotter; that there is a warrant out for `about`, to that one alone."""
-    return [c for c, whom in live_warnings(p, tick, fx) if (c.subject == about != hearer if c.predicate in WARNING_KINDS else whom == hearer and about in (whom, c.subject))]
+    """The live warnings `p` may give `hearer` when speaking of `about`: that `about` laid a plot, to anyone but the plotter; that `about` warned somebody against `hearer`, to that one alone; that there is a warrant out for `about`, to that one alone."""
+    return [c for c, whom in live_warnings(p, tick, fx) if (c.subject == about != hearer and (c.predicate != WARNING_GIVEN or whom == hearer) if c.predicate in WARNING_KINDS else whom == hearer and about in (whom, c.subject))]
 
 
 def to_warn(p: Person, plotter: str) -> tuple:
@@ -4813,7 +4813,7 @@ def warns(p, said, to: Optional[str]) -> Optional[tuple]:
         return None
     plot = said.predicate in WARNING_KINDS
     by = said.subject if plot else (content_said(said) or {}).get("by") or giver_named(p.ledger, said.subject)
-    return (whom, by) if by not in (to, p.id) and (to == whom or plot and to in to_warn(p, by)) else None
+    return (whom, by) if by not in (to, p.id) and (to == whom or plot and said.predicate != WARNING_GIVEN and to in to_warn(p, by)) else None
 
 
 def content_kind(c) -> "str | None":

@@ -13225,12 +13225,12 @@ def _card_warrant_heard(w, p, k):
 
 
 def _card_given_away(w, p, k):
-    """WORD THAT SOMEBODY WARNED ANOTHER AGAINST one he thinks better of than of whoever did it: that one may be told who gave them away."""
+    """WORD THAT SOMEBODY WARNED ANOTHER AGAINST one he thinks well of, and better than of whoever did it: that one may be told who gave them away."""
     heard: dict = {}            # (who warned, whom they crossed) -> when he last had word of it
     for c, crossed in live_warnings(p, w.tick, w.fixtures):
         if c.predicate == WARNING_GIVEN and crossed != p.id:
             heard[c.subject, crossed] = max((c.when, c.lap), heard.get((c.subject, crossed), (c.when, c.lap)))
-    return [(_nearest(k["ties"], crossed), (by,), (), since, (crossed,)) for (by, crossed), since in heard.items() if regard(p, crossed, w.fixtures) > regard(p, by, w.fixtures)]
+    return [(_nearest(k["ties"], crossed), (by,), (), since, (crossed,)) for (by, crossed), since in heard.items() if regard(p, crossed, w.fixtures) > max(0.0, regard(p, by, w.fixtures))]
 
 
 def _card_wanted(w, p, k):

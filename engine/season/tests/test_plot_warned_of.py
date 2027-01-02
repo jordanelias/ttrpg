@@ -12,7 +12,7 @@ from ..decision.choose import Candidate, _toward_arm
 from ..decision.options import _warning_first, opening_set
 from ..decision.questions import assemble
 from ..epistemic import Seen
-from ..queries import world_q
+from ..queries import person_q, world_q
 from ..queries.person_q import WARNING_GIVEN, Said, dispute_grounds, regard, to_warn, warns
 from ..state.carriers import Act, Claim, Question, Tenure, interior_of
 from ..data.matrix import WriteClass
@@ -149,5 +149,15 @@ def test_a_friend_of_whoever_was_crossed_may_tell_them_who_gave_them_away():
     me.stance = [(STAYS, 2.0, 1.0)]
     ((_tie, ids, _classed, _since, hearers),) = card()
     assert (ids, hearers) == ((OTHER,), (STAYS,)) and warns(me, Said(OTHER, WARNING_GIVEN, True, 100, (), None, STAYS), STAYS) == (STAYS, OTHER)
-    me.stance = [(OTHER, 2.0, 1.0)]
-    assert card() == []
+    for likes in ([(OTHER, 2.0, 1.0)], [(OTHER, -3.0, 1.0), (STAYS, -2.0, 1.0)]):
+        me.stance = likes
+        assert card() == [], "nor of two they think ill of"
+    # weighed as any warning is, by what they feel for the two and by nothing else: nobody is a spy by nature
+    told = Said(OTHER, WARNING_GIVEN, True, 100, (), None, STAYS)
+    def worth(by, whom, said, **likes):
+        me.stance = [(x, float(v), 1.0) for x, v in likes.items()]
+        return _toward_arm(me, Candidate("tell", by, {"subject": by, "to": whom, "said": said}), w.fixtures, {})
+    gave = [worth(OTHER, STAYS, told, **likes) for likes in ({}, {STAYS: 2}, {OTHER: 2})]
+    assert gave == [worth(OTHER, STAYS, Said(OTHER, LAID, True, 100, (), None, STAYS), **likes) for likes in ({}, {STAYS: 2}, {OTHER: 2})] and gave[1] > gave[0] > gave[2]
+    # and it is a warning to the one crossed alone
+    assert warns(me, told, WHO) is None and not person_q.warnings_for(me, OTHER, WHO, w.tick, w.fixtures) and person_q.warnings_for(me, OTHER, STAYS, w.tick, w.fixtures)
