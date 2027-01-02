@@ -144,6 +144,7 @@ def test_two_policies_end_in_different_bands(monkeypatch):
     def manned(seed=0):            # v19 TOWN WALLS: the holder's own men stand at the target after its duke has marched off, or the march meets nobody
         w = row.build(seed)
         give_men(w, FS._army_holder(w, FS.FOE), "off_skald_chief", at=FS.TARGET)      # sworn to a seat that does not march with the duke
+        w.fixtures = w.fixtures.sweep("withheld_verbs", (*w.fixtures.get("withheld_verbs"), "recruit"))      # FIXTURE EDIT, NAMED (ED-SE-0128): nor taken into his army and led home by him, now that he rides off on no hopeless march
         staged.append(w)
         return w
 
