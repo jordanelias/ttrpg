@@ -8,14 +8,16 @@ from copy import copy
 from dataclasses import replace
 from types import SimpleNamespace
 
-from ..data.rosters import NEWCOMER_PREFIX, SEEN_PREDICATE, is_stand_in
+from ..data.rosters import NEWCOMER_PREFIX, SEEN_PREDICATE, faction_prop_id, is_stand_in
 from ..boot.realm import build_realm
 from ..data.days import MET, WROTE
 from ..data.matrix import Step, WriteClass
 from ..decision.choose import _sender_of, answer_request, asker_standing, deliberation_memo, fit_term, leaving_term
 from ..epistemic import Seen, realm_news, told_of
 from ..loop.deliberate import _settle_approaches
+from ..loop.census import _individuate
 from ..loop.driver import SeasonDriver, mint_token
+from ..loop.predicates import _req_confer
 from ..queries.person_q import house_named
 from ..queries import person_q, world_q
 from ..state.carriers import Act, Claim, Scene, Tenure
@@ -193,8 +195,22 @@ def test_no_post_crosses_to_a_rivals_man_and_no_oath_goes_downward():
     holder = lambda o: world_q.hold_force(w, o).subject
     duke = holder("off_duke_varfell")
     crown_post = w.offices["off_guard_captain"]
-    assert world_q.sits_for_a_rival(w, duke, crown_post)                 # a Varfell post, and a Crown one asked
-    assert not world_q.sits_for_a_rival(w, duke, w.offices["off_lord_terr_T4"])      # two posts of one house may stand
+    assert world_q.of_a_rival_house(w, duke, crown_post)                 # a Varfell post, and a Crown one asked
+    assert not world_q.of_a_rival_house(w, duke, w.offices["off_lord_terr_T4"])      # two posts of one house may stand
+    # ED-IN-0652: nor to somebody sworn to another house who holds no post; a house that serves this one is no other; a post of the realm is anybody's, and its holder keeps their house
+    of = lambda house: next(p for p, q in sorted(w.persons.items()) if not q.is_cohort and not w.seat_holds(p) and faction_prop_id(house) in {t.object for t in q.tenures if t.kind == "commit" and t.live})
+    guildsman, knight, noble = of("Guilds"), of("Löwenritter"), of("Hafenmark")
+    inquiry = w.offices["off_investigator"]
+    assert world_q.of_a_rival_house(w, guildsman, inquiry) and world_q.of_a_rival_house(w, guildsman, w.offices["off_cardinal_justice"])
+    assert not world_q.of_a_rival_house(w, knight, crown_post) and not world_q.of_a_rival_house(w, guildsman, w.offices["off_guild_leader"])
+    assert not world_q.of_a_rival_house(w, noble, w.offices["off_lord_treasurer"])
+    treasurer = holder("off_lord_treasurer")
+    assert not world_q.of_a_rival_house(w, treasurer, w.offices["off_lord_terr_T11"]) and world_q.of_a_rival_house(w, treasurer, crown_post), "a post of the realm made its holder the Crown's"
+    give = Act("a", holder("off_king"), "confer", via="off_king", payload={"subject": crown_post.id, "to": guildsman})
+    assert not _req_confer(w, give).ok and _req_confer(w, give).clause == "self_across_chains", _req_confer(w, give)
+    raised = f"{NEWCOMER_PREFIX}off_knight_of_the_peace"
+    _individuate(w, raised, world_q.place_of(w, holder("off_king")), holder("off_king"))
+    assert {t.object for t in w.persons[raised].tenures if t.kind == "commit"} == {"fac_löwenritter"}, "somebody raised for a house's post is not of that house"
     under = next(w.offices[o] for o in sorted(w.offices) if o.startswith("off_lord_terr_") and w.offices[o].faction == "Varfell")
     assert world_q.stands_over(w, duke, under)
     assert not world_q.stands_over(w, holder(under.id), w.offices["off_duke_varfell"])
@@ -221,7 +237,7 @@ def test_a_post_empty_a_season_is_kept_by_a_stand_in_who_gives_way():
     assert is_stand_in(standing) and w.persons[standing].name.startswith("the acting "), w.persons[standing].name
     assert "tenure.opened" not in [e.kind for e in w.log]      # nobody is told the post is filled
     named = next(p for p in sorted(world_q.members(w, "fac_valorsmark")) if p != king and not world_q.holds_a_town(w, p) and not w.persons[p].is_cohort
-                 and not world_q.sits_for_a_rival(w, p, w.offices[seat]))
+                 and not world_q.of_a_rival_house(w, p, w.offices[seat]))
     w.step, w.frozen = Step.RESOLVE, False
     for n in range(12):
         kinds = [e.kind for e in d.resolve(mint_token(w, WriteClass.ACTS), [Act(id=f"give{n}", actor=king, verb="confer", via="off_king", payload={"subject": seat, "to": named})],

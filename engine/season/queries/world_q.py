@@ -89,7 +89,7 @@ from .person_q import dispute_grounds, officers_named  # v19 STRAWS: `strawed`
 from ..data.rosters import TOWN_TAKEN, WARNING_KINDS
 from .person_q import RELEASE_KIND
 from .person_q import own_station
-from .person_q import _kin, BOND_STEM, deed_doer, strongest_wrong   # v19 AFTERMATH: `bereaved_by`, and the reader handed to the gate
+from .person_q import kin_known, BOND_STEM, deed_doer, strongest_wrong   # v19 AFTERMATH: `bereaved_by`, and the reader handed to the gate
 from ..data.rosters import seat_rank
 from .person_q import cited_said, held_cites, listed_wrong      # v17 OFFER/5: what he could cite
 from .person_q import commanded_read      # v16 S-R04.c2.01: the men a seat of his may order, as his own state names them (`errands`)
@@ -169,7 +169,7 @@ from ..state.containment import kept_while_reading
 from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in, town_of
 # `19`: the bench's two rules, owned by the gate that enforces them (`judging_set` asks both), and
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
-from ..state.gate import across_chains, is_parish
+from ..state.gate import COUNTED_BASIS, across_chains, is_parish
 from ..state.gate import BENCH_BASIS, CONCURRED_BASES, CONFIRMED_BASES, PARLIAMENT_BASES, SEAT_DISPOSAL, ban_reaches, claim_titles, commands_within, claimable_seats, heir_of, may_determine, may_dismiss, may_elect, may_fill, holds_a_town, lord_seat, may_revoke, may_sit, may_warrant, post_army, purview_of, provide_land_holder, provide_quarrel_reader, purview_reaches, scope_reaches, seat_hold, sits_over, provide_shut_reader
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
 from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, seat_on_parent_of, provide_occupier
@@ -6696,7 +6696,7 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
             r = r._replace(misses=keeps_from(w, p.id, r.form, verb, payload, opening(w), r.days, days_ahead))
         # v19 DEPUTIES: NO TOWN IS OFFERED TO ONE BARRED FROM IT, NOR TO ONE WHO ALREADY SITS AS LORD OF A TOWN. [ASSUMPTION: world-read, as `governors_named` reads what a seat may truly do]
         off = w.offices.get(payload.get("subject")) if verb == "confer" and isinstance(payload, dict) else None
-        if off is not None and (restrained(w, to := payload.get("to"), BAN_KIND, at=off.rung) or sits_for_a_rival(w, to, off) or not of_the_parish(w, to, off) or is_stand_in(to)      # nor any seat to one barred, sworn to a rival's post, from outside a priest's area, or standing in
+        if off is not None and (restrained(w, to := payload.get("to"), BAN_KIND, at=off.rung) or of_a_rival_house(w, to, off) or not of_the_parish(w, to, off) or is_stand_in(to)      # nor any seat to one barred, of a rival's house, from outside a priest's area, or standing in
                                 or (lord_seat(w, off) and to != p.id and holds_a_town(w, to))):      # one may always take their own town back
             return r._replace(shut=True)
         if verb in ("covenant", "oblige") and isinstance(payload, dict) and is_stand_in(payload.get("to")):      # ED-FA-0126: nobody courts a stand-in
@@ -8687,13 +8687,18 @@ def of_the_parish(w: World, person, off) -> bool:
     return home is not None and area_rung(w, home) == area_rung(w, off.rung)
 
 
-def sits_for_a_rival(w: World, person: str, off) -> bool:
-    """DOES `person` HOLD A POST OF A HOUSE THAT `off`'s IS NOT ONE WITH (ED-FA-0117: whoever holds a post for another house lays it down first)? Two posts of one house may stand, as may those of
-    houses one may belong to together (`factions_compatible`) or where one serves the other (`factions.serves`). A post of no house bars nothing."""
-    if not off.faction or person not in w.persons:
+def of_a_rival_house(w: World, person: str, off) -> bool:
+    """IS `person` OF A HOUSE THAT `off`'s IS NOT ONE WITH, so that nobody offers them `off` and they do not take it (Jordan, ED-IN-0652: nobody leaves their faction to fill a post in another)? They are where they hold a
+    post of such a house (ED-FA-0117: it is laid down first), or are sworn to one and to none that is one with `off`'s, and hold no post of `off`'s house. Houses are one with each other where one may belong to both
+    (`factions_compatible`) or one serves the other (`factions.serves`). A post of no house bars nothing; nor does a post of the realm, which Parliament alone empties (ED-IN-0612) and people of several houses hold: whoever takes one stays of their house."""
+    if not off.faction or person not in w.persons or off.revocation == COUNTED_BASIS:
         return False
-    theirs = (w.offices[t.object].faction for t in w.seat_holds(person) if t.object in w.offices and t.object != off.id)
-    return any(f and not factions_compatible(f, off.faction) and SERVES.get(f) != off.faction and SERVES.get(off.faction) != f for f in theirs)
+    one = lambda f: factions_compatible(f, off.faction) or SERVES.get(f) == off.faction or SERVES.get(off.faction) == f
+    posts = {s.faction for t in w.seat_holds(person) if (s := w.offices.get(t.object)) is not None and s.id != off.id and s.faction and s.revocation != COUNTED_BASIS}
+    if any(not one(f) for f in posts):
+        return True
+    sworn = {FACTION_BY_PROP.get(t.object, t.object) for t in w.persons[person].tenures if t.kind == "commit" and t.live and t.object in faction_props(w)}
+    return bool(sworn) and not posts and not any(one(f) for f in sworn)
 
 
 def stands_over(w: World, person: str, off) -> bool:
@@ -8956,7 +8961,7 @@ def _cause_on_record(w: World, pid: str) -> bool:
     household (their kin, or one who lives under their roof) or by a guard sworn to a seat of theirs (the head of a house, sworn to the King, is no guard). [ASSUMPTION; Jordan to correct: the one who strikes need not be in the plot.] The third cause,
     capture in a war and a sentence, has no road to a death: no sentence kills."""
     p, homes = w.persons[pid], residence_of(w)
-    household = _kin(p) | {q for q, r in homes.items() if q != pid and homes.get(pid) is not None and r == homes[pid]}
+    household = kin_known(p) | {q for q, r in homes.items() if q != pid and homes.get(pid) is not None and r == homes[pid]}
     heads = _house_heads(REALM_HOUSES)
     guards = {t.subject for s in w.seat_holds(pid) for t in sworn_to(w, s.object) if t.sworn and not any(h.object in heads for h in w.seat_holds(t.subject))}
     laid = w.tick - w.fixtures.get("ruler_plot_seasons")
@@ -8979,7 +8984,7 @@ def ruler_spared(w: World, pid: str, at_a_hand: bool) -> bool:
 
 def _kin_of(w: World, p: Person) -> list:
     """`kin`: those `p` is bound to by kinship, by their own edges or by what they hold of their own kin."""
-    return sorted(_kin(p))
+    return sorted(kin_known(p))
 
 
 def _friends_of(w: World, p: Person) -> list:

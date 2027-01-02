@@ -34,7 +34,7 @@ from ..queries.world_q import of_the_parish
 from ..queries.world_q import inherited_from      # B37p.03: the estate claim's one predicate, asked again by `_eff_succeed`
 from ..queries.world_q import WorldReader         # v17 COURTS/2: the one reading of `with`, asked by `_req_interrogate`
 from ..queries.world_q import waiting_matters     # v19 COURT: what `_req_convene` asks
-from ..queries.world_q import sits_for_a_rival, stands_over, order_stands      # ED-FA-0117 on an appointment; no oath downward
+from ..queries.world_q import of_a_rival_house, stands_over, order_stands      # ED-FA-0117, ED-IN-0652 on an appointment; no oath downward
 from ..data.rosters import CASUS_GROUNDS     # the trace's list of the grounds asked; which holds is `casus_ground`'s
 from ..state.carriers import Office, operand_of, subject_of
 from ..trace_log import TRACE
@@ -198,7 +198,7 @@ def _req_confer(w: "World", a: "Act") -> Answer:
     # B21.61 (`16_PESSIMIST_FA_B` edit 2, A-105): NO SELF-CONFERRAL ACROSS CHAINS OF SEATS. A conferrer seating HIMSELF on a seat of another
     # faction than the seat he exercises is refused (`Office.faction`, the resolved faction); inside one chain it is admitted as before, and a
     # conferral on another person across chains is priced, not refused (`rosters.yaml: obstacle_terms`' `cross_chain`).
-    if sits_for_a_rival(w, conferee, off) or (conferee == a.actor and across_chains(w, a.via, obj)):      # ED-FA-0117 holds for an appointment as for a joining
+    if of_a_rival_house(w, conferee, off) or (conferee == a.actor and across_chains(w, a.via, obj)):      # ED-FA-0117 holds for an appointment as for a joining
         return _refuse_at("self_across_chains", f"{a.actor} via {a.via!r} on {obj!r}",
                           "a confer on himself of a seat of another chain of seats")
     if waits_on_claim(w, off):

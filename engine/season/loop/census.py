@@ -22,7 +22,7 @@ from engine.substrate.descriptors import capability
 from ..data import cast
 from ..data.matrix import Step
 from ..state.gate import waits_on_claim
-from ..data.rosters import LIFEPATH_TEMPLATES, NEWCOMER_PREFIX, HEAD_SEAT, REGENT_FOR, STAND_IN_PREFIX, church_creed, is_stand_in, post_skills
+from ..data.rosters import faction_prop_id, LIFEPATH_TEMPLATES, NEWCOMER_PREFIX, HEAD_SEAT, REGENT_FOR, STAND_IN_PREFIX, church_creed, is_stand_in, post_skills
 from ..data.geography import place_names
 from ..data.requires import KNOWN_PERSON_CLAIM
 from ..state.gate import CLAIM, CONFERRAL, filled_by, is_parish
@@ -265,6 +265,8 @@ def _individuate(w, pid: str, at: str, raiser: Optional[str] = None) -> None:
     # has written does, are good at something (`_skills_for`), and know who rules them. No want is dealt them: a want of a person's own is written, never derived (`data/goals.py::wants_of_rows`).
     if pid.startswith(NEWCOMER_PREFIX):
         w.add_tenure(Tenure(f"t_{pid}_home", pid, at, RESIDE_KIND, w.tick))
+        if seat is not None and seat.faction:      # ED-IN-0652: whoever is raised for a house's post is its own
+            w.add_tenure(Tenure(f"t_{pid}_member", pid, faction_prop_id(seat.faction), "commit", w.tick))
         p.pursuits = seed_pursuits(w.world_seed, pid, pid)
         p.capability = _skills_for(w, pid, seat)
         if raiser in w.persons:      # ED-FA-0158: whoever sent for them knows what they can do about as well as a housemate would

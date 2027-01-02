@@ -919,7 +919,7 @@ MARCHES = MARCH_FIELDS | {MARCH_ARRIVED}
 
 def worst_bodily_wrong(p: Person, against: str, fx) -> float:
     """THE WEIGHT OF THE WORST SINGLE UNANSWERED DEATH OR WOUND `against` did `p` or their kin, as it was done (`serious_wrong`, which says what counts); 0 where there is none."""
-    own = {p.id} | (_kin(p) if fx.get("kin_bond") else set())
+    own = {p.id} | (kin_known(p) if fx.get("kin_bond") else set())
     worst = max((weight for claims, weight in
                  _own_wrongs(p, against, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"), fx.get("scar_primary_mass"),
                              1, fx.get("kin_bond"))       # weighed at 1 for any confidence above 0: they believe it or do not, and doubt does not shrink it
@@ -1010,7 +1010,7 @@ def _houses(p: Person) -> frozenset:
     return mine
 
 
-def _kin(p: Person) -> set:
+def kin_known(p: Person) -> set:
     """`p`'s kin: a live tie of theirs, or one their ledger names."""
     return {t.object for t in p.tenures if t.live and t.kind == "kin"} | _filed(p.ledger).kin_and_sworn[0]
 
@@ -1021,7 +1021,7 @@ def _theirs(p: Person) -> set:
     [ASSUMPTION; medium; Jordan to correct: their house is the faction itself, not every man of it.]"""
     mine = {p.id} | {t.object for t in p.tenures if t.live and t.kind in GIVEN_UP_KINDS}
     _, sworn = _filed(p.ledger).kin_and_sworn
-    mine |= _kin(p) | {h for t in p.tenures if t.sworn and t.live for h in holders_named(p.ledger, t.object)}
+    mine |= kin_known(p) | {h for t in p.tenures if t.sworn and t.live for h in holders_named(p.ledger, t.object)}
     if any(t.kind == "hold" and t.live for t in p.tenures):
         mine |= sworn
     return mine
@@ -1084,7 +1084,7 @@ def _deed_wrongs(p: Person, referent: str, scar_shift: float, sworn_bond: float,
     for (subject, kind, _value), claims in groups.items():
         patient = p.id if kind in PAIRED_KINDS and subject in held else None
         wrong = max(max(0.0, 0.0 - deed_steps(p, axis_w, c, sworn_bond, patient=patient, kin_bond=kin_bond, cosines=cosines)) * factors[id(c)] for c in claims)
-        if kind in BODILY_HARM and (subject == p.id or (kin_bond and subject in (kin := _kin(p) if kin is None else kin))):     # `kin_bond` 0: kinship reads nothing
+        if kind in BODILY_HARM and (subject == p.id or (kin_bond and subject in (kin := kin_known(p) if kin is None else kin))):     # `kin_bond` 0: kinship reads nothing
             # v19 DUELS: a death or a wound done to them or their kin is a full step whatever they hold dear (a full one is `_bond` at full condemnation)
             wrong = max(wrong, _bond(p, subject, -1.0, sworn_bond, kin_bond) * max(factors[id(c)] for c in claims))
         if wrong:

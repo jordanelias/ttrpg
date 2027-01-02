@@ -63,7 +63,7 @@ from ..data.matrix import Step
 from ..queries.person_q import (telling_costs, whose_hand, wrong_known, faith_in, cause_against, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
-    foes_declared, house_joined, house_named,                      # v19 OWN DEED: `house_standing`
+    foes_declared, house_joined, house_named, kin_known,                      # v19 OWN DEED: `house_standing`
     SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, opening_kinds, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, answers_had, sent_after, giver_named, giver_seen, gives_warning, warns,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     declined_post, grievance_against, known_persons, officers_named, order_read, present_persons, tied_to,                                             # ED-FA-0141: whom there is to put in a post
     DEED_TOUCHES, DONE_FOR_SELF, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
@@ -530,7 +530,7 @@ def known_enemy(p: Person, other: str, houses, fx: "Fixtures", memo: Optional[di
 
 
 def house_standing(p: Person, to: str, fx: "Fixtures", memo: Optional[dict] = None) -> float:
-    """WHERE `to` STANDS AGAINST `p`'s OWN HOUSE, AS `p`'s LEDGER HAS IT: `0` for himself and for one his claims give a faction he holds a seat of; `IN_ARMS_STANDING` for an enemy of it
+    """WHERE `to` STANDS AGAINST `p`'s OWN HOUSE, AS `p`'s LEDGER HAS IT: `0` for himself, his kin, and one his claims give a faction he holds a seat of, or one that serves it or that it serves (ED-IN-0652); `IN_ARMS_STANDING` for an enemy of it
     (`known_enemy`); `STRANGER_STANDING` for anyone else, a person he can give no faction among them. `0` for a conferrer who holds no faction's seat. His own tenures and ledger only (AX-2)."""
     memo = {} if memo is None else memo
     if _DUTY not in memo:
@@ -539,7 +539,9 @@ def house_standing(p: Person, to: str, fx: "Fixtures", memo: Optional[dict] = No
         return 0.0
     if known_enemy(p, to, memo[_DUTY], fx, memo):
         return IN_ARMS_STANDING
-    return 0.0 if FACTION_BY_PROP.get(house_named(p.ledger, to)) in memo[_DUTY] else STRANGER_STANDING
+    theirs = FACTION_BY_PROP.get(house_named(p.ledger, to))
+    own = theirs in memo[_DUTY] or SERVES.get(theirs) in memo[_DUTY] or any(SERVES.get(f) == theirs for f in memo[_DUTY] if theirs)
+    return 0.0 if own or to in kin_known(p) else STRANGER_STANDING
 
 
 def asker_standing(p: Person, asker: str, prop, fx: "Fixtures") -> float:
@@ -579,10 +581,12 @@ def fit_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = Non
     value = weight * fit + able_at(p, to, c.subject) + standing
     # v19 JOINING: WHO ALREADY HOLDS A POST DOES NOT BEAT A STRANGER FOR A SECOND (the coordinator, 2026-12-30): ranked below one; somebody known and without a post may still beat one.
     answering = memo is not None and memo.get(_ANSWERING)     # asked to accept a post, the one asking is nobody's candidate
-    if answering or _raised_for(to, c.subject) or not _holds_a_post(p, to, c.subject, memo):
+    if not answering and _raised_for(to, c.subject):
+        return value - _BEHIND_A_STRANGER / 2      # ED-IN-0652: one's own people come first, and then whoever is raised for the post
+    if answering or not _holds_a_post(p, to, c.subject, memo):
         return value
     # below a stranger and no lower, so the post is still offered to them where nobody else takes it; and among themselves by liking and ability, as anybody is (ED-FA-0158)
-    return min(value, 0.0) - _BEHIND_A_STRANGER / (1.0 + max(value, 0.0))
+    return min(value, 0.0) - _BEHIND_A_STRANGER * (1.0 + 1.0 / (1.0 + max(value, 0.0)))
 
 
 def able_at(p: Person, to: str, seat: str) -> float:
