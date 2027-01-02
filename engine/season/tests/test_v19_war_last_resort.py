@@ -19,7 +19,7 @@ from ..harness.probes import apparatus_receipt
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.witness import forget
 from ..queries import world_q as Q
-from ..queries.person_q import held_longer, stands_for, thought_to_hold
+from ..queries.person_q import held_longer, regard, stands_for, thought_to_hold
 from ..state.carriers import Act, Candidate, Claim, Event, Proposition, Record, Tenure, Term, interior_of
 from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 from .test_command_basis import _move
@@ -773,3 +773,24 @@ def _filed(w, n, who, man, to):
     w.acts.append(Act(f"a_pet{n}", who, "petition", payload={"subject": man, "to": to}, day=1))
     w.log.append(Event(f"ev_pet{n}", "petition.filed", [apparatus_receipt(w, rid, "write", "planted", "body")], [f"a_pet{n}"], w.tick, day=1))
     return rid
+
+
+def test_a_head_hears_out_one_they_dislike_who_brings_terms_on_the_demand_between_them():
+    """The war session's King and Duke: the King thought ill of the Duke by 1.4 steps and refused eleven times to meet, over terms on the very demand that then became a war. What is brought counts beside who brings it. CONTROLS: nothing
+    said of it, the King refuses as before; a deep hatred refuses whatever is brought; terms on something that is nothing to the King are no reason."""
+    w = build_realm(0)
+    _wronged(w, DUKE, DUCHESS)
+    assert _declare(w, DUKE, VAR, HAF) == ["demand.made"]
+    demand, king = Q.demand_standing(w, VAR, HAF).id, w.persons[DUCHESS]
+    king.stance = [x for x in king.stance or [] if x[0] != DUKE]
+    at = regard(king, DUKE, w.fixtures)
+    king.stance.append((DUKE, -1.0, 1.4 + at))
+    assert regard(king, DUKE, w.fixtures) == pytest.approx(-1.4)
+
+    def says(subject, verb="covenant", **more):
+        v = assemble(king, None, 12, questions=tuple(Q.questions_for(w, king)))
+        return choose.answer_request(king, v, Act("a_come", DUKE, verb, payload={"subject": subject, "to": DUCHESS, **more}), w.fixtures)
+    assert says(demand, form="settlement") == "yes"
+    assert says(DUCHESS, "interview", on=DUCHESS) == says("goal_crown_peninsular_sovereignty", form="farm") == "no"
+    king.stance.append((DUKE, -1.0, 4))
+    assert says(demand, form="settlement") == "no"

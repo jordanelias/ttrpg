@@ -1208,12 +1208,26 @@ def settle_answers(ranked: list) -> list:
     return out
 
 
+def at_stake(p: Person, v: Optional[View], act: Act, fx: "Fixtures") -> tuple:
+    """WHAT THE MATTER SOMEBODY COMES TO `p` ABOUT IS WORTH TO `p`, `(what it is, how much)`, the most of what follows, or `(None, 0.0)` where it is nothing to them:
+      * something already on their own mind that such an act answers (`Question.occasions`, `occasion_of`): a demand between their house and another that terms would settle, a peace, a post, at the worth it has when they choose for themselves;
+      * of a question or a word, somebody or something of their own that it is about (`own_worth`: kin, home, a charge, a friend).
+    Of their own mind and ties. What is not said weighs nothing: only what `act` names is asked about. What they think of it once they have heard it is another matter. [ASSUMPTION; Jordan to correct]"""
+    d = act.payload if isinstance(act.payload, dict) else {}
+    named = Candidate(act.verb, d.get("subject"), {k: x for k, x in d.items() if k != "subject"})
+    found = [(hit[0], occasion_worth(fx, hit[2])) for q in (v.questions if v is not None else ()) if (hit := occasion_of(p, named, q, fx)) is not None and hit[0] not in (p.id, act.actor)]
+    if act.verb == KIND_VERB[ASKED_KIND] or "said" in CHOICE_SOURCED.get(act.verb, ()):
+        g, share = stance_scalers(fx)
+        found += [(x, (1.0 + g) * share * own_worth(p, x)) for x in (d.get("subject"), d.get(TOPIC_OPERAND)) if isinstance(x, str) and x not in (p.id, act.actor)]
+    return max(found, key=lambda f: f[1], default=(None, 0.0))
+
+
 def answer_request(p: Person, v: View, act: Act, fx: "Fixtures", draw=None) -> str:
     """v17 M.D3: WHAT `p` SAYS TO SOMEONE WHO COMES TO THEM TO DO `act`: `NO` where doing it with that person scores below zero for `p`, else `YES`.
 
     It is the ranking they already have and no second one: `score_terms` of the same act as if `p` had proposed it to the one asking, with the regard term read toward the one asking.
-    So a no comes from disliking who asks, or from the thing going against what `p` lives for, and a stranger with an ordinary matter is received. Of `p`'s own question and of the odds
-    nothing is read: neither is about whether to give someone a day [ASSUMPTION; Jordan to correct: zero is the line, since a day refused would otherwise go unused, and it adds no number].
+    So a no comes from disliking who asks, or from the thing going against what `p` lives for, and a stranger with an ordinary matter is received. What is brought counts too, where it concerns them (`at_stake`): a mild dislike hears it
+    out, and a deep one does not. Of the odds nothing is read: they are not about whether to give someone a day [ASSUMPTION; Jordan to correct: zero is the line, since a day refused would otherwise go unused, and it adds no number].
     A question is not read as if they had proposed it: to be asked is not to ask, so neither their own bent nor a line of theirs against asking counts, and what it touches is weighed when they answer it (`what_they_answer`), not at the door.
     An act that is a line of their own is refused as they would refuse to do it (`strike_scruples`, on `draw`): one who will not plot is not drawn into another's plot (ED-IN-0606 D)."""
     if act.verb == "arrest" and isinstance(act.payload, dict) and act.payload.get("serving"):
@@ -1229,7 +1243,8 @@ def answer_request(p: Person, v: View, act: Act, fx: "Fixtures", draw=None) -> s
     terms = score_terms(p, c, fx, memo)
     whose = asker_standing(p, act.actor, c.subject, fx) if act.verb == "commit" else 0.0        # v19 JOINING: asked to take somebody in, they weigh whose they are
     toward = feeling_toward(p, act.actor, fx, whose) * admission_weight(p, c, fx, memo)       # as `score_terms` prices its own
-    return NO if score_total((0.0 if question else terms[0], toward, *terms[2:])) < 0 else YES
+    stake = at_stake(p, v, act, fx)[1]
+    return NO if score_total((0.0 if question else terms[0], toward, *terms[2:])) + stake < 0 else YES
 
 
 def _answer_arrest(p: Person, act: Act, fx: "Fixtures") -> str:
