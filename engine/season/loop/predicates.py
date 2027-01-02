@@ -30,7 +30,7 @@ from ..queries.world_q import CLAIM_MOOD, casus_ground, faction_props
 # v12 B24a.01: CR-36's reader of a held `resolution` lives in `queries/world_q.py` (the `consent` stem reads it too, and `queries/` may not import
 # `loop/`); asked here by `_req_confer` and `_req_revoke`.
 from ..queries.world_q import confirming_resolutions
-from ..queries.world_q import of_the_parish
+from ..queries.world_q import may_hold
 from ..queries.world_q import inherited_from      # B37p.03: the estate claim's one predicate, asked again by `_eff_succeed`
 from ..queries.world_q import WorldReader         # v17 COURTS/2: the one reading of `with`, asked by `_req_interrogate`
 from ..queries.world_q import waiting_matters     # v19 COURT: what `_req_convene` asks
@@ -180,8 +180,8 @@ def _req_confer(w: "World", a: "Act") -> Answer:
         return _refuse_at("put_off", f"{a.actor} to {conferee!r} on {obj!r}", "a confer on somebody who was asked and has yet to say")
     if said is not None:      # ED-FA-0141: whether they take a post is theirs to say (`loop/deliberate.py::_settle_approaches`)
         return _refuse_at("declined", f"{a.actor} to {conferee!r} on {obj!r}", "a confer on somebody who was asked and said no")
-    if not of_the_parish(w, conferee, off):      # v19 PARISH: a priest is a local
-        return _refuse_at("conferee", f"{a.actor} to {conferee!r} on {obj!r}", "a confer of a priest's post on somebody who does not live in that territory")
+    if not may_hold(w, conferee, off):      # a priest is a local, a cardinal a churchman
+        return _refuse_at("conferee", f"{a.actor} to {conferee!r} on {obj!r}", "a confer on somebody the post is not filled from")
     if restrained(w, conferee, BAN_KIND, at=off.rung):
         # S-R04.c2.04: A MAN BARRED FROM THE SEAT IS NOT RE-CONFERRED -- the ban `_eff_confer` declines on, asked here as `_req_succeed` asks
         # it, so the refusal names its clause (`confer.banned`) where the fold's own decline left `confer.refused` with nothing observed.

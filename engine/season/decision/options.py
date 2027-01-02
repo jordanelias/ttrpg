@@ -26,7 +26,7 @@ from ..data.verbs import AGAIN_KEY, CLEARS_KEY, CONDEMNS_KEY, DENIES_KEY, NOT_SO
 from ..data.rosters import AMOUNT_SHARE_KEY, BESIEGE, MARCH_POSTURE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import DEMAND_ID, PLOT_PREDICATE, seat_admits, seat_opens, HEAD_SEATS, faction_prop_id
-from ..data.rosters import PARISH, TITHE_PROP              # v19 PARISH: the tithe's question and whose head may ask it
+from ..data.rosters import PARISH, TITHE_PROP, filled_from              # v19 PARISH: the tithe's question and whose head may ask it
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
 from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
@@ -2703,7 +2703,7 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
         people = tuple(x for x in people if x in sitters)
         # v19 JOINING (C4): AND SOMEONE OF THE PLACE, weighed like any candidate: a liked person beats a stranger, a stranger beats a disliked one. Appointed like anyone once raised.
         # nobody is raised to a seat whose holder is nominated first (`state/gate.py::CONFIRMED_BASES`): the resolution names somebody there already
-        if subject is not None and (SEAT_ROW_BY_ID.get(subject) or {}).get("conferral") != "nominated":
+        if subject is not None and (SEAT_ROW_BY_ID.get(subject) or {}).get("conferral") != "nominated" and filled_from(subject) != "clergy":      # nor is a stranger made a cardinal
             newcomer, n = f"{NEWCOMER_PREFIX}{subject}", 1
             noes = declined_post(p, subject)
             while newcomer in noes or heard_dead(p, newcomer, (0, 0), fx) or any(c.predicate == HELD_BY_PREDICATE and c.value == newcomer and c.subject != subject for c in p.ledger):   # one raised there and since dead, or moved on, makes way

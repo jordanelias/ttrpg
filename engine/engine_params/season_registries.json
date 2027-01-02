@@ -4615,12 +4615,6 @@
         "shrine": "shrine",
         "post": "Parish Priest",
         "faction": "Church of Solmund",
-        "named_by": [
-          "off_cardinal_fortitude",
-          "off_cardinal_justice",
-          "off_cardinal_prudence",
-          "off_cardinal_temperance"
-        ],
         "questions": {
           "tithe": {
             "id": "church_tithe",
@@ -4632,6 +4626,29 @@
             "predicate": "reads the torn ground as a judgment",
             "value": true
           }
+        }
+      },
+      "posts": {
+        "Parish Priest": {
+          "from": "parish",
+          "given_by": [
+            "off_cardinal_fortitude",
+            "off_cardinal_justice",
+            "off_cardinal_prudence",
+            "off_cardinal_temperance"
+          ]
+        },
+        "Cardinal of Fortitude": {
+          "from": "clergy"
+        },
+        "Cardinal of Justice": {
+          "from": "clergy"
+        },
+        "Cardinal of Prudence": {
+          "from": "clergy"
+        },
+        "Cardinal of Temperance": {
+          "from": "clergy"
         }
       },
       "post_kinds": {

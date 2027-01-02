@@ -91,7 +91,7 @@ def test_the_head_raises_only_a_local_to_a_priest_post():
     raised = f"p_of_{empty}"
     assert [e.kind for e in _fold(w, d, Act("c2", head, "confer", payload={"subject": empty, "to": raised}, via=_HEAD))].count("person.demanded") == 1
     d.census(mint_token(w, WriteClass.MATTER))
-    assert raised in w.persons and not q.of_the_parish(w, raised, w.offices[other])
+    assert raised in w.persons and not q.may_hold(w, raised, w.offices[other])
     _fold(w, d, Act("c3", head, "confer", payload={"subject": empty, "to": raised}, via=_HEAD))
     assert _holder(w, empty) == raised
 
@@ -178,7 +178,7 @@ def test_the_churchs_head_and_the_cardinals_fill_a_priests_post_and_no_lord_does
     for seat, who in {_HEAD: head, **cardinals}.items():
         assert posts - {RAISED} <= set(q.vacancies(w, w.persons[who])) and all(may_fill(w, who, seat, w.offices[p]) for p in posts), who
     church = church_faction()
-    assert not any(q.of_the_parish(w, who, w.offices[p]) for who in (head, *cardinals.values()) for p in posts), "one who names priests was made one"
+    assert not any(q.may_hold(w, who, w.offices[p]) for who in (head, *cardinals.values()) for p in posts), "one who names priests was made one"
     for seat, who in cardinals.items():      # and that is all it opens to a cardinal: no other post, and nobody taken into the Church
         assert [o for o in w.offices if may_fill(w, who, seat, w.offices[o])] == sorted(posts, key=list(w.offices).index), who
         assert not may_admit(w, who, church), who
@@ -202,7 +202,7 @@ def test_the_churchs_head_alone_dismisses_a_priest_whoever_named_them():
     p.ledger.append(Claim("c_named", head, post, "held_by", priest, 0, "told_by", 75, "own"))      # word that a cardinal named them
     assert priest in commanded_read(p, _HEAD) and priest not in commanded_read(w.persons[cardinal], "off_cardinal_justice"), "the head may order whom they may dismiss, once they hear who it is"
     assert may_dismiss(w, head, _HEAD, w.offices[post]) and not may_dismiss(w, _holder(w, "off_king"), "off_king", w.offices[post])
-    other = next(x for x in sorted(w.persons) if x != w.persons[head].id and q.of_the_parish(w, x, w.offices[post]) and x != f"p_of_{post}" and not w.persons[x].is_cohort)
+    other = next(x for x in sorted(w.persons) if x != w.persons[head].id and q.may_hold(w, x, w.offices[post]) and x != f"p_of_{post}" and not w.persons[x].is_cohort)
     assert "tenure.opened" not in [e.kind for e in _fold(w, d, Act("over", head, "confer", payload={"subject": post, "to": other}, via=_HEAD))], "a priest is dismissed and not merely replaced"
     for n in range(20):
         if any(e.kind == "tenure.revoked" for e in _fold(w, d, Act(f"r{n}", head, "revoke", payload={"subject": post}, via=_HEAD))):
@@ -379,3 +379,20 @@ def test_a_church_man_beside_torn_ground_has_that_to_speak_on_too():
         _move(w, priest, town)
         asked = {a for a, _whom, _spoken in q.pulpit(w, priest)}
         assert church_faction() in asked and (TORN_PROP in asked) is torn, town
+
+
+def test_a_cardinal_is_made_of_a_churchman_and_changing_the_posts_row_changes_who(monkeypatch):
+    """ED-FA-0178, ED-IN-0645: an empty cardinal's seat goes to somebody who already holds a lesser Church post, and not to a lord, a cardinal or a stranger sent for; with the row's `from:` gone, a lord may have it."""
+    from ..data import rosters
+    from ..loop.predicates import _req_confer
+    w, _d = _world()
+    seat, head = "off_cardinal_prudence", _holder(w, _HEAD)
+    linder, lord, cardinal = _holder(w, "off_archbishops_rep"), _holder(w, "off_lord_terr_T14"), _holder(w, "off_cardinal_justice")
+    next(t for t in w.tenures if t.kind == "hold" and t.live and t.object == seat).until = w.tick      # the seat falls empty
+    w.discard_caches()
+    asked = lambda to: _req_confer(w, Act("x", head, "confer", payload={"subject": seat, "to": to}, via=_HEAD))
+    assert asked(linder).ok
+    assert [asked(x).clause for x in (lord, cardinal)] == ["conferee", "conferee"]
+    assert q.demanded_person(w, Act("y", head, "confer", payload={"subject": seat, "to": f"p_of_{seat}"}, via=_HEAD)) is None, "no stranger is sent for to be a cardinal"
+    monkeypatch.setitem(rosters._POST_RULE, seat, {})
+    assert q.may_hold(w, lord, w.offices[seat]) and q.demanded_person(w, Act("z", head, "confer", payload={"subject": seat, "to": f"p_of_{seat}"}, via=_HEAD)) == f"p_of_{seat}"

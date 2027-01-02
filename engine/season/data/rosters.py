@@ -203,6 +203,10 @@ def _refuse_unlike_seats(rows: list, known: list) -> None:
                             law="X0 -- a fragment's seat row is an offices.yaml seat row")
 
 
+#: Whom a post with a rule of its own is filled from (`offices.yaml: posts`, `from:`); what each asks of a person is `queries/world_q.py::may_hold`.
+FILLED_FROM = ("parish", "clergy")
+
+
 def _load_offices() -> dict:
     """`engine/season/offices.yaml`, parsed once at import -- world-gen content: the governance
     ladder's titles and the authored seats (`seats:`, and `foreign_seats:` for a foreign faction). Not a `rosters.yaml` row, so it does not go through `_load_rosters`'s
@@ -257,6 +261,13 @@ def _load_offices() -> dict:
     if bad or amiss:
         raise Unspecified(f"offices.yaml `post_kinds:` is wrong at the kinds {bad} and the posts {amiss}", "offices.yaml -- post_kinds",
                           needs="`{main: <skill>, also: [<other skills>], posts: [...]}` for each kind, and each seat's post in one kind or in `unasked`, once", law="ED-FA-0158 -- whoever fills a post weighs what it asks for")
+    # WHO MAY HOLD A POST AND WHO GIVES IT (ED-IN-0645): each row a post some seat has, filled from a known source, and given by seats there are.
+    posts, seats_there = doc.get("posts") or {}, set(ids)
+    bad = sorted(str(post) for post, rule in posts.items() if post not in {s.get("post") for s in doc["seats"] if isinstance(s, dict)} or not isinstance(rule, dict) or not rule
+                 or not set(rule) <= {"from", "given_by"} or rule.get("from", FILLED_FROM[0]) not in FILLED_FROM or not set(rule.get("given_by", ())) <= seats_there)
+    if bad:
+        raise Unspecified(f"offices.yaml `posts:` is wrong at {bad}", "offices.yaml -- posts", needs=f"`{{from: one of {FILLED_FROM}, given_by: [<seat id>]}}`, either or both, for a post some seat has",
+                          law="ED-IN-0645 -- who may hold a post, and who gives it, is read off this table and nowhere else")
     # A SEAT ROW MAY NAME THE ONE LEVEL AN ACT THROUGH IT BRINGS (B05.20, U1-D, D-U1-01a): `modifier: <a level> | null`, copied onto
     # `Office.modifier` by the realm builder and read by `seam/wrappers/sigma.py`'s `office` source alone. Absent or `null` is none.
     # A value that is no `sigma_leverage.LEVEL_SIGMA` name is refused here, naming the row: a typo would otherwise be a seat
@@ -530,6 +541,22 @@ DUCHY_RESERVE_SHARE = float(_OFFICES_DOC.get("duchy_reserve_share", 0.0))   # v1
 FOREIGN_SEATS = tuple(_OFFICES_DOC.get("foreign_seats") or ())
 #: seat id -> its row over BOTH keys. The ids share one namespace (`_load_offices` refuses a repeat), so nothing is lost.
 SEAT_ROW_BY_ID = {s["id"]: s for s in (*OFFICES_SEATS, *FOREIGN_SEATS) if isinstance(s, dict) and "id" in s}
+#: seat id -> who may hold its post and who gives it, where the post has a rule of its own (`offices.yaml: posts`).
+_POST_RULE = {sid: _OFFICES_DOC["posts"].get(row.get("post")) or {} for sid, row in SEAT_ROW_BY_ID.items()}
+#: The seats that name somebody to a post they do not rule over.
+NAMES_A_POST = frozenset(s for rule in _OFFICES_DOC["posts"].values() for s in rule.get("given_by", ()))
+
+
+def filled_from(seat: Optional[str]) -> Optional[str]:
+    """WHOM THE POST OF `seat` IS FILLED FROM (`offices.yaml: posts`, `from:`), `None` where it has no rule of its own."""
+    return _POST_RULE.get(seat, {}).get("from")
+
+
+def given_by(seat: Optional[str]) -> tuple:
+    """WHO NAMES SOMEBODY TO THE POST OF `seat` beside the head of its house (`offices.yaml: posts`, `given_by:`)."""
+    return tuple(_POST_RULE.get(seat, {}).get("given_by", ()))
+
+
 _POST_SKILLS = {post: (row["main"], tuple(row["also"])) for row in _OFFICES_DOC["post_kinds"].values() for post in row["posts"]}
 #: seat id -> the title whose holder it is regent for (`offices.yaml: regent_for`, v19 SUCCESSION): while that holder is a child, a claim through this seat is a regency.
 REGENT_FOR = {sid: row["regent_for"] for sid, row in SEAT_ROW_BY_ID.items() if "regent_for" in row}
@@ -1055,14 +1082,14 @@ WORD_KEY = "word"      # ORDERS, GO AND SEE: on a telling, the order to see that
 
 
 def seat_opens(sid: Optional[str], act: str, verb: str) -> bool:
-    """DOES THE GRANT OF `act` TO THE SEAT `sid` OPEN `verb` TO ITS HOLDER: always, save that a seat given `ADMIT_ACT` for the naming of priests alone (`offices.yaml: parish.named_by`) may name
+    """DOES THE GRANT OF `act` TO THE SEAT `sid` OPEN `verb` TO ITS HOLDER: always, save that a seat given `ADMIT_ACT` for the naming of priests alone (`offices.yaml: posts`, `given_by:`) may name
     somebody to a post by it (`state/gate.py::may_fill` says which) and not found a post, proclaim or retain."""
-    return act != ADMIT_ACT or verb == ADMIT_ACT or sid not in PARISH["named_by"]
+    return act != ADMIT_ACT or verb == ADMIT_ACT or sid not in NAMES_A_POST
 
 
 def seat_admits(sid: str) -> bool:
-    """MAY THE HOLDER OF `sid` TAKE SOMEBODY INTO ITS HOUSE: its row grants `ADMIT_ACT`, and for more than the naming of priests (`offices.yaml: parish.named_by`)."""
-    return ADMIT_ACT in (SEAT_ROW_BY_ID.get(sid, {}).get("remit_acts") or ()) and sid not in PARISH["named_by"]
+    """MAY THE HOLDER OF `sid` TAKE SOMEBODY INTO ITS HOUSE: its row grants `ADMIT_ACT`, and for more than the naming of priests (`offices.yaml: posts`, `given_by:`)."""
+    return ADMIT_ACT in (SEAT_ROW_BY_ID.get(sid, {}).get("remit_acts") or ()) and sid not in NAMES_A_POST
 
 
 LETTER_ANSWER_KEY = "answered"      # v19 JOINING: on a written asking to be taken into a house, what the one written to said where it was not yes
