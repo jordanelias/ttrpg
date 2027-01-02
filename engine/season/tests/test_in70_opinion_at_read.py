@@ -22,7 +22,7 @@ from __future__ import annotations
 import dataclasses
 
 from ..data import goals as G
-from ..data.rosters import HEAD_SEAT, STANCE_MAX
+from ..data.rosters import OPENLY_LED_BY, STANCE_MAX
 from ..data.pursuits import pursuit_cosine_axes, to_axes
 from ..data.rosters import PURSUITS, SEEN_PREDICATE
 from ..epistemic import Seen
@@ -112,14 +112,14 @@ def test_equal_pursuits_different_allegiance_read_different_faction_referents():
 
 
 def test_a_wrong_by_one_of_a_body_with_no_seat_turns_nobody_toward_members_they_have_not_heard_of(monkeypatch):
-    """ED-IN-0659. CONTROL: with its seat, every member is a referent; without it, the doer alone, until word comes that another belongs."""
+    """ED-IN-0659. CONTROL: of an open house, every member is a referent; of a hidden one, the doer alone, until word comes that another belongs."""
     cause, e = "fac_restoration_movement", _condemning_pursuit()
     w = _world({"h": {"pursuits": {e: 1.0}, "stance": [(VICTIM, 5, 5), (KILLER, -5, 5)]}}, killer_faction=cause)
     p = w.persons["h"]
     p.ledger.append(_deed("h", cid="c_joined", subject=KILLER, kind=PQ.JOINED_KIND))
     p.ledger[-1] = dataclasses.replace(p.ledger[-1], touched=cause)
     with monkeypatch.context() as m:
-        m.setitem(HEAD_SEAT, "Restoration Movement", "off_planted")
+        m.delitem(OPENLY_LED_BY, "Restoration Movement")
         assert world_q.opinion_referents(w, p, p.ledger[0]) == (KILLER, MATE)
     assert world_q.opinion_referents(w, p, p.ledger[0]) == (KILLER,), "turned toward somebody they never heard belongs"
     p.ledger.append(dataclasses.replace(p.ledger[-1], id="c_joined_mate", subject=MATE))

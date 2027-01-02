@@ -2817,9 +2817,15 @@ for _name in CIRCLES:
 
 
 def known_by_its_people(faction) -> bool:
-    """IS `faction` (a name) A CAUSE WITH NO HEAD'S SEAT, so that nobody knows of it but through somebody they have heard belongs: no post tells of it, and it has no roll (ED-IN-0659).
-    [ASSUMPTION; Jordan to correct]"""
-    return faction in CAUSE_FACTIONS and faction not in HEAD_SEAT
+    """IS `faction` (a name) A HIDDEN HOUSE: one with a row in `rosters.yaml: factions.openly_led_by`, whose only open people are those the row names? Nobody knows of it but through somebody they have heard belongs: no post
+    tells of it, and it has no roll (ED-IN-0659). THE ONE MARK IS THAT ROW (the coordinator, 2027-01-02); `hidden_house` of ED-IN-0655 reads it too, and this folds into it once both are on main. [ASSUMPTION; Jordan to correct]"""
+    return faction in OPENLY_LED_BY
+
+
+for _name in OPENLY_LED_BY:
+    if _name in HEAD_SEAT:
+        raise Unspecified(f"`factions.openly_led_by` hides {_name!r}, whose head's seat {HEAD_SEAT[_name]!r} tells everybody who leads it", "rosters.yaml -- factions",
+                          needs="a hidden house with no `head_seat` row", law="ED-IN-0660 -- whoever most of it follow leads it, and there is no post for an outsider to fill")
 
 
 #: v19 JOINING: what a tie is worth against an offer (`rosters.yaml: theirs_worth`).
