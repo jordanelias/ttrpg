@@ -73,7 +73,7 @@ from ..data.rosters import (
 )
 from ..data.rosters import APPROACH_REFUSED, SEASONS_OF_YEAR
 from ..data.rosters import DONE_TO_HOLDER                    # v12 B25.23: the kinds whose untold claim is a deed done to its holder (`done_to_holder`)
-from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, faction_prop_id, is_faction_proposition, RUNG_KINDS, SEAT_ROW_BY_ID, SOVEREIGN_FACTION, seat_rank     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
+from ..data.rosters import FACTION_BY_PROP, known_by_its_people, HEAD_SEAT, HEAD_SEATS, faction_prop_id, is_faction_proposition, RUNG_KINDS, SEAT_ROW_BY_ID, SOVEREIGN_FACTION, seat_rank     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
 from ..data import goals as _goals
 from ..data.geography import on_ground
 from ..data.goals import org_faction         # B21d.05: a seat's faction, the one rule (`office_factions`)
@@ -5520,6 +5520,17 @@ def house_joined(ledger, who: str) -> frozenset:
     last = max(((c.when, c.lap) for c in moves), default=None)
     joined, left = ({c.touched for c in moves if (c.when, c.lap) == last and c.predicate == kind} for kind in (JOINED_KIND, RELEASE_KIND))
     return frozenset(joined - left)
+
+
+def heard_to_belong(ledger, prop: str) -> tuple:
+    """WHOM THE HOLDER HAS HEARD BELONGS TO THE BODY `prop`, and not that they left it, sorted: word of a joining, whatever post they are known to hold (ED-IN-0659)."""
+    return tuple(sorted(x for x in _filed(ledger).moves if prop in house_joined(ledger, x)))
+
+
+def bodies_heard_of(p: Person) -> frozenset:
+    """THE BODIES `known_by_its_people` THAT `p` HAS HEARD OF, by word of somebody else's joining, which is the only way one hears of them (ED-IN-0659)."""
+    return frozenset(c.touched for moves in _filed(p.ledger).moves.values() for c in moves
+                     if c.predicate == JOINED_KIND and c.doer != p.id and known_by_its_people(FACTION_BY_PROP.get(c.touched)))
 
 
 def _factions_named(ledger, who, held) -> frozenset:

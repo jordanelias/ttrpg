@@ -50,7 +50,7 @@ from ..data.requires import (ARMY_STATE_STEMS, SPELL_STEM,
 )
 from ..data.rosters import (CHANNEL_CLAIM_SOURCE, is_stand_in, FAITH_CREEDS, cohort_sides, MATERIALS, FALSIFYING_KINDS,
     ABSENT_PREDICATE, SEEN_PREDICATE, WHERE_REFUSED, WRITTEN_TELLINGS, WORD_KEY, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
-    CAUSE_FACTIONS, FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
+    CAUSE_FACTIONS, COMPATIBLE_WITH, known_by_its_people, FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     ARMY_PASSED, DECLARED, GROWN_KINDS, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     BODY_FACTION, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH, RESTRAINT_KINDS, RUNG_KINDS, SCRUPLE_OVERRIDDEN, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS, FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id, territory_rung_id, MOTION_QUORUM, NO_NAMED_VOTE_SEATS, PARLIAMENT_SITTING,
@@ -87,7 +87,7 @@ from .person_q import deed_valence, projected_axes     # v19 STRAWS: `talked_of`
 from ..data.rosters import REALM_HOUSES
 from .person_q import dispute_grounds, officers_named  # v19 STRAWS: `strawed`
 from ..data.rosters import TOWN_TAKEN, WARNING_KINDS
-from .person_q import RELEASE_KIND
+from .person_q import RELEASE_KIND, bodies_heard_of, heard_to_belong
 from .person_q import own_station
 from .person_q import _kin, BOND_STEM, deed_doer, strongest_wrong   # v19 AFTERMATH: `bereaved_by`, and the reader handed to the gate
 from ..data.rosters import seat_rank
@@ -6043,7 +6043,8 @@ def faction_holding(w: World, subject: str) -> "str | None":
 
 
 def sworn_faction(w: World, subject: str) -> "str | None":
-    """THE ONE FACTION `subject` IS SWORN TO by a live `commit`, itself where it is a faction, or `None` for none or several."""
+    """THE ONE FACTION `subject` IS SWORN TO by a live `commit`, itself where it is a faction, or `None` for none or several. Of several, one that may stand beside another
+    (a key of `rosters.yaml: factions.compatible_with`) is left out: whoever belongs to it besides is still their house's, and what they hold is their house's (ED-IN-0659)."""
     factions = faction_props(w)
     if subject in w.propositions and subject in factions:
         return subject
@@ -6051,6 +6052,8 @@ def sworn_faction(w: World, subject: str) -> "str | None":
         return None
     facs = {t.object for t in w.persons[subject].tenures
             if t.kind == "commit" and t.live and t.object in factions}
+    if len(facs) > 1:
+        facs = {f for f in facs if FACTION_BY_PROP.get(f) not in COMPATIBLE_WITH}
     return next(iter(facs)) if len(facs) == 1 else None
 
 
@@ -7665,10 +7668,13 @@ def faction_regarded(w: World, p: Person, faction: str) -> tuple:
     """WHOM `p` REGARDS ON A FACTION'S BEHALF -- `opinion_of`'s regard term's input, and the persons whose mention turns `p` toward it (B21b.08's leave
     body asks the same set; a member known only through forgotten deeds is one of `p.remembered`, so one whose forgotten deed weighed nothing leaves
     the set, a stated limit): the faction's PRESENT head (`head`, a succession moves it) or, where it has none, the subject of its creed Proposition (a
-    living person), then every doer `p`'s OWN ledger names (`person_q.deed_doers` over every deed kind) who is a live member of it. `p` himself never."""
+    living person), then every doer `p`'s OWN ledger names (`person_q.deed_doers` over every deed kind) who is a live member of it. `p` himself never.
+    A body `known_by_its_people` is judged by nobody but those `p` has heard belong (`heard_to_belong`): not by its creed's subject, nor by a member `p` takes for a stranger to it (ED-IN-0659)."""
+    name = FACTION_BY_PROP.get(faction)
+    if known_by_its_people(name):
+        return tuple(x for x in heard_to_belong(p.ledger, faction) if x != p.id)
     inside = set(members(w, faction))
     creed = w.propositions.get(faction)
-    name = FACTION_BY_PROP.get(faction)
     present = head(w, faction)
     # the creed's subject leads only a faction with NO head seat; a headed faction whose seat stands vacant has no leader (B21.65)
     leader = (present if present is not None and present in w.persons
@@ -7733,7 +7739,7 @@ def opinion_referents(w: World, p: Person, c, memo: Optional[dict] = None) -> tu
     if memo[("opinion", faction)] >= INDIFFERENCE:
         return ()
     if ("members", faction) not in memo:
-        memo[("members", faction)] = members(w, faction)
+        memo[("members", faction)] = heard_to_belong(p.ledger, faction) if known_by_its_people(FACTION_BY_PROP.get(faction)) else members(w, faction)      # ED-IN-0659: nobody is turned toward a member they have not heard of
     return (doer,) + tuple(m for m in memo[("members", faction)] if m not in (doer, p.id))
 
 
@@ -10276,6 +10282,8 @@ def propositions_heard(w: World, p: Person) -> tuple:
     (B43.08) gives every SEATED person the claims naming each rostered faction's Proposition, so for him it names the creeds at build."""
     heard = ledger_names([c for c in p.ledger if c.doer != p.id])
     out = {o for o in heard if w.class_of(o) == "Proposition"}
+    # ED-IN-0659: word that somebody belongs to a body `known_by_its_people` is how one hears of it. A house is heard of by its posts and by its creed said aloud.
+    out |= {f for f in bodies_heard_of(p) if f in w.propositions}
     return tuple(sorted(out))
 
 

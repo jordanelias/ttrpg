@@ -2804,6 +2804,14 @@ for _name in OPENLY_LED_BY:
     require_member(_name, FACTIONS, f"`factions.openly_led_by` names {_name!r}, which is not a faction", "rosters.yaml -- factions",
                    law="a house somebody leads openly is a faction the roster names", needs="key it by a `token_class: faction` name")
 CAUSE_FACTIONS = frozenset(f for f, t in ROLE_TEMPLATE_OF.items() if t in roster("cause_templates"))
+
+
+def known_by_its_people(faction) -> bool:
+    """IS `faction` (a name) A CAUSE WITH NO HEAD'S SEAT, so that nobody knows of it but through somebody they have heard belongs: no post tells of it, and it has no roll (ED-IN-0659).
+    [ASSUMPTION; Jordan to correct]"""
+    return faction in CAUSE_FACTIONS and faction not in HEAD_SEAT
+
+
 #: v19 JOINING: what a tie is worth against an offer (`rosters.yaml: theirs_worth`).
 THEIRS_WORTH = roster_map("theirs_worth", "worth")
 if set(THEIRS_WORTH) != roster("theirs_worth"):
