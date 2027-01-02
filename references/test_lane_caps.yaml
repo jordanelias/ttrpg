@@ -16,10 +16,6 @@ lanes:
           dismissal is thought the better of by some and the worse of by others; a harm to oneself costs liking alone; the largest thing
           owed counts alone; an arrest weighs twice what is felt for whoever is taken, and men raised from one's own town a third of it; an order put off is asked again the next season, and a call to a sitting the same one, and never put off in its last;
           a refusal that was let go makes a lord feared less, a grant turned down does not; word that it waits is a player's pick of its own
-      - batch: raising men is a light wrong to the town they are raised from (`ED-FA-0166`, 2027-01-01)
-        added: 1
-        behaviour: >-
-          men raised from a town while an enemy stands on its land are taken from nobody: no levy is told of it, while its neighbours are told of theirs
       - batch: THE LOSS OF THEIR RULE (after `ED-IN-0622`, 2027-01-01)
         added: 1
         behaviour: >-
@@ -60,6 +56,10 @@ lanes:
         added: 1
         behaviour: >-
           those in a town between the ends of an army's road see it go by on the day it gets there, who led it and about how many; nobody off the road does, and once a town
+      - batch: raising men is a light wrong to the town they are raised from (`ED-FA-0166`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          men raised from a town while an enemy stands on its land are taken from nobody: no levy is told of it, while its neighbours are told of theirs
       - batch: the cardinals name parish priests (`ED-FA-0141`, the PARISH card, 2027-01-01)
         added: 1
         behaviour: >-
