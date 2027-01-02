@@ -142,6 +142,7 @@ def test_three_defied_seasons_are_a_reason_to_revoke(monkeypatch):
     w.offices["off_duke_x"] = Office("off_duke_x", "Duke", "R", ["revoke", "issue"], faction="Valorsmark")           # his `off_duke` grants `issue` alone here
     w.add_tenure(Tenure("t_duke_x", ISSUER, "off_duke_x", "hold", since=w.tick))
     w.persons[ISSUER].ledger.append(Claim("c_stw_seat", ISSUER, SEAT2, "exists:Office", True, 0, "firsthand", 100, "own"))     # `revoke` forms only on a seat he can name
+    w.persons[ISSUER].ledger.append(Claim("c_stw_who", ISSUER, SEAT2, "held_by", ADDRESSEE, 0, "firsthand", 100, "own"))     # and whose holder he has heard named (ED-FA-0141)
     for season in range(2):
         _season(w, d, season, DEFY)
     early = _best(w, w.persons[ISSUER], "revoke", SEAT2)
