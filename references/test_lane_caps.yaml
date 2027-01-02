@@ -305,6 +305,10 @@ lanes:
         added: 1
         behaviour: >-
           whoever heads a house starts out knowing who heads each other one, so what they feel about a rival counts when they weigh an act against that house
+      - batch: what one shares with a strife, shown (`ED-WR-0138`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          a player's page says what its reader has in common with a strife they have heard of, by what they themselves know and no more; the record says who else took a part in a trouble, and what they share with it
   engine:
     base: 1017
     warrants: []

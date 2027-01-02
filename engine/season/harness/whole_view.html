@@ -178,6 +178,7 @@ const ONE = {
         <dt>Following from</dt><dd>${(a?.led || []).slice(0, 6).map(u => `<div>${act(u)}</div>`).join('') || '<span class="dim">nothing recorded</span>'}${more(a?.led || [], 6)}</dd>
         <dt>What opened it</dt><dd>${act(t.opener)}${t.why ? `: ${esc(t.why)}` : ''}${a?.why.length ? `<div class="dim">${esc(cap(a.why.join('; ')))}</div>` : ''}</dd>
         <dt>What followed</dt><dd>${next.slice(0, 6).map(u => `<div>${act(u)}</div>`).join('') || '<span class="dim">nothing recorded</span>'}${next.length > 6 ? `<div>${link('act', t.opener, `and ${next.length - 6} more`)}</div>` : ''}</dd>
+        ${t.took?.length ? `<dt>Who else took a part</dt><dd><div class="dim">and what they have in common with it, as ties and posts stand now</div>${t.took.map(([x, why]) => `<div>${thing(x)}<span class="dim">: ${why === null ? 'dead since' : esc(why.join('; ')) || 'nothing in common that the record shows'}</span></div>`).join('')}</dd>` : ''}
         <dt>How it ended</dt><dd>${end}</dd></dl>`;
     }).join('')];
   },

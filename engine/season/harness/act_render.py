@@ -424,6 +424,10 @@ class Words:
         o = e.observed[0]
         return f"{'Word went out to the realm' if e.kind == STRIFE_TOLD else 'Told in private, to their kin and those sworn to them alone'}: {self.strife(o.subject, o.predicate, o.value)}"
 
+    def shares(self, common: tuple) -> list:
+        """What somebody shares with a strife (`trouble_q.in_common`), a phrase each."""
+        return [self.t.page[f"share_{what}"].format(whom=self.name(x) if x is not None else "") for what, x in common]
+
     def claim(self, subject, predicate, value, doer: str = "", touched=None) -> str:
         """What a claim says, as a sentence: `subject` is what it is about, `predicate` an Event kind or a stem, `doer` the person the holder saw do it."""
         stem, _, rest = str(predicate).partition(":")
