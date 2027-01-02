@@ -43,7 +43,7 @@ from ..loop.predicates import REQUIRES_PREDICATES
 from .. import seam  # noqa: F401  -- registers the providers: importing `seam.wrappers` is what does it
 from ..seam.wrappers import sigma
 from .. import decision
-from ..decision.choose import answer_request
+from ..decision.choose import answer_request, lets_in
 from ..trace_log import TRACE
 
 
@@ -421,7 +421,7 @@ class SeasonDriver:
             sc = Scene(H(w.world_seed, w.tick, p.id, f"scene:rode:{a.id}"), p.id, [], occasion=q, day=self.day, days=1, visit=True)
             for who, on in calls.items():
                 x = Act(H(w.world_seed, w.tick, p.id, f"calls_on:{a.id}:{who}"), p.id, KIND_VERB[ASKED_KIND], payload={"subject": who, TOPIC_OPERAND: on}, day=self.day, form=MET, scene=sc.id)
-                said = self._asks(x) if who in w.persons and world_q.in_the_same_town(w, p.id, who) else YES      # one who is not there says nothing, and the fold finds it out
+                said = self._asks(x, rode=True) if who in w.persons and world_q.in_the_same_town(w, p.id, who) else YES      # one who is not there says nothing, and the fold finds it out
                 if said == LATER:
                     continue
                 if said != YES:
@@ -464,9 +464,11 @@ class SeasonDriver:
         act = Act(H(w.world_seed, w.tick, officer, f"serve:asks:{wanted}:{self.day}"), officer, "arrest", payload={**payload, "outnumbered": mine > theirs}, day=self.day)
         return self._asks(act) == YES
 
-    def _asks(self, act: Act) -> str:
-        """WHAT WHOEVER `act` IS DONE TO SAYS TO IT THERE AND THEN, a player by their own callback."""
+    def _asks(self, act: Act, rode: bool = False) -> str:
+        """WHAT WHOEVER `act` IS DONE TO SAYS TO IT THERE AND THEN, a player by their own callback. `rode`: whoever does it has come in from the road to speak to them (`choose.lets_in`)."""
         me = deepcopy(self.w.persons[subject_of(act)])
+        if rode and me.id not in self.seats:
+            return lets_in(me, act.actor, self.w.fixtures)
         answer = self._answer or (lambda person, view, a: answer_request(person, view, a, self.w.fixtures))
         return answer(me, decision.assemble(me, None, self.w.fixtures.get("view_k")), act)
 

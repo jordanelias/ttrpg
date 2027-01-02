@@ -96,9 +96,10 @@ def _rode_in(w, d, pid, to):
 @pytest.mark.usefixtures("give_at_success")
 @pytest.mark.parametrize("seen, kinds", [(True, "interview.pressed"), (False, "approach.refused")])
 def test_whoever_rides_in_calls_on_them_that_day_and_may_be_turned_away(seen, kinds):
-    """The Duke comes in from the road to where OTHER is: nobody asks the Duke again whether to call. Turned away, the matter is answered, as it is once had out. CONTROLS: with something else on that day it keeps; with no meeting left there is none."""
+    """The Duke comes in from the road to where OTHER is: nobody asks the Duke again whether to call. Turned away by one who thinks ill of them, the matter is answered, as it is once had out. CONTROLS: with something else on that day it keeps; with no meeting left there is none."""
     w, d, _terms = _turned_down()
-    d._answer = lambda p, v, act: YES if seen else NO
+    if not seen:
+        w.persons[OTHER].stance.append((DUKE, -1, 1))
     d._reply = lambda p, asked, options: options[-1]
     rode = _rode_in(w, d, DUKE, world_q.place_of(w, OTHER))
     assert d.call_on_them(rode, {DUKE}) == [] and len(rode) == 1, "another day will do"
@@ -135,3 +136,16 @@ def test_a_harm_by_an_unknown_hand_is_cause_to_ride_and_an_empty_house_ends_it()
     assert who in [a.payload["subject"] for a in sc.acts]
     _fold(w, d, sc.acts, scenes={sc.id: sc})
     assert world_q.town_last_seen_in(w, p, who) is None, "he was not there, and they know it"
+
+
+def test_a_passing_coolness_shuts_no_door_on_one_who_has_ridden_days():
+    """What anybody calling in the street would be refused for: a quarter of a step of dislike, or being asked questions by one who would not ask them. CONTROL: a whole step of it. A played person says for themselves."""
+    w, d, _terms = _turned_down()
+    p, ask = w.persons[OTHER], Act("a_q", DUKE, "interview", payload={"subject": OTHER, "on": OTHER}, day=1)
+    p.stance.append((DUKE, -1, 0.25))
+    assert d._asks(ask) == NO and d._asks(ask, rode=True) == YES
+    d.seats, d._answer = frozenset({OTHER}), lambda *_a: NO
+    assert d._asks(ask, rode=True) == NO
+    d.seats = frozenset()
+    p.stance.append((DUKE, -1, 1))
+    assert d._asks(ask, rode=True) == NO
