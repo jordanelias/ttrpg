@@ -193,7 +193,7 @@ def held_longer(p: Person, cited, tick: int, over=frozenset(), house=frozenset()
 
     def theirs(x) -> bool:
         if x not in near:
-            near[x] = x is not None and bool(ties_to(p, x))
+            near[x] = x is not None and bool(ties_to(p, x).keys() - {"charge"})      # a king's charge is everywhere: what is news only of ground one governs is no nearer than talk
         return near[x]
 
     def touches(c) -> bool:
