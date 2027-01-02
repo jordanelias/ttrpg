@@ -2784,6 +2784,11 @@ def factions_compatible(a: str, b: str) -> bool:
     return a == b or b in (COMPATIBLE_WITH.get(a) or ()) or a in (COMPATIBLE_WITH.get(b) or ())
 
 
+def stands_beside(body: Optional[str], house: Optional[str]) -> bool:
+    """MAY SOMEBODY SWORN TO `house` BELONG TO `body` BESIDES, keeping both (a key of `compatible_with` that lists the house)? One direction alone: the house is where they stand (ED-IN-0660)."""
+    return house in (COMPATIBLE_WITH.get(body) or ())
+
+
 BODY_FACTION = roster_map("office_bodies", "faction")
 BODY_FUNCTION = roster_map("office_bodies", "function")
 # v11 CR-37 (B21c.05): THE BODIES WHOSE SEAT MAY CONCUR IN A JOINT-CONCURRENCE REVOCATION (`rosters.yaml: concurring_bodies`), read by
@@ -2804,6 +2809,11 @@ for _name in OPENLY_LED_BY:
     require_member(_name, FACTIONS, f"`factions.openly_led_by` names {_name!r}, which is not a faction", "rosters.yaml -- factions",
                    law="a house somebody leads openly is a faction the roster names", needs="key it by a `token_class: faction` name")
 CAUSE_FACTIONS = frozenset(f for f, t in ROLE_TEMPLATE_OF.items() if t in roster("cause_templates"))
+#: `{body: [[cast id, cast id], ...]}`: who knows of whom, at the start, in a body with no seat (`rosters.yaml: factions.circles`; ED-IN-0660).
+CIRCLES = roster_map("factions", "circles")
+for _name in CIRCLES:
+    require_member(_name, FACTIONS, f"`factions.circles` names {_name!r}, which is not a faction", "rosters.yaml -- factions",
+                   law="ED-IN-0660 -- a circle is of a faction the roster names", needs="key it by a `token_class: faction` name")
 
 
 def known_by_its_people(faction) -> bool:

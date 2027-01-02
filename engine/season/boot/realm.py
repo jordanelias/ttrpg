@@ -31,7 +31,7 @@ from ..queries.world_q import (neighbours, HUNGER_KIND, settlement_at as town_of
                                home_of as home_of_q, landing_floor, members, rulers_known, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, SITE_YIELD, endowment_for, training_for, works_plans
-from ..data.rosters import (GOAL_DEEDS, NEWCOMER_PREFIX, SHRINE_KIND, HEAD_SEAT, HEAD_SEATS, OPENLY_LED_BY, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
+from ..data.rosters import (GOAL_DEEDS, NEWCOMER_PREFIX, SHRINE_KIND, HEAD_SEAT, HEAD_SEATS, OPENLY_LED_BY, CIRCLES, known_by_its_people, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
                             OFFICES_SEATS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, province_rung_id, territory_rung_id, title_domain)
@@ -823,12 +823,36 @@ def acquaintance_pairs(w: World, seat_rows, authored: dict) -> list:
     COMPLETE within a faction (Jordan said "many"; every pair is the reading that needs no draw to thin it).
     A cohort (`is_cohort`) commits to no faction and holds no seat, so neither source reaches one."""
     floor = RUNG_KINDS.index(HIGH_STATUS_FLOOR)
-    groups = [members(w, faction_prop_id(f)) for f in sorted(FACTIONS) if faction_prop_id(f) in w.propositions]
+    groups = [members(w, faction_prop_id(f)) for f in sorted(FACTIONS) if faction_prop_id(f) in w.propositions and not known_by_its_people(f)]      # of such a body, those in one circle (`circle_pairs`)
+    groups += [[a, b] for _f, a, b in circle_pairs(w)]
     high = sorted({h for row in seat_rows
                    if (dom := title_domain(row.get("post"))) is not None and RUNG_KINDS.index(dom) >= floor
                    and (h := _first_holder(w, authored.get(row["id"]))) is not None})
     pairs = {(a, b) for g in groups + [high] for a in g for b in g if a != b} | {(a, b) for a in w.persons for b in neighbours(w, a)}
     return sorted(pairs)
+
+
+def circle_pairs(w: World) -> list:
+    """`[(body's Proposition, a, b)]`, sorted: WHO KNOWS OF WHOM IN A BODY WITH NO SEAT (ED-IN-0660): members who live in one town, and the written pairs (`rosters.yaml: factions.circles`), either of
+    whom may be no member. A pair a `cap` left unseated is skipped."""
+    out = set()
+    for body, pairs in CIRCLES.items():
+        prop = faction_prop_id(body)
+        ours = members(w, prop) if prop in w.propositions else []
+        out |= {(prop, a, b) for a in ours for b in neighbours(w, a) if b in ours and a < b}
+        out |= {(prop, *sorted((a, b))) for x, y in pairs if (a := f"p_{_slug(x)}") in w.persons and (b := f"p_{_slug(y)}") in w.persons}
+    return sorted(out)
+
+
+def seed_circles(w: World) -> None:
+    """EACH OF A `circle_pairs` PAIR KNOWS THAT THE OTHER BELONGS, if they do, and holds it in confidence (`Claim.visibility`, the two of them): to tell anybody else is to break it (ED-IN-0660).
+    `seed_open_leaders`' shape: `when` before the first floor, value `1`, no deed of the season's. An open leader is known for it already."""
+    conf, when = w.fixtures.get("confidence_default"), landing_floor(w)[0] - 1
+    for prop, a, b in circle_pairs(w):
+        ours = set(members(w, prop))
+        for knows, of in ((a, b), (b, a)):
+            if of in ours and not any(c.subject == of and c.touched == prop for c in w.persons[knows].ledger):
+                w.persons[knows].ledger.append(Claim(f"c_circle_{knows}_{of}", knows, of, JOINED_KIND, 1, when, CHANNEL_CLAIM_SOURCE["reach"], conf, (a, b), touched=prop))
 
 
 def goal_named_seats(w: World) -> dict:
@@ -2128,7 +2152,8 @@ def build_realm(seed: int = 0, cap: int | None = None,
         if fac_name in absent:            # v9 IN-36: a foreign faction this world did not seat has no creed to utter
             continue
         fid = faction_prop_id(fac_name)   # one owner: data/rosters.py
-        lead_cid = cast.faction_leader(fac_name)
+        # a body with no seat puts forward its known face, and no member is set thinking each season about a leader they may never have heard of (ED-IN-0660)
+        lead_cid = OPENLY_LED_BY[fac_name][0] if known_by_its_people(fac_name) and OPENLY_LED_BY.get(fac_name) else cast.faction_leader(fac_name)
         lead_pid = f"p_{_slug(lead_cid)}" if lead_cid else None
         template = ROLE_TEMPLATE_OF.get(fac_name)
         if template is None or lead_pid not in w.persons:
@@ -2565,6 +2590,7 @@ def build_realm(seed: int = 0, cap: int | None = None,
     # v14 B43.08 (c_war BS-1; A-32 by precedent): AND WHICH PARTIES THE REALM HOLDS, as its seated persons heard their creeds -- beside the seat news.
     w._creed_news = seed_creed_news(w)
     seed_open_leaders(w, partial=cap is not None)
+    seed_circles(w)
     # ROY-1 (K07a, K10): THE CLAIMS THE CONTENT FRAGMENTS SEED, and the vacancy of every seat built empty. No row and no vacant seat writes nothing.
     seed_content(w, seat_rows, anchors, partial=cap is not None)
     # B21.55 repair (A-22): WHAT EACH SEAT'S HOLDER KNOWS OF WHOM IT COMMANDS -- after every seat, oath (the guards' too) and

@@ -86,7 +86,7 @@ npcs:
   lines: [forge, lie]   # [ASSUMPTION; Jordan to correct] "Evidence ought never to be fabricated nor drawn out by torture"
   institution: Church
   home: b_s_036_cathedral
-  concerns: NPC-003
+  concerns: NPC-041   # ED-IN-0660: of the Restoration, they have heard of Hann, and not of Vossen
   stance: against
   second: {concerns: NPC-021, stance: for}
 - case: NPC-033
@@ -117,7 +117,7 @@ npcs:
   age_years: 64   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Cardinal Justice
   institution: Church
   home: b_s_036_cathedral
-  concerns: NPC-003
+  concerns: NPC-041   # ED-IN-0660: of the Restoration, they have heard of Hann, and not of Vossen
   stance: against
   second: {concerns: NPC-004, stance: against}
 - case: NPC-013
@@ -167,7 +167,7 @@ npcs:
   age_years: 66   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Confessor
   institution: null
   home: b_s_003_market
-  concerns: NPC-003
+  concerns: NPC-041   # ED-IN-0660: of the Restoration, they have heard of Hann, and not of Vossen
   stance: against
   second: {concerns: NPC-020, stance: for}
 - case: NPC-050
@@ -299,8 +299,8 @@ npcs:
 - case: NPC-041
   name: Aldric Hann
   age_years: 46   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: RM Visible Leadership
-  institution: Church
-  home: b_s_036_cathedral
+  institution: Einhir   # ED-IN-0660: he lives in the Church's city, in lodgings and not in its cathedral, and answers to no churchman
+  home: b_s_036_market   # [ASSUMPTION; Jordan to correct]
   concerns: NPC-003
   stance: for
   second: {concerns: NPC-038, stance: against}

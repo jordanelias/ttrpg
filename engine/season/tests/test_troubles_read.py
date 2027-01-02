@@ -273,10 +273,10 @@ def test_a_plea_is_of_those_held_lower_where_another_town_was_given_what_they_as
 
 
 def test_the_realm_is_at_odds_where_two_powers_order_for_their_own_sides():
-    """The Restoration orders for the old faith, and the Church against it: the faith is contended, from the second order until one of them has ordered nothing for four seasons. CONTROLS: one side alone; the Confessor ordering
+    """The Duke's house orders for the old faith (the Restoration has no seat to order from, ED-IN-0660), and the Church against it: the faith is contended, from the second order until one of them has ordered nothing for four seasons. CONTROLS: one side alone; the Confessor ordering
     for the old faith, which is not his side; an order from before those seasons; and the Empire's quarrel, of which none of these is a part."""
     w = build_realm(0)
-    church, old = ("p_npc_021", "off_confessor", "goal_church_suppress_restoration"), ("p_npc_003", "off_restoration_leader", "goal_restoration_einhir_revival")
+    church, old = ("p_npc_021", "off_confessor", "goal_church_suppress_restoration"), ("p_npc_052", "off_duke_varfell", "goal_restoration_einhir_revival")
 
     def orders(n, who, season, kind="dispensation.issued"):
         pid, seat, goal = who
@@ -293,7 +293,7 @@ def test_the_realm_is_at_odds_where_two_powers_order_for_their_own_sides():
     assert read() == [], "the other side's order is four seasons old"
     orders(3, old, 5)
     (at_odds,) = read()
-    assert (at_odds.opened, at_odds.sides, at_odds.place, at_odds.closed) == ("e_3", ("fac_restoration_movement", "fac_church_of_solmund"), None, None) and read("empire_contended") == []
+    assert (at_odds.opened, at_odds.sides, at_odds.place, at_odds.closed) == ("e_3", ("fac_varfell", "fac_church_of_solmund"), None, None) and read("empire_contended") == []
     orders(4, old, 7, "dispensation.ignored")
     assert read() == [at_odds]
     w.tick = 8

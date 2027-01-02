@@ -118,8 +118,9 @@ def test_a_wrong_by_one_of_a_body_with_no_seat_turns_nobody_toward_members_they_
     p = w.persons["h"]
     p.ledger.append(_deed("h", cid="c_joined", subject=KILLER, kind=PQ.JOINED_KIND))
     p.ledger[-1] = dataclasses.replace(p.ledger[-1], touched=cause)
-    assert world_q.opinion_referents(w, p, p.ledger[0]) == (KILLER, MATE)
-    monkeypatch.delitem(HEAD_SEAT, "Restoration Movement")
+    with monkeypatch.context() as m:
+        m.setitem(HEAD_SEAT, "Restoration Movement", "off_planted")
+        assert world_q.opinion_referents(w, p, p.ledger[0]) == (KILLER, MATE)
     assert world_q.opinion_referents(w, p, p.ledger[0]) == (KILLER,), "turned toward somebody they never heard belongs"
     p.ledger.append(dataclasses.replace(p.ledger[-1], id="c_joined_mate", subject=MATE))
     assert world_q.opinion_referents(w, p, p.ledger[0]) == (KILLER, MATE)

@@ -101,17 +101,17 @@ tensions:
             revert: the card's row goes]
 
   - id: tension_einhir_incident
-    text: an Einhir confrontation is brewing in Varfell's highlands and southern fjords, and the Restoration's leader is drawn to it
+    text: an Einhir confrontation is brewing in Varfell's highlands and southern fjords, and the Restoration is drawn to it
     source: >-
       conflict_architecture_proposal.md:139 (archived, intent): "| 5 | **Einhir Incident** | T4 + T13 Varfell-RM friction | Public Einhir
       cultural confrontation forces all factions to declare position |". The confrontation and the declarations are the people's; the card
-      keeps the leader's attention on T4 (Grauwald) and T13 (Oastad), one goal row each, no stance. [ASSUMPTION; medium; Jordan to correct;
+      keeps its people's attention on T4 (Grauwald) and T13 (Oastad), one goal row each, no stance. [ASSUMPTION; medium; Jordan to correct;
       revert: the row goes]
     effects:
       - kind: goal
         goal:
           id: goal_tension_einhir_grauwald
-          org: {seat: off_restoration_leader}
+          org: {faction: Restoration Movement}
           text: the Einhir of Grauwald should be seen and heard
           object: {kind: rung, rung: terr_T4}
           pursuits: {community: 0.5, liberty: 0.3, virtue: 0.2}
@@ -121,7 +121,7 @@ tensions:
       - kind: goal
         goal:
           id: goal_tension_einhir_oastad
-          org: {seat: off_restoration_leader}
+          org: {faction: Restoration Movement}
           text: the Einhir of Oastad should be seen and heard
           object: {kind: rung, rung: terr_T13}
           pursuits: {community: 0.5, liberty: 0.3, virtue: 0.2}

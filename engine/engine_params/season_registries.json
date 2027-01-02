@@ -3414,12 +3414,10 @@
           "org": {
             "faction": "Church of Solmund"
           },
-          "text": "the Church suppresses the Restoration Movement -- its leader is the Church's rival",
+          "text": "the Church suppresses the Restoration Movement -- whoever a churchman has heard belongs to it",
           "object": {
-            "kind": "seat_holders",
-            "seats": [
-              "off_restoration_leader"
-            ]
+            "kind": "deed_doers",
+            "belonging": "Restoration Movement"
           },
           "deeds": "against",
           "axis": {
@@ -3430,7 +3428,7 @@
             "doctrine": 0.6,
             "stability": 0.4
           },
-          "source": "Intent only: `faction_canon_v30` Part B Church, Strategic Goals (\"suppress Restoration Movement\") and Foil Dynamics (axes 2, 4: the Restoration the Church's primary opposition). A rival goal: `stance -1` toward the rival head's seat. DECLARED RISK as FA-05's evade-capture row: `fight` may form on the Restoration leader. [ASSUMPTION; medium; Jordan to correct -- revert: delete the row.]"
+          "source": "Intent only: `faction_canon_v30` Part B Church, Strategic Goals (\"suppress Restoration Movement\") and Foil Dynamics (axes 2, 4: the Restoration the Church's primary opposition). A rival goal: `stance -1` toward whoever a churchman has heard belongs (ED-IN-0660: it has no head's seat): at the start, Aldric Hann. [ASSUMPTION; medium; Jordan to correct -- revert: delete the row.]"
         },
         {
           "id": "goal_holy_see_orthodoxy",
@@ -4028,41 +4026,6 @@
               }
             }
           ]
-        },
-        {
-          "id": "stages_church_suppress_restoration",
-          "for": [
-            "goal_church_suppress_restoration"
-          ],
-          "opens": "mandatory",
-          "stages": [
-            {
-              "id": "know_the_heresiarch",
-              "term": "short",
-              "predicate": {
-                "form": "existence",
-                "of": "subject",
-                "kind": "Person"
-              },
-              "pursuits": {
-                "doctrine": 0.6,
-                "stability": 0.4
-              }
-            },
-            {
-              "id": "bring_him_down",
-              "term": "medium",
-              "predicate": {
-                "form": "relation",
-                "of": "subject",
-                "relation": "held_by"
-              },
-              "pursuits": {
-                "doctrine": 0.7,
-                "stability": 0.3
-              }
-            }
-          ]
         }
       ]
     },
@@ -4595,8 +4558,7 @@
           "posts": [
             "Archbishop's Representative",
             "Guild Leader",
-            "Commune Representative (Banneret)",
-            "Leader"
+            "Commune Representative (Banneret)"
           ]
         },
         "priest": {
@@ -5743,26 +5705,6 @@
           "obligees": [],
           "source": "references/npc_registry.yaml NPC-080 `faction: L\u00f6wenritter (Riskbreakers)`; ED-IN-0293 (7)",
           "note": "[LIVE]. v9 IN-64. Loop-built from the registry cell; this row overlays rung, remit and bases."
-        },
-        {
-          "id": "off_restoration_leader",
-          "post": "Leader",
-          "rung": {
-            "territory": "T15"
-          },
-          "body": null,
-          "faction": "Restoration Movement",
-          "remit_acts": [
-            "issue"
-          ],
-          "conferral": "elected",
-          "revocation": null,
-          "holder": "NPC-003",
-          "obligees": [
-            "NPC-041"
-          ],
-          "source": "systems/world/reference/worldbuilding_v30.md \u00a78 (\"informal\")",
-          "note": "[NEW]. r2 03 \u00a7A.15 flags this as the weakest row: canon gives the movement no organ and no territory, so `body: null` is honest and the rung (T15 Askeheim, the one realm territory no faction holds) is authored. `revocation: null` follows from canon's own \"informal\"."
         },
         {
           "id": "off_priest_terr_T1",
@@ -8532,17 +8474,48 @@
             "Varfell": "off_duke_varfell",
             "Church of Solmund": "off_confessor",
             "L\u00f6wenritter": "off_grand_master",
-            "Restoration Movement": "off_restoration_leader",
             "Wardens": "off_warden_chief"
           },
-          "compatible_with": {},
+          "compatible_with": {
+            "Restoration Movement": [
+              "Valorsmark",
+              "Hafenmark",
+              "Varfell",
+              "L\u00f6wenritter",
+              "Guilds",
+              "Church of Solmund"
+            ]
+          },
           "serves": {
             "L\u00f6wenritter": "Valorsmark"
           },
           "openly_led_by": {
             "Restoration Movement": [
-              "NPC-003",
               "NPC-041"
+            ]
+          },
+          "circles": {
+            "Restoration Movement": [
+              [
+                "NPC-041",
+                "NPC-003"
+              ],
+              [
+                "NPC-003",
+                "NPC-088"
+              ],
+              [
+                "NPC-088",
+                "NPC-109"
+              ],
+              [
+                "NPC-003",
+                "NPC-032"
+              ],
+              [
+                "NPC-041",
+                "NPC-002"
+              ]
             ]
           },
           "creed": {
@@ -8656,7 +8629,7 @@
         "goal_object_kinds": {
           "source": "v9 IN-66 (`workplans/valoria_master_workplan_v9_part5.md` A-31; ED-IN-0293 (8)) -- what a goal's `object:` may be, each kind with its reader (IN-67).",
           "open": false,
-          "note": "WHAT AN ORGANIZATION'S GOAL IS ABOUT, read by `data/goals.py` (the ONE loader of `engine/season/goals.yaml`), which refuses a row whose `object.kind` is off this list. `person` -- one named person (`case:`, a cast case id). `seat_holders` -- the live holders of the listed `seats:` (\"the monarch\", \"the royal family\"), so the goal survives a succession. `rung` -- a place (`rung:`, a rung id; checked at seeding, IN-68, because a rung exists only once built). `deed_doers` -- the doers of a declared deed class, read from the holder's OWN ledger (\"threats\", \"heretical activity\", \"corruption\"): ONE of the `forms:` below. `orientation` -- a pure condition (\"stability\", \"security\") that mints no Proposition (an OUGHT about nobody is not a motive, the rule in `harness/populated.py::build_realm`'s want block); its `pursuits:` join the organization's expected vector. `open: false`: a sixth kind is a new reader, a design change and not a table edit. \u26a0 `forms:` IS THE `deed_doers` KIND'S OWN CLOSED SET, kept on this row because it is that kind's referent grammar and nothing else reads it. `against` -- the doers of deeds whose patient is in a named goal's referents (`against: <goal id>`). `engaging` -- the doers of a deed whose kind engages a named affiliation (`engaging: <affiliation>`). `kinds` -- the doers of the listed deed kinds (`kinds: [<deed kind>, ...]`). A `deed_doers` object names EXACTLY ONE form.",
+          "note": "WHAT AN ORGANIZATION'S GOAL IS ABOUT, read by `data/goals.py` (the ONE loader of `engine/season/goals.yaml`), which refuses a row whose `object.kind` is off this list. `person` -- one named person (`case:`, a cast case id). `seat_holders` -- the live holders of the listed `seats:` (\"the monarch\", \"the royal family\"), so the goal survives a succession. `rung` -- a place (`rung:`, a rung id; checked at seeding, IN-68, because a rung exists only once built). `deed_doers` -- the doers of a declared deed class, read from the holder's OWN ledger (\"threats\", \"heretical activity\", \"corruption\"): ONE of the `forms:` below. `orientation` -- a pure condition (\"stability\", \"security\") that mints no Proposition (an OUGHT about nobody is not a motive, the rule in `harness/populated.py::build_realm`'s want block); its `pursuits:` join the organization's expected vector. `open: false`: a sixth kind is a new reader, a design change and not a table edit. \u26a0 `forms:` IS THE `deed_doers` KIND'S OWN CLOSED SET, kept on this row because it is that kind's referent grammar and nothing else reads it. `against` -- the doers of deeds whose patient is in a named goal's referents (`against: <goal id>`). `engaging` -- the doers of a deed whose kind engages a named affiliation (`engaging: <affiliation>`). `kinds` -- the doers of the listed deed kinds (`kinds: [<deed kind>, ...]`). `belonging` -- whoever the holder has heard belongs to a named body (`belonging: <faction>`, ED-IN-0660), for a body with no seat to name. A `deed_doers` object names EXACTLY ONE form.",
           "values": [
             "person",
             "seat_holders",
@@ -8668,7 +8641,8 @@
             "deed_doers": [
               "against",
               "engaging",
-              "kinds"
+              "kinds",
+              "belonging"
             ]
           },
           "aim": {
@@ -14859,15 +14833,15 @@
         },
         {
           "id": "tension_einhir_incident",
-          "text": "an Einhir confrontation is brewing in Varfell's highlands and southern fjords, and the Restoration's leader is drawn to it",
-          "source": "conflict_architecture_proposal.md:139 (archived, intent): \"| 5 | **Einhir Incident** | T4 + T13 Varfell-RM friction | Public Einhir cultural confrontation forces all factions to declare position |\". The confrontation and the declarations are the people's; the card keeps the leader's attention on T4 (Grauwald) and T13 (Oastad), one goal row each, no stance. [ASSUMPTION; medium; Jordan to correct; revert: the row goes]",
+          "text": "an Einhir confrontation is brewing in Varfell's highlands and southern fjords, and the Restoration is drawn to it",
+          "source": "conflict_architecture_proposal.md:139 (archived, intent): \"| 5 | **Einhir Incident** | T4 + T13 Varfell-RM friction | Public Einhir cultural confrontation forces all factions to declare position |\". The confrontation and the declarations are the people's; the card keeps its people's attention on T4 (Grauwald) and T13 (Oastad), one goal row each, no stance. [ASSUMPTION; medium; Jordan to correct; revert: the row goes]",
           "effects": [
             {
               "kind": "goal",
               "goal": {
                 "id": "goal_tension_einhir_grauwald",
                 "org": {
-                  "seat": "off_restoration_leader"
+                  "faction": "Restoration Movement"
                 },
                 "text": "the Einhir of Grauwald should be seen and heard",
                 "object": {
@@ -14887,7 +14861,7 @@
               "goal": {
                 "id": "goal_tension_einhir_oastad",
                 "org": {
-                  "seat": "off_restoration_leader"
+                  "faction": "Restoration Movement"
                 },
                 "text": "the Einhir of Oastad should be seen and heard",
                 "object": {

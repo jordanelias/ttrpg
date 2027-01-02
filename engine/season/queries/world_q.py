@@ -50,7 +50,7 @@ from ..data.requires import (ARMY_STATE_STEMS, SPELL_STEM,
 )
 from ..data.rosters import (CHANNEL_CLAIM_SOURCE, is_stand_in, FAITH_CREEDS, cohort_sides, MATERIALS, FALSIFYING_KINDS,
     ABSENT_PREDICATE, SEEN_PREDICATE, WHERE_REFUSED, WRITTEN_TELLINGS, WORD_KEY, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
-    CAUSE_FACTIONS, COMPATIBLE_WITH, known_by_its_people, FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
+    CAUSE_FACTIONS, COMPATIBLE_WITH, stands_beside, known_by_its_people, FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     ARMY_PASSED, DECLARED, GROWN_KINDS, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     BODY_FACTION, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH, RESTRAINT_KINDS, RUNG_KINDS, SCRUPLE_OVERRIDDEN, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS, FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id, territory_rung_id, MOTION_QUORUM, NO_NAMED_VOTE_SEATS, PARLIAMENT_SITTING,
@@ -87,7 +87,7 @@ from .person_q import deed_valence, projected_axes     # v19 STRAWS: `talked_of`
 from ..data.rosters import REALM_HOUSES
 from .person_q import dispute_grounds, officers_named  # v19 STRAWS: `strawed`
 from ..data.rosters import TOWN_TAKEN, WARNING_KINDS
-from .person_q import RELEASE_KIND, bodies_heard_of, heard_to_belong
+from .person_q import RELEASE_KIND, bodies_heard_of, heard_to_belong, stake_in
 from .person_q import own_station
 from .person_q import _kin, BOND_STEM, deed_doer, strongest_wrong   # v19 AFTERMATH: `bereaved_by`, and the reader handed to the gate
 from ..data.rosters import seat_rank
@@ -7756,14 +7756,16 @@ def joinable(w: World, p: Person, heard: tuple) -> tuple:
     Proposition (`faction_props`, the roster's and an emerged one) of a faction he is not in -- passes iff `opinion_of(p, F) > max(INDIFFERENCE,
     opinion_of(p, own))`, `own` the best of his own factions' opinions and `INDIFFERENCE` for a person in none; so `commit` forms only on a creed he
     favours over his own. Every other Proposition, and a creed of a faction he is already in (`held_edge_declines` answers that one), passes
-    untouched and in order. Computed when asked, stored nowhere. Read by `questions_for`, and by `terms_in_hand` of an offer: the term itself (`propositions_heard`) is unchanged."""
+    untouched and in order. A body one may belong to beside one's own house (`stands_beside`) is no rival of it, but to belong to it breaks an oath, and comes to mind only with a stake to match
+    (`person_q.stake_in`), never for liking whoever belongs (ED-IN-0660). Computed when asked, stored nowhere. Read by `questions_for`, and by `terms_in_hand` of an offer: the term itself (`propositions_heard`) is unchanged."""
     factions = faction_props(w)
     mine = own_factions(w, p)
     rivals = [o for o in heard if o in factions and o not in mine]
     if not rivals:
         return heard
     bar = max((INDIFFERENCE,) + tuple(opinion_of(w, p, f) for f in mine))
-    keep = {o for o in rivals if opinion_of(w, p, o) > bar}
+    beside = {o for o in rivals if all(stands_beside(FACTION_BY_PROP.get(o), FACTION_BY_PROP.get(f)) for f in mine)}
+    keep = {o for o in rivals if (stake_in(p, o, mine, w.fixtures) and opinion_of(w, p, o) > INDIFFERENCE if mine and o in beside else opinion_of(w, p, o) > bar)}
     return tuple(o for o in heard if o not in rivals or o in keep)
 
 

@@ -71,7 +71,7 @@ from ..queries.person_q import (telling_costs, whose_hand, wrong_known, faith_in
     COMPLIANCE_DEFERRED, REFUSING_ANSWERS, WRIT_ANSWERED_KINDS,       # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
 from ..data.states import state_line
-from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number, CAUSE_FACTIONS, COHORT_PREFIX, NEWCOMER_PREFIX, STAND_IN_PREFIX, SEAT_ROW_BY_ID, SERVES, THEIRS_WORTH, factions_compatible, is_faction_proposition, AMBITION_KINDS, DONE_TO_HOLDER, SUCCESSIONS
+from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number, CAUSE_FACTIONS, COHORT_PREFIX, NEWCOMER_PREFIX, STAND_IN_PREFIX, SEAT_ROW_BY_ID, SERVES, THEIRS_WORTH, factions_compatible, stands_beside, is_faction_proposition, AMBITION_KINDS, DONE_TO_HOLDER, SUCCESSIONS
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
 from ..data.requires import SHORTFALL_PREDICATE                                # B48.03: the shortfall claim `occasion_of`'s `needs: shortfall` row reads
 from ..state.carriers import EFFORT, PUT_OFF, Act, Candidate, Person, Question, Scene, Sensation, View, effort_of, fade_of, put_off
@@ -649,6 +649,16 @@ def leaving_steps(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> dict:
     else:
         left = [] if to in sworn else [h for h in dict.fromkeys((*sworn, *headed)) if h != to and not factions_compatible(FACTION_BY_PROP[h], FACTION_BY_PROP[to])]
     steps = dict.fromkeys(THEIRS_WORTH, 0.0)
+    # ED-IN-0660: TO BELONG TO A BODY BESIDE ONE'S HOUSE IS LEAVING NOTHING AND BREAKS THE OATH ALL THE SAME; against it, kin who belong and how far its faith is theirs.
+    beside = [] if c.verb == "release" or to in sworn else [h for h in dict.fromkeys((*sworn, *headed)) if h != to and stands_beside(FACTION_BY_PROP[to], FACTION_BY_PROP[h])]
+    for house in beside:
+        head = HEAD_SEAT.get(FACTION_BY_PROP[house])
+        if not any(h != p.id and regard(p, h, fx) < 0 for h in holders_named(p.ledger, head) if head):
+            steps["sworn_lord"] -= THEIRS_WORTH["sworn_lord"]
+    if beside:
+        steps["faith"] += THEIRS_WORTH["faith"] * max(0.0, faith_in(p, FACTION_BY_PROP[to], fx))
+        if any(to in house_joined(p.ledger, t.object) for t in p.tenures if t.kind == "kin" and t.live):
+            steps["kin"] += THEIRS_WORTH["kin"]
     for house in left:
         name = FACTION_BY_PROP[house]
         head = HEAD_SEAT.get(name)

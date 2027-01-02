@@ -3023,14 +3023,16 @@ rosters:
       "Varfell": off_duke_varfell
       "Church of Solmund": off_confessor
       "Löwenritter": off_grand_master
-      "Restoration Movement": off_restoration_leader
       "Wardens": off_warden_chief      # ED-IN-0611
     # B21.63 (`16_PESSIMIST_FA_B` edit 3): THE EXCEPTIONS to the default "two different factions are incompatible" -- `faction name:
     # [faction names]`, a pair listed in either direction may be held by one person. The RULE is `data/rosters.py::factions_compatible`
     # (stated once, in code); this key carries no rule and ships EMPTY: no pair is authored compatible. Read where a joining lands
     # (`loop/effects_information.py::_eff_commit`): a pledge to a house the joined one is not compatible with ends with it.
     # [ASSUMPTION; medium; Jordan to correct; revert: delete this key and `COMPATIBLE_WITH`, and any admitted person may belong to any number]
-    compatible_with: {}
+    # ED-IN-0660: A KEY HERE IS A BODY SOMEBODY MAY BELONG TO BESIDE THEIR HOUSE, openly sworn to the one and in secret to the other: they are still their house's (`world_q.sworn_faction`), and it
+    # breaks the oath they gave (`decision/choose.py::leaving_steps`). [ASSUMPTION; provisional, the coordinating session's; Jordan to correct]
+    compatible_with:
+      "Restoration Movement": [Valorsmark, Hafenmark, Varfell, Löwenritter, Guilds, Church of Solmund]
     # v19 JOINING: WHOM A HOUSE SERVES, `faction name: faction name`. Its people serve that lord already: taking a post from the lord is no leaving, and a pledge to the lord is no joining
     # (`loop/effects_information.py::_eff_commit`); only service with somebody else is (the coordinator, 2026-12-30). [ASSUMPTION; medium; Jordan to correct]
     serves:
@@ -3038,7 +3040,11 @@ rosters:
     # WHO LEADS A HOUSE OPENLY, `faction name: [cast ids]`: known for its own on the first day (`boot/realm.py::seed_open_leaders` says by whom), whether or not they hold a post. Its other
     # people stay unknown. `faction_canon_v30`: "Yrsa Vossen + Aldric Hann as visible leadership". A house whose leaders all sit in posts needs no row: the post says it.
     openly_led_by:
-      "Restoration Movement": [NPC-003, NPC-041]
+      "Restoration Movement": [NPC-041]      # ED-IN-0660: Hann is its face. Vossen, whom most of it follow, is known to her own circle alone (`circles`). [ASSUMPTION; Jordan to correct]
+    # ED-IN-0660: WHO KNOWS OF WHOM, AT THE START, IN A BODY WITH NO SEAT: each pair knows that the other belongs, if they do, and holds it in confidence, beside members who live in one town
+    # (`boot/realm.py::seed_circles`). Nobody else of it is known to anybody, a fellow member included. Somebody in a pair need not belong: the Queen, and Hann's wife. [ASSUMPTION; Jordan to correct: every pair]
+    circles:
+      "Restoration Movement": [[NPC-041, NPC-003], [NPC-003, NPC-088], [NPC-088, NPC-109], [NPC-003, NPC-032], [NPC-041, NPC-002]]
     # B21b.05 (IN-30): THE SHAPE OF A CREED PROPOSITION -- the mood and predicate a faction's own Proposition carries. `boot/realm.py`
     # mints each rostered faction's creed in it, and `queries/world_q.py::faction_props` (the one owner of "is this a faction") reads
     # every Proposition of this shape as a faction: so a person who `utter`s one about himself and `commit`s to it founds a faction
@@ -3293,11 +3299,12 @@ rosters:
       kind's referent grammar and nothing else reads it. `against` -- the doers of deeds whose
       patient is in a named goal's referents (`against: <goal id>`). `engaging` -- the doers of a
       deed whose kind engages a named affiliation (`engaging: <affiliation>`). `kinds` -- the doers
-      of the listed deed kinds (`kinds: [<deed kind>, ...]`). A `deed_doers` object names EXACTLY
+      of the listed deed kinds (`kinds: [<deed kind>, ...]`). `belonging` -- whoever the holder has heard belongs to
+      a named body (`belonging: <faction>`, ED-IN-0660), for a body with no seat to name. A `deed_doers` object names EXACTLY
       ONE form.
     values: [person, seat_holders, rung, deed_doers, orientation]
     forms:
-      deed_doers: [against, engaging, kinds]
+      deed_doers: [against, engaging, kinds, belonging]
     # CP-T02-03 (B10-09; v10 AM-B-09): `aim:` -- WHICH KIND CAN BE MET, and by what rule, read by
     # `world_q.aim_state` (the rule) and refused-if-absent by `data/goals.py`. `rung` ONLY: a rung goal is MET when the
     # rung's `governing_hold` is held by a person committed to the goal's organization's faction. EVERY OTHER KIND HAS NO

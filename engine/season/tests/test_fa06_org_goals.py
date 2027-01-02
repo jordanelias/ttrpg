@@ -27,6 +27,7 @@ from ..gaps import Unspecified
 from ..harness import populated as P
 from ..boot.realm import _slug, build_realm, goals_missing
 from ..data.rosters import FACTIONS
+from ..queries import person_q as PQ
 
 CHURCH_HERESY = "goal_church_root_out_heresy"
 INQ = "goal_inquisitors_find_heresy"
@@ -146,15 +147,14 @@ def test_fa06_an_empty_file_refuses_and_names_every_seated_organization(monkeypa
 
 def test_fa06_rival_goals_carry_stance_minus_one_toward_the_rival_heads_seat(shipped):
     byid = {g.id: g for g in goals.goals()}
-    for gid, seat, org, stance in ((HAFEN_VS_CHURCH, "off_confessor", "Hafenmark", None),          # a power to be used, with no written dislike (ED-FA-0144)
-                           (CHURCH_VS_RESTORATION, "off_restoration_leader", "Church of Solmund", -1)):
+    for gid, aim, org, stance in ((HAFEN_VS_CHURCH, {"kind": "seat_holders", "seats": ["off_confessor"]}, "Hafenmark", None),          # a power to be used, with no written dislike (ED-FA-0144)
+                           (CHURCH_VS_RESTORATION, {"kind": "deed_doers", "belonging": "Restoration Movement"}, "Church of Solmund", -1)):      # ED-IN-0660: it has no seat, so whoever one has heard belongs
         g = byid[gid]
-        assert (g.org_kind, g.org, g.stance) == ("faction", org, stance), gid
-        assert g.object == {"kind": "seat_holders", "seats": [seat]}, gid
-    # a Church member takes a stance row against the Restoration leader (p_npc_003): the creed's own call, negated; a Hafenmark member takes none against the Confessor for the house's sake
+        assert (g.org_kind, g.org, g.stance, g.object) == ("faction", org, stance, aim), gid
+    # a churchman's aim is at Hann, whom he has heard of, and at nobody else of it; a Hafenmark member takes no stance row against the Confessor for the house's sake
     assert _committed(shipped, HAFEN_VS_CHURCH) and not any(ref == "p_npc_021" for ref, _, _ in shipped.persons["p_npc_050"].stance)
-    assert any(ref == "p_npc_003" for p in shipped.persons.values() for ref, _, _ in p.stance
-               if p.id in _committed(shipped, CHURCH_VS_RESTORATION))
+    churchmen = [shipped.persons[p] for p in _committed(shipped, CHURCH_VS_RESTORATION)]
+    assert churchmen and {x for p in churchmen for x in PQ.deed_doers(p.ledger, byid[CHURCH_VS_RESTORATION].object, p.id)} == {"p_npc_041"}
 
 
 # ---------------------------------------------------------------------------------------------------

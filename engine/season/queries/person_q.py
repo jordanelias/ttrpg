@@ -2370,7 +2370,8 @@ def deed_doers(ledger, spec: dict, holder: str, against=()) -> tuple:
       * `against: <goal id>` -- a deed claim whose PATIENT is among `against`, the named goal's
         referents, which the caller (`world_q.goal_referents`, a World read) resolves and passes in.
         Only a `PAIRED_KINDS` claim has a patient (its subject); an unpaired kind's subject is its
-        doer (below), so no patient is named and it never matches this form.
+        doer (below), so no patient is named and it never matches this form;
+      * `belonging: <faction>` -- no deed but word of one: whoever he has heard belongs to that body (`heard_to_belong`, ED-IN-0660).
 
     `is_deed` is the one owner of what a deed claim is. ⚠ THE DOER IS NEVER READ OFF A PAIRED CLAIM'S
     SUBJECT: a `PAIRED_KINDS` claim's subject may be the PATIENT (`person.died` of a victim), so in
@@ -2396,6 +2397,10 @@ def _named_deeds(ledger, spec: dict, holder: str, against=()):
     rule), kept as a generator so a second reader asks the same question of the same claims and never re-derives it (B11.73's `_concluded`)."""
     form = next((f for f in roster_map("goal_object_kinds", "forms")["deed_doers"] if f in spec), None)
     if form is None or (form == "against" and not against):
+        return
+    if form == "belonging":
+        prop = faction_prop_id(spec["belonging"])
+        yield from ((max((c for c in _filed(ledger).moves[x] if c.touched == prop), key=lambda c: (c.when, c.lap)), x) for x in heard_to_belong(ledger, prop) if x != holder)
         return
     kinds = frozenset(spec["kinds"]) if form == "kinds" else frozenset()
     engages: dict = {}                     # kind -> bool, per call: the tables are rebound by tests
@@ -3334,6 +3339,14 @@ OPINION_MAX = 3  # [JUSTIFIED: `opinion`'s own range, the SUM of `opinion_terms`
 def faith_in(p: Person, faction: Optional[str], fx=None) -> float:
     """HOW FAR `p`'S OWN FAITH STANDS WITH WHAT A HOUSE STANDS FOR, on `[-1, +1]`: `opinion_terms`' affiliation term alone; `0.0` for a house of no creed, and for none."""
     return opinion_terms(p, {}, _goals.engaged_poles(faction, fx), (), fx)[1] if faction is not None else 0.0
+
+
+def stake_in(p: Person, body: str, sworn, fx=None) -> bool:
+    """HAS `p` A STAKE GRAVE ENOUGH TO BREAK FAITH WITH THE HOUSES THEY ARE `sworn` TO BY BELONGING TO `body` IN SECRET (ED-IN-0660): its faith is theirs, kin of theirs are known to belong, or they think ill of whoever
+    heads their own house, which is how a wrong done them by it is read today. Own faith, ties and ledger. [ASSUMPTION; Jordan to correct]"""
+    return (faith_in(p, FACTION_BY_PROP.get(body), fx) > 0
+            or any(t.kind == "kin" and t.live and body in house_joined(p.ledger, t.object) for t in p.tenures)
+            or any(h != p.id and regard(p, h, fx) < 0 for f in sworn if (seat := HEAD_SEAT.get(FACTION_BY_PROP.get(f))) is not None for h in holders_named(p.ledger, seat)))
 
 
 def opinion(p: Person, expected: dict, engaged: tuple, regarded: tuple, fx=None) -> float:
