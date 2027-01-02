@@ -6469,10 +6469,10 @@
           "modifier": "minor",
           "conferral": "appointed",
           "revocation": "rung_above_same_faction",
-          "holder": "NPC-074",
+          "holder": "NPC-108",
           "obligees": [],
           "source": "ED-SC-0110",
-          "note": "[LIVE]. Ingrid Stenskald, who keeps Varfell's oral law."
+          "note": "[LIVE]. Halldora Ness, who keeps the Duke's Collection and answers to him alone. Ingrid Stenskald judges there already, as Skald-Chief. [ASSUMPTION; Jordan to correct]"
         },
         {
           "id": "off_military_jarl",
