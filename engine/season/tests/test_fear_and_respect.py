@@ -289,9 +289,14 @@ def test_duty_done_adds_up_slowly_and_one_grave_neglect_dents_it(realm):
     ill = _of(w, p, "kept_badly", "set_s_026", 9, duke, ago=4)
     assert shown(ill) < -grew[1] and 0 < shown(*well, ill) < grew[4]
     assert shown(*well, of=next(i for i in sorted(w.persons) if i not in (p.id, duke))) == 0.0
+    told = [_of(w, p, "kept_badly", "set_s_026", n, duke, ago=n, as_of=(0, 1)) for n in (5, 6)]
+    assert shown(*told) == shown(told[0]), "one bad season heard of twice is one"
     paper = lambda **says: _of(w, p, "content:dispensation", "rec:o", value={"to": [duke], **says})
     done, refused = (shown(paper(order="mend"), _of(w, p, kind, "rec:o", 1)) for kind in ("compliance.given", "compliance.withheld"))
     assert done > 0 > refused
+    both = [_of(w, p, kind, "rec:o", n) for n, kind in enumerate(("compliance.given", "compliance.withheld"), 1)]
+    assert shown(paper(order="hold"), *both) == refused, "promised and left undone"
+    assert shown(*(_of(w, p, "petition.ignored", duke, n, ago=n) for n in range(2))) < shown(_of(w, p, "petition.ignored", duke)) < 0, "each season's neglect is a new one"
     assert shown(paper(), _of(w, p, "compliance.withheld", "rec:o", 1)) == 0.0, "CONTROL: a grant turned down is no duty left undone"
 
 
@@ -305,7 +310,11 @@ def test_a_dismissal_shows_whether_it_was_deserved(realm):
     shown = lambda q: person_q.respect(q, duke).shown
     assert shown(_with(p, sacked, idle)) > shown(_with(p, idle)) == shown(p) > shown(_with(p, sacked))
     assert person_q.fear(_with(p, sacked), duke, w.fixtures, over).worth > person_q.fear(p, duke, w.fixtures, over).worth
-    assert [c.id for c in person_q.rests_on(_with(p, sacked), duke)["respect"] if c.id == sacked.id] == [c.id for c in person_q.rests_on(_with(p, sacked), duke)["fear"] if c.id == sacked.id] == [sacked.id]
+    assert [c.id for c in person_q.rests_on(_with(p, sacked), duke, w.fixtures, over)["respect"] if c.id == sacked.id] == [c.id for c in person_q.rests_on(_with(p, sacked), duke, w.fixtures, over)["fear"] if c.id == sacked.id] == [sacked.id]
+    builder = [_of(w, p, "site.built", "p_other", n, touched=f"set_{n}") for n in range(2)]
+    assert shown(_with(p, sacked, idle, *builder)) > shown(p), "what else they did does not undo the neglect"
+    duels = _of(w, p, "challenge.declined", "p_other", 2)
+    assert shown(_with(p, sacked, duels)) < shown(p), "CONTROL: a duel declined is no duty left undone"
     far = next(q for i, q in sorted(w.persons.items()) if not q.is_cohort and i != duke and duke not in person_q.officers_named(q, person_q._houses(q)))
     heard, news = (_with(far, _of(w, far, "tenure.revoked", duke, touched="p_other", chain=chain)) for chain in (("p_teller",), ()))
     assert shown(news) == shown(far) > shown(heard)

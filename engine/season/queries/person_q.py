@@ -3026,9 +3026,12 @@ def duties_known(p: Person) -> dict:
         filed, out = _filed(p.ledger), {}
         for c in filed.duty_news:
             kept = _KEPT.get(c.predicate)
-            who, what = (c.value, (c.subject, c.when)) if kept else (_sent_to(c.subject, filed) if is_order(p.ledger, c.subject) else None, c.subject)
+            who, what = (c.value, (c.subject, c.seen_at[0])) if kept else (_sent_to(c.subject, filed) if is_order(p.ledger, c.subject) else None, c.subject)
             if who is not None:
                 out.setdefault(who, {}).setdefault((kept or c.predicate, what), []).append(c)
+        for duties in out.values():
+            for paper in [what for kind, what in duties if kind == COMPLIANCE_WITHHELD]:
+                duties.pop((COMPLIANCE_GIVEN, paper), None)      # promised, and then not done
         return out
     return once_as_they_stand(p, "duties known", read)
 
@@ -3094,9 +3097,15 @@ def fear(p: Person, x: str, fx, over: tuple = ()) -> Fear:
     return Fear(cost * likely * (1.0 if will is None else max(0.0, will)) * (1.0 if bearing is None else 1.0 + FEELING_WORTH["bearing_gain"] * bearing), of)
 
 
+_REACH = roster_map("witness_channels", "event_reach")
+#: What is told to the whole realm, by `rosters.yaml: witness_channels`' `event_reach` (`epistemic.EVENT_REACH` reads the same rows).
+ANNOUNCED = frozenset({k for stratum, reach in _REACH.get("from_stratum", {}).items() if reach == "realm" for row in _verbs.VERB_TABLE.values() if row.stratum == stratum for k in row.emits}
+                      | {k for k, reach in _REACH.items() if reach == "realm"})
+
+
 def _public_news(p: Person, x: str, whom: Optional[str], claims) -> bool:
-    """Does `p` have these `claims` of a deed of `x`'s to `whom` from the public news alone, `x` being no officer of a house of `p`'s, nor `whom` anybody of theirs? Then it shows `p` nothing of `x`."""
-    return all(c.source == "told_by" and not c.chain for c in claims) and x not in once_as_they_stand(p, "own officers", lambda: officers_named(p, _houses(p))) and not (whom and own_by(p, whom)[0])
+    """Does `p` have these `claims` of a deed of `x`'s to `whom` only from news told to the whole realm, `x` being no officer of a house of `p`'s, nor `whom` `p` or anybody of theirs? Then it shows `p` nothing of `x`."""
+    return whom != p.id and all(c.predicate in ANNOUNCED and c.source == "told_by" and not c.chain for c in claims) and x not in once_as_they_stand(p, "own officers", lambda: officers_named(p, _houses(p))) and not (whom and own_by(p, whom)[0])
 
 
 def marks_shown(p: Person, x: str, dismissals: bool = True) -> dict:
@@ -3104,19 +3113,23 @@ def marks_shown(p: Person, x: str, dismissals: bool = True) -> dict:
     A dismissal shows what `p` knows of the one dismissed: to their credit where that one neglected their duty or broke their word, against them where `p` knows nothing of the kind."""
     results = max(-1.0, min(1.0, FEELING_WORTH["results_gain"] * projected_axes(p).get("deontological_instrumental", 0.0)))
     out = {}
-    done = {k: claims for k, claims in _each_deed(p, x).items() if k[0] not in ORDER_ANSWERS and not (k[0] in DEED_SHOWS["owed"] and k[1] is None or k[1] == p.id and k[0] in HARM_GRADES) and not _public_news(p, x, k[1], claims)}
+    known = {k: claims for k, claims in _each_deed(p, x).items() if k[0] not in ORDER_ANSWERS and not (k[0] in DEED_SHOWS["owed"] and k[1] is None or k[1] == p.id and k[0] in HARM_GRADES) and not _public_news(p, x, k[1], claims)}
+    done: dict = {}
+    for (kind, whom), claims in known.items():
+        for c in claims:      # a small thing done to nobody in particular is a new one each season
+            done.setdefault((kind, c.seen_at[0] if whom is None and kind in DEED_SMALL else whom), []).append(c)
     for (kind, what), claims in {**done, **duties_known(p).get(x, {})}.items():
         mark = 1.0 if kind in DEED_SHOWS["good"] else -1.0 if kind in DEED_SHOWS["bad"] else results if kind in DEED_SHOWS["bold"] else 0.0
         if kind == FEAR_TAKES["post"] and dismissals:
-            mark = FEELING_WORTH["deserved"] if what is not None and sum(m for m, _claims in marks_shown(p, what, False).values()) < 0 else 0.0 - FEELING_WORTH["undeserved"]
+            mark = FEELING_WORTH["deserved"] if what is not None and any(k in DEED_SHOWS["neglect"] for k, _what in marks_shown(p, what, False)) else 0.0 - FEELING_WORTH["undeserved"]
         if mark:
             out[kind, what] = mark * DEED_SMALL.get(kind, 1.0), claims
     return out
 
 
-def rests_on(p: Person, x: str) -> dict:
-    """`{"fear": claims, "respect": claims}`: what `p` remembers that their fear of `x` and their respect for them rest on, beside what `x` sits in and how `x` struck them."""
-    proofs = {k for row in FEAR_PROOFS.values() for kinds in row.values() for k in kinds}
+def rests_on(p: Person, x: str, fx, over: tuple = ()) -> dict:
+    """`{"fear": claims, "respect": claims}`: the deeds and duties of `x`'s in `p`'s memory that `fear` and `respect` count, beside what `x` sits in, how `x` struck them, and any refusal `x` let go."""
+    proofs = {k for kinds in FEAR_PROOFS.get(fear(p, x, fx, over).of, {}).values() for k in kinds}
     return {"fear": tuple(c for (kind, _whom), claims in _each_deed(p, x).items() if kind in proofs for c in claims), "respect": tuple(c for _mark, claims in marks_shown(p, x).values() for c in claims)}
 
 
