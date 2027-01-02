@@ -20,7 +20,7 @@ from ..loop.driver import SeasonDriver, mint_token
 from ..loop.effects_migration import LATE_STEM
 from ..loop.sides import sides_of
 from ..queries import world_q
-from ..state.carriers import Act, Candidate, Event, Scene, Underway
+from ..state.carriers import Act, Candidate, Event, Scene, Tenure, Underway
 from ..state.gate import seat_faction
 from ..state.world import decode, encode
 from ._dispatch_realm import armyless_fixtures, realm_seating_dispatch as build_realm
@@ -89,6 +89,39 @@ def test_an_army_is_on_its_road_ten_days_a_leg_and_fights_the_day_it_comes_up():
     assert set(seen["who"]) == host, "those who set out fight, and nobody else"
     assert _army(w) == set() and all(world_q.place_of(w, p) is not None for p in host if p in w.persons)
     assert world_q.place_of(w, SPY) == (AWAY if "army.arrived" in fought else home), "the winner stands in the place, and everyone else where he set out from"
+
+
+def test_those_in_a_town_on_the_road_see_the_army_go_by_and_about_how_many():
+    """game-state (v19 A TOWN CAN FALL). Two legs from home there is a town between: on the day the army comes to it, and on no other, whoever is in it, in the street or in a house, learns who led soldiers past it and about how
+    many, to one figure; nobody off the road does, sworn to the seat the march went through or not; and neither end of the road is passed. Once, however often the day is folded, and though its commander has died on the road."""
+    w = _realm()
+    d = SeasonDriver(w)
+    _on(d, 1, _march(1, AWAY))
+    (day, town, _act), = world_q.passes(w)
+    assert town not in (world_q.march_origin(w, SPY), AWAY) and day == 11 and day in due_days(w, 1, 90)
+    host = _army(w)
+    far, housed, sworn = [p for p in w.persons.values() if not p.is_cohort and p.id not in host and world_q.place_of(w, p.id) is not None and world_q.settlement_at(w, world_q.place_of(w, p.id)) != town][:3]
+    post = world_q.settlement_at(w, w.offices[SEAT].rung) or w.offices[SEAT].rung
+    assert post != town
+    for who, at in ((housed, next(r for r in w.rungs if r != town and town in world_q.ancestry(w, r))), (sworn, post)):
+        for t in who.tenures:
+            if t.kind == "contain" and t.live:
+                t.object = at
+    w.add_tenure(Tenure("t_sworn", sworn.id, SEAT, "oblige", w.tick))
+    w.discard_caches()
+    here = [p.id for p in w.persons.values() if world_q.place_of(w, p.id) is not None and world_q.settlement_at(w, world_q.place_of(w, p.id)) == town]
+    men = world_q.host_men(w, host, "fac_valorsmark")
+    assert housed.id in here and len(here) > 1 and _on(d, day - 1) == []
+    w.persons[SPY].under_way = None                              # FIXTURE EDIT, NAMED: the army goes on without who led it
+    assert _on(d, day) == ["army.passed"] and _on(d, day) == [] == _on(d, day + 1)
+    seen, = [e for e in w.log if e.kind == "army.passed"]
+    assert seen.causes == ["m1"] and seen.day == day and world_q.event_place(w, seen) == town
+    d.witness(mint_token(w, WriteClass.INTERIOR), [seen])
+    told = lambda p: {c.value for c in w.persons[p].ledger if c.subject == town and str(c.predicate).partition(":")[0] == world_q.PASSING_STEM}
+    knows = lambda p: (SPY, "army.passed", town) in {(c.subject, c.predicate, c.touched) for c in w.persons[p].ledger}
+    assert all(knows(p) for p in here) and not any(knows(p.id) or told(p.id) for p in (far, sworn))
+    about, = told(housed.id)
+    assert abs(about - men) <= 10 ** (len(str(men)) - 1) / 2
 
 
 def test_the_season_brings_an_army_up_on_its_day(monkeypatch):
@@ -302,7 +335,7 @@ def test_two_armies_at_war_do_not_pass_each_other_on_the_road(declarer, foe, goe
     assert all(hosts.values())
     assert _on(d, 5) == [] and _hosts(w) == hosts, "the day before they meet, both are on the road"
     assert due_days(w, 1, 18) == {6, 11}, "the day they meet is folded though nobody acts on it"
-    assert _on(d, 6) == ["travel.turned_back"] * len(hosts[goes_home])
+    assert _on(d, 6) == ["travel.turned_back"] * len(hosts[goes_home]) + ["army.passed"] * 2, "they meet in the town half way, which sees both"
     assert _hosts(w) == {goes_on: hosts[goes_on], goes_home: set()}
     assert {world_q.settlement_at(w, world_q.place_of(w, p)) for p in hosts[goes_home]} == {home}, "it is home, to hold the place it left"
     fought = _on(d, 11)
@@ -311,7 +344,7 @@ def test_two_armies_at_war_do_not_pass_each_other_on_the_road(declarer, foe, goe
 
 def test_armies_that_are_not_at_war_pass_and_so_does_one_that_left_too_late_to_meet():
     w, d, _crown = _facing(None, None)
-    assert _on(d, 6) == [] and all(_hosts(w).values())
+    assert _on(d, 6) == ["army.passed"] * 2 and all(_hosts(w).values())
     w, d, _crown = _facing("fac_altonia", "fac_valorsmark", second_day=12)       # the empire's host is at the capital by then
     assert not any(world_q.gives_way(w, p) for p in w.persons.values())
 

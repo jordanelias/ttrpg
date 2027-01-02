@@ -1357,7 +1357,7 @@ def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: O
 def names_it(w: "World", who: str, off: Office) -> bool:
     """ED-SC-0110: IS `who` THE RULER WHOSE JUSTICE SITS IN `off` -- an appointed seat of their own faction that judges over the very ground their title governs? Such a judge has no power over them, as no seat had before there were justices."""
     return off.conferral == "appointed" and any(
-        title_domain(r.post) in RULERS_GROUND and "confer" in r.remit_acts and r.faction == off.faction and r.scope_rung == off.scope_rung for r in (w.offices[t.object] for t in w.seat_holds(who)) if r.id != off.id)
+        r.id != off.id and "confer" in t.granted_acts and title_domain(r.post) in RULERS_GROUND and r.faction == off.faction and r.scope_rung == off.scope_rung for t in w.seat_holds(who) for r in (w.offices[t.object],))
 
 
 def may_appeal(w: "World", actor: Optional[str], via: Optional[str], edge: Tenure) -> bool:
@@ -1426,8 +1426,18 @@ def may_elect(w: "World", actor: Optional[str], via: Optional[str], party: Optio
     return fac in commits and not others
 
 
+def warrant_reaches(w: "World", via: str, place: Optional[str]) -> bool:
+    """WHERE AN OFFICER SEATED IN `via` MAY ACT ON A WARRANT (`ED-SC-0107`): their own post's ground, and all the ground that whoever rules the duchy the post stands in judges over, and none that is only sworn to them. So the King, whose own duchy his officers' posts
+    stand in, has them act in every territory of the realm; a duke's act in the duke's land and no further, whoever's warrant it is. A post in no duchy, as the Church's, reaches its own ground alone."""
+    off = w.offices[via]
+    duchy = next((r for r in ancestry(w, off.rung) if w.rungs[r].kind == "duchy"), None) if off.rung in w.rungs else None
+    ruler = next((t.subject for t in edges_all(w, "hold") if t.live and t.object in w.offices and w.offices[t.object].rung == duchy and "determine" in t.granted_acts), None) if duchy is not None else None
+    return purview_reaches(w, off, place) or ruler is not None and any(
+        _ground_reaches(w, w.offices[t.object], place) for t in edges_of(w, "hold", ruler) if t.live and t.object in w.offices and "determine" in t.granted_acts)
+
+
 def may_warrant(w: "World", actor: Optional[str], via: Optional[str],
-                prisoner: Optional[str]) -> bool:
+                prisoner: Optional[str], court: Optional[str] = None) -> bool:
     """THE WARRANT BASIS, AS ONE PREDICATE (v9 SC-03a, K-52): may `actor`, exercising `via`, take
     `prisoner` into custody -- open the `detain` edge he will own?
 
@@ -1439,6 +1449,7 @@ def may_warrant(w: "World", actor: Optional[str], via: Optional[str],
          enforcement seat's act and not a judgment (`sits_over` is the bench's).
     THIS BUILD ADDS ONE K-52 DOES NOT LIST: `prisoner` is a PERSON other than the actor (only a person
     owns a Tenure of this kind, and a man does not arrest himself).
+    `court` is the seat the prisoner would be held for: it widens the third conjunct (`warrant_reaches`). That it issued a warrant is the caller's to have read, as below.
     ⚠ WHAT IT DOES NOT DECIDE (K-52): whether a WARRANT EXISTS and which seat issued it. The warrant
     is a Record the gate never reads, and the edge's object -- the issuing seat -- is `arrest`'s effect
     to read off the warrant's creating Act; both landed with `arrest` (v9 IN-12 step 5,
@@ -1448,7 +1459,8 @@ def may_warrant(w: "World", actor: Optional[str], via: Optional[str],
         return False
     if prisoner is None or prisoner == actor or prisoner not in w.persons:
         return False
-    return purview_reaches(w, w.offices[via], home_of(w).get(prisoner))
+    home = home_of(w).get(prisoner)
+    return purview_reaches(w, w.offices[via], home) if court is None else warrant_reaches(w, via, home)
 
 
 def may_seize(w: "World", actor: Optional[str], via: Optional[str],
@@ -2056,7 +2068,7 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     # through but does not own. Opening only -- custody ends by the issuing seat's bench under
     # `determination` (`pardon`, v9 IN-12 step 5), never by the arresting hand.
     if (opened and t.kind == DETAIN_KIND and t.object in w.offices
-            and may_warrant(w, actor, via, t.subject)):
+            and may_warrant(w, actor, via, t.subject, t.object)):
         return WARRANT
     # B37.12 (`HAP_C` edit 8, A-96/A-97): THE DETENTION. An OPENED `detain` on the seat exercised, owned by a man whose
     # access draw this encounter ended in a Failure (`stopped`, the caller's), by a man sworn to that seat. After
