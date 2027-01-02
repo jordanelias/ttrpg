@@ -21,7 +21,7 @@ from ..loop.resolve import _eligible
 from ..loop.driver import SeasonDriver, mint_token
 from ..state.world import Step
 from ..queries import world_q as q
-from ..queries.person_q import commanded_read
+from ..queries.person_q import POSTS_UNDER, commanded_read
 from ..state.carriers import Act, Claim
 
 _HEAD = "off_confessor"
@@ -208,6 +208,21 @@ def test_the_churchs_head_alone_dismisses_a_priest_whoever_named_them():
         if any(e.kind == "tenure.revoked" for e in _fold(w, d, Act(f"r{n}", head, "revoke", payload={"subject": post}, via=_HEAD))):
             break
     assert not any(t.live and t.object == post and t.kind == "hold" for t in w.tenures)
+
+
+def test_a_lord_orders_whoever_they_last_heard_was_named_under_them_and_nobody_who_left():
+    """The posts a seat may empty are read off the static rows, and agree with the gate on the whole built realm."""
+    w = build_realm(0)
+    from ..state.gate import may_dismiss
+    seats = {t.object: t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices}
+    under = {s: {o for o in w.offices if may_dismiss(w, who, s, w.offices[o])} for s, who in seats.items()}
+    assert {s: posts for s, posts in under.items() if posts} == POSTS_UNDER
+    lord = "off_duke_valorsmark"
+    duke, post = w.persons[seats[lord]], next(o for o in sorted(under[lord]) if sum(x == seats.get(o) for x in seats.values()) == 1)
+    old, new = seats[post], next(x for x in sorted(w.persons) if x.startswith("p_npc_") and x not in seats.values())
+    assert old in commanded_read(duke, lord) and new not in commanded_read(duke, lord)
+    duke.ledger.append(Claim("c_new", duke.id, post, "held_by", new, 1, "told_by", 75, "own"))
+    assert new in commanded_read(duke, lord) and old not in commanded_read(duke, lord), "the one who left is still written to"
 
 
 def test_a_town_of_one_crowd_and_a_layman_move_no_faith():

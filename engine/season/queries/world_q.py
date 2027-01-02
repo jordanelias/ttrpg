@@ -14741,7 +14741,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     held_terms.append(("unsettled", tuple((u[0], "Proposition") for u in between)))      # ED-FA-0127: a demand the two heads may settle
     held_terms.append(("war_appeal", tuple((x, COMPLAINT_CLASS) for x in quarrel[1])))      # v19 WAR AND PEACE: a demand to be laid before the King
     held_terms.append(("plea_about", tuple((s, w.class_of(s)) for m in petitions_held(w, p) if m in w.persons     # v19 PLEA: the seats he knows the man complained of to hold, so a removal can form
-                                           for s in sorted(w.offices) if m in holders_named(p.ledger, s))))
+                                           for s in sorted(w.offices) if m == thought_to_hold(p, s))))      # ED-FA-0184: whom they take to sit there, and not whoever named them to it
     refusers = tithe_refusers(w, p)
     held_terms.append(("tithe_refused", tuple((x, COMPLAINT_CLASS) for x, over in refusers if unfiled_matters(w, p, (x,), over))))     # v19 PARISH: the head carries a refused tithe to a lord over the refuser
     mine = short_here(w, p) if p.is_cohort else None

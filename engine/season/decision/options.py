@@ -823,6 +823,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             # The formation half of `REVOCATION_RULES`, never widening it: rank is not containment and holdings are not read, so the fold still refuses what this
             # over-includes. An unrostered (founded) subject is not narrowed. No World; it NARROWS and widens nothing.
             if "remit:revoke" in row.eligibility:
+                if thought_to_hold(p, subject) is None:      # ED-FA-0141: a dismissal is of a person: nobody is dismissed by one who has not heard who they are
+                    continue
                 o_row, mine = SEAT_ROW_BY_ID.get(subject), _held_objects(p)
                 basis, lo = (o_row or {}).get("revocation"), seat_rank(subject)
 
@@ -1253,7 +1255,7 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
                     ops = c.operands or {}
                     if c.verb != verb or "plea" in ops:
                         continue
-                    if verb == "march" and c.subject not in targets or verb == "revoke" and ground not in holders_named(p.ledger, c.subject) or verb == "covenant" and (ops.get(FORM_KEY) not in PEACE_FORMS or ops.get("to") not in targets or c.subject not in targets):
+                    if verb == "march" and c.subject not in targets or verb == "revoke" and ground != thought_to_hold(p, c.subject) or verb == "covenant" and (ops.get(FORM_KEY) not in PEACE_FORMS or ops.get("to") not in targets or c.subject not in targets):
                         continue
                     out.append(Candidate(verb, c.subject, {**ops, **mark}))
     for rid, sent in up.items():      # A LORD WHO CAN GIVE NOTHING SENDS IT UP, AND THAT IS THE ANSWER, NOT A NO

@@ -54,13 +54,13 @@ from ..data.verbs import (
     LIE_VERBS, counterparty_of, leans_as, PLEADER_KEY, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
-from ..data.rosters import ERRAND_SEP, RELIEF_ACTS, SHOWN_KEY
-from ..data.rosters import FORM_KEY
+from ..data.rosters import ERRAND_SEP, RELIEF_ACTS, SHOWN_KEY, held_by_right, one_bench
+from ..data.rosters import FORM_KEY, HARM_GRADES
 from ..gaps import Forbidden, Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
 # imports `person_q` and `data/`); and `_stance_arm` calls it.
-from ..queries.person_q import (telling_costs, whose_hand, wrong_known, faith_in, cause_against, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
+from ..queries.person_q import (named_lately, listed_wrong, thought_to_hold, telling_costs, whose_hand, wrong_known, faith_in, cause_against, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_joined, house_named, kin_known,                      # v19 OWN DEED: `house_standing`
@@ -248,7 +248,9 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
     # (`holders_named`, newest first; over-inclusive by its docstring [ASSUMPTION; medium; Jordan to correct; revert: the seat id's own regard]); a seat his ledger
     # names no other holder of reads the seat id, as before.
     if row.referent_class == "Office" and subject == own:
-        subject = next((h for h in _holders_of(p, subject, memo) if h != p.id), subject)
+        # a dismissal is of whoever they think sits there: news of an appointment names who made it beside who was named
+        held = (thought_to_hold(p, subject),) if row.weighs_gap else _holders_of(p, subject, memo)
+        subject = next((h for h in held if h not in (None, p.id)), subject)
     # ED-IN-0606: a crowd rises against whoever it believes holds the town, not the town, which is its home; where it has not heard who does, against nobody it can name.
     if row.referent_class == "Restive" and subject == own:
         lord = _sender_of(p, own, fx, memo)            # and where it has heard he is dead, or that the town changed hands, not against him
@@ -585,8 +587,9 @@ def fit_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = Non
         return value - _BEHIND_A_STRANGER / 2      # ED-IN-0652: one's own people come first, and then whoever is raised for the post
     if answering or not _holds_a_post(p, to, c.subject, memo):
         return value
-    # below a stranger and no lower, so the post is still offered to them where nobody else takes it; and among themselves by liking and ability, as anybody is (ED-FA-0158)
-    return min(value, 0.0) - _BEHIND_A_STRANGER * (1.0 + 1.0 / (1.0 + max(value, 0.0)))
+    # below a stranger, and lower for each post they have: one step for the first, two for the second and so on, what one holds by right aside; and among themselves by liking and ability, as anybody is (ED-FA-0158)
+    had = sum(not held_by_right(s) for s in _posts_of(p, to, c.subject, memo))
+    return min(value, 0.0) - _BEHIND_A_STRANGER * (1.0 + 1.0 / (1.0 + max(value, 0.0))) - _steps(fx) * fx.get("posts_held_steps") * had * (had + 1) / 2
 
 
 def able_at(p: Person, to: str, seat: str) -> float:
@@ -619,10 +622,21 @@ def _somebody_for(p: Person, seat: str, fx: "Fixtures", memo: dict) -> bool:
                and (who.startswith(NEWCOMER_PREFIX) or house_standing(p, who, fx, memo) == 0.0) for who in known_persons(p.ledger, p.id))
 
 
+def _steps(fx: "Fixtures") -> float:
+    """One step of feeling, as an act's score reads it."""
+    g, share = stance_scalers(fx)
+    return (1.0 + g) * share * VALENCE_STEP
+
+
 def _holds_a_post(p: Person, who: str, besides: str, memo: Optional[dict]) -> bool:
-    """DOES `p` TAKE `who` TO HOLD A SEAT OTHER THAN `besides`: their own tenures of themselves, else whom their ledger names in each seat (the newest `held_by`, else `holders_named`, AX-2). Read once a deliberation."""
+    """DOES `p` TAKE `who` TO HOLD A SEAT OTHER THAN `besides`?"""
+    return bool(_posts_of(p, who, besides, memo))
+
+
+def _posts_of(p: Person, who: str, besides: str, memo: Optional[dict]) -> frozenset:
+    """THE SEATS `p` TAKES `who` TO HOLD, OTHER THAN `besides`: their own tenures of themselves, else whom their ledger names in each seat (the newest `held_by`, else `holders_named`, AX-2). Read once a deliberation."""
     if who == p.id:
-        return any(t.kind == "hold" and t.live and t.object != besides and t.object in SEAT_ROW_BY_ID for t in p.tenures)
+        return frozenset(t.object for t in p.tenures if t.kind == "hold" and t.live and t.object != besides and t.object in SEAT_ROW_BY_ID)
     memo = {} if memo is None else memo
     if _POSTED not in memo:
         seats: dict = {}
@@ -631,7 +645,7 @@ def _holds_a_post(p: Person, who: str, besides: str, memo: Optional[dict]) -> bo
             for holder in ((said.value,) if said is not None and said.value else holders_named(p.ledger, seat)):
                 seats.setdefault(holder, set()).add(seat)
         memo[_POSTED] = seats
-    return bool(memo[_POSTED].get(who, set()) - {besides})
+    return frozenset(memo[_POSTED].get(who, ())) - {besides}
 
 
 def leaving_steps(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> dict:
@@ -1088,9 +1102,13 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
             stance -= (1.0 + g) * share * VALENCE_STEP * against
     if row is not None and row.weighs_gap:      # nobody empties a post for the pleasure of it: one's nature may hold one back, and only a reason against the holder, or a prompt, moves one to it
         pursuit = min(0.0, pursuit)
-    if row is not None and row.weighs_gap and not _somebody_for(p, c.subject, fx, memo):      # ED-FA-0141: a post they would empty and have nobody for
-        g, share = stance_scalers(fx)
-        stance -= (1.0 + g) * share * VALENCE_STEP * fx.get("gap_cost_steps")
+        # ED-FA-0141: to take a post from anybody makes an enemy of them, as grave as the harm done them, and loses whatever they are worth at it; it weighs more where they named the holder themselves this year, and where they
+        # have nobody for it. Asked to by a petition, a wrong they believe of the holder answers the harm and the naming.
+        who = thought_to_hold(p, c.subject)
+        asked = "plea" in (c.operands or {}) and who is not None and listed_wrong(p.ledger, who) is not None
+        harm = max(HARM_GRADES.get(k, 0) for k in row.emits_at("Success"))
+        against = (0 if asked else harm + named_lately(p, c.subject)) + (not _somebody_for(p, c.subject, fx, memo))
+        stance -= fx.get("gap_cost_steps") * (_steps(fx) * against + (able_at(p, who, c.subject) if who is not None else 0.0))
     fit = fit_term(p, c, fx, memo)
     aim = aim_term(p, c, fx, memo, ask, q)
     duty = duty_term(p, c, fx, memo, ask, q)
@@ -2240,6 +2258,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         # ED-FA-0141: nobody who has turned a post down this year is offered it again; a player may still ask
         no_to = functools.cache(lambda seat: declined_post(p, seat))
         ranked = [c for c in ranked if c.verb != "confer" or (c.operands or {}).get("to") not in no_to(c.subject)]
+        benches: dict = {}      # nor is anybody offered a second seat on a bench they are known to sit on
+        ranked = [c for c in ranked if c.verb != "confer" or not any(one_bench(s, c.subject) for s in _posts_of(p, str((c.operands or {}).get("to")), c.subject, benches))]
         # ED-FA-0141: WHO IS AT HAND IS ASKED BEFORE ANYBODY IS SENT FOR: somebody sent for before, or here with them now, whom they rate no lower than
         # somebody nobody knows (`fit_term`, whose 0 that is): so nobody who has a post, and nobody of another house unless liked or able enough to make up for it (the coordinator, 2027-01-01). At `confer_fit_weight` 0, the control, nobody is rated and anybody at hand will do
         here = set(present_persons(p.ledger, p.id))

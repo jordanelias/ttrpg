@@ -5192,8 +5192,26 @@ def containing_rung_of(p: Person) -> Optional[str]:
     return next((t.object for t in p.tenures if t.kind == "contain" and t.live), None)
 
 
-#: `{post: the head seat of its house}` for each post whose row lets that head dismiss its holder (`revocation: head_of_the_house`).
-HEADED_POSTS = {s: HEAD_SEAT[org_faction("seat", s)] for s, r in SEAT_ROW_BY_ID.items() if r.get("revocation") == "head_of_the_house"}
+def _dismissers(post: dict) -> frozenset:
+    """Which rostered seats may dismiss the holder of `post`, read off the static rows: the person-side copy of `state/gate.py::may_dismiss` (a test holds the two equal on the built realm).
+    Empty for a post nobody empties on their own word, and for one that turns on the lands its superior holds (`rung_above_in_holdings`: the dukes, who inherit or are elected)."""
+    basis, house = post.get("revocation"), org_faction("seat", post["id"])
+    peers = [r for r in SEAT_ROW_BY_ID.values() if r["id"] != post["id"] and org_faction("seat", r["id"]) == house]
+    if basis == "head_of_the_house":
+        return frozenset({HEAD_SEAT[house]})
+    if basis == "same_rung_same_faction":
+        return frozenset(r["id"] for r in peers if r.get("rung") == post.get("rung") and "revoke" in (r.get("remit_acts") or ()))
+    if basis == "rung_above_same_faction":
+        above = [r["id"] for r in peers if seat_rank(r["id"]) > seat_rank(post["id"])]
+        return frozenset(s for s in above if seat_rank(s) == min(map(seat_rank, above)))
+    return frozenset()
+
+
+#: `{seat: the posts whose holders it may dismiss}`. Founded posts have no row and are not here.
+POSTS_UNDER = {}
+for _post in SEAT_ROW_BY_ID.values():
+    for _seat in _dismissers(_post):
+        POSTS_UNDER.setdefault(_seat, set()).add(_post["id"])
 
 
 def commanded_read(p: Person, via: Optional[str] = None) -> frozenset:
@@ -5201,8 +5219,9 @@ def commanded_read(p: Person, via: Optional[str] = None) -> frozenset:
     formation half of `queries/world_q.py::commands`, which decides at the fold). Person-side, `p.tenures` and `p.ledger` only (AX-2).
     `via` (B43.04, H-615 part (1)): the seat the order is formed through (`operand_bags`' `seat`); `None` reads every seat of his.
 
-    Empty for a person who holds no live `hold` (no seat, no one to order). Otherwise two readings, each over a claim he holds that
-    was not told him (`chain` empty: a retelling is a rumour, not what he saw):
+    Empty for a person who holds no live `hold` (no seat, no one to order). Otherwise, for each post his seat may empty (`POSTS_UNDER`), whoever
+    he last heard was named to it, and nobody he heard has left it; and two readings, each over a claim he holds that was not told him (`chain`
+    empty: a retelling is a rumour, not what he saw):
 
       * THE MEN SWORN -- a `(x, duty.taken, True)` claim: the oath's Event is anchored on the man who swore, so the claim names him;
       * THE HOLDERS HE NAMES OF OTHER SEATS -- a `(S, hold, x)` claim (the shape `sworn_to_holder` and the gate's `Subject.seat` write),
@@ -5234,16 +5253,16 @@ def commanded_read(p: Person, via: Optional[str] = None) -> frozenset:
         lo = seat_rank(s)
         return not any(lo < r < hi for r in between)
 
-    out = set()
+    # the posts a seat of his may empty, by who he last heard was named to each, told or seen: nobody swears on being named to one
+    named = {s: c.value for st in (seats if via is None else seats & {via}) for s in POSTS_UNDER.get(st, ()) if s not in seats and (c := believed_holder_claim(p, s)) is not None}
+    out = {x for x in named.values() if x}
     for c in p.ledger:
         if c.chain:
             continue
         if c.predicate in DUTY_OATHS and c.value is True:
             out.add(c.subject)
-        elif c.predicate == "hold" and c.subject not in seats and isinstance(c.value, str) and through_via(c.subject):
+        elif c.predicate == "hold" and c.subject not in seats and c.subject not in named and isinstance(c.value, str) and through_via(c.subject):
             out.add(c.value)
-    # a post the head of its house may empty, by who they believe holds it now: nobody swears on being named to one, so only word of the naming says who it is
-    out |= {believed_holder(p, s) for s, head in HEADED_POSTS.items() if head in (seats if via is None else seats & {via})} - {None}
     out.discard(p.id)
     return frozenset(out)
 
@@ -5450,6 +5469,12 @@ def opening_kinds(obj) -> "tuple | frozenset":
     """The kinds of claim that say somebody came to hold `obj`. A SEAT is held by what fills one (`SEAT_OPENING_KINDS`): a ruling also opens a hold, on its paper, and names the judge's
     seat beside whoever it was given on, who holds no seat by it."""
     return SEAT_OPENING_KINDS if str(obj).startswith(SEAT_PREFIX) else HOLD_OPEN_KINDS
+
+
+def named_lately(p: Person, seat: str) -> bool:
+    """DID `p` NAME SOMEBODY TO `seat` THEMSELF WITHIN THE YEAR, as their own ledger has it?"""
+    since = fade_of(p)[0] - len(SEASONS_OF_YEAR)
+    return any(c.doer == p.id and c.when >= since for c in _filed(p.ledger).cell(seat, _verbs.VERB_TABLE["confer"].emits_at("Success")[0]))
 
 
 def declined_post(p: Person, seat: str) -> frozenset:
