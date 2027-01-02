@@ -335,7 +335,7 @@ def test_two_armies_at_war_do_not_pass_each_other_on_the_road(declarer, foe, goe
     assert all(hosts.values())
     assert _on(d, 5) == [] and _hosts(w) == hosts, "the day before they meet, both are on the road"
     assert due_days(w, 1, 18) == {6, 11}, "the day they meet is folded though nobody acts on it"
-    assert _on(d, 6) == ["travel.turned_back"] * len(hosts[goes_home])
+    assert _on(d, 6) == ["travel.turned_back"] * len(hosts[goes_home]) + ["army.passed"] * 2, "they meet in the town half way, which sees both"
     assert _hosts(w) == {goes_on: hosts[goes_on], goes_home: set()}
     assert {world_q.settlement_at(w, world_q.place_of(w, p)) for p in hosts[goes_home]} == {home}, "it is home, to hold the place it left"
     fought = _on(d, 11)
@@ -344,7 +344,7 @@ def test_two_armies_at_war_do_not_pass_each_other_on_the_road(declarer, foe, goe
 
 def test_armies_that_are_not_at_war_pass_and_so_does_one_that_left_too_late_to_meet():
     w, d, _crown = _facing(None, None)
-    assert _on(d, 6) == [] and all(_hosts(w).values())
+    assert _on(d, 6) == ["army.passed"] * 2 and all(_hosts(w).values())
     w, d, _crown = _facing("fac_altonia", "fac_valorsmark", second_day=12)       # the empire's host is at the capital by then
     assert not any(world_q.gives_way(w, p) for p in w.persons.values())
 
