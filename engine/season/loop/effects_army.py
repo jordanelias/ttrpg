@@ -164,6 +164,8 @@ def _towns_levied(w: "World", rid: str, base: dict, new: dict) -> tuple:
                 out[town] = out.get(town, 0) + n
         return out
     before, after = men(base), men(new)
+    for t in [t for t in after if world_q.enemy_stands(w, world_q.enclosing_territory(w, t) or t)]:
+        del after[t]          # with an enemy on its land its men are raised for the town itself: nothing was taken from it
     return tuple(Subject(t, (ENTITY, "records", rid, None), MEN_LEVIED, (Observation(t, LEVIED_STEM, after[t] - before.get(t, 0)),))
                  for t in sorted(after) if after[t] > before.get(t, 0))
 

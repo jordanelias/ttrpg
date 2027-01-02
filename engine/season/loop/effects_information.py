@@ -23,7 +23,7 @@ from engine.substrate import composition
 from ..data.arrangements import ARRANGEMENTS, RITES, adjourns, kind_at, kinds_of
 from ..data.content import untried         # v19 SENTENCE: what the offence list gives a court
 from ..data.days import FIRST_DAY
-from ..data.instruments import ACCORD_FORM, LEASE_FORM, SETTLEMENT_FORM, ALSO_KEY, INSTRUMENTS, PEACE_FORMS, PROMISES, HOMAGE_FORM, HOMAGE_PREDICATE, homage_to     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
+from ..data.instruments import ACCORD_FORM, SETTLEMENT_FORM, ALSO_KEY, INSTRUMENTS, PEACE_FORMS, PROMISES, TIE_FORMS, tie_of     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import DEMAND_ID, SHOWN_KEY
 from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
@@ -473,23 +473,23 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     unless he already holds a live one, the terms are a war, or they are a faction's creed."""
     terms = _operand(a, "subject")
     form, on_a_war, creed = a.payload.get(FORM_KEY) if isinstance(a.payload, dict) else None, w.propositions[terms].mood == WAR_MOOD, is_faction_proposition(terms, w.propositions[terms])
-    # BONDS/4: a peace is drawn up on a war and on nothing else. An accord on neither a war nor a creed: to give one's word to it would be to join the war against him, or his faction, and not to accept him.
+    # BONDS/4: a peace is drawn up on a war and on nothing else. An accord is drawn up on a house, or again on its own tie, and on no other matter (ED-FA-0144): a yes to some other thing would have bound the giver's land.
     if form in PEACE_FORMS and on_a_war:      # v19 WAR AND PEACE: a peace is made between the two sides' heads and nobody else
         war, to = w.propositions[terms], next(iter(addressees_of(_addressed(_content_of(a, "dispensation")))), None)
         if not any(world_q.speaks_for(w, a.actor, x) and world_q.speaks_for(w, to, y) for x, y in ((war.subject, war.value), (war.value, war.subject))):
             return NO_CHANGE
-    if form == SETTLEMENT_FORM and not any(d == terms and world_q.head(w, other) in addressees_of(_addressed(_content_of(a, "dispensation"))) for d, other, *_ in world_q.unsettled(w, w.persons[a.actor])):      # ED-FA-0127: a demand is settled between the two heads
+    man = next(iter(addressees_of(_addressed(_content_of(a, "dispensation")))), None)
+    if form == SETTLEMENT_FORM and not any(d == terms and world_q.head(w, other) == man for d, other, *_ in world_q.unsettled(w, w.persons[a.actor])):      # ED-FA-0127: a demand is settled between the two heads
         return NO_CHANGE
-    if (form in PEACE_FORMS and not on_a_war) or (form in (ACCORD_FORM, LEASE_FORM) and (on_a_war or creed or terms.startswith((f"{PLOT_PREDICATE}:", f"{HOMAGE_PREDICATE}:", DEMAND_ID)))):      # ED-FA-0144: nor is a lease: to take one would be to join that house, or that plot, or to take on another's oath; and a demand is ended by its settlement alone
+    if (form in PEACE_FORMS and not on_a_war) or (form == ACCORD_FORM and not creed and terms != tie_of(form, a.actor, man)):
         return NO_CHANGE
-    sworn = None          # ED-FA-0144: homage on a house is done to whoever takes it, and is a tie between the two: nobody leaves their house, or joins one, by it
-    if form == HOMAGE_FORM and creed:
-        man = next(iter(addressees_of(_addressed(_content_of(a, "dispensation")))), None)
+    sworn = None          # ED-FA-0144: homage and an accord are made with whoever offers them, a tie between the two: nobody leaves their house, or joins one, by it
+    if form in TIE_FORMS and creed:
         if man is None:
             return NO_CHANGE
-        terms, creed = homage_to(a.actor, man), False
+        terms, creed = tie_of(form, a.actor, man), False
         if terms not in w.propositions:
-            sworn = Proposition(terms, HOLDS_MOOD, a.actor, HOMAGE_PREDICATE, man, w.tick)
+            sworn = Proposition(terms, HOLDS_MOOD, a.actor, form, man, w.tick)
     made = _mint_dispensation(w, a, None, {"terms": terms})
     # His word opens only where it is a word of his own to give: not a war (`at_war` reads a live commit as waging it, so offering terms on a war would join him to it), and not a
     # faction's creed, rostered or founded in play (`is_faction_proposition` -- a drafted paper enrols nobody; a member already holds his `commit`).
