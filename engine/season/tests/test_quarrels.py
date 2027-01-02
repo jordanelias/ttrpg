@@ -15,7 +15,7 @@ from ..loop.driver import SeasonDriver, mint_token
 from ..loop.witness import forget
 from ..queries import world_q as Q
 from ..queries.person_q import harms_known, held_longer, regard
-from ..state.carriers import Act
+from ..state.carriers import Act, Claim, Tenure
 
 CARDS = {c.id: c for c in tensions.deck() if c.family == "quarrel"}
 KING, DUCHESS, DUKE, CONFESSOR = RULERS = ("p_npc_020", "p_npc_050", "p_npc_052", "p_npc_021")
@@ -120,36 +120,84 @@ def _puts(w, who: str, of: str, to: str) -> Act:
     return Act(f"a_{who}_{w.tick}", who, "tell", payload=dict(told[0].operands))
 
 
-def test_a_quarrel_is_put_to_the_other_and_answered_and_not_said_twice_in_a_year(monkeypatch):
+def _may(w) -> dict:
+    w.discard_caches()
+    return {p: sorted(to for _of, to in raised) for p in RULERS if (raised := Q.quarrels_to_raise(w, w.persons[p]))}
+
+
+def _spoken(monkeypatch):
+    """`card_books`, put to the Confessor by the Duke and answered."""
     w = _dealt(monkeypatch, "card_books")
-    may = lambda: {p: sorted(to for _of, to in Q.quarrels_to_raise(w, w.persons[p])) for p in RULERS if Q.quarrels_to_raise(w, w.persons[p])}
     plan, d = {}, SeasonDriver(w)
     season = lambda: d.season(lambda p, v, s, ask: plan.get((w.tick, d.lap, p.id), []), None, contest_max_depth=1)
-    assert may() == {DUKE: [CONFESSOR]}, "the one wronged speaks first; the King, who only sealed it, has no quarrel to raise"
+    assert _may(w) == {DUKE: [CONFESSOR]}, "the one wronged speaks first; the King, who only sealed it, has no quarrel to raise"
     plan[0, 0, DUKE] = [_puts(w, DUKE, CONFESSOR, CONFESSOR)]
     season()
-    assert may() == {CONFESSOR: [DUKE]}, "it has been put to the Confessor, who may answer for their own side"
+    assert _may(w) == {CONFESSOR: [DUKE]}, "it has been put to the Confessor, who may answer for their own side"
     plan[1, 0, CONFESSOR] = [_puts(w, CONFESSOR, CONFESSOR, DUKE)]
     season()
-    assert {c.value for c in w.persons[DUKE].ledger if c.predicate == "quarrel:books" and c.chain} == {"the books of Grauwald draw people away from the Church, and are kept from doing harm"}
-    spoken, duke = [], w.persons[DUKE]
-    w.step = Step.WITNESS
-    never = held_longer(duke, frozenset(c.id for c in duke.ledger if c.predicate.startswith("quarrel:") and c.when < 0) | Q.harms_kept(w, duke), w.tick)
+    return w
+
+
+def _hears(w, who: str, subject: str, predicate: str, **more) -> None:
+    w.persons[who].ledger.append(Claim(f"c_{who}_{subject}_{predicate}_{w.tick}", who, subject, predicate, True, w.tick, "told_by", 100, "own", **more))
+
+
+def test_each_side_says_a_quarrel_to_the_other_once_and_remembers_it(monkeypatch):
+    w = _spoken(monkeypatch)
+    duke = w.persons[DUKE]
+    assert {c.value for c in duke.ledger if c.predicate == "quarrel:books" and c.chain} == {"the books of Grauwald draw people away from the Church, and are kept from doing harm"}
     words = Q.quarrel_words(w, duke)
+    w.tick, w.step = 9, Step.WITNESS
+    never = held_longer(duke, frozenset(c.id for c in duke.ledger if c.predicate.startswith("quarrel:") and c.when < 0) | Q.harms_kept(w, duke), w.tick)
     forget(w, mint_token(w, WriteClass.INTERIOR), duke, sum(c.id in words or never(c) == 2 for c in duke.ledger), frozenset())      # room for what is never crowded out, and nothing more
-    assert words and Q.quarrel_words(w, duke) == words, "nobody forgets within the year that they have said it"
-    for w.tick in (2, 3, 4, 5):
-        w.discard_caches()
-        spoken.append(may())
-    assert spoken == [{}, {}, {DUKE: [CONFESSOR]}, {DUKE: [CONFESSOR], CONFESSOR: [DUKE]}], "a year from when each last spoke"
+    assert words and Q.quarrel_words(w, duke) == words, "nobody forgets that they have said it, more than a year on"
+    assert _may(w) == {}, "said and answered: neither repeats it, however long after"
 
 
-def test_a_letter_already_sent_is_a_word_already_said(monkeypatch):
+def test_a_fresh_wrong_opens_an_old_quarrel_again(monkeypatch):
     w = _dealt(monkeypatch, "card_ford_toll")
-    assert Q.quarrels_to_raise(w, w.persons[DUKE]) == {} and [to for _of, to in Q.quarrels_to_raise(w, w.persons[KING])] == [DUKE], "the next word is the King's"
-    w.tick = 2
-    w.discard_caches()
-    assert [to for _of, to in Q.quarrels_to_raise(w, w.persons[DUKE])] == [KING]
+    w.tick = 9
+    assert _may(w) == {KING: [DUKE]}
+    _hears(w, DUKE, KING, "requisition.taken", touched="set_s_033")
+    assert _may(w) == {KING: [DUKE], DUKE: [KING]}, "the Duke has heard that the King took from a town of theirs"
+
+
+@pytest.mark.parametrize("who,other", [(DUKE, KING), (KING, DUKE)])
+def test_a_quarrel_forgiven_or_with_the_dead_is_not_raised(who, other, monkeypatch):
+    for settle in ("forgiven", "dead"):
+        w = _dealt(monkeypatch, "card_bread_for_the_north" if who == DUKE else "card_ford_toll")
+        assert _may(w).get(who) == [other], "control"
+        if settle == "forgiven":
+            w.persons[who].stance = (*w.persons[who].stance, (other, 0.0, 0.0, w.tick, 0.5, 0))
+        else:
+            _hears(w, who, other, "person.died")
+        assert who not in _may(w), settle
+
+
+def test_a_quarrel_the_accused_has_come_round_on_is_not_raised(monkeypatch):
+    w, aim = _dealt(monkeypatch, "card_bread_for_the_north"), "goal_quarrel_bread_for_the_north"
+    w.add_tenure(Tenure("t_yield", KING, aim, "commit", since=0))
+    assert _may(w) == {DUKE: [KING]}, "the Duke has not heard of it"
+    _hears(w, DUKE, "t_yield", "commitment.made")
+    assert _may(w) == {}
+
+
+def test_whoever_has_let_their_aim_go_is_silent(monkeypatch):
+    w, aim = _dealt(monkeypatch, "card_bread_for_the_north"), "goal_quarrel_bread_for_the_north"
+    assert _may(w) == {DUKE: [KING]}, "control"
+    next(t for t in w.persons[DUKE].tenures if t.kind == "commit" and t.object == aim).until = w.tick
+    assert _may(w) == {}
+
+
+def test_a_letter_already_sent_is_remembered_by_whoever_wrote_it(monkeypatch):
+    w = _dealt(monkeypatch, "card_ford_toll")
+    assert _may(w) == {KING: [DUKE]}, "the next word is the King's"
+    (wrote,) = Q.quarrel_words(w, w.persons[DUKE])
+    w.persons[KING].ledger = [c for c in w.persons[KING].ledger if not c.chain]      # what the other remembers is nothing to the writer
+    assert _may(w) == {}
+    w.persons[DUKE].ledger = [c for c in w.persons[DUKE].ledger if c.id != wrote]
+    assert _may(w) == {DUKE: [KING]}
 
 
 def test_each_hearer_is_told_of_the_quarrel_with_them(monkeypatch):

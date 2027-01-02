@@ -76,7 +76,7 @@ from ..data.verbs import KIND_VERB, PLEDGE_SOURCED, TOPIC_OPERAND
 from ..data.rosters import pressed
 from ..data.content import asks
 from ..data.verbs import _remit_acts_of      # the one reading of a row's `remit:` acts
-from .person_q import QUARREL_STEM, quarrels_kept, doubted, paper_read, peace_letters, posted_claims, REFUSING_ANSWERS, answered_writs      # v17 PROMPTS/8: the offers of peace he holds
+from .person_q import QUARREL_STEM, forgiven_since, quarrels_kept, doubted, paper_read, peace_letters, posted_claims, REFUSING_ANSWERS, answered_writs      # v17 PROMPTS/8: the offers of peace he holds
 from ..data.instruments import PEACE_FORMS
 from .person_q import harms_known, instrument_ground, instrument_parties, kept, denied_truly, put_right, takes_back
 from .person_q import stands_for       # v19 DIVIDED TOWNS: what a crowd stands for, `creed_divide`
@@ -12084,26 +12084,68 @@ def canvassing(w: World, p: Person) -> tuple:
     return tuple((x, tuple(ms)) for x, ms in out.items() if ms)
 
 
+def _old_quarrels_of(p: Person) -> dict:
+    """`{which old quarrel: (the claims `p` holds of it at first hand, who it is with)}`, from `p`'s own memory: whoever the quarrel is laid to, or, where that is `p`, each who has put it to them."""
+    out: dict = {}
+    for c in p.ledger:
+        if c.when < 0 and not c.chain and str(c.predicate).startswith(QUARREL_STEM):
+            out.setdefault(c.predicate, ([], {c.subject} - {p.id}))[0].append(c)
+    for c in p.ledger if out else ():
+        if c.predicate in out and len(c.chain) == 1 and c.subject == p.id:
+            out[c.predicate][1].add(c.chain[0])
+    return out
+
+
 def quarrel_words(w: World, p: Person) -> dict:
-    """ED-FA-0171: `{claim id: (which old quarrel, whom they told)}`: what `p` remembers of having said over one within the year, which nobody forgets sooner (`loop/witness.py::forget`), or they would say it over again."""
-    return {c.id: (s.predicate, a.payload.get("to")) for c in p.ledger if c.doer == p.id and c.when > w.tick - len(SEASONS_OF_YEAR) and (a := _act_behind(w, c)) is not None
-            and a.verb == "tell" and isinstance(a.payload, dict) and (s := a.payload.get("said")) is not None and str(s.predicate).startswith(QUARREL_STEM)}
+    """ED-FA-0171: `{claim id: (which old quarrel, whom they told, when)}`: what `p` remembers of having said over an old quarrel to whoever it is with, before the first season or since. Nobody forgets it (`loop/witness.py::forget`), or they would say it over again."""
+    sides, out = _old_quarrels_of(p), {}
+    for c in p.ledger if sides else ():
+        if c.doer != p.id:
+            continue
+        if c.when < 0:
+            key = (c.value, c.subject) if c.predicate == WORD_SENT else None      # as `boot/realm.py::seed_grievance` leaves it with whoever wrote
+        else:
+            act = _act_behind(w, c)
+            said = act.payload.get("said") if act is not None and act.verb == "tell" and isinstance(act.payload, dict) else None
+            key = (said.predicate, act.payload.get("to")) if said is not None else None
+        if key is not None and key[0] in sides and key[1] in sides[key[0]][1]:
+            out[c.id] = (*key, (c.when, c.lap))
+    return out
 
 
 def quarrels_to_raise(w: World, p: Person) -> dict:
-    """ED-FA-0171, AN OLD QUARREL SPOKEN OF BETWEEN ITS TWO SIDES: `{(whom it is told of, whom to): (what `p` holds of it, claim ids)}`. Whoever holds themself wronged (a dealt card's aim of theirs is about the other) puts their side
-    to the other; whoever it has been put to answers with their own. Neither says it twice to the other within a year, a letter sent before the first season being said already."""
-    aims = {g.id for g in w.fixtures.get("tension_goals")}
-    against = {w.propositions[t.object].subject for t in p.tenures if t.kind == "commit" and t.live and t.object in aims}
-    mine = [c for c in p.ledger if c.when < 0 and not c.chain and str(c.predicate).startswith(QUARREL_STEM)]
-    year, out = w.tick - len(SEASONS_OF_YEAR), {}
-    said = set(quarrel_words(w, p).values()) if mine else ()
-    for c in mine:
-        sides = {h.chain[0] for h in p.ledger if h.predicate == c.predicate and len(h.chain) == 1} if c.subject == p.id else {c.subject} & against
-        for other in sorted(x for x in sides if x in w.persons and (c.predicate, x) not in said):
-            if not any(h.predicate == c.predicate and h.chain == (p.id,) and year < h.when < 0 for h in w.persons[other].ledger):
-                out.setdefault((c.subject, other), []).append(c.id)
+    """ED-FA-0171, AN OLD QUARREL SPOKEN OF BETWEEN ITS TWO SIDES: `{(whom it is told of, whom to): what `p` holds of it, claim ids}`. Whoever holds themself wronged (they are pledged to the card's aim) puts their side to the other;
+    whoever it has been put to answers with their own. Each says it to the other ONCE, and again only when they have heard of a fresh wrong by the other's house (`harms_between`). Not to somebody they have forgiven or believe dead, and not once the
+    accused has taken up the aim, as `p` knows it. All of it from `p`'s own memory."""
+    sides = _old_quarrels_of(p)
+    if not sides:
+        return {}
+    aims = {t.object for t in p.tenures if t.kind == "commit" and t.live}
+    pledges = {c.subject for c in p.ledger if c.predicate == COMMITMENT_MADE_KIND} - {c.subject for c in p.ledger if c.predicate == "commitment.ended"}
+    yielded = {(t.object, t.subject) for t in w.tenures if t.id in pledges}
+    last: dict = {}
+    for predicate, to, when in quarrel_words(w, p).values():
+        last[predicate, to] = max(last.get((predicate, to), when), when)
+    out: dict = {}
+    for predicate, (held, others) in sides.items():
+        aim, accused = f"goal_{predicate.replace(':', '_')}", held[0].subject
+        if (aim in aims) == (accused == p.id):      # the one wronged has let it go, or the accused has taken it up
+            continue
+        for other in sorted(others):
+            if (aim, other) in yielded and accused == other or forgiven_since(p, other) or believed_dead(p, other, w.fixtures):
+                continue
+            if (predicate, other) not in last or _wronged_since(w, p, other, last[predicate, other]):
+                out.setdefault((accused, other), []).extend(c.id for c in held)
     return {k: tuple(ids) for k, ids in out.items()}
+
+
+def _wronged_since(w: World, p: Person, other: str, since: tuple) -> bool:
+    """Has `p` heard, since `(when, lap)`, of a harm by the house `other` heads to the house `p` heads."""
+    own, target = faction_holding(w, p.id), faction_holding(w, other)
+    if own is None or target is None or own == target:
+        return False
+    fresh = {i for _when, _grade, i in harms_between(w, p, own, target)}
+    return any(c.id in fresh and (c.when, c.lap) > since for c in p.ledger)
 
 
 def presiding(w: World, did: str) -> Optional[tuple]:

@@ -131,7 +131,7 @@ cards:
     text: "the King named Maret Uln, from Varfell, to a post in Stillhelm and a year ago took it back, and half a year later he did the same to Njal Torberg, who followed; each lost the living that went with it, and the Duke has written that there will not be a third"
     source: "ED-FA-0171; card 9, after Gerald of Wales and St Davids, 1176"
     effects:
-      - {kind: seed_fact, holders: [NPC-052, NPC-002, NPC-082], subject: p_npc_020, predicate: 'quarrel:uln_post', value: "Maret Uln and Njal Torberg were refused their post, and the living that goes with it, for their birth", told_to: [NPC-020]}
+      - {kind: seed_fact, holders: [NPC-052, NPC-002, NPC-082], subject: p_npc_020, predicate: 'quarrel:uln_post', value: "Maret Uln and Njal Torberg were put out of their posts, and lost the living that went with them, for their birth", told_to: [NPC-020]}
       - {kind: seed_fact, holders: [NPC-020, NPC-009], subject: p_npc_020, predicate: 'quarrel:uln_post', value: "Maret Uln and Njal Torberg were the Duke's agents and no officers of the King, and had the run of the accounts at Stillhelm"}
       - {kind: seed_fact, holders: [NPC-052, NPC-002], subject: p_npc_020, predicate: tenure.revoked, touched: p_npc_002, seasons_ago: 4}
       - {kind: seed_fact, holders: [NPC-052, NPC-082], subject: p_npc_020, predicate: tenure.revoked, touched: p_npc_082, seasons_ago: 2}
@@ -151,7 +151,7 @@ cards:
     effects:
       - {kind: seed_fact, holders: [NPC-052], subject: p_npc_050, predicate: 'quarrel:town_roll', value: "the rule for the roll of Gransol was made against the southern families, and the town has their goods by it", told_to: [NPC-050]}
       - {kind: seed_fact, holders: [NPC-050], subject: p_npc_050, predicate: 'quarrel:town_roll', value: "the families struck from the roll of Gransol had not met its rule, and what they left is the town's by the same rule"}
-      - {kind: seed_fact, holders: [NPC-052], subject: p_npc_050, predicate: requisition.taken, touched: set_s_033, seasons_ago: 8}
+      - {kind: seed_fact, holders: [NPC-052], subject: p_npc_050, predicate: requisition.taken, touched: fac_varfell, seasons_ago: 8}
       - kind: goal
         goal:
           id: goal_quarrel_town_roll
@@ -213,10 +213,10 @@ cards:
 
   - id: card_salt_on_credit
     family: quarrel
-    text: "Sundfjord's fishers owe Saltbrück for three years' salt, and when they began to buy from Schoenland the Duchess called in the whole debt and twice had their stores taken for it; without salt they cannot keep this year's catch"
+    text: "Sundfjord's fishers owe Saltbrück for three years' salt, and when they began to buy from Schoenland the Duchess called in the whole debt and twice had their stores taken for it; without salt they cannot keep their catch"
     source: "ED-FA-0171; card 15, after the fishermen and the Bergen merchants"
     effects:
-      - {kind: seed_fact, holders: [NPC-052, NPC-082], subject: p_npc_050, predicate: 'quarrel:salt_on_credit', value: "the Duchess would rather ruin the fishers of Sundfjord than lose them to the salt of Schoenland, and without their stores they cannot keep this year's catch", told_to: [NPC-050]}
+      - {kind: seed_fact, holders: [NPC-052, NPC-082], subject: p_npc_050, predicate: 'quarrel:salt_on_credit', value: "the Duchess would rather ruin the fishers of Sundfjord than lose them to the salt of Schoenland, and without their stores they cannot keep their catch", told_to: [NPC-050]}
       - {kind: seed_fact, holders: [NPC-050, NPC-081], subject: p_npc_050, predicate: 'quarrel:salt_on_credit', value: "the fishers of Sundfjord owe for three years' salt and took their money to Schoenland, and a debt is a debt"}
       - {kind: seed_fact, holders: [NPC-052, NPC-082], subject: p_npc_050, predicate: requisition.taken, touched: set_s_033, seasons_ago: 3}
       - {kind: seed_fact, holders: [NPC-052, NPC-082], subject: p_npc_050, predicate: requisition.taken, touched: set_s_033, seasons_ago: 2}

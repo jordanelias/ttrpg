@@ -28,7 +28,7 @@ from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
 from ..queries.person_q import stands_for, BOND_STEM, DUTY_TAKEN, CAPABILITY_CLAIM, skill_as_known, HELD_BY_PREDICATE, JOINED_KIND, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
-from ..queries.world_q import (neighbours, HUNGER_KIND, settlement_at as town_of_rung, townspeople, SITE_WORN_PREDICATE, worn_news, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
+from ..queries.world_q import (WORD_SENT, neighbours, HUNGER_KIND, settlement_at as town_of_rung, townspeople, SITE_WORN_PREDICATE, worn_news, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, rulers_known, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, SITE_YIELD, endowment_for, training_for, works_plans
@@ -1042,6 +1042,8 @@ def seed_grievance(w: World, seeds: tuple, person_of: dict) -> None:
             if pid in w.persons:
                 w.persons[pid].ledger.append(Claim(f"c_wrong_{pid}_{seed.id}", pid, seed.subject, seed.predicate, True if seed.touched or seed.predicate in DONE_TO_HOLDER else _as_heard(seed),
                                                    -seed.seasons_ago if seed.seasons_ago else landing_floor(w)[0] - 1, CHANNEL_CLAIM_SOURCE["reach"], w.fixtures.get("confidence_default"), "own", touched=seed.touched, chain=(teller,) if case in seed.told_to else ()))
+                if case in seed.told_to:      # and whoever wrote remembers having written (`world_q.quarrel_words`)
+                    w.persons[teller].ledger.append(Claim(f"c_wrote_{teller}_{seed.id}", teller, pid, WORD_SENT, seed.predicate, landing_floor(w)[0] - 1, "firsthand", w.fixtures.get("confidence_default"), "own", doer=teller))
 
 
 def seed_held_by(w: World) -> None:

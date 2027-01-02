@@ -6124,7 +6124,7 @@ rosters:
     sent:        {answered_by: [interview], steps: 6}
     # And the word he owes whoever sent him, said to them and nobody else (`world_q.sent_to_see`, `Question.words`).
     report:      {answered_by: [tell, lie], steps: 6, to_named: [tell, lie]}
-    # ED-FA-0171, AN OLD QUARREL RAISED (`world_q.quarrels_to_raise`): what they hold of it, said or written to the one it is with, once a year. [ASSUMPTION; Jordan to correct: at the common worth]
+    # ED-FA-0171, AN OLD QUARREL RAISED (`world_q.quarrels_to_raise`): what they hold of it, said or written to the one it is with, once, and again only on a fresh wrong. [ASSUMPTION; Jordan to correct: at the common worth]
     old_quarrel: {answered_by: [tell], once: true, to_named: [tell]}
     # v19 PRIVATE CARDS (workplan v19 part 13): each a moment only the person can see is theirs (`world_q.private_card`, which gives a person one at a time). `tie` names what the card may rest on
     # (`card_ties`, nearest first): a card whose moment rests on none of its own is not told. At the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
