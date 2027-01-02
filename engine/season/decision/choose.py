@@ -2127,6 +2127,8 @@ def thought_of(p: Person, c: Candidate, fx: "Fixtures", q: Optional[Question] = 
     begins = c.verb == "conspire" and not any(t.kind == "commit" and t.live and str(t.object).startswith("plot:") for t in p.tenures) and not memo.get(_ANSWERING)
     if c.verb == "conspire" and not memo.get(_ANSWERING) and victim is not None and (beside := (c.operands or {}).get("to")) and not stake_q.trusts_with(p, beside, victim, fx):
         return False
+    if begins and held.kind == "aim" and not want_q.has(p, victim, goals_data.want(held.of, fx)):      # to take a post from somebody is to have what they hold; nobody plots against a rival who has done nothing but want the same
+        return False
     if c.verb == "warrant" and (victim is None or not _done_something(p, victim, held)):
         return False
     if c.verb == "forge" and (victim is None or not stake_q.refused_throughout(p, victim, fx, held)):

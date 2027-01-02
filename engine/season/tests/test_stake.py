@@ -253,3 +253,15 @@ def test_a_duke_opens_his_plot_to_his_captain_and_the_captain_says_yes_to_him_an
     assert [(c.verb, c.subject, c.operands["to"]) for c in ranked] == [("conspire", KING, captain)], "what he is himself offered"
     answer = lambda who: CH.answer_request(man, View(captain, [], 1, None), Act("a", who, "conspire", payload={"subject": KING, "to": captain}), fx, draw_factory(1, lambda: 0))
     assert answer(DUKE) == CH.YES and answer(DUCHESS) == CH.NO
+
+
+def test_a_king_does_not_plot_against_a_duke_for_wanting_his_crown():
+    w = build_realm(0)
+    king, duke, fx = w.persons[KING], w.persons[DUKE], w.fixtures
+    friend = _free(w)
+    for p in (king, duke):
+        p.stance = [(friend, 3, 5)]
+        p.ledger = [c for c in p.ledger if c.predicate not in HARM_GRADES]
+        p.lines = frozenset()
+    assert S.stake(king, DUKE, fx).kind == "aim" and not CH.thought_of(king, Candidate("conspire", DUKE, {"to": friend}), fx), "he holds nothing of the King's"
+    assert CH.thought_of(duke, Candidate("conspire", KING, {"to": friend}), fx), "and the King holds what he wants"

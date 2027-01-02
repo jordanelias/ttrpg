@@ -37,7 +37,7 @@ def sitting(p, x: Optional[str]) -> Optional[str]:
     return thought_to_hold(p, x) if x in SEAT_ROW_BY_ID else x
 
 
-def _has(p, who: str, want) -> bool:
+def has(p, who: str, want) -> bool:
     """DOES `who` HAVE THE THING, AS `p` KNOWS IT: the seat or land by who is said to hold it, a paper by what it says and whom it says it to, or whose hand it is in."""
     if want.thing in INSTRUMENTS:
         papers = [(c.subject, content_said(c)) for c in p.ledger if c.predicate == "content:dispensation"]
@@ -71,12 +71,12 @@ MOVES = {"residence.changed": "reside", "travel.moved": "contain"}
 def state(p, want) -> str:
     """`"open"`, `"met"` or `"lost"`, as `p` believes: a thing to get is met once had; one to keep is lost once gone; something to have done is met, and something to avoid is lost, once `p` hears of it."""
     if want.how == "get":
-        return "met" if _has(p, want.whose, want) else "open"
+        return "met" if has(p, want.whose, want) else "open"
     if want.how == "keep":
-        return "open" if _has(p, want.whose, want) else "lost"
+        return "open" if has(p, want.whose, want) else "lost"
     if want.done is None and want.thing is None:
         return "open"          # nothing in the game could bring it about yet
-    came = _happened(p, want.done, want.place or want.thing, want.leaves) if want.done is not None else _has(p, want.whose, want)
+    came = _happened(p, want.done, want.place or want.thing, want.leaves) if want.done is not None else has(p, want.whose, want)
     return "open" if not came else "met" if want.how == "done" else "lost"
 
 
