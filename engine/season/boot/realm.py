@@ -31,7 +31,7 @@ from ..queries.world_q import (neighbours, HUNGER_KIND, settlement_at as town_of
                                home_of as home_of_q, landing_floor, members, rulers_known, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, SITE_YIELD, endowment_for, training_for, works_plans
-from ..data.rosters import (GOAL_DEEDS, NEWCOMER_PREFIX, SHRINE_KIND, HEAD_SEAT, HEAD_SEATS, OPENLY_LED_BY, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
+from ..data.rosters import (AXIS_SIDES, GOAL_DEEDS, NEWCOMER_PREFIX, SHRINE_KIND, HEAD_SEAT, HEAD_SEATS, OPENLY_LED_BY, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
                             OFFICES_SEATS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, province_rung_id, territory_rung_id, title_domain)
@@ -622,12 +622,13 @@ def _authored_lines(row: dict) -> tuple:
     return tuple(lines)
 
 
-def _authored_undecided(row: dict) -> tuple:
-    """`npcs.yaml`'s `undecided` for one roster row, `()` where it authors none: the quarrels (`rosters.yaml: political_axes`) they have taken no side in. Refused, naming the row, where one is no quarrel or listed twice."""
-    axes = row.get("undecided", ())
-    if not isinstance(axes, (list, tuple)) or len(set(map(str, axes))) != len(axes) or not set(map(str, axes)) <= set(site_roster("political_axes")):
-        raise Forbidden(f"`npcs.yaml` row {row.get('case')!r} is undecided on {axes!r}", "ED-FA-0144", law="a quarrel somebody is undecided on is one of `rosters.yaml: political_axes`, listed once")
-    return tuple(axes)
+def _authored_sides(row: dict) -> dict:
+    """`npcs.yaml`'s `sides` for one roster row, `{}` where it authors none: the side they take themself in a quarrel of the realm (`rosters.yaml: political_axes`), or `null` where they have taken none though their house
+    has. Refused, naming the row, where a key is no quarrel or the side is one no body takes in it."""
+    sides = row.get("sides") or {}
+    if not isinstance(sides, dict) or any(x is not None and not any(x in body.get(axis, {}) for body in AXIS_SIDES.values()) or axis not in site_roster("political_axes") for axis, x in sides.items()):
+        raise Forbidden(f"`npcs.yaml` row {row.get('case')!r} has sides {sides!r}", "ED-FA-0175", law="a side is one some body takes in a quarrel of `rosters.yaml: political_axes`, or null")
+    return dict(sides)
 
 
 def place_person(w: World, pid: str, name: str, rung: str, *, home: str | None = None, weight: int = 1,
@@ -2027,7 +2028,7 @@ def build_realm(seed: int = 0, cap: int | None = None,
         # only a `migrate` re-homes (`loop/effects.py::_eff_migrate`); `place_person` mints it beside the
         # first `contain`, so `world_q.residence_of` reads one edge and never falls back.
         years = _authored_age(row) if row else None
-        place_person(w, pid, str(case.get("name") or cid), home, lines=_authored_lines(row or {}), undecided=_authored_undecided(row or {}), **({} if years is None else {"born": age_years_to_born(years)}))
+        place_person(w, pid, str(case.get("name") or cid), home, lines=_authored_lines(row or {}), sides=_authored_sides(row or {}), passes_for=cast.heritage_of({"id": cid, "heritage": (row or {}).get("passes_for")}), **({} if years is None else {"born": age_years_to_born(years)}))
         # ⚠⚠ AUTHORED, NOT DRAWN — AND THE DRAW REMAINS AS THE NAMED FALLBACK.
         # `references/npc_registry.yaml` carries a weighted conviction vector for each of these
         # people, cited to canon, using only canonical names; a `blake2b(seed, case_id, pid)` draw

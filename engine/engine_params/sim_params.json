@@ -1043,7 +1043,7 @@
       "kind": "scalar",
       "module": "engine.season",
       "file": "engine/season/queries/world_q.py",
-      "note": "the different soft means a head has tried before war is open to them (`means_tried`) [ASSUMPTION; Jordan to correct]",
+      "note": "the different soft means a head has tried before nothing of that kind weighs against a war (`means_untried`) [ASSUMPTION; Jordan to correct: how many]",
       "citation": null,
       "citation_grade": null
     },
@@ -1054,7 +1054,7 @@
       "kind": "scalar",
       "module": "engine.season",
       "file": "engine/season/queries/world_q.py",
-      "note": "the least grave harm that can be the last straw (`rosters.yaml: harm_grades`): a wound, a siege, a seizure, a death [ASSUMPTION; Jordan to correct]",
+      "note": "the least grave harm that can be the last straw in the first year a demand stands (`rosters.yaml: harm_grades`): a wound, a siege, a seizure, a death [ASSUMPTION; Jordan to correct]",
       "citation": null,
       "citation_grade": null
     },

@@ -594,6 +594,15 @@ def cohort_sides() -> dict:
     return {cohort_id(r["rung"], r.get("label")): faction_prop_id(r["side"]) for r in rows if r.get("side")}
 
 
+@_cache
+def cohort_weights() -> dict:
+    """`{rung id: the weight of the people `cohorts.yaml` has there}`: the size a place is commonly known to be, whoever lives there now."""
+    out: dict = {}
+    for r in (load_yaml(files.COHORTS_YAML.read_text(encoding="utf-8")) or {}).get("cohorts") or []:
+        out[r["rung"]] = out.get(r["rung"], 0) + r["weight"]
+    return out
+
+
 def faction_prop_id(name: str) -> str:
     """`'Valorsmark'` -> `'fac_valorsmark'`. THE ONE OWNER OF THE FACTION-ID RELATION.
 
@@ -1066,6 +1075,7 @@ def seat_admits(sid: str) -> bool:
 
 
 LETTER_ANSWER_KEY = "answered"      # v19 JOINING: on a written asking to be taken into a house, what the one written to said where it was not yes
+FOR_BIRTH_KEY = "for_birth"      # ED-FA-0176: beside it, where that no was for the writer's birth
 #: v19 JOINING (decision C4): the id of "someone of the place" an empty seat's filler may raise, `<prefix><seat id>`: held by nobody until a `confer` demands them.
 NEWCOMER_PREFIX = "p_of_"
 #: ED-FA-0126 (Jordan, 30 December: "allow filling a post by a generic placeholder for now"): the id of the STAND-IN who keeps a post nobody of name has, `<prefix><seat id>#<season>`, and the few acts one does.
@@ -1085,6 +1095,7 @@ def is_event_kind(k) -> bool:
 
 _FOLD_KEY_INELIGIBLE = "ineligible"
 _FOLD_KEY_REFUSED = "refused"
+_FOLD_KEY_BIRTH = "birth_refused"      # ED-FA-0176
 _FOLD_KEYS_APPROACH = ("approach_refused", "approach_deferred", "approach_lapsed", "motion_lapsed", "vote_uncast", "sitting_put_off", "sitting_unkept")      # v17 M.D3
 
 
@@ -1098,7 +1109,7 @@ def check_fold_kinds(mapping: dict) -> dict:
     (`verbs.py`, `H-115`), naming the row."""
     # The KEYS are the fold's own call sites (`FOLD_INELIGIBLE` and `FOLD_REFUSED` below read exactly
     # these), named once as constants so no literal collection stands here.
-    wanted = frozenset((_FOLD_KEY_INELIGIBLE, _FOLD_KEY_REFUSED, *_FOLD_KEYS_APPROACH))
+    wanted = frozenset((_FOLD_KEY_INELIGIBLE, _FOLD_KEY_REFUSED, _FOLD_KEY_BIRTH, *_FOLD_KEYS_APPROACH))
     missing, extra = sorted(wanted - set(mapping)), sorted(set(mapping) - wanted)
     bad = sorted(k for k, v in mapping.items() if not is_event_kind(v))
     if missing or extra or bad:
@@ -1115,6 +1126,7 @@ def check_fold_kinds(mapping: dict) -> dict:
 FOLD_KINDS = check_fold_kinds(roster_map("fold_kinds", "values"))
 FOLD_INELIGIBLE = FOLD_KINDS[_FOLD_KEY_INELIGIBLE]
 FOLD_REFUSED = FOLD_KINDS[_FOLD_KEY_REFUSED]
+BIRTH_REFUSED = FOLD_KINDS[_FOLD_KEY_BIRTH]
 APPROACH_REFUSED, APPROACH_DEFERRED, APPROACH_LAPSED, MOTION_LAPSED, VOTE_UNCAST, SITTING_PUT_OFF, SITTING_UNKEPT = APPROACH_KINDS = tuple(FOLD_KINDS[k] for k in _FOLD_KEYS_APPROACH)
 
 
@@ -1956,7 +1968,7 @@ def collection_class(cls: str) -> str:
 #: closed set a `Question.classes` pair and a verb row's `referent_class:` column may name. A classed
 #: referent is a partition beside the plain `referents` (`rosters.yaml: referent_classes`' note).
 #: DECREES: a Proposition that says something to be done -- what ought to be, or a war to be waged -- which a person can be ordered to; `HOLDS` (a thing held to be so, news and outcomes among
-#: them), a claim to a territory and a faction's creed are none. Which those are is `queries/world_q.py::_class_pairs`.
+#: them), a claim to a territory, a faction's creed and a plot are none. Which those are is `queries/world_q.py::_class_pairs`.
 DEED_CLASS = "Proposition.Deed"
 REFERENT_CLASSES = roster("referent_classes") | frozenset(record_subclass(k) for k in RECORD_KINDS) | {DEED_CLASS}
 #: v10 REM-21 (AM-A-06's exclusion): THE CLASSES ONLY A STANDING OCCASION STAMPS -- held back from

@@ -3,7 +3,7 @@
   "schema_version": 1,
   "source": "references/names_index.yaml",
   "registry_version": 3,
-  "count": 537,
+  "count": 538,
   "canonical": {
     "act.accept": "accept a challenge",
     "act.argue": "argue a point",
@@ -142,6 +142,7 @@
     "event.assign.balked": "assignment balked",
     "event.assign_troops.refused": "troop assignment refused",
     "event.ban.ended": "ban lifted",
+    "event.birth.refused": "turned away for their birth",
     "event.body.changed": "body changed",
     "event.body.tended": "body tended",
     "event.bond.formed": "bond formed",

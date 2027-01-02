@@ -6,7 +6,7 @@ from __future__ import annotations
 import re
 
 from ..data.geography import place_names
-from ..data.instruments import HOMAGE_PREDICATE, ALSO_KEY, UNLESS_KEY
+from ..data.instruments import ACCORD_FORM, HOMAGE_FORM, TIE_FORMS, is_tie, tie_of, ALSO_KEY, UNLESS_KEY
 from ..data.verbs import CLEARS_KEY, CONDEMNS_KEY, NOT_SO, counterparty_of
 from engine.substrate.names import CANONICAL
 
@@ -310,8 +310,10 @@ class Words:
         if str(pid).startswith("fac_"):                 # a faction's own line: its name is the value or the subject
             faction = p.value if isinstance(p.value, str) else str(p.subject)
             return f"the {faction}" if faction in self.t.with_the else faction
-        if p.predicate == HOMAGE_PREDICATE:
+        if p.predicate == HOMAGE_FORM:
             return f"the homage of {self.name(p.value)} to {self.name(p.subject)}"
+        if p.predicate == ACCORD_FORM:
+            return f"the accord of {self.name(p.value)} with {self.name(p.subject)}"
         if p.mood == "WAR":
             return f"the war between {self.name(p.subject)} and {self.name(p.value)}"
         if p.mood == world_q.DEMAND_MOOD:
@@ -565,6 +567,16 @@ class Words:
         parts = [(label.partition(":")[0], label.partition(":")[2]) for label in labels if label]
         return [by_name[term][name] if name else self.t.reasons[term] for term, name in parts]
 
+    def quarrel(self, act, when: int) -> str:
+        """Whom a march was against and over what (`world_q.war_told`), said after why it was made: a house is at war with somebody and for something."""
+        own = world_q.seat_faction(self.w, act.via)
+        war = world_q.war_told(self.w, own, subject_of(act), when)
+        if war is None:
+            return ""
+        held = world_q.held_then(self.w, subject_of(act), when)
+        foe = self.name(war.value if war.subject == own or war.subject not in held else war.subject)
+        return self.t.page["quarrel.over" if war.scope else "quarrel"].format(who=foe, what=self.name(war.scope) if war.scope else "")
+
     def foe(self, act, event) -> str:
         """Who was fought, off what the battle wrote: an army of another faction, else a person of another faction who was hurt and is not sworn to the seat that marched;
         `""` where neither shows, and where the marcher's side cannot be told. A battle's changes hold the marchers as well as those they met."""
@@ -591,16 +603,22 @@ class Words:
         rec = self.w.records.get(about)
         if rec is not None and rec.kind == "challenge" and d.get("to"):          # a duel is between persons, not with the paper that called it
             about = d["to"]
-        if kind.startswith("argument.") or kind in ("plot.joined", "plot.declined"):     # the one argued with or asked in, not what it was about
+        if kind.startswith("argument.") or kind in ("plot.joined", "plot.declined", "birth.refused"):     # the one argued with or asked, not what it was about
             about = counterparty_of(act.verb, d) or about
         whom = who if not about else "themselves" if about == act.actor else self.name(about)
         to = self.name(d["to"]) if d.get("to") and d.get("to") != about else (whom if d.get("to") else "")
         said = d.get("said")
         if kind in ("dispensation.issued", "covenant.offered") and d.get("to"):
+            if d.get("form") in TIE_FORMS:          # ED-FA-0144: it is drawn up for the maker's house and rests on the two
+                about = tie_of(d["form"], act.actor, d["to"])
+                whom = self.name(about)
             p = self.w.propositions.get(about)
-            said_only = p is not None and p.mood != "WAR" and not str(about).startswith("fac_")           # nothing is granted out of a thing merely said
+            said_only = p is not None and p.mood != "WAR" and not str(about).startswith("fac_") and not is_tie(about)           # nothing is granted out of a thing merely said
             form = self.t.forms["claim"] if said_only else self.t.forms.get(d.get("form") or "*") or self.t.forms["*"]
             return f"{who} " + form.format(to=self.name(d["to"]), about=whom)          # what it grants or orders, and to whom; its maker's grounds are not in the paper
+        if kind == "march.declared" and (quarrel := world_q.march_quarrel(self.w, act)) is not None:      # ED-SE-0128: a march says in what quarrel it is made
+            foe, what, why, ours = quarrel
+            return f"{self.fact(kind, who, whom, to)}, " + self.t.quarrels[("war" if what is None else why or "over") if ours else "theirs" if what is None else "theirs_over"].format(whom=self.name(foe), what=self.name(what) if what else "")
         if kind == "demand.made" and (asked := self.w.propositions.get(f"demand:{act.id}")) is not None:
             return f"{who} " + self.t.demands[asked.predicate].format(whom=whom, what=self.name(asked.value))
         if kind in ("news.told", "news.untold") and said is not None:

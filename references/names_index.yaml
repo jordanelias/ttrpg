@@ -486,6 +486,7 @@ entries:
   event.ban.ended: {canonical: "ban lifted", category: event_kind, enforce: warn}
   event.body.changed: {canonical: "body changed", category: event_kind, enforce: warn}
   event.body.tended: {canonical: "body tended", category: event_kind, enforce: warn}
+  event.birth.refused: {canonical: "turned away for their birth", category: event_kind, enforce: warn}
   event.bond.formed: {canonical: "bond formed", category: event_kind, enforce: warn}
   event.bond.refused: {canonical: "bond refused", category: event_kind, enforce: warn}
   event.build.failed: {canonical: "building fell short", category: event_kind, enforce: warn}

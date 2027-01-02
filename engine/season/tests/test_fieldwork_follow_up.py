@@ -4,7 +4,9 @@ from __future__ import annotations
 import pytest
 
 from ..data.matrix import WriteClass
+from ..data.rosters import SEEN_PREDICATE
 from ..decision.choose import FollowUp, patience_for
+from ..epistemic import Seen
 from ..harness import probes as P
 from ..loop.driver import mint_token
 from ..queries import world_q
@@ -171,8 +173,8 @@ def test_a_player_goes_round_the_town_over_their_own_line(monkeypatch, gone):
 ABOVE, THEIRS = "p_a", "p_b"
 
 
-def _court(stance, full=False, first=False, theirs=True, guarded=False, visit=True, hand=None, **more):
-    """ASKER believes ABOVE holds the highest seat; THEIRS, by ABOVE, is sworn to it. `first`: it is ABOVE the day's visit is begun with, and who says no. What ABOVE feels is `stance`."""
+def _court(stance, full=False, first=False, theirs=True, guarded=False, visit=True, hand=None, born=False, **more):
+    """`born`: ABOVE keeps the caste and has seen ASKER for a southerner. ASKER believes ABOVE holds the highest seat; THEIRS, by ABOVE, is sworn to it. `first`: it is ABOVE the day's visit is begun with, and who says no. What ABOVE feels is `stance`."""
     from dataclasses import replace
     from ..data.days import NO
     from ..data.rosters import SEAT_ROW_BY_ID, seat_rank
@@ -186,6 +188,9 @@ def _court(stance, full=False, first=False, theirs=True, guarded=False, visit=Tr
         w.persons[ASKER].ledger.append(Claim("c_king", ASKER, seat, "held_by", ABOVE, 0, "firsthand", 90, "own"))
         w.persons[ASKER].ledger.append(Claim("c_theirs", ASKER, THEIRS, "exists:Person", 1, 0, "firsthand", 90, "own"))
         w.persons[ABOVE].stance.append((ASKER, 1 if stance > 0 else -1, abs(stance)))
+        if born:
+            w.persons[ABOVE].sides = {"caste": "keep"}
+            w.persons[ABOVE].ledger.append(Claim("c_born", ABOVE, "Hh", SEEN_PREDICATE, Seen(stratum="speech", marks=("southern_einhir",), who=ASKER), 0, "firsthand", 100, "own"))
         if theirs:
             w.add_tenure(Tenure("t_sworn", THEIRS, seat, "oblige", since=0))
         if guarded:             # ABOVE keeps to the hearth, and a guard sworn to them with them: nobody else may enter it
@@ -215,7 +220,9 @@ def test_somebody_above_is_asked_for_and_sees_them_or_one_of_theirs_hears_them()
         assert kinds[-3:] == [("approach.refused", ASKER, ABOVE), ("interview.asked", ASKER, THEIRS), ("news.told", THEIRS, "Hh")]
         assert not any(o.who == ABOVE for o in hand.seen[-1][2])
     assert _court(-25, theirs=False)[1][-1] == ("approach.refused", ASKER, ABOVE)
-
+    # ED-FA-0176: where it was for the caller's birth, the no says so
+    assert _court(0, theirs=False, born=True)[1][-2:] == [("approach.refused", ASKER, ABOVE), ("birth.refused", ASKER, ABOVE)]
+    assert _court(0, full=True, theirs=False, born=True)[1][-1] == ("approach.refused", ASKER, ABOVE), "a full day is nobody's birth"
 
 def test_whoever_is_seen_is_let_in_and_so_is_whoever_the_door_answers():
     """With a guard where ABOVE is. CONTROL: `_court` holds the door shut to ASKER without leave."""

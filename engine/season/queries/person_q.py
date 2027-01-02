@@ -49,8 +49,8 @@ from ..data import affiliations as _aff
 from ..data.content import gravity, offences              # v17 CRT-1: the offence rows a charge is read against; v19 SENTENCE: which is graver
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
-from ..data.instruments import ACCORD_FORM, ALSO_KEY, PEACE_LETTER, PROMISED_DEED, forborne, owed, HOMAGE_PREDICATE
-from ..data.rosters import GROWN_KINDS, PROMISE_SIGNS, SEASONS_OF_YEAR, BROKEN_OATH
+from ..data.instruments import ACCORD_FORM, ALSO_KEY, PEACE_LETTER, PROMISED_DEED, forborne, owed, HOMAGE_FORM
+from ..data.rosters import GROWN_KINDS, PROMISE_SIGNS, SEASONS_OF_YEAR, territory_rung_id, BROKEN_OATH
 from ..data.rosters import WARNING_KINDS, is_warrant
 from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
@@ -559,7 +559,7 @@ def takes_back(p: Person, key: str, fx, tick: int) -> Optional[tuple]:
 
 def oaths_kept(p: Person) -> frozenset:
     """ED-FA-0144: what nobody forgets of a homage of theirs that stands: that it was sworn."""
-    return frozenset((t.object, "commitment.made") for t in p.tenures if t.kind == "commit" and t.live and t.object.startswith(f"{HOMAGE_PREDICATE}:"))
+    return frozenset((t.object, "commitment.made") for t in p.tenures if t.kind == "commit" and t.live and t.object.startswith(f"{HOMAGE_FORM}:"))
 
 
 def oaths_broken(p: Person, x: str) -> list:
@@ -771,13 +771,15 @@ def ambition_pull(p: Person, kinds: frozenset, about, fx) -> float:
     for goal in _goals.world_rows(fx):
         house = org_faction(goal.org_kind, goal.org)
         if goal.deeds is not None and house not in houses:          # what would serve the other side of a quarrel their house has a side in
-            sign, strength = _stake(houses, goal)[0]
+            sign, strength = _stake(p, houses, goal)[0]
             if sign < 0 and any(ambition_side(p, goal, kinds, p.id, x, fx) > 0 for x in about):
                 loss = min(loss, -fx.get("ambition_steps" if posts else "ambition_steps_member") * (1.0 if strength == "strong" else mild))
             continue
         if goal.deeds is None or GOAL_DEEDS[goal.deeds].get("follows") or goal.org_kind != "faction" and not any(
                 t.kind == "hold" and t.live and goal.org in (t.object, (SEAT_ROW_BY_ID.get(t.object) or {}).get("body")) for t in p.tenures):
             continue
+        if goal.axis is not None and p.sides.get(goal.axis[0], goal.axis[1]) != goal.axis[1]:
+            continue                                  # their house's aim and not their own: they take another side in it, or none
         for x in about:
             if side := ambition_side(p, goal, kinds, p.id, x, fx):
                 worth = side * fx.get("ambition_steps" if house in posts else "ambition_steps_member")
@@ -825,9 +827,12 @@ def _use_side(p: Person, kinds: frozenset, x: str, used: frozenset) -> int:
     return (not kinds.isdisjoint(row["serves"])) - (not kinds.isdisjoint(row["hurts"]))
 
 
-def _stake(houses: frozenset, goal) -> tuple:
-    """`(what it is to one of `houses` that the goal is served, that it is hurt)`, as `(sign, strength)` pairs: their own ambition strongly; another's by the side their body takes on its axis
-    (`rosters.yaml: political_axes`). On `throne` what hurts one house is no help to the others, and `nobody` is against whoever is raised."""
+def _stake(p: Person, houses: frozenset, goal) -> tuple:
+    """`(what it is to `p`, one of `houses`, that the goal is served, that it is hurt)`, as `(sign, strength)` pairs: by the side they take themself in its quarrel, mildly, or nothing where they have decided on none
+    (`Person.sides`); else their house's own ambition strongly, and another's by the side their body takes on its axis (`rosters.yaml: political_axes`). On `throne` what hurts one house is no help to the others, and `nobody` is against whoever is raised."""
+    if goal.axis is not None and goal.axis[0] in p.sides:
+        sign = 0 if (own := p.sides[goal.axis[0]]) is None else 1 if own == goal.axis[1] else -1
+        return (sign, "mild"), (-sign, "mild")
     if org_faction(goal.org_kind, goal.org) in houses:
         return (1, "strong"), (-1, "strong")
     best = (0, "mild"), (0, "mild")
@@ -858,7 +863,7 @@ def _cause(p: Person, referent: str, fx) -> float:
     for goal in _goals.world_rows(fx):
         if goal.deeds is None:
             continue
-        served, hurt = _stake(houses, goal)
+        served, hurt = _stake(p, houses, goal)
         if not (served[0] or hurt[0]):
             continue
         for (kind, x), (factor, when) in done.items():
@@ -2098,10 +2103,10 @@ def filed_alike(copied: tuple, ledger: list) -> None:
 
 def _judgements(p) -> dict:
     """THE ANSWERS `p`'S OWN JUDGEMENT HAS ALREADY GIVEN, kept while nothing it rests on has moved, for a reading of `p` alone (`regard_parts`). It rests on the ledger (this filing, `_filed`'s comparison)
-    and on the rest of the person such a reading may read (`once_as_they_stand`): who they are and of what descent, their stance rows, pursuits, convictions, scars, manner, what they remember of the forgotten, and their ties, each tie
+    and on the rest of the person such a reading may read (`once_as_they_stand`): who they are, of what descent and on what sides, their stance rows, pursuits, convictions, scars, manner, what they remember of the forgotten, and their ties, each tie
     as it stands (`Tenure._v` counts its edits, all but a payload re-stamped in place, `World._grant_remit`: a reading of `granted_acts`, `post` or `seat_rung` may not be kept so); and on what a caller may sweep: how each deed and pursuit leans (`data/verbs.py: ALIGNMENT`, `PURSUIT_PROJECTION`) and the goals of the file. Every one is compared here at every ask, so no writer has to say that it wrote. A reading that comes to read another field of the person adds it here."""
     filed = _filed(p.ledger)
-    stands = (_verbs.ALIGNMENT, _verbs.PURSUIT_PROJECTION, _goals.goals(), p.id, p.heritage, tuple(p.stance), tuple(p.pursuits.items()), tuple(p.conviction.items()), tuple(p.scar.items()), tuple(p.manner_offset.items()), tuple(p.remembered.items()),
+    stands = (_verbs.ALIGNMENT, _verbs.PURSUIT_PROJECTION, _goals.goals(), p.id, p.heritage, tuple(p.sides.items()), tuple(p.stance), tuple(p.pursuits.items()), tuple(p.conviction.items()), tuple(p.scar.items()), tuple(p.manner_offset.items()), tuple(p.remembered.items()),
               tuple(p.tenures), tuple(t._v for t in p.tenures))
     if filed.stood != stands:
         filed.stood, filed.judged = stands, {}
@@ -2710,11 +2715,19 @@ def _lean(axis_w: dict, kind: str) -> float:
     return ltr_sum(axis_w[ax] * _verbs.align_kind(kind, ax) for ax in _AXES)
 
 
+def house_lands(p: Person) -> frozenset:
+    """ED-FA-0144: THE TERRITORIES OF `p`'S OWN HOUSE AS THEY KNOW THEM: those they hold, and those they take one of their house to hold. Own state and ledger only."""
+    mine = {x for t in p.tenures if t.kind == "hold" and t.live for x in (t.object, *t.places) if x.startswith(territory_rung_id(""))}
+    ours = {t.object for t in p.tenures if t.kind == "commit" and t.live and t.object in FACTION_BY_PROP}
+    heard = {c.subject for c in p.ledger if isinstance(c.subject, str) and c.subject.startswith(territory_rung_id(""))} - mine
+    return frozenset(mine | {x for x in heard if (h := thought_to_hold(p, x)) not in (None, p.id) and faction_named(p.ledger, h) in ours})
+
+
 def terms_worth(p: Person, content, predicate, maker, fx) -> float:
     """WHAT THE TERMS OF AN OFFER ARE WORTH TO `p` (v19 ASKED): what is given him less what is asked of him, each deed weighed by how they lean on it (`_lean`, the reading the draw made of a
     sworn Proposition's `predicate`, kept here as it was). `content` is what they read of the paper; its form's clauses say the rest (`instruments.yaml`): ASKED, each `due` of the grantee's,
     counted once however often it falls (by the year, rent made refusal the commoner answer to a lease); GIVEN, each deed the grantor forbears. A deed they lean toward weighs less to give; one they lean against is worth more to be spared.
-    ED-FA-0144: A PROMISE COSTS WHAT IT COMMITS THE GIVER TO. An `accord` binds the giver's land to its `maker`'s house, which no clause says, so it is weighed as land made over; and whatever is asked is weighed
+    ED-FA-0144: A PROMISE COSTS WHAT IT COMMITS THE GIVER TO. An `accord` binds all the giver's land to its `maker`'s house, which no clause says, so it is weighed as land made over, and by each territory it binds (`house_lands`), as dear as a place in their charge, or as their liking of it; and whatever is asked is weighed
     too by what it would do for or against the aims of `p`'s house, done for the maker (`ambition_pull`). `0.0` for a paper of no form. [ASSUMPTION; medium; Jordan to correct -- no amount is written into an instrument, so a clause counts and is priced neither by size nor by how often it falls; revert: return `0.0`.]"""
     form = INSTRUMENTS.get((content or {}).get(FORM_KEY))
     if form is None:
@@ -2724,7 +2737,8 @@ def terms_worth(p: Person, content, predicate, maker, fx) -> float:
     def weighs(kind: str) -> float:
         return max(0.0, 1.0 - _lean(axes, kind))
     asks = [c.kind for c in form.due if c.by == "grantee"] + [LAND_BOUND] * (form.id == ACCORD_FORM)
-    asked = ltr_sum(map(weighs, asks)) - ambition_pull(p, frozenset(asks), (maker,), fx)
+    land = house_lands(p) if form.id == ACCORD_FORM else ()
+    asked = ltr_sum([*map(weighs, asks), *(max(stance_toward(p, x), OWN_WORTH["charge"]) for x in sorted(land))]) - ambition_pull(p, frozenset(asks), (maker,), fx)
     given = ltr_sum(weighs(c.kind) for c in (*forborne(form, content), *(c for c in owed(form, content) if c not in form.due)) if c.by == "grantor")
     against = max(0.0, -_lean(axes, predicate)) if isinstance(predicate, str) else 0.0
     return given - asked - against
@@ -2815,23 +2829,35 @@ def _own_sides(p: Person, fx) -> dict:
     return sides
 
 
+def side_on(p: Person, axis: str, fx) -> Optional[str]:
+    """THE SIDE `p` TAKES IN THE QUARREL `axis` (`rosters.yaml: political_axes`): the one they were written with (`Person.sides`); else the one they have given their own word to, where it is but one (`_own_sides`); else
+    their house's, where it has one and they have not stayed out of it; else `None`. [ASSUMPTION; Jordan to correct: that a side somebody is written with outlasts their word]"""
+    if (own := p.sides.get(axis)) is not None:
+        return own
+    word = once_as_they_stand(p, ("own_sides", fx), lambda: _own_sides(p, fx)).get(axis, ())
+    if len(word) == 1:
+        return next(iter(word))
+    theirs = {side for house in _member_of(p) for side in AXIS_SIDES.get(house, {}).get(axis, {})} if axis not in p.sides else ()
+    return next(iter(theirs)) if len(theirs) == 1 else None
+
+
 def cause_against(p: Person, terms: Optional[str], fx) -> float:
     """HOW FAR THE CAUSE `terms` GOES AGAINST `p`'S OWN HOUSE AND FAITH, in stance steps: read by every act that puts their name to one, a pledge, an order or an offer (rows that `weighs_lean`), beside `word_against`. An ambition of another
-    house weighs by the side `p`'s own takes in its quarrel (`_stake`) and by how far `p` shares that house's faith (`faith_in`); where `p`'s takes no side in that quarrel, mildly by the worst that house's ambitions are to it, and the house's own creed by that worst itself. A quarrel `p` is `undecided` in gives no side at all, and leaves their faith. WHERE THEIR HOUSE GIVES THEM NO SIDE IN ITS QUARREL, THEIR OWN WORD DOES: one they have given for another side
+    house weighs by the side `p`'s own takes in its quarrel (`_stake`) and by how far `p` shares that house's faith (`faith_in`); where `p`'s takes no side in that quarrel, mildly by the worst that house's ambitions are to it, and the house's own creed by that worst itself. A quarrel `p` has taken no side in (`Person.sides`) gives no side at all, and leaves their faith. WHERE THEIR HOUSE GIVES THEM NO SIDE IN ITS QUARREL, THEIR OWN WORD DOES: one they have given for another side
     (`_own_sides`) weighs as a strong side; and with no word of their own either, a foreign power's aim to take the realm or part of it weighs mildly against it for everyone of a house of the realm,
     since to care nothing for a quarrel is no reason to help. Half as much for one who holds no post. `0.0` for
     what they lean to, for their own house's, and for terms that are no cause. A weight: somebody with reason enough still signs. [ASSUMPTION; Jordan to correct: faith counts as much as a strong side]"""
     goal = _goals.goal(terms, fx) if isinstance(terms, str) else None
     house = org_faction(goal.org_kind, goal.org) if goal is not None else FACTION_BY_PROP.get(terms)
     mine = _member_of(p)
-    if house is None or house in mine:
+    if house is None or house in mine and (goal is None or goal.axis is None or _stake(p, mine, goal)[0][0] >= 0):      # ED-FA-0175: nor is their own house's aim nothing to one who takes the other side in it
         return 0.0
     sides = {s: fx.get(f"side_{s}") for s in ("strong", "mild")}
 
     def open_(g) -> bool:
-        return g.axis is not None and g.axis[0] in p.undecided
-    theirs = min((sign * sides[strength] for g in _goals.world_rows(fx) if org_faction(g.org_kind, g.org) == house and not open_(g) for sign, strength in (_stake(mine, g)[0],)), default=0.0)
-    sign, strength = (0, "mild") if goal is None else _stake(mine, goal)[0]
+        return g.axis is not None and p.sides.get(g.axis[0], "") is None
+    theirs = min((sign * sides[strength] for g in _goals.world_rows(fx) if org_faction(g.org_kind, g.org) == house and not open_(g) for sign, strength in (_stake(p, mine, g)[0],)), default=0.0)
+    sign, strength = (0, "mild") if goal is None else _stake(p, mine, goal)[0]
     side = 0.0 if goal is not None and open_(goal) else sign * sides[strength] if sign else theirs if goal is None else min(0.0, theirs) * sides["mild"]
     if goal is not None and goal.axis is not None and (not sign or open_(goal)):
         own = once_as_they_stand(p, ("own_sides", fx), lambda: _own_sides(p, fx)).get(goal.axis[0])
@@ -2994,10 +3020,16 @@ KIT_CLAIM = "kit:"
 BODY_CLAIM = "condition:body"
 
 
-def _latest_claim(p: Person, other: str, predicate: str, tick: int = 0, decay: int = 0):
-    """The value of `p`'s latest claim about `other` at `predicate` (latest by `(when, lap, present confidence)`), else `None`; `p`'s ledger alone."""
+def latest_claim(p: Person, other: str, predicate: str, tick: int = 0, decay: int = 0) -> Optional[Claim]:
+    """`p`'s latest claim about `other` at `predicate` (latest by `(when, lap, present confidence)`), else `None`; `p`'s ledger alone."""
     held = _filed(p.ledger).cell(other, predicate)
-    return max(held, key=lambda c: (c.when, c.lap, present_confidence(c.confidence, c.when, tick, decay))).value if held else None
+    return max(held, key=lambda c: (c.when, c.lap, present_confidence(c.confidence, c.when, tick, decay))) if held else None
+
+
+def _latest_claim(p: Person, other: str, predicate: str, tick: int = 0, decay: int = 0):
+    """The value of `p`'s latest claim about `other` at `predicate` (`latest_claim`), else `None`; `p`'s ledger alone."""
+    held = latest_claim(p, other, predicate, tick, decay)
+    return held.value if held is not None else None
 
 
 def believed_kit(p: Person, other: str, field: str, tick: int = 0, decay: int = 0):
@@ -3110,14 +3142,14 @@ def stands_for(p: Person, reading: str) -> tuple:
 
 def _descent_held_against(p: Person, q: str, descent: str, most: float, fx) -> float:
     """WHAT `p` HOLDS AGAINST SOMEBODY OF `descent` AS ONE OF THEIR PEOPLE, in stance steps, `most` at the most. Nothing against their own people, and nothing for a creed or for what they think of a
-    government: one is a faith, the other indifference. Of a descent the caste holds down: `most`, where `p` is of a house that keeps the caste (`rosters.yaml: political_axes`) and has not stayed undecided on it themself (`npcs.yaml: undecided`). Of another power's people:
+    government: one is a faith, the other indifference. Of a descent the caste holds down: `most`, where `p` is for keeping the caste (`side_on`). Of another power's people:
     `most`, where `p` has heard of a war between that power and their house in the last `estimate_window_seasons`; else the worst that another of that people, seen for such, has done `p` or theirs
     (`_harms`; what `q` did is weighed already)."""
     houses, power = _member_of(p), PEOPLE_OF.get(descent)
     if descent == p.heritage or power in houses:
         return 0.0
     if descent in HELD_LOW:
-        return most if "caste" not in p.undecided and any("keep" in AXIS_SIDES.get(house, {}).get("caste", {}) for house in houses) else 0.0
+        return most if side_on(p, "caste", fx) == "keep" else 0.0
     if power is None:
         return 0.0
     if faction_prop_id(power) in foes_declared(p, houses, fx.get("estimate_window_seasons")):
@@ -4852,13 +4884,13 @@ def live_warnings(p: Person, tick: int, fx) -> list:
 
 
 def warnings_for(p: Person, about: Optional[str], hearer: str, tick: int, fx) -> list:
-    """The live warnings `p` may give `hearer` when speaking of `about`: that `about` laid a plot, to anyone but the plotter; that there is a warrant out for `about`, to that one alone."""
-    return [c for c, whom in live_warnings(p, tick, fx) if (c.subject == about != hearer if c.predicate in WARNING_KINDS else whom == hearer and about in (whom, c.subject))]
+    """The live warnings `p` may give `hearer` when speaking of `about`: that `about` laid a plot, to anyone but the plotter; that `about` warned somebody against `hearer`, to that one alone; that there is a warrant out for `about`, to that one alone."""
+    return [c for c, whom in live_warnings(p, tick, fx) if (c.subject == about != hearer and (c.predicate != WARNING_GIVEN or whom == hearer) if c.predicate in WARNING_KINDS else whom == hearer and about in (whom, c.subject))]
 
 
 def to_warn(p: Person, plotter: str) -> tuple:
     """WHO IS TO BE WARNED OF `plotter`'s plot, off `p`'s own ledger: each person they hold it is against, and whoever they think heads that one's house and could stop it; never the plotter, nor `p`."""
-    against = tuple(dict.fromkeys(c.touched for c in p.ledger if c.subject == plotter and c.predicate in WARNING_KINDS and c.touched is not None))
+    against = tuple(dict.fromkeys(c.touched for c in p.ledger if c.subject == plotter and c.predicate in WARNING_KINDS and c.predicate != WARNING_GIVEN and c.touched is not None))
     heads = (thought_to_hold(p, seat) for x in against if (seat := HEAD_SEAT.get(faction_named(p.ledger, x))) is not None)
     return tuple(x for x in dict.fromkeys((*against, *heads)) if x not in (None, plotter, p.id))
 
@@ -4876,7 +4908,7 @@ def warns(p, said, to: Optional[str]) -> Optional[tuple]:
         return None
     plot = said.predicate in WARNING_KINDS
     by = said.subject if plot else (content_said(said) or {}).get("by") or giver_named(p.ledger, said.subject)
-    return (whom, by) if by not in (to, p.id) and (to == whom or plot and to in to_warn(p, by)) else None
+    return (whom, by) if by not in (to, p.id) and (to == whom or plot and said.predicate != WARNING_GIVEN and to in to_warn(p, by)) else None
 
 
 def content_kind(c) -> "str | None":

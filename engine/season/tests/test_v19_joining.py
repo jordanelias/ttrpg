@@ -295,7 +295,7 @@ def test_a_letter_of_homage_asks_for_a_yes_that_leaves_them_in_their_own_house()
     """ED-FA-0144. A Cardinal's offer of homage, put in the hand of a leader of the Restoration: he may say yes or no whatever he thinks of the Church, and a yes leaves him in the Restoration. CONTROL: nothing in the letter asks him to
     join the Church."""
     from .test_in10_record_operands import _resolve
-    from ..data.instruments import homage_to
+    from ..data.instruments import tie_of
     church, who, cardinal = "fac_church_of_solmund", "p_npc_041", "p_npc_013"
     w = build_realm(1)
     w.step, w.frozen = Step.RESOLVE, False
@@ -307,7 +307,7 @@ def test_a_letter_of_homage_asks_for_a_yes_that_leaves_them_in_their_own_house()
     w.add_tenure(type(held)("t_letter", who, "rec:letter", "hold", w.tick))
     w.discard_caches()
     d.witness(mint_token(w, WriteClass.INTERIOR), [e for e in w.log if e.kind == "covenant.offered"])
-    tie = homage_to(cardinal, who)
+    tie = tie_of("homage", cardinal, who)
     assert set(world_q.terms_in_hand(w, p)) == {tie, "rec:letter"}
     house = world_q.faction_of(w, who)
     assert "commitment.made" in [e.kind for e in _resolve(w, d, Act(id="yes", actor=who, verb="commit", payload={"subject": tie}))]
