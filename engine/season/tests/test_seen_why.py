@@ -35,7 +35,7 @@ CHANCE = DEFAULT_FIXTURES.get("connection_chance")   # the shipped on-arm; the c
 STRETCHES = 2                 # of the shipped 5 (`season_laps`): the first leaves the antecedents and the second reads them (0 eligible witnesses at 1, 804 at 2)
 SEASONS = 1                   # the fewest that give `checked >= 100` (CLAUDE.md §0.4 pt 6)
 SEED = 0                     # the one-seed fixtures' realm; the band claim (3) is NOT read off one seed: it pools BAND_SEEDS (below)
-BAND_SEEDS = tuple(range(16))    # the world seeds each eligible witness of the ONE realm is drawn under (`_Tap.redrawn`): the draw is keyed on the world seed, so each is its own sample (one seed's draws alone would pick the band's seed)
+BAND_SEEDS = tuple(range(64))    # the world seeds each eligible witness of the ONE realm is drawn under (`_Tap.redrawn`): the draw is keyed on the world seed, so each is its own sample (one seed's draws alone would pick the band's seed). Four times the sixteen it was, and so half the band: of one world the first sixteen alone gave 0.588, the next 0.609, all 0.599
 
 
 def _play(chance=None, seasons=SEASONS, seed=SEED):
@@ -153,7 +153,7 @@ def test_every_why_names_a_claim_in_the_holders_ledger(on_arm):
 
 
 def test_share_with_why_inside_binomial_band(on_arm):
-    """The eligible witnesses of one season, each drawn under every seed of `BAND_SEEDS` by the real reader at the moment he read (`_Tap.redrawn`), pooled: as many draws as
+    """The eligible witnesses of one season, each drawn under every seed of `BAND_SEEDS` by the real reader at the moment he read (`_Tap.redrawn`), pooled: four times the draws
     sixteen realms gave, off the one the other tests read."""
     drawn = on_arm[0].redrawn
     assert {seed for seed, _, _ in drawn} == set(BAND_SEEDS)

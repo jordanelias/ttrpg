@@ -1416,7 +1416,7 @@
           ],
           "subject": "r_valoria",
           "predicate": "calamity_blamed_on",
-          "value": "the_einhir_workings_that_solmund_answered",
+          "value": "the_einhir_sins_that_solmund_punished",
           "source": "v17 CLM-2 (W03); canon/03_canonical_timeline.md; CN 09 \u00a710 (branch claude/hopeful-heisenberg-8v2k8d). [ASSUMPTION; Jordan to correct]"
         },
         {
@@ -1434,7 +1434,7 @@
           ],
           "subject": "r_valoria",
           "predicate": "calamity_blamed_on",
-          "value": "the_whole_peninsula_that_wove_it",
+          "value": "the_whole_peninsula_and_the_south_made_to_carry_it",
           "source": "v17 CLM-2 (W03); canon/03_canonical_timeline.md; CN 09 \u00a710 (branch claude/hopeful-heisenberg-8v2k8d). [ASSUMPTION; Jordan to correct]"
         },
         {
@@ -1456,7 +1456,7 @@
           ],
           "subject": "r_valoria",
           "predicate": "calamity_blamed_on",
-          "value": "a_southern_working_gone_wrong",
+          "value": "some_disaster_in_the_south_nobody_explains",
           "source": "v17 CLM-2 (W03); canon/03_canonical_timeline.md; CN 09 \u00a710 (branch claude/hopeful-heisenberg-8v2k8d). [ASSUMPTION; Jordan to correct]"
         },
         {
@@ -24840,6 +24840,12 @@
           "resonant_style": "Evidence",
           "relations": [
             {
+              "to": "NPC-110",
+              "ground": "feud",
+              "valence": -1,
+              "weight": 2
+            },
+            {
               "to": "NPC-052",
               "ground": "service",
               "valence": 1,
@@ -25059,7 +25065,7 @@
             "Enforce Church orthodoxy"
           ],
           "beliefs": [
-            "Thread sensitivity is a natural capacity and not possession or corruption",
+            "Most of those brought before me as possessed are sick or frightened",
             "Evidence ought never to be fabricated nor drawn out by torture",
             "The Church must be protected even where its account of the world is wrong"
           ],
@@ -25522,6 +25528,14 @@
               }
             ]
           },
+          "relations": [
+            {
+              "to": "NPC-100",
+              "ground": "service",
+              "valence": 1,
+              "weight": 1
+            }
+          ],
           "goals": [
             "Keep procedure correct",
             "Block radical change through procedure"
@@ -25959,12 +25973,27 @@
               }
             ]
           },
+          "relations": [
+            {
+              "to": "NPC-092",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-104",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 1
+            }
+          ],
           "goals": [
             "Keep the peninsula's trade stable and the arms flows low",
             "Win a recall home"
           ],
           "beliefs": [
-            "Too much supply invites escalation"
+            "Too much supply invites escalation",
+            "A factor who is laughed at is a factor who cannot collect"
           ],
           "affiliations": {
             "solmund_orthodoxy": 1,
@@ -26061,6 +26090,26 @@
               }
             ]
           },
+          "relations": [
+            {
+              "to": "NPC-004",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 1
+            },
+            {
+              "to": "NPC-116",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-119",
+              "ground": "service",
+              "valence": 1,
+              "weight": 1
+            }
+          ],
           "goals": [
             "Raise the Church's wealth from tithes",
             "Fund the Church's charities"
@@ -26317,7 +26366,7 @@
           "beliefs": [
             "Solmund's word is the only truth",
             "The people need the Church's protection",
-            "Thread practitioners are deluded or deceived and compassion demands they be saved from themselves"
+            "Those who believe the old Einhir tales are deluded or deceived and compassion demands they be saved from themselves"
           ],
           "resonant_style": "Evidence",
           "affiliations": {
@@ -26529,6 +26578,14 @@
               }
             ]
           },
+          "relations": [
+            {
+              "to": "NPC-036",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 2
+            }
+          ],
           "goals": null,
           "beliefs": [
             "I am treated as a political asset rather than a person"
@@ -26656,6 +26713,12 @@
             "altonian_civics": 1
           },
           "relations": [
+            {
+              "to": "NPC-070",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 1
+            },
             {
               "to": "NPC-020",
               "ground": "kin",
@@ -26890,6 +26953,12 @@
           "resonant_style": "Authority",
           "relations": [
             {
+              "to": "NPC-094",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 1
+            },
+            {
               "to": "NPC-021",
               "ground": "service",
               "valence": 1,
@@ -27111,10 +27180,23 @@
             "Keep the L\u00f6wenritter answerable to the Crown's chain of command"
           ],
           "beliefs": [
-            "An Order that answers only to its own Grandmaster cannot be trusted"
+            "An Order that answers only to its own Grandmaster cannot be trusted",
+            "A soldier nobody feeds will find his own dinner and I would rather know where"
           ],
           "resonant_style": "Authority",
           "relations": [
+            {
+              "to": "NPC-091",
+              "ground": "service",
+              "valence": 1,
+              "weight": 1
+            },
+            {
+              "to": "NPC-096",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 1
+            },
             {
               "to": "NPC-070",
               "ground": "rivalry",
@@ -27220,6 +27302,20 @@
               }
             ]
           },
+          "relations": [
+            {
+              "to": "NPC-071",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-093",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 1
+            }
+          ],
           "goals": [
             "Keep the Crown's accounts sound"
           ],
@@ -27434,6 +27530,23 @@
               }
             ]
           },
+          "relations": [
+            {
+              "to": "NPC-113",
+              "ground": "service",
+              "valence": 1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-114",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 2
+            }
+          ],
+          "beliefs": [
+            "They sit me below men who have read nothing"
+          ],
           "goals": [
             "Keep the Church's archives and what they hold in Church hands"
           ],
@@ -27537,6 +27650,14 @@
               }
             ]
           },
+          "relations": [
+            {
+              "to": "NPC-120",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 2
+            }
+          ],
           "goals": [
             "Free the Templars from political authority"
           ],
@@ -28117,6 +28238,12 @@
           ],
           "relations": [
             {
+              "to": "NPC-037",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 1
+            },
+            {
               "to": "NPC-050",
               "ground": "service",
               "valence": 1,
@@ -28523,6 +28650,20 @@
               }
             ]
           },
+          "relations": [
+            {
+              "to": "NPC-001",
+              "ground": "oath",
+              "valence": 1,
+              "weight": 4
+            },
+            {
+              "to": "NPC-073",
+              "ground": "service",
+              "valence": 1,
+              "weight": 1
+            }
+          ],
           "goals": [
             "The work, and only the work"
           ],
@@ -28929,6 +29070,20 @@
               }
             ]
           },
+          "relations": [
+            {
+              "to": "NPC-070",
+              "ground": "service",
+              "valence": 1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-036",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 2
+            }
+          ],
           "goals": [
             "Keep the roads through Ehrenfeld open and governed"
           ],
@@ -29133,6 +29288,20 @@
               }
             ]
           },
+          "relations": [
+            {
+              "to": "NPC-092",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-084",
+              "ground": "service",
+              "valence": 1,
+              "weight": 2
+            }
+          ],
           "goals": [
             "Defend the guilds' autonomy at the Crown's court"
           ],
@@ -29151,7 +29320,7 @@
           "first_name": "Joren",
           "last_name": "Bergvall",
           "faction": "Guilds",
-          "role": "Guild Surveyor (mapping maritime Forgetting boundary)",
+          "role": "Guild Surveyor (mapping the southern waters no ship comes back from)",
           "heritage": "northern_einhir",
           "status": "proposed",
           "kin": [
@@ -30760,6 +30929,18 @@
           "resonant_style": "Authority",
           "relations": [
             {
+              "to": "NPC-050",
+              "ground": "service",
+              "valence": 1,
+              "weight": 1
+            },
+            {
+              "to": "NPC-008",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 1
+            },
+            {
               "to": "NPC-099",
               "ground": "patronage",
               "valence": 1,
@@ -30790,7 +30971,8 @@
           ],
           "beliefs": [
             "A city that lets everyone in belongs to nobody",
-            "My family has been here as long as anyone can prove"
+            "My family has been here as long as anyone can prove",
+            "I do what the Duchess orders and send the King word that I did it unwillingly"
           ],
           "notes": "Met: Receives petitioners at the town house, and keeps them waiting. Hides: Knows his grandfather was a southern salt-panner, and who wrote it out of the Roll.",
           "source": "ED-WR-0130"
@@ -31027,7 +31209,8 @@
           ],
           "beliefs": [
             "My father is building his gallows and calling it a wall",
-            "I was raised a burgher and I do not know how to be anything else"
+            "I was raised a burgher and I do not know how to be anything else",
+            "I have counted every sum that was ever offered to this house and none of them was for nothing"
           ],
           "notes": "Met: Does the day's business at the market in the mornings. Hides: Has found the old payment to the keeper of the Roll in the family accounts.",
           "source": "ED-WR-0130"
@@ -32555,7 +32738,8 @@
             "Get the families Krag turned out back into their houses"
           ],
           "beliefs": [
-            "The Duke's promise has not reached a single door I knock on"
+            "The Duke's promise has not reached a single door I knock on",
+            "They call me when the child is coming and do not greet me after"
           ],
           "notes": "Met: Anyone at the market can send for her. Hides: Knows Liss Torv is expecting a child, and whose it is.",
           "source": "ED-WR-0130"

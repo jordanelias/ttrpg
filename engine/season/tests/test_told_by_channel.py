@@ -427,7 +427,7 @@ def test_t3_unplanted_members_with_opposite_loyalty_reach_different_verdicts(mon
     row = VERB_TABLE["transfer"]
     checked = doubting = 0
     for leader, fond, hostile in pairs:
-        rung = "r_t3"
+        rung = f"r_t3_{leader}"          # a place of its own for each leader: one person may be a hearer of two, and what the first told them would stand beside what the second did
         ops = _t3_transfer_ops(rung)
         verdict = {}
         for pid in (fond, hostile):
