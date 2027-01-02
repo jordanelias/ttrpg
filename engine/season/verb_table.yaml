@@ -2253,13 +2253,13 @@ verbs:
     brute:       "own"
     brute_note:  "v19 MOTION: it is counted on a named day, never rolled."
     referent_class: Ripe
-    referent_class_note: "v19 MOTION: a holder the asker may bring a motion against (`queries/world_q.py::motions_open`): the target of their ripe plot, or whoever holds the throne or a post of the realm and has wronged or not heard them; or land they were refused an act on for want of Parliament's leave."
+    referent_class_note: "v19 MOTION: a holder the asker may bring a motion against (`queries/world_q.py::motions_open`): the target of their ripe plot, or whoever holds the throne or a post of the realm and has wronged or not heard them; a seat of theirs that goes by blood, whose next holder they would have named (ED-FA-0186); or land they were refused an act on for want of Parliament's leave."
     requires:    "the actor may bring a motion against the man named (a live plot, or a member of Parliament he has wronged or not heard) or for leave on the land named, and none of theirs is still to be counted; to count it, its day is today"
     requires_typed: none
     requires_typed_note: "v19 MOTION: the grammar has no cell for a commit to a plot, nor for a Date still to be counted; `loop/predicates.py::_req_motion` owns it."
     writes:      ["Date.due_at", "ConveningCondition.attached", "Record.exists", "Tenure.since", "Tenure.until", "Person.stance"]
     writes_note: "v19 MOTION (`loop/effects_governance.py::_eff_motion`): bringing it writes the Date; counting it writes the carried `resolution` and its maker's hold, ends each member's word to the plot, and on a failure the holder's grudges. v19 PARLIAMENT: a carried count on a post of the realm ends its holder's hold."
-    emits:       ["date.scheduled", "motion.carried", "motion.failed", "vote.for", "vote.against", "vote.grant", "vote.deny", "tenure.closed", "throne.censured"]
+    emits:       ["date.scheduled", "motion.carried", "motion.failed", "vote.for", "vote.against", "vote.grant", "vote.deny", "tenure.closed", "throne.censured", "heir.named"]
     borrows:     ["date.scheduled", "tenure.closed"]
     emits_on_refusal: ["motion.refused"]
     grade:       "assumption"
