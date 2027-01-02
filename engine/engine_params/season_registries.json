@@ -6768,12 +6768,14 @@
             "record.forged",
             "lie.called",
             "confidence.broken",
-            "wrong.told"
+            "wrong.told",
+            "warning.given"
           ],
           "slights": [
             "bond.refused",
             "confidence.broken",
-            "wrong.told"
+            "wrong.told",
+            "warning.given"
           ],
           "broken_oath": {
             "homage": 2
@@ -6797,7 +6799,8 @@
             "record.forged": 1,
             "lie.called": 0.33,
             "confidence.broken": 0.33,
-            "wrong.told": 0.33
+            "wrong.told": 0.33,
+            "warning.given": 0.33
           }
         },
         "taken_kinds": {
@@ -6976,6 +6979,13 @@
             "proposition.believed",
             "argument.won",
             "deed.condemned"
+          ]
+        },
+        "warning_kinds": {
+          "source": "Jordan's standing rule as the coordinator put it, 2027-01-01 (ED-IN-0634): whoever knows of a plot may tell of it, face to face or by letter, the one it is against above all.",
+          "note": "THE DEED KINDS THAT ARE A WARNING TO WHOEVER THEY TOUCH (`Claim.touched`). Of somebody who did one, it is what a teller says first (`decision/options.py::_warning_first`), and the telling is weighed by who is threatened against who threatens (`decision/choose.py::_toward_arm`). [ASSUMPTION; medium; Jordan to correct; revert: `values: []`.]",
+          "values": [
+            "plot.laid"
           ]
         },
         "referent_classes": {
@@ -10886,7 +10896,8 @@
             "plot.declined",
             "lie.called",
             "confidence.broken",
-            "wrong.told"
+            "wrong.told",
+            "warning.given"
           ]
         },
         "deed_touches": {
@@ -10944,7 +10955,8 @@
             "matter.determined",
             "arrest.made",
             "date.scheduled",
-            "record.forged"
+            "record.forged",
+            "warning.given"
           ],
           "rows": {
             "army.arrived": {
@@ -11029,6 +11041,12 @@
               "doer": "accuser",
               "touched": "actor",
               "weigh": "harm"
+            },
+            "warning.given": {
+              "doer": "actor",
+              "touched": "threatener",
+              "weigh": "harm",
+              "patient": false
             },
             "record.forged": {
               "by": "forge",
@@ -12117,6 +12135,30 @@
               "sworn"
             ]
           },
+          "wanted": {
+            "answered_by": [
+              "move"
+            ],
+            "tie": [
+              "kin"
+            ],
+            "steps": 6
+          },
+          "warrant_heard": {
+            "answered_by": [
+              "tell"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ],
+            "to_named": [
+              "tell"
+            ],
+            "warns": true
+          },
           "ordered_against": {
             "answered_by": [
               "comply",
@@ -12203,7 +12245,8 @@
               "friend",
               "sworn",
               "bound"
-            ]
+            ],
+            "warns": true
           },
           "word_due": {
             "answered_by": [
@@ -13770,6 +13813,7 @@
               "raze": null,
               "riot": null,
               "tell": -0.2,
+              "deed:warning.given": 0.0,
               "interrogate": null,
               "recruit": null,
               "form_unit": null,
@@ -21127,26 +21171,30 @@
               "news.told",
               "confidence.broken",
               "wrong.told",
-              "lie.called"
+              "lie.called",
+              "warning.given"
             ],
             "Success": [
               "news.told",
               "confidence.broken",
               "wrong.told",
-              "lie.called"
+              "lie.called",
+              "warning.given"
             ],
             "Partial": [
               "news.told",
               "confidence.broken",
               "wrong.told",
-              "lie.called"
+              "lie.called",
+              "warning.given"
             ],
             "Failure": [
               "news.untold",
-              "lie.called"
+              "lie.called",
+              "warning.given"
             ]
           },
-          "emits_note": "v9 IN-18 `G6` (`H-197`, confidences): `confidence.broken` is DECLARED on every band that tells and EMITTED only when the act breaks a circle -- the teller holds the said claim under a `Claim.visibility` circle (a confided telling's deposit, `loop/witness.py::_circle_of`) and the addressee `to` is outside it (`loop/resolve.py::_confidence_broken`, an act-earned kind; `tell` writes nothing, so no effect earns it). Not on `Failure`: a telling the hearer did not take in told nothing. It adds no refusal route. FIELDWORK: it is held against the teller by whoever confided in them, asked or unasked (`rosters.yaml: harm_grades`). `wrong.told` rides the same bands and is kept only where the telling answers a question and says whose wrong something was (`loop/resolve.py::_wrong_told`).",
+          "emits_note": "`warning.given` (ED-IN-0634): at any band, where what is said warns whoever it is said to, or whoever could stop it (`queries/person_q.py::warns`), and then `wrong.told` is not held too against the same teller by the same person. v9 IN-18 `G6` (`H-197`, confidences): `confidence.broken` is DECLARED on every band that tells and EMITTED only when the act breaks a circle -- the teller holds the said claim under a `Claim.visibility` circle (a confided telling's deposit, `loop/witness.py::_circle_of`) and the addressee `to` is outside it (`loop/resolve.py::_confidence_broken`, an act-earned kind; `tell` writes nothing, so no effect earns it). Not on `Failure`: a telling the hearer did not take in told nothing. It adds no refusal route. FIELDWORK: it is held against the teller by whoever confided in them, asked or unasked (`rosters.yaml: harm_grades`). `wrong.told` rides the same bands and is kept only where the telling answers a question and says whose wrong something was (`loop/resolve.py::_wrong_told`).",
           "contests_note": "The prize is `a standing`, which is already rostered: loader invariant 9 (`04:467`) requires a verb's prize to be in the subsystem roster, and inventing a prize to dodge a ruling was considered and refused (`U1` / R-09, ED-SC-0037). `tell.refused` is the one kind on `emits_on_refusal:`, and `news.untold` stays on `emits:` at `Failure` ONLY (CP-T05-03, AM-D-04), so a lost telling is a realised act (the loop drops it until the next season, as `argument.lost` drops a lost `argue`) and a refused one -- the hearer is absent, nothing is held, the counterparty is no person -- is not, and re-forms next round. `04 \u00a7F.20b:1084` records that the derived Event-kind roster is SPECIFIED AND UNBUILT, so loader invariant 7 is not what admits the kinds. `writes:` IS `[]` AT EVERY BAND AND THAT IS LAWFUL RATHER THAN A HOLE. `04 \u00a7C.4:630-634` rules that a `Failure: []` is the only place in this architecture where writing nothing is correct, because the act still EMITS -- the difference between a refusal, where the precondition failed and no contest occurred, and a loss, where the contest occurred and went against you. A telling deposits at WITNESS, not here. There is NO `Person.stance` WRITE (TELLING WORKPLAN `T4`, `ED-IN-0282`): (1) the opponent is `to`, not `subject` -- the contest is thrown against the HEARER (`counterparty: to`, read by `loop/resolve.py::_contest`), so `subject` is the TOPIC and was never the party a standing is won from; (2) what a telling leaves is a chain, not a write: the hearer's told claim carries `chain = said.chain + (teller,)` (`T3b`), and how far a hearer credits the teller is read off that chain when the claim is weighed (`T3a`'s `teller_weight`), never stored as a stance. So `claim_subjects`' (`H-79`) empty-changes fallback lands the claim on what was told, `test_n3_..._a_telling_is_about_what_was_told` holds, `H-62`'s producer gap for `(Person, stance)` stays closed by `march` (M4), and the judged half of regard is the gated `G1`. A telling with nothing to say is not formed (T1's deferred decline, taken at T4): `opening_set` declines a `tell` Candidate whose `said_of` is `None`, because the `holds` conjunct is NAMED; `survey`/`reconstruct` share the form unnamed and are not declined.",
           "emits_on_refusal": {
             "holds": [
