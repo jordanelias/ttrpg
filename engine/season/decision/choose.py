@@ -581,7 +581,8 @@ def fit_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = Non
     answering = memo is not None and memo.get(_ANSWERING)     # asked to accept a post, the one asking is nobody's candidate
     if answering or _raised_for(to, c.subject) or not _holds_a_post(p, to, c.subject, memo):
         return value
-    return min(value, 0.0) - _BEHIND_A_STRANGER     # below a stranger and no lower, so the post is still offered to them where nobody else takes it
+    # below a stranger and no lower, so the post is still offered to them where nobody else takes it; and among themselves by liking and ability, as anybody is (ED-FA-0158)
+    return min(value, 0.0) - _BEHIND_A_STRANGER / (1.0 + max(value, 0.0))
 
 
 def able_at(p: Person, to: str, seat: str) -> float:
@@ -2235,11 +2236,11 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         # ED-FA-0141: nobody who has turned a post down this year is offered it again; a player may still ask
         no_to = functools.cache(lambda seat: declined_post(p, seat))
         ranked = [c for c in ranked if c.verb != "confer" or (c.operands or {}).get("to") not in no_to(c.subject)]
-        # ED-FA-0141: WHO IS AT HAND IS ASKED BEFORE ANYBODY IS SENT FOR: somebody sent for before, or here with them now, who has no post, whom they do not dislike and who is no enemy of their house's
-        here, posts = set(present_persons(p.ledger, p.id)), {}
-        at_hand = functools.cache(lambda who, seat: (who.startswith(NEWCOMER_PREFIX) or who in here) and who != p.id and not _holds_a_post(p, who, seat, posts) and regard(p, who, fx) >= 0
-                                  and house_standing(p, who, fx, standing) != IN_ARMS_STANDING)
-        served = {c.subject for c in ranked if c.verb == "confer" and not raising(c) and at_hand(c.operands["to"], c.subject) and leans(c) and open_to(c)}
+        # ED-FA-0141: WHO IS AT HAND IS ASKED BEFORE ANYBODY IS SENT FOR: somebody sent for before, or here with them now, whom they rate no lower than
+        # somebody nobody knows (`fit_term`, whose 0 that is): so nobody who has a post, and nobody of another house unless liked or able enough to make up for it (the coordinator, 2027-01-01). At `confer_fit_weight` 0, the control, nobody is rated and anybody at hand will do
+        here = set(present_persons(p.ledger, p.id))
+        at_hand = lambda c: ((who := c.operands["to"]).startswith(NEWCOMER_PREFIX) or who in here) and who != p.id and fit_term(p, c, fx, standing) >= 0
+        served = {c.subject for c in ranked if c.verb == "confer" and not raising(c) and at_hand(c) and leans(c) and open_to(c)}
         ranked = [c for c in ranked if c.verb != "confer" or not raising(c) or c.subject not in served]
         first: dict = {}
         for c in ranked:

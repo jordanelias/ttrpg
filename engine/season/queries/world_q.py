@@ -6644,6 +6644,11 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
         return answers_waiting(w, p)
 
     @functools.cache
+    def came(x: str) -> bool:
+        """Has `x` come into the world? One who came and died is called on as before, until `p` hears of it."""
+        return x in w.persons or ever_named(w, x)
+
+    @functools.cache
     def owed_word() -> frozenset:
         return frozenset((giver, x) for _rid, x, giver, _asked, found in sent_to_see(w, p) if found)
 
@@ -6701,7 +6706,9 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
             return Reach(OWN, 0, None, True)        # v17 M.D5: word sent back takes no day
         row, other = VERB_TABLE.get(verb), other_party(w, verb, payload)
         if verb == "confer" and str(other).startswith(NEWCOMER_PREFIX) and (other not in w.persons or not w.seat_holds(other)):
-            return reach_of(verb, other=other, via=via)     # v19 JOINING: raising somebody, and then giving them the post, is done where the appointer stands, as appointing anyone beside them is
+            # v19 JOINING: somebody of the place is sent for in writing, and it is counted as an order is: no meeting, no day and none of the written pieces (ED-IN-0600; the coordinator, 2027-01-01). `newcomers_max` is its limit.
+            # Giving them the post once they have come is done where the appointer stands, as appointing anyone beside them is
+            return reach_of(verb, other=other, via=via, here=came(other), order=not came(other))
         to = _bound_for(w, p, verb, payload)
         if to is not None:
             if (days := road_days(w, stands, to, knower=p.id)) != 0:

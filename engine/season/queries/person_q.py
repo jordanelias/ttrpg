@@ -2980,6 +2980,11 @@ def believed_capability(p: Person, other: str, capability: str, tick: int = 0, d
     return _latest_claim(p, other, CAPABILITY_CLAIM + capability, tick, decay)
 
 
+def skill_as_known(roll: float, rank: int, chance: float) -> int:
+    """WHAT SOMEBODY CLOSE TAKES A SKILL OF `rank` TO BE (ED-FA-0158): that, or one off either way by `chance`; `roll` is their own draw, 0 to 1. Somebody known to have a skill at all is never taken to have none."""
+    return rank if roll >= chance else max(1, rank - 1) if roll < chance / 2 else rank + 1
+
+
 # B14.24: THE CLAIMS A PERSON HOLDS ABOUT ANOTHER'S ARMS AND WOUNDS, the capability claim's own shape (`Claim(subject=<that person>,
 # predicate=<stem> + <key>, value=<what he believes>)`), a READING: NOTHING DEPOSITS ONE TODAY (the told, seen and inferred
 # channels carry neither), so `believed_kit` and `believed_body` answer `None` for every person in a built realm until a depositor exists.
