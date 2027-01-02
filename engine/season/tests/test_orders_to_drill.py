@@ -1,6 +1,8 @@
 """ORDERS THAT MOVE PEOPLE: who may be ordered, by whom, and the order to drill. game-state. Lane: season_loop."""
 from __future__ import annotations
 
+import dataclasses
+
 from ..boot.realm import build_realm
 from ..data.matrix import WriteClass
 from ..decision import opening_set
@@ -148,3 +150,26 @@ def test_a_muster_is_known_in_each_town_it_drew_men_from():
     assert all({(t, t), (DUKE, t)} <= learned[pid] for pid, t in crowds.items() if t in towns)
     assert all(any((c.subject, c.predicate, c.value) == (t, "levied", counted[t]) for c in w.persons[pid].ledger) for pid, t in crowds.items() if t in towns), "and how many"
     assert not any(learned[pid] for pid, t in crowds.items() if t not in towns)
+    # it is a harm to the town, and once: the same muster heard of again costs no more
+    asked = person_q.HARM_GRADES["men.levied"] * person_q.OWN_WORTH["home"]
+    cost = lambda p: sum(person_q._harms(p, DUKE))
+    assert asked > 0
+    for pid, t in crowds.items():
+        p = w.persons[pid]
+        assert cost(p) == pytest.approx(-asked if t in towns else 0), pid
+        p.ledger += [dataclasses.replace(c, id=f"{c.id}_again", when=c.when + 1) for c in p.ledger if c.predicate == "men.levied"]
+        assert cost(p) == pytest.approx(-asked if t in towns else 0), pid
+
+
+def test_men_raised_with_an_enemy_on_the_land_are_taken_from_nobody(monkeypatch):
+    """A town whose own side raises its men while an enemy host stands on its land is told of no levy, and so holds nothing against whoever raised them. CONTROL: its neighbours, with no enemy near, are."""
+    def levied(stands):
+        w, rid = _army()
+        monkeypatch.setattr(world_q, "enemy_stands", stands)
+        with undrawn(w):
+            return w, {c.subject for e in _step(w, rid, "recruit") if e.kind == "men.levied" for c in e.changes}
+    w, every = levied(lambda *_a: False)
+    land = world_q.enclosing_territory(w, sorted(every)[0])
+    held = {t for t in every if world_q.enclosing_territory(w, t) == land}
+    _w, rest = levied(lambda _w, r: r == land)
+    assert held and every - held and rest == every - held
