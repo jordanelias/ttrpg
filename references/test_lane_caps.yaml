@@ -357,6 +357,10 @@ lanes:
         added: 2
         behaviour: >-
           a player's page says what its reader has in common with a strife they have heard of, by what they themselves know and no more; the record says who else took a part in a trouble, and what they share with it
+      - batch: who may empty the throne (ED-FA-0185, 2027-01-02)
+        added: 3
+        behaviour: >-
+          a member of Parliament who brings their own wrong has the King censured and never unseated; moved by or for a head of a house, the same count empties the throne, and the record names that head
   engine:
     base: 1017
     warrants: []

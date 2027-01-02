@@ -11980,16 +11980,27 @@ def may_call_to_account(w: World, p: Person, holder: str) -> bool:
     return wronged_or_unheard(w, replace(p, ledger=[c for c in p.ledger if c.when < w.tick]), holder)      # the same question, of what they already held before this season
 
 
+def head_behind(w: World, p: Person, holder: str) -> Optional[str]:
+    """ED-FA-0185: WHICH HEAD OF A HOUSE OR BODY A MOTION OF `p`'S AGAINST `holder` IS BROUGHT FOR: `p`, where they head one; else whoever drew them into a plot against that holder, where that one does. `None` for a member who brings their own wrong: it calls the ruler to account, and empties nothing."""
+    if heads_any(w, p.id):
+        return p.id
+    plot = plot_joined(w, p, holder)
+    maker = None if plot is None else next((t.subject for t in edges_to(w, "hold", plot.id) if t.live), None)
+    return maker if maker in w.persons and maker != holder and heads_any(w, maker) else None
+
+
 def throne_held_over(w: World, did: str) -> bool:
-    """ED-FA-0129, 0130: IS THE QUESTION `did` THE FIRST TO ASK THAT THIS KING BE UNSEATED: it is argued and counted, and everyone learns who voted how, but until an earlier one against him has failed no count unseats him.
-    So while the realm's houses are at peace; once two of them are at war, one count may. [ASSUMPTION; Jordan to correct: the first count fails whatever the votes; revert: return `False`]"""
+    """DOES THE QUESTION `did`, CARRIED, LEAVE THIS KING ON THE THRONE: it is argued and counted, and everyone learns who voted how. ED-FA-0185: always, where no head of a house is behind it (`head_behind`). ED-FA-0129, 0130: and the first that has one behind it, while the realm's houses are at peace; once two
+    of them are at war, one count may unseat him. [ASSUMPTION; Jordan to correct: the first count fails whatever the votes; revert: return `False`]"""
     d = w.dates[did]
     if d["leave"] is not None or d["seat"] is None or d["seat"] != realm_head_seat(w):
         return False
+    if d["behind"] is None:
+        return True
     houses = sorted(faction_prop_id(f) for f in REALM_HOUSES)
     if any(war_between(w, a, b) is not None for i, a in enumerate(houses) for b in houses[i + 1:]):
         return False
-    return not any(x != did and e.get("against") == d["against"] and e.get("seat") == d["seat"] and e.get("failed") is not None for x, e in w.dates.items())
+    return not any(x != did and e.get("against") == d["against"] and e.get("seat") == d["seat"] and e.get("failed") is not None and e["behind"] is not None for x, e in w.dates.items())
 
 
 def motion_stands(w: World, holder: str, now: tuple) -> bool:

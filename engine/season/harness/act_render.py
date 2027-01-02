@@ -601,6 +601,8 @@ class Words:
             said_only = p is not None and p.mood != "WAR" and not str(about).startswith("fac_")           # nothing is granted out of a thing merely said
             form = self.t.forms["claim"] if said_only else self.t.forms.get(d.get("form") or "*") or self.t.forms["*"]
             return f"{who} " + form.format(to=self.name(d["to"]), about=whom)          # what it grants or orders, and to whom; its maker's grounds are not in the paper
+        if kind == "date.scheduled" and act.verb == "motion" and (asked := next((x for x in self.w.dates.values() if x.get("named_by") == act.id and x.get("seat") == world_q.realm_head_seat(self.w)), None)) is not None:
+            return self.t.page["motion_account" if asked["behind"] is None else "motion_own" if asked["behind"] == act.actor else "motion_for"].format(who=who, whom=whom, what=self.name(asked["behind"]))
         if kind == "demand.made" and (asked := self.w.propositions.get(f"demand:{act.id}")) is not None:
             return f"{who} " + self.t.demands[asked.predicate].format(whom=whom, what=self.name(asked.value))
         if kind in ("news.told", "news.untold") and said is not None:
