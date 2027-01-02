@@ -9,3 +9,4 @@ Main `9b646a4c`, seeds 1, 2 and 3, two seasons, `PYTHONHASHSEED=0`, run from an 
 5. `third.py <seed>`: grave harms taken up; acts whose loudest reason was a prompt.
 6. `zero.py <seed>`: matters that touch nothing of the person's, and echoes of their own acts.
 7. `second.py w1.pkl`: matters on a mind, what memory is made of, where today's lists disagree (seed 1 only).
+8. `book.py <seed>`: what common knowledge would add at the opening (`../02_COMMON_KNOWLEDGE.md`); needs no saved world.

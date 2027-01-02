@@ -29,18 +29,21 @@ Three worlds were played for two seasons each on main `9b646a4c`, 78 named peopl
 | demands, duties | done to me, asked of me, ordered of me | 5 |
 | | a post I hold; land or a paper I hold | 4 |
 | | a promise or debt not yet settled, either way | 3 |
-| | the lord I am sworn to; those sworn to me | 2 |
+| | the lord I am sworn to *(size approved in ED-IN-0606)* | 3 |
+| | those sworn to me; the one my post answers to and those who answer to it | 2 |
 | relationships | spouse, parent, child, sibling *(as now)* | 5 |
 | | friend *(as now)* | 2 |
 | | somebody liked or hated | as strongly as felt, to 5 |
-| faction | my house and its head | 1 |
+| | somebody I fear | half what I fear to lose by them, to 5 |
+| | somebody I respect, or scorn | up to 2 |
+| faction | my house and its head; those my post puts me beside | 1 |
 | aims | whom or what my aim is about | 3 |
 | place | my home, quarter and town *(as now)* | 3 |
 | | the ground my post governs *(as now)* | 2 |
 | worldly matters | war, hunger, storm, a new law | by the place they touch |
 | values | a deed that offends or honours what I hold dear | up to 2 |
 
-Every number not marked *as now* is mine, for Jordan to correct.
+Every other number is mine, for Jordan to correct. **Liking, fear and respect are three separate ties**, as Jordan asked. The last two are read from the approved design (ED-FA-0172), which already says what is feared for (*your post*, *your freedom*), so the path can say it too. Posts and who answers to whom come from the institutions session.
 
 1. **It halves with each step, and stops after two.** My brother is 5, his mill 2½, his miller's cousin nothing. Somebody known only as living in my town is one step from the town: 1½.
 2. **Places fade rung by rung.** Above my town (3): its territory 1½, province ¾, and so on, never under ½ for my own realm. Below the ground a post governs (2) likewise, so a king is not equally concerned with every barn.
@@ -58,15 +61,15 @@ Every number not marked *as now* is mine, for Jordan to correct.
 
 **Choice:** a prompt keeps today's worth where it is near 2 or more, fades below that, and is worth nothing where it touches nothing of theirs. So nearness only ever takes away. Duties of a post and things addressed to them keep their full worth, and no liking is counted twice.
 
-**Telling:** the news nearest *to the listener*, as far as the teller knows the listener's kin, house and home. This is how kin come to hear; nothing is broadcast.
+**Telling:** the news nearest *to the listener*, as far as the teller knows the listener's kin, house and home (today almost nobody knows whose kin anybody is: `02_COMMON_KNOWLEDGE.md`). Where the teller is respected, their word carries further, by that design's own rule. This is how kin come to hear; nothing is broadcast.
 
 **The player's page** orders news by nearness × size and names the tie. **The chronicle** keeps its weights for the realm's story, and scales them by true nearness when the story is one person's.
 
 **An earlier trial warns against expecting much from ties alone.** On 1 January a tie shared with a public strife was put to people as an added reason to act. It moved them no more than strangers, so it is shown and not weighed (`trouble_q.in_common`). This design adds no such reason. It changes what people attend to, and removes prompts that are nobody's business. If attention alone moves nobody either, the rest should not be built.
 
-**Deleted:** attention's five tiers; the lists `tied_to`, `_was_dear`, `_ties`, `_about_him` and the tie test in `bereaved_by`; the special cases in `held_longer` that turn on whose a thing is; the page's use of fixed weights. Two things the old lists do must survive: reading ties as they stood when a deed was done, and keeping the dead. What a harm costs in feeling keeps today's four rows, or hatred would make an enemy's death a wrong to oneself. I expect fewer lines than now, and each piece must show it.
+**Deleted:** attention's five tiers; the lists `tied_to`, `_was_dear`, `_ties`, `_about_him` and the tie test in `bereaved_by`; the special cases in `held_longer` that turn on whose a thing is; the page's use of fixed weights. Two things the old lists do must survive: reading ties as they stood when a deed was done, and keeping the dead. What a harm costs in feeling keeps today's rows, or hatred would make an enemy's death a wrong to oneself. I expect fewer lines than now, and each piece must show it.
 
-**Cost.** On the saved worlds, gathering one person's ties took about 9 thousandths of a second, and reading a memory against them 2 millionths: roughly 5 seconds in a season that took 190. Telling is not in that figure. Raising fewer matters should save more, but that is **not shown**. A piece that slows a season does not merge.
+**Cost.** On the saved worlds, gathering one person's ties took about 9 thousandths of a second, and reading a memory against them 2 millionths: roughly 5 seconds in a season that took 190. Fear would add about 3 seconds more, at the 7 thousandths a person its builders measured. Telling is not in the figure. Raising fewer matters should save more, but that is **not shown**. A piece that slows a season does not merge.
 
 ## 4. Memory, by kind
 
@@ -102,7 +105,7 @@ Old copies of changed facts are about 9% of memory. They must leave by the prese
 
 ## 6. Building it, if approved
 
-Separate pull requests, same seeds before and after: (1) the one reading, with every pair of people it changes counted; (2) attention, **then stop and measure**; (3) the worth of a prompt, with the characters session; (4) memory and cousins; (5) telling; (6) the page and the chronicle.
+Separate pull requests, same seeds before and after: (0) common knowledge, which stands alone; (1) the one reading, with every pair of people it changes counted; (2) attention, **then stop and measure**; (3) the worth of a prompt, with the characters session; (4) memory and cousins; (5) telling; (6) the page and the chronicle.
 
 **It has worked if**, on the same worlds, grave harms to somebody close are taken up (0 of 32 now); acts prompted by nobody's business fall well below 36%; kin hear of more than 17%; and a season is no slower. **It has failed if** acts of office fall, strangers' wrongs are never answered, or people do no more about their own than before.
 
