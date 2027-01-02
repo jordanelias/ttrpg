@@ -8,7 +8,7 @@ import math
 import pytest
 
 from engine.dice_engine import draw
-from modules.mass_battle import massbattle, rngsource
+from modules.mass_battle import massbattle, rngsource, terrain
 from modules.mass_battle.config import ROUTE_BUDGET_TICKS, ROUTE_WAYPOINT_EPS
 from modules.mass_battle.core.contact import check_orders
 from modules.mass_battle.troop_types.table import carry_factors_of
@@ -217,3 +217,67 @@ def test_a_pursuer_of_every_foot_kind_gains_on_a_unit_giving_ground():
             checked += 1
     assert checked >= 15, checked
 
+
+
+@pytest.mark.parametrize('wide_is', ('A', 'B'))
+def test_men_past_the_enemys_end_go_round_it(wide_is, monkeypatch):
+    """Where the men of a forty-file unit stand against ten files that hold, on either side of the field: the files past the end come round behind the enemy, the
+    nearer first, and strike; the furthest stay. On ground with no way round, or where equals meet, nobody does."""
+    def behind(ticks, files=40, closed=False):
+        """The files of the wide unit with a man beyond the enemy's last rank, and how many of its men are in contact."""
+        up = wide_is == 'A'
+        wide = _foot((106, 100) if up else (94, 100), -1 if up else 1, width=files, troops=files * 100)
+        small = _foot((100, 115 if files == 40 else 100), 1 if up else -1, width=10, troops=1000, stance='hold')
+        w, s = _army('W', wide), _army('S', small)
+        w.no_way_round = s.no_way_round = closed
+        last = [r for r, _c in small.cell_positions().values()]
+        _fight(*((w, s) if up else (s, w)), ticks=ticks)
+        past = {c[1] for c, (r, _k) in wide.cell_positions().items() if (r < min(last) - 0.5 if up else r > max(last) + 0.5)}
+        return past, len(wide.halted_cells)
+    early, late = behind(6), behind(16)
+    assert late[0] and len(late[0]) > len(early[0]), f"files behind the enemy after 6 and 16 ticks: {sorted(early[0])}, {sorted(late[0])}"
+    assert {0, 39}.isdisjoint(late[0]), f"the furthest files stay: {sorted(late[0])}"
+    assert late[1] > behind(16, closed=True)[1], "those who came round strike"
+    beside = {13, 14, 25, 26}   # the two files next to each of his ends, who turn on him as any man does
+    assert behind(16, closed=True)[0] <= beside, "no way round"
+    assert not late[0] <= beside
+    assert not behind(16, files=10)[0], "nobody stands past an equal's end"
+    monkeypatch.setattr(Unit, '_round_the_end', lambda self, foes, step: {})
+    assert behind(16)[0] <= beside, "control: without the rule nobody else gets behind"
+
+
+@pytest.mark.parametrize('ground, closed', ((terrain.OPEN_FLAT, False), (terrain.FOREST_BROKEN, True), (terrain.NARROW_PASS, True), (terrain.RIVER_CROSSING, False)))
+def test_the_ground_closes_the_way_round(ground, closed, monkeypatch):
+    """Whether either army may go round an enemy's end, as its field is fought on each ground: in no forest and in no narrow pass."""
+    seen, fight = [], massbattle.run_battle
+    monkeypatch.setattr(massbattle, 'terrain_row_for_territory', lambda *a, **kw: ground)
+    monkeypatch.setattr(massbattle, 'run_battle', lambda a, b, **kw: (seen.append((a.no_way_round, b.no_way_round)), fight(a, b, **kw))[1])
+    side = OrderOfBattle((UnitRow('foot', 'heavy_infantry', 300),), 'line')
+    massbattle.resolve_field(_record(oobs=(side, side)), draw.seeded(draw.H2("test_mass_battle_movement", 0)))
+    assert set(seen) == {(closed, closed)}
+
+
+def test_broken_men_are_struck_while_an_enemy_can_reach_them():
+    """What a broken body loses as it runs from foot who keep their place: a few men with its rear open, far more with the enemy round it, and nothing where
+    those who stand against it have broken too."""
+    def lost(round_it=False, both=False):
+        ring = [_foot((104, 100), -1, width=10, stance='hold')]
+        if round_it:
+            ring += [_foot((100, 100), 1, width=10, stance='hold')] + [_foot((102, c), -1, width=2, troops=200, stance='hold') for c in (98, 110)]
+        broken, apart = _foot((102, 100), 1, width=10, troops=1000), _foot((20, 20), 1, stance='hold')
+        broken.routed = True
+        for u in ring:
+            u.routed = both
+        places = [u.centroid() for u in ring]
+        _fight(_army('A', *ring, _foot((200, 200), -1, stance='hold')), _army('B', broken, apart), ticks=5)
+        assert both or [u.centroid() for u in ring] == places, "those who strike keep their place"
+        return 1000 - broken.cur_troops
+    assert 0 < lost() < lost(round_it=True) / 3
+    last = Unit.of_type('levy', 'Line', 2, (102, 100), troops=4, width=1, depth=1, advance_dir=1)   # fewer than either blow fells
+    last.routed = True
+    a = _army('A', *(Unit.of_type('cavalry', 'Line', 2, at, troops=200, width=1, depth=1, advance_dir=way, discipline=5, stance='hold') for at, way in (((102, 101), -1), ((102, 99), -1))))
+    b = _army('B', last, _foot((20, 20), 1, stance='hold'))
+    started = b.hp
+    _fight(a, b, ticks=2)
+    assert last.cur_troops < 1, f"control: {last.cur_troops} of 4 are left"
+    assert started - b.hp == pytest.approx(4 - last.cur_troops), "the army's count falls by the men who fell, once"
