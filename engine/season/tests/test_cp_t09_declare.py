@@ -8,7 +8,7 @@ the shipped `SeasonDriver.resolve`.
 from __future__ import annotations
 
 from engine.season.boot.realm import build_realm
-from engine.season.data.rosters import FACTION_BY_PROP, HEAD_SEAT
+from engine.season.data.rosters import FACTION_BY_PROP, HEAD_SEAT, known_by_its_people
 from engine.season.data.matrix import WriteClass
 from engine.season.decision.choose import _payload_of
 from engine.season.decision.options import seat_of
@@ -299,7 +299,7 @@ def test_every_muster_holder_knows_each_rival_creed_at_build():
     assert w.tick == 0
     holders = sorted({t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices
                       and t.subject in w.persons and gate.MUSTER_ACT in t.granted_acts})
-    creeds = [f for f in sorted(FACTION_BY_PROP) if f in w.propositions]
+    creeds = [f for f in sorted(FACTION_BY_PROP) if f in w.propositions and not known_by_its_people(FACTION_BY_PROP[f])]          # ED-IN-0660: a house that hides is heard of by word of its members alone
     pairs = silent = 0
     for pid in holders:
         p = w.persons[pid]
