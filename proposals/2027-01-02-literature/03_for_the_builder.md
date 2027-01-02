@@ -52,7 +52,7 @@ Stop after 3 if it is inert, and say so.
 
 **Not added:** a second kind of object, a library stock, a reading skill, a measure of fame or danger, a card, an offence, a printing press. Shelves that hold papers while the keeper is out belong to INQUIRY (v19 part 4); until then the keeper carries them.
 
-**Open for the lies session:** whether one altered line in a book of several can be found by comparing copies.
+**Comparing copies (answered by the lies session):** not possible today. A forged paper is found out by its reader alone, with one roll against how well it was made, and is true or false as a whole. Comparing two copies would be a new act, designed here and ending in the same finding a reader reaches. One altered line would be a mark on that line and not a second kind of forgery. Neither is in steps 1 to 3. A forged text is given its maker's gain (`ED-IN-0640`).
 
 ## 3. Wrong if
 
