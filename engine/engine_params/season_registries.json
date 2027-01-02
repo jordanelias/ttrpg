@@ -11850,6 +11850,15 @@
               "interview"
             ]
           },
+          "had_it_out": {
+            "answered_by": [
+              "tie",
+              "forgive",
+              "challenge",
+              "conspire",
+              "petition"
+            ]
+          },
           "ride_to": {
             "answered_by": [
               "move"

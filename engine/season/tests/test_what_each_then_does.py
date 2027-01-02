@@ -1,0 +1,53 @@
+"""HAVE IT OUT, its third part (workplan v19 part 11): once a matter has been had out, each may do something about it, whoever was pressed first, one thing each (`world_q.had_it_out_with`). Lane: season_loop."""
+from __future__ import annotations
+
+import pytest
+
+from ..data.verbs import PRESSED_KIND
+from ..decision import opening_set
+from ..decision.choose import occasion_of
+from ..queries import world_q
+from ..queries.world_q import had_it_out_with
+from ..state.carriers import Act, Scene, View
+from .test_fieldwork_follow_up import _script
+from .test_fieldwork_offers_had_out import DUKE, HAD_OUT, OTHER, _fold, _turned_down, _visit
+from .test_in12_covenant import give_at_success  # noqa: F401
+
+pytestmark = pytest.mark.usefixtures("give_at_success")
+
+
+def _had_out():
+    w, d, _terms = _turned_down()
+    out, _after = _visit(w, d, _script(HAD_OUT), lambda p, asked, options: options[-1])
+    return w, d, next(e.id for e in out if e.kind == PRESSED_KIND)
+
+
+def _offered(w, pid):
+    p = w.persons[pid]
+    return {c.verb for q in world_q.questions_for(w, p) for c in opening_set(p, View(pid, [], w.fixtures.get("view_k")), q, w.fixtures)
+            if (hit := occasion_of(p, c, q, w.fixtures)) is not None and hit[1] == "had_it_out"}
+
+
+def test_whoever_was_pressed_first_and_then_whoever_pressed_them_one_thing_each():
+    """CONTROL: before anything was had out neither has anything to do about it."""
+    w, d, _terms = _turned_down()
+    assert had_it_out_with(w, OTHER) == had_it_out_with(w, DUKE) == {}
+    w, d, meeting = _had_out()
+    assert had_it_out_with(w, OTHER) == {DUKE: meeting} and had_it_out_with(w, DUKE) == {}
+    assert "tie" in _offered(w, OTHER) and not _offered(w, DUKE)
+    tie = Act("a_tie", OTHER, "tie", payload={"subject": DUKE, "to": DUKE}, day=3, scene="s_tie")
+    q = next(q for q in world_q.questions_for(w, w.persons[OTHER]) if (DUKE, "had_it_out") in q.occasions)
+    out = _fold(w, d, [tie], scenes={"s_tie": Scene("s_tie", OTHER, [tie], occasion=q, day=3)})
+    assert had_it_out_with(w, OTHER) == {} and had_it_out_with(w, DUKE) == {OTHER: meeting}
+    assert meeting in next(e for e in out if "a_tie" in e.causes).causes, "and it is told as one story"
+    _fold(w, d, [Act("a_tie_back", DUKE, "tie", payload={"subject": OTHER, "to": OTHER}, day=4)])
+    assert had_it_out_with(w, DUKE) == had_it_out_with(w, OTHER) == {}, "it is over"
+
+
+def test_whoever_pressed_them_does_not_wait_for_ever_nor_does_it_stand_for_ever():
+    w, _d, meeting = _had_out()
+    w.tick += 1
+    assert had_it_out_with(w, DUKE) == {OTHER: meeting} and had_it_out_with(w, OTHER) == {DUKE: meeting}
+    w.tick += 1
+    w.discard_caches()
+    assert had_it_out_with(w, DUKE) == had_it_out_with(w, OTHER) == {}
