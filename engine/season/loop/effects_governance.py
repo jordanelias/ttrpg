@@ -645,7 +645,7 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
 @effect_for("motion")
 def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """v19 MOTION: A MOTION AGAINST A HOLDER, OR FOR LEAVE. Brought (no `MOTION_KEY`), it is a Date like `convene`'s, holder None (no docket). PARLIAMENT'S (`world_q.for_parliament`: the throne, a post of the
-    realm, leave to levy or give away land, the act's subject then the land, or whom it would have follow the ruler who asks) waits for the one sitting day of the year (`next_sitting`) at the realm; its members, whoever presides and
+    realm, leave to levy or give away land, the act's subject then the land, or the seat whose next holder a ruler would have named) waits for the one sitting day of the year (`next_sitting`) at the realm; its members, whoever presides and
     whoever it touches are written to. Any other is named at the post's seat of land, on the earliest day those called can ride in (`earliest_sitting`): the plot's members and those sworn to the post.
     On that day (`loop/calendar.py::fall_due`) this act COUNTS, and nothing is rolled. A plot's is counted by its mover, and coming is the vote; a cohort is one. Parliament's is counted by whoever presides, whether or not
     its mover is there: one vote a town (`votes_held`), by those who have heard of it and are no prisoners (`motion_side`), once it has been argued (`loop/resolve.py::_debated`; `res` is that sitting): what was said
@@ -661,17 +661,19 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     now = (w.tick, a.day or FIRST_DAY)
     if did is None:
         leave = world_q.leave_open(w, w.persons[a.actor], subject, now) if world_q.needs_count(w, subject) else None
+        heir = world_q.heir_to_name(w, w.persons[a.actor], subject, now) if subject in w.offices else None
+        leave = world_q.NAMING if heir is not None else leave
         opened = (None, None) if leave is not None else None if subject not in w.persons else world_q.motion_open(w, w.persons[a.actor], subject, now)
-        if opened is None and world_q.naming_open(w, w.persons[a.actor], subject, now):
-            leave, opened = world_q.NAMING, (None, None)
         if opened is None:
             return NO_CHANGE
         seat, plot = opened
         new = {"holder": None, "caller": a.actor, "motion": plot or seat or subject, "seat": seat, "leave": leave, "against": subject, "behind": None if leave is not None else world_q.head_behind(w, w.persons[a.actor], subject), "named_by": a.id, "named_at": now, "convening_attached": True}
+        if heir is not None:
+            new["heir"] = heir
         if world_q.for_parliament(w, new):
             venue, due = next(r for r, g in w.rungs.items() if g.kind == world_q.REALM_KIND), world_q.next_sitting(now)
             chair = [t.subject for off in w.offices.values() if off.revocation in CONCURRED_BASES and (t := hold_force(w, off.id)) is not None]
-            called = tuple(dict.fromkeys([a.actor, *world_q.members_of(w), *chair, *([subject] if leave == world_q.NAMING else []), *world_q.at_stake(w, new)]))
+            called = tuple(dict.fromkeys([a.actor, *world_q.members_of(w), *chair, *([heir] if heir is not None else []), *world_q.at_stake(w, new)]))
         else:
             venue = w.offices[seat].rung
             called = tuple(dict.fromkeys([a.actor, *world_q.plot_members(w, plot), *world_q.sworn_men(w, seat)]))
@@ -679,7 +681,7 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
         did = H(w.world_seed, w.tick, a.actor, f"motion:{new['motion']}:{due[0]}.{due[1]}")
 
         def name_day() -> None:
-            # roster-exempt: MECHANISM -- a Date's own field names, `_eff_convene`'s, and the motion's: its plot, seat or land, the seat, the act leave is asked for, whom or what it is about, and the head it is brought for.
+            # roster-exempt: MECHANISM -- a Date's own field names, `_eff_convene`'s, and the motion's: its plot, seat or land, the seat, the act leave is asked for, whom or what it is about, and the head it is brought for; `heir`, whom it would name.
             w.dates[did] = {**new, "id": did, "venue": venue, "due_at": due[0], "due_day": due[1], "called": called}
         return Change((Subject.entity("dates", did, earns=scheduled),), name_day)
 
@@ -709,7 +711,7 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     bans = []
     if freed and a.via in w.offices and revocation_disposal(w.offices[seat]) == BAN_KIND and holder != a.actor and not restrained(w, holder, BAN_KIND, at=w.offices[a.via].rung):
         bans = [Tenure(H(w.world_seed, w.tick, holder, f"ban:{a.via}:{a.id}"), holder, a.via, "ban", w.tick)]      # as a dismissal does: nobody hands the post straight back
-    grudged = [] if passed or holder not in w.persons or d["leave"] == world_q.NAMING else [(x, -1.0, w.fixtures.get("field_grudge_weight")) for x in dict.fromkeys([*members, *(x for x, side in votes.items() if side == "for")]) if x != holder]
+    grudged = [] if passed or holder not in w.persons else [(x, -1.0, w.fixtures.get("field_grudge_weight")) for x in dict.fromkeys([*members, *(x for x, side in votes.items() if side == "for")]) if x != holder]
 
     def close() -> None:
         w.dates[did] = {**d, "votes": votes, "cast": cast, ("carried" if passed else "failed"): w.tick}

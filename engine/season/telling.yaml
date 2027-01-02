@@ -961,6 +961,7 @@ choices:
   marshal: "lay down standing orders for {whom}"
   migrate: "go to live at {whom}"
   motion: "put a motion about {whom}"
+  motion@seat: "ask Parliament to name who will follow them in {whom}"      # ED-FA-0186
   move: "go to {whom}"
   oblige: "ask to enter service under {whom}"
   open_case: "open a case against {whom}"

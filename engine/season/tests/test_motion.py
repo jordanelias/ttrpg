@@ -11,11 +11,12 @@ from engine.season.data.matrix import WriteClass
 from engine.season.loop import resolve
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.loop.effects_information import _commit_edge, _mint_utterance
+from engine.season.decision.choose import _stance_arm
 from engine.season.queries import world_q as Q
 from engine.season.queries.person_q import ledger_names
 from engine.season.state import gate
 from engine.season.epistemic import Seen
-from engine.season.state.carriers import Act, Claim, Proposition, Tenure
+from engine.season.state.carriers import Act, Claim, Proposition, Tenure, Term
 
 from ._gov_fixtures import see as _saw
 from .test_cp_t02_06_continuations import _kill
@@ -441,50 +442,85 @@ def test_who_named_a_day_sets_out_on_no_road_that_cannot_bring_them_back():
     assert shut and shut != set(towns), (len(towns), len(shut))
 
 
-TORBEN, ELSKE, QUEEN = "p_npc_031", "p_npc_030", "p_npc_032"
+TORBEN, ELSKE, QUEEN, LADY = "p_npc_031", "p_npc_030", "p_npc_032", "p_npc_050"
+ANYBODY = {QUEEN, ELSKE, LADY, "p_npc_052"}
 
 
-def _may_claim(w):
-    """Whoever could claim the throne were it empty, by the gate's own answer."""
-    return {x for x in w.persons if gate.may_claim(w, x, w.offices[CROWN], {t.object for t in w.seat_holds(x)})}
+def _may_claim(w, seat=CROWN):
+    """Whoever could claim `seat` were it empty, by the gate's own answer."""
+    return {x for x in w.persons if gate.may_claim(w, x, w.offices[seat], {t.object for t in w.seat_holds(x)})}
 
 
-@pytest.mark.parametrize("named, claims", [(None, {QUEEN, ELSKE, "p_npc_050", "p_npc_052"}), (ELSKE, {ELSKE}), (TORBEN, {QUEEN})])
-def test_whoever_parliament_named_claims_the_throne_before_anybody_else(named, claims):
-    """ED-FA-0186. The King asks it, Parliament names one, he dies, and nobody passed over may claim: with the boy named it is his mother, who claims for him. CONTROL: with nobody named, everybody with a title may. A later
-    naming sets the first aside, and it is the news of the one named."""
+def _name(w, who, seat=CROWN):
+    """Parliament named `who` to follow in `seat` this season, by a count planted whole."""
+    w.dates[f"d_{seat}_{who}"] = {"id": f"d_{seat}_{who}", "holder": None, "caller": "p_gone", "motion": seat, "seat": None, "leave": gate.NAMING, "against": seat, "heir": who, "behind": None, "named_by": "a_gone", "named_at": (w.tick, len(w.dates)), "convening_attached": True,
+                                  "venue": None, "due_at": w.tick, "due_day": 1, "called": (), "votes": {}, "cast": {}, "carried": w.tick}
+
+
+def test_parliament_names_who_follows_the_king_and_nobody_else_may_claim():
+    """ED-FA-0186, through the verb. The King asks for the one he thinks best of, and is not put off by loving him; with Parliament won over that one is named, which is the news of both of them and nobody's seat yet. The King dead, the boy's mother alone may claim, for him; she takes the throne and the
+    Crown's duchy with it. CONTROL: with nobody named everybody with a title may."""
     w, king, _confessor, members = _reign()
-    for n, who in enumerate((TORBEN if named == ELSKE else None, named)):
-        if who is None:
-            continue
-        for x in members:
-            w.persons[x].stance = [(who, 5, 1)]
-        d, out = _move(w, king, who, f"m{n}")
-        assert [e.kind for e in out] == ["date.scheduled"]
-        _to_the_count(d, w)
-        assert [e.kind for e in w.log if e.kind in ("heir.named", "motion.carried", "motion.failed")][-1] == "heir.named" and gate.named_heir(w, king) == who
-        assert any(c.predicate == "heir.named" and c.subject == king and c.touched == who for c in w.persons[members[0]].ledger)
-        assert w.persons[who].id not in _may_claim(w), "the King lives"
+    scored = [c for q in Q.questions_for(w, w.persons[king]) for c in _formed(w, king, q) if c.verb == "motion" and c.subject == CROWN]
+    assert scored and _stance_arm(w.persons[king], scored[0], w.fixtures, None) >= 0
+    for x in members:
+        w.persons[x].stance = [(TORBEN, 5, 1)]
+    d, out = _move(w, king, CROWN)
+    assert [e.kind for e in out] == ["date.scheduled"] and not Q.motion_stands(w, w.persons[members[0]], TORBEN, Q.opening(w)), "it shields nobody"
+    _to_the_count(d, w)
+    assert gate.named_heir(w, CROWN) == TORBEN and any(c.predicate == "heir.named" and c.subject == king and c.touched == TORBEN for c in w.persons[members[0]].ledger)
+    assert _may_claim(w) == set() and not _offered(w, king, CROWN), "the King lives, and has what he asked"
     _kill(w, king)
+    w.discard_caches()
+    assert _may_claim(w) == {QUEEN}
+    control = _reign()[0]
+    _kill(control, king)
+    control.discard_caches()
+    assert _may_claim(control) == ANYBODY
+    _, out = _fold(w, Act("a_claim", QUEEN, "succeed", payload={"subject": CROWN}))
+    taken = {t.object for t in w.seat_holds(QUEEN)}
+    assert (CROWN in taken) == ("off_duke_valorsmark" in taken)
+
+
+@pytest.mark.parametrize("then, claims", [("nothing", {ELSKE}), ("another_named", {QUEEN}), ("of_another_seat", ANYBODY), ("regent_dead", {TORBEN}), ("regent_unseated", ANYBODY - {QUEEN}), ("heir_dead", ANYBODY - {ELSKE})])
+def test_a_naming_holds_for_its_own_seat_until_it_is_set_aside_or_somebody_takes_it(then, claims):
+    """ED-FA-0186. The King died with somebody named; what may be claimed after what happened next."""
+    w, king, _confessor, _members = _reign()
+    if then == "of_another_seat":
+        _name(w, ELSKE, Q.HEAD_SEAT["Hafenmark"])
+    else:
+        _name(w, ELSKE if then in ("nothing", "another_named", "heir_dead") else TORBEN)
+    if then == "another_named":
+        _name(w, TORBEN)
+    _kill(w, king)
+    if then.startswith("regent"):
+        reign = Tenure("t_regent", QUEEN, CROWN, "hold", w.tick, term=Term(w.tick + 12, "a_claim"))
+        w.add_tenure(reign)
+        if then == "regent_dead":
+            _kill(w, QUEEN)
+        else:
+            reign.until = w.tick
+    if then == "heir_dead":
+        _kill(w, ELSKE)
     w.discard_caches()
     assert _may_claim(w) == claims
 
 
 def test_a_naming_refused_leaves_the_throne_to_whoever_claims_it():
-    """ED-FA-0186. Parliament as it stands on the first day, asked by the King for the one he thinks best of: his own men vote for, the towns of those passed over against, and it fails. Everybody may claim as before, he
-    bears nobody a grudge for voting, and asks again no sooner than a season on. CONTROLS: a duke whose seat is elected names nobody, and one who rules nothing by blood does not ask."""
+    """ED-FA-0186. Parliament as it stands on the first day: the King's own men vote for, the towns of those passed over against, and it fails. Everybody may claim as before, nobody bears a grudge for a vote, and he asks again no sooner than a season on. CONTROLS: a duke whose seat is elected asks
+    nothing, nor one who rules nothing by blood."""
     w, king, _confessor, members = _reign()
     now = Q.opening(w)
-    assert Q.heir_to_name(w, w.persons[king], now) == TORBEN and _offered(w, king, TORBEN)
-    assert Q.who_may_follow(w, "p_npc_052") == () and not Q.naming_open(w, w.persons[members[0]], TORBEN, now)
+    assert Q.heir_to_name(w, w.persons[king], CROWN, now) == TORBEN and _offered(w, king, CROWN)
+    assert Q.seats_by_blood(w, "p_npc_052") == () == Q.seats_by_blood(w, members[0])
     felt = {x: Q.regard(w.persons[TORBEN], x, w.fixtures) for x in members}
-    d, _ = _move(w, king, TORBEN)
+    d, _ = _move(w, king, CROWN)
     _to_the_count(d, w)
     (date,) = _motions(w)
-    assert set(date["votes"].values()) == {"for", "against"} and date["failed"] is not None and gate.named_heir(w, king) is None
+    assert set(date["votes"].values()) == {"for", "against"} and date["failed"] is not None and gate.named_heir(w, CROWN) is None
     assert {x: Q.regard(w.persons[TORBEN], x, w.fixtures) for x in members} == felt
     assert {c.subject for c in w.persons[king].ledger if c.predicate in ("vote.grant", "vote.deny")} == set(date["votes"])
-    assert not Q.naming_open(w, w.persons[king], TORBEN, Q.opening(w))
+    assert not _offered(w, king, CROWN)
     _kill(w, king)
     w.discard_caches()
-    assert {QUEEN, ELSKE, "p_npc_050", "p_npc_052"} <= _may_claim(w)
+    assert _may_claim(w) == ANYBODY

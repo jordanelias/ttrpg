@@ -347,8 +347,8 @@ def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
         return tuple(c.subject for c in e.changes if c.subject in w.rungs) or None
     if role == "of_subject":                      # the person named, else whoever holds the seat, the place or the paper named
         return held(subject)
-    if role == "asker":                           # who brought the motion an act counted
-        return w.dates.get(pay.get(world_q.MOTION_KEY), {}).get("caller")
+    if role in ("caller", "heir"):                # of a motion an act counted: who brought it, and whom it would have follow them
+        return w.dates.get(pay.get(world_q.MOTION_KEY), {}).get(role)
     if role == "unseated":                        # who lost the seat
         return next((t.subject for t in edges("hold") if t.until is not None), None)
     if role == "house":                           # the faction a released `commit` was to; a private pledge to a cause names nobody
