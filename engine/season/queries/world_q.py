@@ -104,7 +104,7 @@ from ..data.verbs import (
     ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, DOCKETED_CLASS, PARTY_CLASS, RESTRAINED_CLASS, RESTRAINED_REMIT_ACTS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS,
     ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS, HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET,
     RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS, LARDER_CLASS, LARDER_REMIT_ACTS,
-    FIELD_CLASS, FRONT_CLASS, HAVEN_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, SHRINE_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WRIT_ANSWERS, WORN_CLASS, WOUNDED_CLASS,
+    FIELD_CLASS, FRONT_CLASS, HAVEN_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, SHRINE_CLASS, STORE_SHUT_CLASS, STORE_TO_SHUT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WRIT_ANSWERS, WORN_CLASS, WOUNDED_CLASS,
     _OPENERS_FROM_EFFECTS, UNLICENSED_KINDS, COMPLAINT_CLASS, GOVERNOR_CLASS, MATTER_CLASS,
     NEW_ITEMS_KEY, ACCUSABLE_CLASS, HELD_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS,
     ACTORLESS_DOCKETING_KINDS, DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND, SCHEDULED_KIND, SITS,       # B27.31: moved to `data/verbs.py`, re-bound by name
@@ -2217,7 +2217,7 @@ def season_spell(w: World, territory: Optional[str] = None, tick: Optional[int] 
 
 def without_material(w: World, rung_id: str, material: str) -> Optional[str]:
     """v19 MATERIALS (ED-SE-0105): WHY A WORKS AT `rung_id` CANNOT HAVE `material`, or `None` where it can. A territory with `some` or `lots` has its own; one with
-    `none` gets it from a territory with `lots` that an open road reaches (`_beyond_towns`: war cuts it); a works in no town is served by any town of its territory.
+    `none` gets it from a territory with `lots` that an open road reaches (`_roads_to`: war cuts it); a works in no town is served by any town of its territory.
     A rung in no territory of the geography file (a duchy, the realm, a hand-built world) is not asked. One line a player can read."""
     levels = geo_data.material_levels()
     here = geo_data.area_of(enclosing_territory(w, rung_id))
@@ -2225,7 +2225,7 @@ def without_material(w: World, rung_id: str, material: str) -> Optional[str]:
         return None
     town = settlement_at(w, rung_id)
     towns = [town] if town is not None else _towns_of(w, enclosing_territory(w, rung_id))
-    reach = _beyond_towns(w)
+    reach = _roads_to(w)      # a shut store is shut to the hungry, not to trade in wood and iron (ED-SE-0117)
     if any(levels.get(geo_data.area_of(enclosing_territory(w, t)), {}).get(material) == "lots" for s in towns for t in (reach.get(s) or ()) if w.rungs[t].kind == HUNGER_KIND):
         return None
     return f"no {material} here, and no open road to any"
@@ -3079,8 +3079,137 @@ def _war_roads(w: World) -> _WarRoads:
     return _WarRoads(near, rung_of, shut, side, foes, keepers)
 
 
+YIELD_TAKEN = "yield.taken"
+STORES_SHUT_KIND, STORES_OPENED_KIND = (VERB_TABLE[v].emits[0] for v in ("shut_stores", "open_stores"))
+
+
+def may_shut(w: World, pid: str, rung: str) -> bool:
+    """MAY `pid` SHUT OR OPEN THE STORE OF `rung` (ED-SE-0117): a town's is its holder's or its land's holder's, a land's is its holder's."""
+    if rung not in w.rungs or w.rungs[rung].kind not in STORE_KINDS:
+        return False
+    return holds_town_or_land(w, pid, rung) if w.rungs[rung].kind == HUNGER_KIND else (held := hold_force(w, rung)) is not None and held.subject == pid
+
+
 @kept_while_reading
-def _beyond_towns(w: World) -> dict:
+def stores_shut(w: World) -> dict:
+    """`{rung: who shut it}`: THE STORES SHUT TO THEIR NEIGHBOURS (ED-SE-0117), read off the log and kept nowhere. A store stays shut until the next harvest is in, or until whoever shut it opens it or
+    loses it. [ASSUMPTION; Jordan to correct: until the harvest]"""
+    reaped = (taken := w.log.of_kinds((YIELD_TAKEN,))) and taken[-1][1].emitted_at == w.tick      # the meal of a harvest season is eaten before the harvest is in
+    since = harvest_tick(w, w.tick if reaped else w.tick - 1) if w.tick else None
+    out: dict = {}
+    for _i, e in w.log.of_kinds((STORES_SHUT_KIND, STORES_OPENED_KIND)):
+        act = causing_act(w, e)
+        if act is None or since is not None and e.emitted_at < since:
+            continue
+        out.pop(subject_of(act), None)
+        if e.kind == STORES_SHUT_KIND:
+            out[subject_of(act)] = act.actor
+    return {rung: who for rung, who in out.items() if may_shut(w, who, rung)}
+
+
+@kept_while_reading
+def _beyond_towns(w: World, also: Optional[str] = None) -> dict:
+    """WHAT REACHES EACH TOWN FROM OUTSIDE (`_roads_to`), LESS THE STORES SHUT TO IT (`stores_shut`): a shut store feeds only the towns beneath it, its own town's among them (ED-SE-0117, which narrows ED-SE-0098). `also`:
+    were that store shut too."""
+    reach, shut = _roads_to(w), {*stores_shut(w), *(() if also is None else (also,))}
+    if not shut:
+        return reach
+    return {town: None if lands is None else tuple(x for x in lands if x not in shut or x in ancestry(w, town)) for town, lands in reach.items()}
+
+
+def _shutters(w: World, town: str) -> dict:
+    """`{who: (store, ...)}`: whoever shut a store the open roads would bring `town` bread from, and which."""
+    shut, out = stores_shut(w), {}
+    for r in _roads_to(w).get(town) or ():
+        if r in shut and r not in ancestry(w, town):
+            out[shut[r]] = (*out.get(shut[r], ()), r)
+    return out
+
+
+def seasons_to_harvest(w: World) -> int:
+    """How many meals, this season's done, are eaten before grain comes in again."""
+    year = len(SEASONS_OF_YEAR)
+    return next((n for n in range(1, year + 1) if harvest_tick(w, w.tick + n) == w.tick + n), year)
+
+
+def kept_from(w: World, rung: str) -> tuple:
+    """THE TOWNS LEFT SHORT BY SHUTTING THE STORE OF `rung`, sorted: each that the open roads join to it, that is not beneath it, and that has less food within reach than the meals before the next harvest."""
+    left, need = food_within_reach(w, rung), seasons_to_harvest(w)
+    return tuple(sorted(t for t, lands in _roads_to(w).items() if lands and rung in lands and rung not in ancestry(w, t) and left.get(t, need) < need))
+
+
+HUNGER_CARD = "strife:hunger:"      # the card that tells of a town's hunger (`trouble_q.card_predicate`, which this module may not import; `test_shut_stores.py` holds the two alike)
+
+
+def towns_heard_hungry(w: World, p: Person) -> set:
+    """THE TOWNS `p` TAKES TO BE SHORT OF BREAD, by the newest word of each: the card of a hunger (which stands until it is told as over), or a report of a store, which is news for its season and the next."""
+    newest: dict = {}
+    for c in p.ledger:
+        card = c.predicate.startswith(HUNGER_CARD)
+        if (card or is_dearth_claim(c)) and c.subject in w.rungs and (t := settlement_at(w, c.subject)) is not None:
+            newest[t] = max(newest.get(t, ((-1, 0), False)), ((c.when, c.lap), c.value.state == "stands" if card else c.when >= w.tick - 1))
+    return {t for t, (_when, hungry) in newest.items() if hungry}
+
+
+def relief(w: World, p: Person) -> tuple:
+    """WHAT `p` WOULD SEND A HUNGRY TOWN, `((town, seat, amount), ...)` in `upkeep_due`'s shape: for each town heard hungry (`towns_heard_hungry`) and short of its next meal, all it is short of, as far as the treasury
+    of a seat of theirs holds past what the other towns beneath it want of their own next meal. A lord who means to relieve a town sends what it lacks and not a token. [ASSUMPTION; Jordan to correct: that how much a town
+    lacks is known to whoever hears it is hungry]"""
+    seats = {t.object: t.seat_rung for t in p.tenures if t.kind == "hold" and t.live and t.seat_rung in w.rungs and t.object in w.offices and NEEDY_REMIT_ACTS & set(t.granted_acts)}
+    if not seats or not (towns := towns_heard_hungry(w, p)):
+        return ()
+    draw, kind = subsistence_draw(w), w.fixtures.get("default_store_kind")
+    lacks = {t: n for t in towns if (n := demanded(w, t, draw).get(kind, 0) - delivered(w, t, draw).get(kind, 0)) > 0}
+    own = {t: max(0, demanded(w, t, draw).get(kind, 0) - (w.rungs[t].stores or {}).get(kind, 0) * (t not in seats.values())) for t in _roads_to(w)}      # what each town's own store leaves it wanting of a meal
+    spare = {s: (w.rungs[r].stores or {}).get(kind, 0) - sum(n for t, n in own.items() if t not in lacks and r in ancestry(w, t)) for s, r in seats.items()}
+    from_ = {t: max((s for s in sorted(seats) if settlement_at(w, seats[s]) != t), key=spare.get, default=None) for t in lacks}      # out of the one treasury of theirs with the most to spare
+    return tuple((t, s, min(lacks[t], spare[s])) for t, s in sorted(from_.items()) if s is not None and spare[s] > 0)
+
+
+#: WHY A LORD SHUTS A STORE, each worth the occasion `store_to_shut` once (`Question.pressed`) and told as its reason.
+SHUT_WHYS = SHUT_FOR_HARVEST, SHUT_FOR_ARMY, SHUT_FOR_OWN = "harvest", "army", "own"
+
+
+def reasons_to_shut(w: World, p: Person, rung: str) -> tuple:
+    """THE REASONS `p` HAS TO SHUT THE STORE OF `rung`, of `SHUT_WHYS`; `()` while they know of nothing to fear: no town short of bread that draws on it, and no poor harvest on its own land.
+      * `harvest`: kept for its own people it lasts to the next harvest; shared with all who draw on it, it does not;
+      * `army`: an army of their house's abroad eats from it;
+      * `own`: whoever they know to be short there is under another lord's house than theirs.
+    What they know of who is short is their own ledger's; what is in the store they hold they can see, and how far the bread their own people draw on will
+    go is common talk there (`food_within_reach`). [ASSUMPTION; Jordan to correct: each reason, and that talk]"""
+    roads = _roads_to(w)
+    drawn = {t for t, lands in roads.items() if lands and rung in lands and rung not in ancestry(w, t)}
+    short = towns_heard_hungry(w, p) & drawn
+    at = harvest_tick(w)
+    if not short and (at is None or not poor_harvest(w, rung, at)):
+        return ()
+    beneath = [t for t in roads if rung in ancestry(w, t)]
+    own, need = sum(n for t in beneath for k, n in demanded(w, t).items() if k in GROWN_KINDS), seasons_to_harvest(w)
+    held, left = sum((w.rungs[rung].stores or {}).get(k, 0) for k in GROWN_KINDS), food_within_reach(w)
+    out = []
+    if own and held >= own * need and any(left.get(t, need) < need for t in beneath):
+        out.append(SHUT_FOR_HARVEST)
+    if any(at_store == rung and read["faction"] == holder_faction_of(w, rung) for read, at_store in _abroad(w).values()):
+        out.append(SHUT_FOR_ARMY)
+    if short and holder_faction_of(w, rung) not in {holder_faction_of(w, t) for t in short}:
+        out.append(SHUT_FOR_OWN)
+    return tuple(out)
+
+
+def own_left_short(w: World, rung: str) -> bool:
+    """Would a town of the same house be left short by shutting the store of `rung` (`kept_from`)? It takes one reason away. [ASSUMPTION; Jordan to correct]"""
+    return holder_faction_of(w, rung) in {holder_faction_of(w, t) for t in kept_from(w, rung)}
+
+
+@kept_while_reading
+def _stores_kept(w: World, pid: str) -> tuple:
+    """The stores `pid` may shut (`may_shut`) that hold grain, sorted."""
+    held = holdings_of(w, pid)
+    return tuple(r for r in sorted(w.rungs) if w.rungs[r].kind in STORE_KINDS and any((w.rungs[r].stores or {}).get(k) for k in GROWN_KINDS) and may_shut(w, pid, r)) if held else ()
+
+
+@kept_while_reading
+def _roads_to(w: World) -> dict:
     """`{town rung: (rung, ...)}`: WHAT REACHES EACH TOWN FROM OUTSIDE BY ITSELF (ED-SE-0098): the towns the open roads of the settlement map lead to
     (`data/geography.py::settlement_neighbours`), nearest first, then the lords' stores above it and above them. `None` for a town that is itself CUT OFF (`_war_roads`); a town the map does not hold is
     absent. Nobody orders, carries or sells: a Query, and MATTER's debit is the only write. Nothing passes into, out of or through such a town, and a town gets nothing from or through land
@@ -3113,10 +3242,10 @@ def cut_off_by(w: World, town: str) -> tuple:
     return tuple(dict.fromkeys(out))
 
 
-def food_within_reach(w: World) -> dict:
+def food_within_reach(w: World, also: Optional[str] = None) -> dict:
     """`{town: seasons}` OF GROWN FOOD HELD WHERE A TOWN DRAWS (its own stock, the towns and lords' stores `_beyond_towns` reaches for it), against what all who eat at those towns ask in a season;
-    a town where nobody asks for any is left out. A town cut off has only its own."""
-    draw, reach = subsistence_draw(w), _beyond_towns(w)
+    a town where nobody asks for any is left out. A town cut off has only its own. `also`: were that store shut too."""
+    draw, reach = subsistence_draw(w), _beyond_towns(w, also)
     need = {t: sum(n for k, n in demanded(w, t, draw).items() if k in GROWN_KINDS) for t in (r for r, g in w.rungs.items() if g.kind == HUNGER_KIND)}
     out = {}
     for town in need:
@@ -3135,6 +3264,7 @@ def short_of_a_years_food(w: World) -> set:
 #: Why a town goes hungry, `hunger_cause`'s answers: food war keeps from it, a harbour broken, a harvest that failed, a late ship, hands short at its sites, or more mouths than the land in reach feeds.
 HUNGER_CAUSE = "hunger_cause"          # the predicate `hunger.began` carries it under
 CUT_OFF, HARVEST_FAILED, SHIP_MISSING, TOO_MANY_MOUTHS = "cut off by war", "the harvest failed", "the ship did not come", "more mouths than food"
+STORES_SHUT = "stores shut to them"     # ED-SE-0117: a neighbour that has grain past its own people's meal will not share it
 HARBOUR_BROKEN, SHORT_OF_HANDS = "a harbour broken", "short of hands"     # v19 PLEA: each has an ask of its own (`asks.yaml`)
 _HARBOUR_KIND = "harbour"
 
@@ -3153,10 +3283,13 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
     missing = {k: sum(row[k][0] - row[k][1] for row in cells if k in row) for k in short}
     if rung_id in reach:
         kept = dict.fromkeys(short, 0)
-        for r in {x for t in reach for x in ancestry(w, t) if x in w.rungs} - fed_by:
+        for r in {x for t in reach for x in ancestry(w, t) if x in w.rungs} - fed_by - {x for x in _roads_to(w).get(rung_id) or ()}:
             need = demanded(w, r, draw) if r in reach else {}
             for k in short:
                 kept[k] += max(0, (w.rungs[r].stores or {}).get(k, 0) - need.get(k, 0))
+        behind = [x for x in _roads_to(w).get(rung_id) or () if x not in fed_by]      # what a neighbour's shut store keeps from it is no work of war (ED-SE-0117)
+        if behind and any(sum(max(0, (w.rungs[r].stores or {}).get(k, 0) - (demanded(w, r, draw).get(k, 0) if r in reach else 0)) for r in behind) >= missing[k] for k in short):
+            return STORES_SHUT
         if any(kept[k] >= missing[k] for k in short):
             return CUT_OFF
     at = harvest_tick(w)
@@ -3201,7 +3334,7 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
     return SHORT_OF_HANDS if any(idle.get(k, 0) >= missing[k] for k in short) else TOO_MANY_MOUTHS
 
 
-HUNGER_CAUSES = frozenset((CUT_OFF, HARBOUR_BROKEN, HARVEST_FAILED, SHIP_MISSING, SHORT_OF_HANDS, TOO_MANY_MOUTHS))
+HUNGER_CAUSES = frozenset((CUT_OFF, STORES_SHUT, HARBOUR_BROKEN, HARVEST_FAILED, SHIP_MISSING, SHORT_OF_HANDS, TOO_MANY_MOUTHS))
 if not {c for a in asks() for c in a.causes} <= HUNGER_CAUSES:
     raise Unspecified(f"`asks.yaml` names a cause of hunger nothing writes: {sorted({c for a in asks() for c in a.causes} - HUNGER_CAUSES)}", "asks.yaml",
                       needs="causes of `queries/world_q.py::hunger_cause`", law="v19 PLEA -- an ask for a cause that never occurs is never asked")
@@ -3234,7 +3367,7 @@ def petition_asks(w: World, terms, to, filer: Person, carried: bool = False, sen
         town = settlement_at(w, terms) if terms in w.rungs else None
         if town is None:
             return None, ()
-        cause = sent or _recorded_cause(w, town) or hunger_cause(w, town, subsistence_draw(w)) or (TOO_MANY_MOUTHS if filer.is_cohort and went_hungry(w, filer.id) else None)
+        cause = sent or _standing_cause(w, town) or hunger_cause(w, town, subsistence_draw(w)) or (TOO_MANY_MOUTHS if filer.is_cohort and went_hungry(w, filer.id) else None)
         if cause is None:
             return None, ()
     pleading = person and pleads_for(w, filer, terms)      # v19 STRAWS: one who cares for a held man asks his release, and only that
@@ -3243,7 +3376,8 @@ def petition_asks(w: World, terms, to, filer: Person, carried: bool = False, sen
         return None, ()
     return cause, tuple(a.id for a in asks()
                         if (not a.causes if person else cause in a.causes) and ("pardon" in a.acts) == bool(freed)
-                        and ("pardon" in a.acts or any(granting_seat(w, to, v, filer.id, terms) for v in a.acts))      # a pardon is the custody seat's, which `restrained_on_seats` has asked
+                        and ("open_stores" not in a.acts or to in _shutters(w, settlement_at(w, terms)))
+                        and ("pardon" in a.acts or "open_stores" in a.acts or any(granting_seat(w, to, v, filer.id, terms) for v in a.acts))      # a pardon is the custody seat's, which `restrained_on_seats` has asked
                         and ("open_case" not in a.acts or carried)      # a case is opened on a wrong, and the paper carries the asker's; what the judge secretly holds writes nothing on it
                         and ("discharge_troops" not in a.acts or papers_held(w, w.persons[to], {"army"}))
                         and ("revoke" not in a.acts or any(may_dismiss(w, to, x.object, w.offices[o.object]) for x in w.seat_holds(to) for o in w.seat_holds(terms) if x.object in w.offices)))
@@ -4033,6 +4167,7 @@ def has_room(w: World, person: str, dest: str, residence: Optional[dict] = None)
 # severe first: `starving` is `unmet > 0`. `fed` and `empty` are read BY NAME, not by position (B12b.37).
 # Refused at import if the roster stops carrying the kind (`witness.SEAT_CHANNEL`'s shape).
 HUNGER_KIND = "settlement"
+STORE_KINDS = (HUNGER_KIND, "territory")      # whose store somebody HOLDS and may shut: a town's and a land's [LIMIT: a duchy's and the realm's are kept by an office and held by nobody]
 HUNGER_FED, HUNGER_EMPTY = "fed", "empty"
 for _band in (HUNGER_FED, HUNGER_EMPTY):
     require_member(_band, HUNGER_BANDS, f"hunger band {_band!r} is not a `HUNGER_BANDS` member", "rosters.yaml -- hunger_bands",
@@ -13036,10 +13171,23 @@ def governors_named(w: World, p: Person) -> tuple:
     named = [x for x in named if any(t.object == x[0] and t.granted_acts for t in w.seat_holds(x[1]))] or named       # v19 PLEA: a seat granted no act at all can grant nothing
     # ⚠ A DEPARTURE FROM AX-2, NAMED (`04` §A.1): the two filters below read what a seat may truly do, not what the petitioner believes, because the card sends a plea to a lord who CAN grant it
     if p.is_cohort and short_here(w, p) is not None:     # and a short crowd asks first a lord who can grant what its town's hunger calls for
-        cause = _recorded_cause(w, settlement_at(w, here)) or TOO_MANY_MOUTHS
+        cause = _standing_cause(w, settlement_at(w, here)) or TOO_MANY_MOUTHS
+        if cause == STORES_SHUT:      # ED-SE-0117: whoever they have heard shut the stores to them, before any lord of their own
+            by = {c.subject for c in p.ledger if c.predicate == STORES_SHUT_KIND} & set(_shutters(w, settlement_at(w, here)))
+            named = [(None, h) for h in sorted(by - {p.id})] or named
+            return tuple(dict.fromkeys(h for _s, h in named))
         verbs = [v for a in asks() if cause in a.causes for v in a.acts]
         named = [x for x in named if any(granting_seat(w, x[1], v, p.id, here) is not None for v in verbs)] or named
     return tuple(dict.fromkeys(h for _s, h in named))
+
+
+def _standing_cause(w: World, town: Optional[str]) -> Optional[str]:
+    """`_recorded_cause`, but for a store shut to the town since, or opened since (ED-SE-0117): the hungry name what keeps the bread from them now."""
+    was = _recorded_cause(w, town)
+    if town is None or was != STORES_SHUT and not _shutters(w, town):
+        return was
+    now = hunger_cause(w, town, subsistence_draw(w))
+    return now if STORES_SHUT in (was, now) else was
 
 
 def _recorded_cause(w: World, town: Optional[str]) -> Optional[str]:
@@ -13282,8 +13430,10 @@ def open_asks(w: World, p: Person) -> tuple:
                     targets = tuple(r for r in ancestry(w, ground) if is_field_kind(w, r))
                     targets += () if _offer_failed_for(w, ground) else tuple(dict.fromkeys(x for pair in road_enemies(w, ground) for x in pair))      # a peace goes to whoever cuts the road, until one has been tried and failed
                 elif "dispatch" in acts_of and ground in w.rungs:      # the broken harbour itself, which may lie in another town the hungry one draws on
-                    fed_by = {ground, *(_beyond_towns(w).get(ground) or ())}
+                    fed_by = {ground, *(_roads_to(w).get(ground) or ())}
                     targets = tuple(sorted(s.rung for s in w.sites.values() if s.kind == _HARBOUR_KIND and s.condition < w.fixtures.get("condition_scale") and settlement_at(w, s.rung) in fed_by))
+                elif "open_stores" in acts_of and ground in w.rungs:
+                    targets = _shutters(w, ground).get(p.id, ())
                 elif "discharge_troops" in acts_of:
                     targets = papers_held(w, p, {"army"})
                 shut: list = []
@@ -14289,6 +14439,7 @@ OCCASION_TERMS = (
     "lead",                                        # v12 B26.18: a deed whose doer he does not know, named only (`leads_named`)
     "estate", "uprooted", "fallen", "taker",                          # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
     "shrine",      # v19 HOLY PLACES: the shrines on ground he holds
+    "store_to_shut", "store_shut",      # ED-SE-0117: a store they keep and have reason to shut to its neighbours; one they have shut
     "tithe_refused", "tithe_over",
     "torn", "tithe",      # v19 PARISH: torn ground that borders a priest's territory; the head's tithe to the lords
     "pulpit",      # v19 HOLY PLACES: the Church's creed, for its man where he has a town to speak to
@@ -15176,7 +15327,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # B12c.18 (CP-T08-08 as AM-E-19 repairs it; [ASSUMPTION; medium; Jordan to correct; revert: drop these three lines, `Question.owed` and the `owed` read in `decision/options.py::_derive_operand`]): AND THE PLACES WHERE AN OBLIGEE
     # IS DUE HIS UPKEEP (`upkeep_due`), as `Needy` -- `transfer` forms on them through the seat -- with the amount carried on the question (`Question.owed`). Empty while `upkeep_lead` is `None`, as shipped, and
     # then the output is byte-identical.
-    owed = upkeep_due(w, p)
+    owed = tuple(sorted((*relief(w, p), *upkeep_due(w, p)), key=lambda x: (x[0], x[1], -x[2])))      # the larger of the two, where both are owed at one place
     held_terms.append(("upkeep", tuple((place, NEEDY_CLASS) for place, _seat, _amount in owed)))
     # B12c.14 (`14_VERBS_MATERIAL_B` §3, `U5d_SE_owed_edits` §2; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `migrate`'s `referent_class` to `Rung`]): THE PLACES HE HAS BEEN TOLD OF THAT ARE SETTLEMENTS
     # (`settlements_named`), as `Settlement`, which `migrate` alone declares. The `Rung` stamp above is kept, so `move`, `march` and `convene` form as they did. Empty for a man who has heard of no such place, and then the output is byte-identical.
@@ -15264,6 +15415,12 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     held_terms.append(("restrained", tuple((x, RESTRAINED_CLASS) for x in restrained_on_seats(w, p))))
     shrines = shrines_held(w, p)     # v19 HOLY PLACES: a holder against the old faith may shut or pull down; any holder may mend a shut one (`restore`, which forms on `Worn`)
     held_terms.append(("shrine", tuple((s, SHRINE_CLASS) for s, _open in shrines) if shrines and conviction_stand(p, old_faith()) < 0 else ()))
+    stores_kept = _stores_kept(w, p.id)      # ED-SE-0117
+    now_shut = stores_shut(w) if stores_kept else {}
+    opened = {subject_of(a) for _i, e in w.log.of_kinds((STORES_OPENED_KIND,)) if e.emitted_at == w.tick and (a := causing_act(w, e)) is not None} if stores_kept else ()      # one opened this season is not shut again in it
+    to_shut = {r: n for r in stores_kept if r not in now_shut and r not in opened and (n := len(reasons_to_shut(w, p, r)) - own_left_short(w, r)) > 0}
+    held_terms.append(("store_to_shut", tuple((r, STORE_TO_SHUT_CLASS) for r in to_shut)))
+    held_terms.append(("store_shut", tuple((r, STORE_SHUT_CLASS) for r in stores_kept if now_shut.get(r) == p.id and not reasons_to_shut(w, p, r))))
     held_terms.append(("fabric", tuple((s, WORN_CLASS) for s, is_open in shrines if not is_open and w.sites[s].rung == place_of(w, p.id))))     # mending asks presence, as `fabric_known` reads it
     occasions = pulpit(w, p.id)      # v19 HOLY PLACES, PARISH: what a church's man has occasion to speak on, or its head to ask for
     held_terms.append(("pulpit", tuple((q, "Proposition") for q, _ids, spoken in occasions if spoken and q != TORN_PROP)))
@@ -15382,6 +15539,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         out[0] = _stamped(out[0], tuple(told_no), w, (), tuple((x, "had_out") for x in told_no), frozenset(told_no))
     if out and (yields := tuple(i for i, n in out[0].occasions if n == "siege")):      # ED-SE-0123: and how many reasons they have to yield each town shut in
         out[0] = replace(out[0], pressed=(*out[0].pressed, *((("siege", t), reasons_to_yield(w, p, t)) for t in yields)))
+    if to_shut:
+        out[0] = replace(out[0], pressed=(*out[0].pressed, *((("store_to_shut", r), n) for r, n in to_shut.items())))
     # v19 PLANS: one who rules a town with a building missing, and nothing being raised there, may have a plan drawn: the plans ride the question (`Question.plans`), the town named as the occasion.
     if plans := plans_open(w, p):
         if not out:

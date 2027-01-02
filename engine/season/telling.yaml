@@ -341,6 +341,9 @@ sentences:
   faith.moved: "{who} preached to {whom}"
   shrine.refused: "{who} could not touch the shrine"
   shrine.shut: "{who} shut the old faith's shrine"
+  stores.shut: "{who} shut the stores of {whom} to their neighbours"
+  stores.opened: "{who} opened the stores of {whom} to their neighbours"
+  stores.refused: "{who} could not do as they wished with the stores of {whom}"
   shrine.pulled_down: "{who} pulled down the old faith's shrine"
   sabotage.seen: "{who} was seen tampering with {whom}"
   scar.healed: "{whom} got over an old hurt"
@@ -623,6 +626,8 @@ occasions:
   siege: "a town of theirs was shut in and hungry"
   had_out: "that one had told them no, and they meant to have it out"
   ride_to: "somebody there was worth the road"
+  store_to_shut: "bread was short, and a store of theirs stood open to all who drew on it"
+  store_shut: "a store they had shut need be shut no longer"
   two_oaths: "two they were sworn to had become enemies"
   ordered_against: "they were ordered to take one of their own"
   secret_of_ours: "they had learned something hidden about one of their own"
@@ -716,6 +721,8 @@ weights:
   duel.fought: 30
   body.changed: 25
   requisition.taken: 25
+  stores.shut: 50
+  stores.opened: 25
   requisition.resisted: 25
   covenant.offered: 20
   challenge.issued: 20
@@ -999,6 +1006,8 @@ choices:
   seize: "seize {whom}"
   seize_place: "take {whom} by force"
   shut: "shut {whom}"
+  shut_stores: "shut the stores of {whom} to their neighbours"
+  open_stores: "open the stores of {whom} to their neighbours again"
   speak: "speak on the matter of {whom}"
   succeed: "claim {whom} by inheritance"
   surrender: "surrender {whom}"

@@ -1040,6 +1040,7 @@
     },
     "engine/season/asks.yaml": {
       "ids": [
+        "open_stores",
         "open_road",
         "mend",
         "send_home",
@@ -1049,6 +1050,17 @@
         "dismiss"
       ],
       "asks": [
+        {
+          "id": "open_stores",
+          "acts": [
+            "open_stores"
+          ],
+          "causes": [
+            "stores shut to them"
+          ],
+          "form": null,
+          "deed": null
+        },
         {
           "id": "open_road",
           "acts": [
@@ -7283,6 +7295,8 @@
             "strife.told": "realm",
             "card.spell": "province",
             "town.refused": "realm",
+            "stores.shut": "realm",
+            "stores.opened": "realm",
             "riot.made": "realm",
             "riot.put_down": "realm",
             "site.built": "settlement",
@@ -7527,6 +7541,7 @@
             "bond.refused": 0.33,
             "men.levied": 0.33,
             "birth.refused": 0.33,
+            "stores.shut": 1,
             "plot.laid": 1,
             "record.forged": 1,
             "lie.called": 0.33,
@@ -7765,6 +7780,8 @@
             "Vantage",
             "Ripe",
             "Shrine",
+            "StoreToShut",
+            "StoreShut",
             "Unvoiced"
           ]
         },
@@ -7801,6 +7818,8 @@
             "Vantage",
             "Ripe",
             "Shrine",
+            "StoreToShut",
+            "StoreShut",
             "Unvoiced"
           ]
         },
@@ -8387,6 +8406,12 @@
           "values": {
             "shut": {
               "why": "v19 HOLY PLACES: whoever holds the ground shuts the door; nothing is rolled"
+            },
+            "shut_stores": {
+              "why": "ED-SE-0117: whoever holds the place shuts its store; nothing is rolled"
+            },
+            "open_stores": {
+              "why": "ED-SE-0117: and opens it; nothing is rolled"
             },
             "pull_down": {
               "why": "v19 HOLY PLACES: whoever holds the ground has it taken down; nothing is rolled"
@@ -11663,7 +11688,9 @@
             "confidence.broken",
             "wrong.told",
             "warning.given",
-            "birth.refused"
+            "birth.refused",
+            "stores.shut",
+            "stores.opened"
           ]
         },
         "deed_touches": {
@@ -11698,6 +11725,7 @@
             "site.ravaged",
             "site.damaged",
             "requisition.taken",
+            "stores.shut",
             "men.levied",
             "siege.pressed",
             "person.captured",
@@ -12047,6 +12075,12 @@
               "doer": "actor",
               "touched": "subject",
               "weigh": "none"
+            },
+            "stores.shut": {
+              "doer": "actor",
+              "touched": "kept_from",
+              "weigh": "none",
+              "patient": false
             },
             "men.levied": {
               "doer": "actor",
@@ -12518,6 +12552,7 @@
           },
           "petition_held": {
             "answered_by": [
+              "open_stores",
               "march",
               "covenant",
               "dispatch",
@@ -12632,6 +12667,18 @@
             ],
             "narrows": true,
             "steps": 6
+          },
+          "store_to_shut": {
+            "answered_by": [
+              "shut_stores"
+            ],
+            "narrows": true
+          },
+          "store_shut": {
+            "answered_by": [
+              "open_stores"
+            ],
+            "narrows": true
           },
           "unbuilt": {
             "answered_by": [
@@ -14232,6 +14279,8 @@
           "default_cell": 0.0,
           "uncelled": {
             "shut": "v19 HOLY PLACES: no source gives it a lean on any axis; it forms only for a holder whose creed stands against the old faith. Revert: the seven cells.",
+            "shut_stores": "ED-SE-0117: no source gives it a lean on any axis; it is worth its reasons (`world_q.reasons_to_shut`), one fewer where a town of the same house would go short. Revert: the seven cells.",
+            "open_stores": "ED-SE-0117: `shut_stores`' reason. Revert: the seven cells.",
             "pull_down": "v19 HOLY PLACES: `shut`'s reason. Revert: the seven cells.",
             "motion": "v19 MOTION: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above): no source gives a motion a lean on any axis; it is worth what the occasion `ripe` is worth. Revert: the seven cells, IN-08's method."
           },
@@ -17366,6 +17415,16 @@
           "scene": true
         },
         "shut": {
+          "how": "rule",
+          "days": 0,
+          "small": false
+        },
+        "shut_stores": {
+          "how": "rule",
+          "days": 0,
+          "small": false
+        },
+        "open_stores": {
           "how": "rule",
           "days": 0,
           "small": false
@@ -21268,6 +21327,60 @@
           "source": "v19 HOLY PLACES; proposals/2026-12-30-places-and-orders/01 section 4"
         },
         {
+          "verb": "shut_stores",
+          "public": true,
+          "regard_sign": 0,
+          "regard_sign_note": "ED-SE-0117: it neither helps nor harms the place it is about; whom it leaves hungry is read off the deed (`world_q.kept_from`), and weighs on whoever does it (`world_q.own_left_short`).",
+          "stratum": "uncontested_material",
+          "eligibility": [
+            "own"
+          ],
+          "beneficiary": "none",
+          "brute": "own",
+          "brute_note": "ED-SE-0117: whoever holds a town or its land shuts its store; no skill is drawn",
+          "referent_class": "StoreToShut",
+          "requires": "the subject is a town or a land whose store the actor keeps, it holds grain, and it stands open to its neighbours",
+          "requires_typed": "none",
+          "writes": [],
+          "requires_typed_note": "the typed grammar has no conjunct for whoever keeps a store, nor for one shut by this actor: `loop/predicates.py` asks `world_q.may_shut` and `stores_shut`, the readings the offer is formed on.",
+          "writes_note": "EMISSION-ONLY: the log is the record (`queries/world_q.py::stores_shut`). A shut store feeds only the people beneath it, through the season of the next harvest or until it is opened.",
+          "emits": [
+            "stores.shut"
+          ],
+          "emits_on_refusal": [
+            "stores.refused"
+          ],
+          "grade": "ruled",
+          "source": "ED-SE-0117 (Jordan, 2026-12-30: a lord may shut their granary to their neighbours, and be blamed for it)"
+        },
+        {
+          "verb": "open_stores",
+          "public": true,
+          "regard_sign": 0,
+          "regard_sign_note": "ED-SE-0117: it neither helps nor harms the place it is about; whom it leaves hungry is read off the deed (`world_q.kept_from`), and weighs on whoever does it (`world_q.own_left_short`).",
+          "stratum": "uncontested_material",
+          "eligibility": [
+            "own"
+          ],
+          "beneficiary": "none",
+          "brute": "own",
+          "brute_note": "ED-SE-0117: whoever holds a town or its land opens its store; no skill is drawn",
+          "referent_class": "StoreShut",
+          "requires": "the subject is a store the actor has shut to its neighbours",
+          "requires_typed": "none",
+          "writes": [],
+          "requires_typed_note": "the typed grammar has no conjunct for whoever keeps a store, nor for one shut by this actor: `loop/predicates.py` asks `world_q.may_shut` and `stores_shut`, the readings the offer is formed on.",
+          "writes_note": "EMISSION-ONLY: the log is the record (`queries/world_q.py::stores_shut`). A shut store feeds only the people beneath it, through the season of the next harvest or until it is opened.",
+          "emits": [
+            "stores.opened"
+          ],
+          "emits_on_refusal": [
+            "stores.refused"
+          ],
+          "grade": "ruled",
+          "source": "ED-SE-0117 (Jordan, 2026-12-30: a lord may shut their granary to their neighbours, and be blamed for it)"
+        },
+        {
           "verb": "pull_down",
           "public": true,
           "regard_sign": -1,
@@ -23293,7 +23406,7 @@
               }
             ]
           },
-          "requires_typed_note": "REFUSE/3 (W1; [ASSUMPTION; medium; Jordan to correct; revert: drop the `keeps` conjunct, its refusal clause and the stem]): THE LAST CONJUNCT, `keeps`, IS WHOSE STORE IT IS -- the actor holds the giving rung, lives in it, or governs it through the seat the act names (`world_q.keeps_store`). Standing in a place is not enough, so a guest gives nothing out of his host's hearth. WORLD-ONLY: the person forms as before and the fold refuses, `transfer.refused`. A stranger taking is theft, which has no verb.  ||  \u00a7E3 `:418` \u2014 ***`stores(hearth(giver), kind) >= amount`*** (\u00a754 it. 7), the scarcity predicate \u00a727.1 rests on. The cell carries no `operand_defaults:`: a fold supplying the person's operands would be two owners of one value AND an incoherence (the cell would ADMIT a transfer on operands it had invented, and `_eff_transfer` would then raise on those same operands being absent from the payload). The values `kind: grain` / `amount: 1` live in `DEFAULT_FIXTURES` (`default_store_kind`, `default_transfer_amount`), where `operands_for` derives them PERSON-SIDE and the act CARRIES them (B12c.12: unless the newest shortfall claim about `to` names them, `shortfall_sourced`); `from` is the actor's own live `contain` Tenure and `to` is the question's referent, so neither is a fixture at all. B12c.12 adds the `exists` conjunct (`existence` of `to`, kind `Rung`): the cell binds `to` so `distinct: [from, to]` can compare it (`data/verbs.py` refuses a `distinct` member the cell does not bind), and a receiver that is no rung is refused at the cell, `transfer.refused`, where `_eff_transfer`'s decline stood alone.",
+          "requires_typed_note": "REFUSE/3 (W1; [ASSUMPTION; medium; Jordan to correct; revert: drop the `keeps` conjunct, its refusal clause and the stem]): THE LAST CONJUNCT, `keeps`, IS WHOSE STORE IT IS -- the actor holds the giving rung, lives in it, or governs it through the seat the act names (`world_q.may_shut`). Standing in a place is not enough, so a guest gives nothing out of his host's hearth. WORLD-ONLY: the person forms as before and the fold refuses, `transfer.refused`. A stranger taking is theft, which has no verb.  ||  \u00a7E3 `:418` \u2014 ***`stores(hearth(giver), kind) >= amount`*** (\u00a754 it. 7), the scarcity predicate \u00a727.1 rests on. The cell carries no `operand_defaults:`: a fold supplying the person's operands would be two owners of one value AND an incoherence (the cell would ADMIT a transfer on operands it had invented, and `_eff_transfer` would then raise on those same operands being absent from the payload). The values `kind: grain` / `amount: 1` live in `DEFAULT_FIXTURES` (`default_store_kind`, `default_transfer_amount`), where `operands_for` derives them PERSON-SIDE and the act CARRIES them (B12c.12: unless the newest shortfall claim about `to` names them, `shortfall_sourced`); `from` is the actor's own live `contain` Tenure and `to` is the question's referent, so neither is a fixture at all. B12c.12 adds the `exists` conjunct (`existence` of `to`, kind `Rung`): the cell binds `to` so `distinct: [from, to]` can compare it (`data/verbs.py` refuses a `distinct` member the cell does not bind), and a receiver that is no rung is refused at the cell, `transfer.refused`, where `_eff_transfer`'s decline stood alone.",
           "writes": [
             "Rung.stores",
             "Rung.stores",

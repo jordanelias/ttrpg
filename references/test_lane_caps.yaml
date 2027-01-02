@@ -438,6 +438,10 @@ lanes:
         added: 1
         behaviour: >-
           what one house demands of another is read off the wrong it holds: a captive, a place, whoever did it, or the thing made good; each is met by its own answer, and a war for it ends on that
+      - batch: A LORD SHUTS THEIR STORES (`ED-SE-0138`, 2027-01-02)
+        added: 5
+        behaviour: >-
+          a shut store feeds only its own people until the harvest, and only its keeper shuts or opens it; the hungry know who shut it, hold it against them and plead with them, and the plea opens it; a lord has reason to shut one only when bread is short; a lord who sends a hungry town grain sends what it lacks
   engine:
     base: 1017
     warrants: []

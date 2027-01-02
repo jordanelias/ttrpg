@@ -344,6 +344,8 @@ def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
     if role == "town":                            # the town the thing or place named stands in, else the place itself
         at = w.sites[subject].rung if subject in w.sites else subject
         return world_q.settlement_at(w, at) or at
+    if role == "kept_from":                       # ED-SE-0117: the towns a shut store leaves short
+        return world_q.kept_from(w, subject) or None
     if role == "places":                          # every place the Event names, where the deed is done to several at once
         return tuple(c.subject for c in e.changes if c.subject in w.rungs) or None
     if role == "of_subject":                      # the person named, else whoever holds the seat, the place or the paper named

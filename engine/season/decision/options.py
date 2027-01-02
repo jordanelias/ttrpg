@@ -1252,6 +1252,8 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
             elif verb == "pardon":
                 if seat:      # the seat the man is held on (`open_asks`), the only one whose pardon ends it
                     out.append(Candidate(verb, ground, {"subject": ground, VIA: seat, **mark}))
+            elif verb == "open_stores":      # ED-SE-0117: each store of theirs shut to the town that pleads
+                out.extend(Candidate(verb, store, {"subject": store, **mark}) for store in targets)
             elif verb == "discharge_troops":
                 out.extend(Candidate(verb, army, {"subject": army, **mark}) for army in targets)
             else:

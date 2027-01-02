@@ -126,6 +126,8 @@ reach:
   march:            {how: force, days: 3, small: false, scene: true}
   raze:             {how: force, days: 1, small: false, scene: true}
   shut:             {how: rule, days: 0, small: false}
+  shut_stores:      {how: rule, days: 0, small: false}
+  open_stores:      {how: rule, days: 0, small: false}
   pull_down:        {how: force, days: 1, small: false, scene: true}
   riot:             {how: force, days: 1, small: false, scene: true}
   seize:            {how: force, days: 1, small: false, scene: true}
@@ -2334,6 +2336,44 @@ verbs:
       sequence:    ["shrine.refused"]
     grade:       "assumption"
     source:      "v19 HOLY PLACES; proposals/2026-12-30-places-and-orders/01 section 4"
+  - verb:        "shut_stores"
+    public:      true
+    regard_sign: 0
+    regard_sign_note: "ED-SE-0117: it neither helps nor harms the place it is about; whom it leaves hungry is read off the deed (`world_q.kept_from`), and weighs on whoever does it (`world_q.own_left_short`)."
+    stratum:     "uncontested_material"
+    eligibility: ["own"]
+    beneficiary: "none"
+    brute:       own
+    brute_note:  "ED-SE-0117: whoever holds a town or its land shuts its store; no skill is drawn"
+    referent_class: StoreToShut
+    requires:    "the subject is a town or a land whose store the actor keeps, it holds grain, and it stands open to its neighbours"
+    requires_typed: none
+    writes:      []
+    requires_typed_note: "the typed grammar has no conjunct for whoever keeps a store, nor for one shut by this actor: `loop/predicates.py` asks `world_q.may_shut` and `stores_shut`, the readings the offer is formed on."
+    writes_note: "EMISSION-ONLY: the log is the record (`queries/world_q.py::stores_shut`). A shut store feeds only the people beneath it, through the season of the next harvest or until it is opened."
+    emits:       ["stores.shut"]
+    emits_on_refusal: ["stores.refused"]
+    grade:       "ruled"
+    source:      "ED-SE-0117 (Jordan, 2026-12-30: a lord may shut their granary to their neighbours, and be blamed for it)"
+  - verb:        "open_stores"
+    public:      true
+    regard_sign: 0
+    regard_sign_note: "ED-SE-0117: it neither helps nor harms the place it is about; whom it leaves hungry is read off the deed (`world_q.kept_from`), and weighs on whoever does it (`world_q.own_left_short`)."
+    stratum:     "uncontested_material"
+    eligibility: ["own"]
+    beneficiary: "none"
+    brute:       own
+    brute_note:  "ED-SE-0117: whoever holds a town or its land opens its store; no skill is drawn"
+    referent_class: StoreShut
+    requires:    "the subject is a store the actor has shut to its neighbours"
+    requires_typed: none
+    writes:      []
+    requires_typed_note: "the typed grammar has no conjunct for whoever keeps a store, nor for one shut by this actor: `loop/predicates.py` asks `world_q.may_shut` and `stores_shut`, the readings the offer is formed on."
+    writes_note: "EMISSION-ONLY: the log is the record (`queries/world_q.py::stores_shut`). A shut store feeds only the people beneath it, through the season of the next harvest or until it is opened."
+    emits:       ["stores.opened"]
+    emits_on_refusal: ["stores.refused"]
+    grade:       "ruled"
+    source:      "ED-SE-0117 (Jordan, 2026-12-30: a lord may shut their granary to their neighbours, and be blamed for it)"
   - verb:        "pull_down"
     public:      true
     regard_sign: -1
@@ -3568,7 +3608,7 @@ verbs:
           of:        from
           relation:  keeps
           conjunct:  keeps
-    requires_typed_note: "REFUSE/3 (W1; [ASSUMPTION; medium; Jordan to correct; revert: drop the `keeps` conjunct, its refusal clause and the stem]): THE LAST CONJUNCT, `keeps`, IS WHOSE STORE IT IS -- the actor holds the giving rung, lives in it, or governs it through the seat the act names (`world_q.keeps_store`). Standing in a place is not enough, so a guest gives nothing out of his host's hearth. WORLD-ONLY: the person forms as before and the fold refuses, `transfer.refused`. A stranger taking is theft, which has no verb.  ||  §E3 `:418` — ***`stores(hearth(giver), kind) >= amount`*** (§54 it. 7), the scarcity predicate §27.1 rests on. The cell carries no `operand_defaults:`: a fold supplying the person's operands would be two owners of one value AND an incoherence (the cell would ADMIT a transfer on operands it had invented, and `_eff_transfer` would then raise on those same operands being absent from the payload). The values `kind: grain` / `amount: 1` live in `DEFAULT_FIXTURES` (`default_store_kind`, `default_transfer_amount`), where `operands_for` derives them PERSON-SIDE and the act CARRIES them (B12c.12: unless the newest shortfall claim about `to` names them, `shortfall_sourced`); `from` is the actor's own live `contain` Tenure and `to` is the question's referent, so neither is a fixture at all. B12c.12 adds the `exists` conjunct (`existence` of `to`, kind `Rung`): the cell binds `to` so `distinct: [from, to]` can compare it (`data/verbs.py` refuses a `distinct` member the cell does not bind), and a receiver that is no rung is refused at the cell, `transfer.refused`, where `_eff_transfer`'s decline stood alone."
+    requires_typed_note: "REFUSE/3 (W1; [ASSUMPTION; medium; Jordan to correct; revert: drop the `keeps` conjunct, its refusal clause and the stem]): THE LAST CONJUNCT, `keeps`, IS WHOSE STORE IT IS -- the actor holds the giving rung, lives in it, or governs it through the seat the act names (`world_q.may_shut`). Standing in a place is not enough, so a guest gives nothing out of his host's hearth. WORLD-ONLY: the person forms as before and the fold refuses, `transfer.refused`. A stranger taking is theft, which has no verb.  ||  §E3 `:418` — ***`stores(hearth(giver), kind) >= amount`*** (§54 it. 7), the scarcity predicate §27.1 rests on. The cell carries no `operand_defaults:`: a fold supplying the person's operands would be two owners of one value AND an incoherence (the cell would ADMIT a transfer on operands it had invented, and `_eff_transfer` would then raise on those same operands being absent from the payload). The values `kind: grain` / `amount: 1` live in `DEFAULT_FIXTURES` (`default_store_kind`, `default_transfer_amount`), where `operands_for` derives them PERSON-SIDE and the act CARRIES them (B12c.12: unless the newest shortfall claim about `to` names them, `shortfall_sourced`); `from` is the actor's own live `contain` Tenure and `to` is the question's referent, so neither is a fixture at all. B12c.12 adds the `exists` conjunct (`existence` of `to`, kind `Rung`): the cell binds `to` so `distinct: [from, to]` can compare it (`data/verbs.py` refuses a `distinct` member the cell does not bind), and a receiver that is no rung is refused at the cell, `transfer.refused`, where `_eff_transfer`'s decline stood alone."
     writes:      ["Rung.stores", "Rung.stores", "Tenure.term"]
     emits:       ["transfer.made", "term.renewed", "transfer.sent", "transfer.taken", "transfer.returned"]
     emits_on_refusal:

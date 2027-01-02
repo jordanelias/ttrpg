@@ -1396,7 +1396,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         if did and e.kind == world_q.ARREST_KIND and (lord := world_q.taken_for(w, e)) not in (None, pid, did[0], did[1]) and not masked:      # an arrest is the officer's deed and the deed of whoever they took them for
             about.append((lord, did[1]))
         for n, (subj, touched) in enumerate(about):
-            if ungraded and not (doer == pid and e.kind in WRIT_ANSWERED_KINDS) and _holds_live(w, p, subj, e.kind, True):      # ED-FA-0059: his own answer is kept though he saw another's
+            if ungraded and not (did and isinstance(did[1], tuple)) and not (doer == pid and e.kind in WRIT_ANSWERED_KINDS) and _holds_live(w, p, subj, e.kind, True):      # ED-FA-0059: his own answer is kept though he saw another's; ED-SE-0117: a deed done to several is told by whom it was done to
                 continue
             cid = (e.id if via_knot and n == 0
                    else H(w.world_seed, w.tick, pid, f"claim:{e.id}:{n}"))

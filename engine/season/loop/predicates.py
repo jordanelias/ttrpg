@@ -23,7 +23,7 @@ from ..data.days import FIRST_DAY, LATER, due_day
 from ..queries import world_q
 from ..gaps import Forbidden, Refusal, Unowned, Unspecified, refusal_of
 from ..queries.person_q import ABOUT_KEYS
-from ..queries.world_q import (BAN_KIND, DETAIN_KIND, DOCKET_CASE, DOCKET_PETITION, WAR_MOOD, commands, docketed, founded_office_id,
+from ..queries.world_q import (GROWN_KINDS, may_shut, stores_shut, BAN_KIND, DETAIN_KIND, DOCKET_CASE, DOCKET_PETITION, WAR_MOOD, commands, docketed, founded_office_id,
                                founded_post, founds_over, members, opened_by_acts, place_of, restrained)
 # B21b.13 (CR-91 (1)): a claim to a territory's mood, the faction test, and the ground reader `_req_utter` asks.
 from ..queries.world_q import CLAIM_MOOD, casus_ground, faction_props
@@ -789,6 +789,21 @@ def _req_revoke(w: "World", a: "Act") -> Answer:
         return _refuse_at("concurrence", f"{a.actor} via {a.via!r} on {obj!r}",
                           "a revoke of a seat needing a carried motion, with no resolution held naming it and its holder made through another seat, and no motion carried")
     return ADMITTED
+
+
+@requires_predicate("shut_stores")
+def _req_shut_stores(w: "World", a: "Act") -> bool:
+    """ED-SE-0117: A STORE IS SHUT BY WHOEVER KEEPS IT (`world_q.may_shut`), while it holds grain and stands open."""
+    rung = subject_of(a)
+    if not may_shut(w, a.actor, rung):
+        return _refuse("no store of theirs to shut", f"{a.actor} at {rung!r}")
+    return (any((w.rungs[rung].stores or {}).get(k) for k in GROWN_KINDS) and rung not in stores_shut(w)) or _refuse("an empty store, or one already shut", f"{a.actor} at {rung!r}")
+
+
+@requires_predicate("open_stores")
+def _req_open_stores(w: "World", a: "Act") -> bool:
+    """ED-SE-0117: a shut store is opened by whoever shut it; one who loses it has it shut no longer (`world_q.stores_shut`)."""
+    return stores_shut(w).get(subject_of(a)) == a.actor or _refuse("no store they have shut", f"{a.actor} at {subject_of(a)!r}")
 
 
 @requires_predicate("dispatch")
