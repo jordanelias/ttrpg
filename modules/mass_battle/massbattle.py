@@ -31,7 +31,7 @@ from modules.mass_battle.percell import file_key
 from modules.mass_battle.resolution import tracing
 from modules.mass_battle.troop_types import table as _table
 from modules.mass_battle.orderofbattle import (OrderOfBattle, UnitRow, _SIDE_DIR, _place, cells_for, class_of,
-                                               build_unit as _build_oob_unit, line_width, validate_standing_orders, units_needed)
+                                               build_unit as _build_oob_unit, first_line, manned, validate_standing_orders, units_needed)
 from modules.mass_battle.troop_types.recruitment import under_arms_cap
 from modules.mass_battle.terrain import (NO_WAY_ROUND, TERRAIN_DICE, WALLS, WALLS_DEFENDER_DR,
                                              river_crossed, terrain_row_for_territory)
@@ -1042,9 +1042,12 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
         # ED-IN-0306: a side with an order of battle fights as that order says. Its headcounts are authoritative,
         # so `troops_a`/`troops_b` (the host's count) are not applied to it -- recruiting is what bounds an
         # order of battle's size (phase 2), and scaling it here would silently overrule that.
-        storm = {'wall': line_width(oob_b or _headcount_order(weight_b))} if terrain == WALLS and _wall_strength(inp.walls_dr) > 0 else {}
+        on_wall, storm = oob_b, {}
+        if terrain == WALLS and _wall_strength(inp.walls_dr) > 0:
+            on_wall = manned(oob_b or _headcount_order(weight_b), oob_a or _headcount_order(weight_a))
+            storm = {'wall': sum(first_line(on_wall))}
         unit_a = _oob_unit(oob_a, weight_a, 'A', morale_a, oob_b, retreat_a, **storm)
-        unit_b = _oob_unit(oob_b, weight_b, 'B', morale_b, oob_a, retreat_b)
+        unit_b = _oob_unit(on_wall, weight_b, 'B', morale_b, oob_a, retreat_b)
         # B17.03: an army's parts are its cohorts; a headcount side facing one names none.
         namers = tuple(None if oob is None else _cohort_namer(oob) for oob in (oob_a, oob_b))
     refused = _refusal(unit_a, unit_b)

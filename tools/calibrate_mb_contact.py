@@ -21,7 +21,13 @@ on `--workers`); duels are position-swapped in halves (even duels put the cell's
 rule is checked at FIXED duel counts, every 500 duels from 2,000, and never before 2,000; a cell stops when, for each side, the Wilson
 95% half-width of `h_1`, `h_2`, `h_3` is at most `max(0.10 x h, 0.002)`; the cap is 20,000 duels, where a side not within it carries the
 flag `precision:absolute`; an index with no removal is stored as its Wilson upper bound with the flag `below_resolution:<k>`, never 0;
-rounds `k >= 4` are read where at least 400 duels reached round `k`, else `h_k` is the last estimated index's, flagged `carried:<k>`.
+one in which everybody was removed as its lower bound with `above_resolution:<k>`, never 1;
+an index fewer than 400 duels reached, and every index after it, is measured by `late_rounds`, flagged `late:<k>`: the men who come through
+each round of the same matchup start the next, as often as it takes (`thin:<k>` where fewer than 400 pairs of men started it: its interval is
+then that of so many trials, however often they were drawn). Until 2027-01-02 such an index was the last estimated one's (`carried:<k>`,
+which is left only where nobody at all came through) or a bound off a handful of duels: of 3,586 pairs 1,550 had one, and a dagger felled a tired
+spearman of skill 5 in 79 rounds of 100, on one duel. Checked against 60 pairs that were well measured: each index's mean ratio to the stored
+figure is 0.97 to 1.02, and 706 of 720 intervals meet.
 Damage is what a side takes per round fought as a fraction of its `health_full` (the tracker's `health_full`, read in the same
 `out.wounds` lift as `cumulative_damage`), pooled over the rounds fought. `felled_mortal` is null: the round's result carries no
 mortal-wound band.
@@ -41,6 +47,7 @@ Usage:
   python tools/calibrate_mb_contact.py run OUT [--workers W] [--cells REGEX]   # write the measured table
   python tools/calibrate_mb_contact.py run OUT --shard K/N [--workers W]       # one of N shares of the pairs the committed table lacks
   python tools/calibrate_mb_contact.py run --cells REGEX --dry                 # count the cells REGEX selects; run no duel
+  python tools/calibrate_mb_contact.py late OUT [--workers W]                  # the committed table with its short rounds measured: the bytes `run` writes
   python tools/calibrate_mb_contact.py merge OUT IN1 IN2 ... [--complete]      # chunk tables -> one table, the bytes `run` writes
   python tools/calibrate_mb_contact.py --cell KEY N [--table PATH]             # re-derive one cell at N duels, print it
   python tools/calibrate_mb_contact.py --spot M [--table PATH] [--workers W]   # re-run M stored cells on another seed; each h_1 interval overlaps the stored one
@@ -280,6 +287,9 @@ def _side_row(x: list, y: list, nk: list, dmg: Counter, nd: int, K: int, n: int)
         if xx == 0:
             h.append(u), lo.append(0.0), hi.append(u), hy.append(0.0)
             flags.add(f"below_resolution:{k}")
+        elif xx == nn:
+            h.append(l), lo.append(l), hi.append(1.0), hy.append(y[k - 1] / nn)
+            flags.add(f"above_resolution:{k}")
         else:
             h.append(xx / nn), lo.append(l), hi.append(u), hy.append(y[k - 1] / nn)
         if k <= 3 and (u - l) / 2 > max(0.10 * (xx / nn), 0.002):
@@ -292,6 +302,36 @@ def _side_row(x: list, y: list, nk: list, dmg: Counter, nd: int, K: int, n: int)
                            q50=_r(_q(dmg, nd, 0.5)), q90=_r(_q(dmg, nd, 0.9)), q99=_r(_q(dmg, nd, 0.99))),
                felled_mortal=None)
     return row, ok
+
+
+def late_rounds(key: tuple, K: int) -> list:
+    """`[(rounds run, [removals of a, of b], [of which yields], pairs it started from), ...]` for the round indices 1..K, each index run often enough to be read however few duels last that long. The pairs of men who came through round `k` of THIS matchup,
+    wounds, wind and all, are where round `k + 1` starts, each drawn with replacement as often as it takes (splitting, the standard way to a rare late stage): the same share as `run_cell`'s, of the rounds of index `k` that were fought,
+    with no man put in who did not fight his way there. An index is run `FLOOR_N` times, and on to `CAP_N` while fewer than `CARRY_MIN` pairs have come through it. A list shorter than `K`: nobody came through the last."""
+    E = _engine()
+    fight, wrapper, insp = E["fight"], E["wrapper"], _inputs(key)
+    rng = random.Random(zlib.crc32((repr(key) + "late").encode()) % 100000)
+    pool, out = [(E["DuelState"](), E["DuelState"](), False)], []
+    for k in range(1, K + 1):
+        n, x, y, through = 0, [0, 0], [0, 0], []
+        while n < FLOOR_N or (k < K and len(through) < CARRY_MIN and n < CAP_N):
+            a, b, closed = pool[rng.randrange(len(pool))]
+            o = n % 2                                                         # the position swap, as `run_cell`'s
+            got = fight.fight_round(E["DuelRoundInput"](fighters=insp[o], states=(b, a) if o else (a, b), plans=({}, {}), round=k, prev_closed=closed),
+                                    wrapper.round_draw(wrapper.fight_draw(E["seeded"](f"{rng.getrandbits(64):016x}")), k))
+            n += 1
+            gone = got.felled if got.felled is not None else got.yielded
+            if gone is not None:
+                side = (gone == "B") != bool(o)
+                x[side] += 1
+                y[side] += got.felled is None
+            elif not any(e.get("kind") == "fight_result" for e in got.trace):
+                through.append((*(got.states[::-1] if o else got.states), got.closed))
+        out.append((n, x, y, CARRY_MIN if k == 1 else len(pool)))   # the first round starts from fresh men, who are all alike
+        if not through:
+            break
+        pool = through
+    return out
 
 
 def run_cell(key: tuple, K: int, n: int | None = None, orient: str = "half", salt: str = "") -> tuple:
@@ -348,7 +388,50 @@ def run_cell(key: tuple, K: int, n: int | None = None, orient: str = "half", sal
     certain = wins[0] == 0 or wins[1] == 0
     if certain:
         cell["certain"] = True     # the key is present only on a cell that is, so every other cell's bytes are as they were
+    if n is None:                  # a run of a fixed number of duels (`--cell`, `--trust`) is read as it is
+        cell = with_late(cell, K)
     return cell, dict(rounds_total=rounds_total, certain=certain)
+
+
+def short_from(cell: dict):
+    """The first round index of a stored cell that fewer than `CARRY_MIN` duels reached, or None."""
+    return next((k for k, n in enumerate(cell["sides"]["a"]["rounds_at_k"], 1) if n < CARRY_MIN), None)
+
+
+def with_late(cell: dict, K: int) -> dict:
+    """`cell` with every index from its first short one on measured by `late_rounds`; a cell with none is handed back as it is."""
+    first = short_from(cell)
+    if first is None:
+        return cell
+    late = late_rounds(_cell_key(cell), K)
+    for s, side in enumerate(("a", "b")):
+        row = cell["sides"][side]
+        flags = {f for f in row["flags"] if not f.startswith(("carried:", "below_resolution:", "above_resolution:")) or int(f.split(":")[1]) < first}
+        for k in range(first, K + 1):
+            if k > len(late):
+                flags.add(f"carried:{k}")
+                h = [row[name][k - 2] for name in ("h", "h_lo", "h_hi", "h_yield")]
+            else:
+                n, x, y, pool = late[k - 1]
+                thin = pool < CARRY_MIN
+                lo, hi = wilson(x[s] / n * pool, pool) if thin else wilson(x[s], n)
+                flags |= {f"late:{k}"} | ({f"thin:{k}"} if thin else set())
+                h = [x[s] / n, lo, hi, y[s] / n]
+                if x[s] == 0:
+                    flags.add(f"below_resolution:{k}")
+                    h[0] = wilson(0, n)[1]
+                elif x[s] == n:
+                    flags.add(f"above_resolution:{k}")
+                    h[0] = wilson(n, n)[0]
+            for name, v in zip(("h", "h_lo", "h_hi", "h_yield"), h):
+                row[name][k - 1] = _r(v)
+        row["flags"] = sorted(flags)
+    return cell
+
+
+def _late_worker(args):
+    cell, K = args
+    return _cell_key(cell), (with_late(cell, K), dict(certain=False))
 
 
 def _worker(args):
@@ -381,15 +464,15 @@ def _cell_key(c: dict) -> tuple:
     return ((c["a"]["arm"], c["a"]["armour"], c["a"]["skill"]), (c["b"]["arm"], c["b"]["armour"], c["b"]["skill"]))
 
 
-def _pool_map(tasks: list, workers: int):
+def _pool_map(tasks: list, workers: int, worker=_worker):
     """`(key, (cell, extra))` for each task, in task order; one process when `workers == 1`."""
     if workers <= 1:
         for t in tasks:
-            yield _worker(t)
+            yield worker(t)
         return
     import multiprocessing as mp
     with mp.get_context("fork").Pool(workers) as pool:
-        yield from pool.imap(_worker, tasks, chunksize=1)
+        yield from pool.imap(worker, tasks, chunksize=1)
 
 
 # ---------------------------------------------------------------------------------------------------- sub-commands
@@ -397,8 +480,13 @@ def _keyorder(grid: Grid):
     return lambda k: (grid.sortkey(k[0]), grid.sortkey(k[1]))
 
 
-def cmd_run(grid: Grid, out: str | None, workers: int, cells_re: str | None, dry: bool = False, shard: str | None = None) -> int:
-    keys = grid.cells()
+def cmd_run(grid: Grid, out: str | None, workers: int, cells_re: str | None, dry: bool = False, shard: str | None = None, late: bool = False) -> int:
+    """`late`: the committed table's own cells, only those with a short index measured again."""
+    if late and _load_table(TABLE)["engine_fingerprint"] != engine_fingerprint():
+        print("REFUSED: the committed table is another duel engine's; its rows would be written as this one's. Use `run`.", file=sys.stderr)
+        return 2
+    kept = {_cell_key(c): c for c in _load_table(TABLE)["cells"]} if late else {}
+    keys = [k for k in grid.cells() if not late or short_from(kept[k])]
     if shard:                          # K/N: every N-th, from the K-th, of the pairs the committed table lacks, in key order
         k, n = (int(x) for x in shard.split("/"))
         have = {_cell_key(c) for c in _load_table(TABLE)["cells"]}
@@ -424,7 +512,7 @@ def cmd_run(grid: Grid, out: str | None, workers: int, cells_re: str | None, dry
         with open(part, "w", encoding="utf-8", newline="\n") as f:   # a line cut off by the stop is dropped, not written on to
             f.writelines(cell_json(c) + "\n" for c in results.values())
     t0, done, certain = time.time(), len(results), [k for k, c in results.items() if c.get("certain")]
-    for key, (cell, extra) in _pool_map([(k, grid.K) for k in keys if k not in results], workers):
+    for key, (cell, extra) in _pool_map([(kept.get(k, k), grid.K) for k in keys if k not in results], workers, _late_worker if late else _worker):
         with open(part, "a", encoding="utf-8", newline="\n") as f:
             f.write(cell_json(cell) + "\n")
         if extra["certain"]:   # stored, flagged; it does not cost the rest of the run
@@ -436,7 +524,7 @@ def cmd_run(grid: Grid, out: str | None, workers: int, cells_re: str | None, dry
         if done % 25 == 0 or done == len(keys):
             print(f"  {done}/{len(keys)} cells, {time.time() - t0:.0f} s", file=sys.stderr, flush=True)
     with open(out, "w", encoding="utf-8", newline="\n") as f:
-        f.write(table_text([results[k] for k in sorted(results, key=_keyorder(grid))], grid.K))
+        f.write(table_text([c for _k, c in sorted({**kept, **results}.items(), key=lambda kc: _keyorder(grid)(kc[0]))], grid.K))
     os.path.exists(part) and os.remove(part)
     print(f"wrote {len(results)} cells to {out} in {time.time() - t0:.0f} s on {workers} worker(s)"
           + (f"; {len(certain)} certain cell(s) stored flagged" if certain else ""))
@@ -487,6 +575,7 @@ def cmd_cell(grid: Grid, keytext: str, n: int, table: str) -> int:
     key = grid.parse_key(keytext)
     t0 = time.time()
     cell, extra = run_cell(key, grid.K, n=n)
+    cell = with_late(cell, grid.K)
     print(json.dumps(cell, sort_keys=True, indent=1))
     print(f"# {n} duels in {time.time() - t0:.1f} s; mean rounds a duel {extra['rounds_total'] / n:.3f}", file=sys.stderr)
     t = _load_table(table)
@@ -654,6 +743,12 @@ def main(argv=None) -> int:
         p.add_argument("--shard", default=None, metavar="K/N", help="every N-th, from the K-th (from 0), of the pairs the committed table lacks")
         a = p.parse_args(argv[1:])
         return cmd_run(Grid(), a.out, a.workers, a.cells, a.dry, a.shard)
+    if argv and argv[0] == "late":
+        p = argparse.ArgumentParser(prog="calibrate_mb_contact.py late", description="Measures the short rounds of the committed table.")
+        p.add_argument("out")
+        p.add_argument("--workers", type=int, default=1)
+        a = p.parse_args(argv[1:])
+        return cmd_run(Grid(), a.out, a.workers, None, late=True)
     if argv and argv[0] == "merge":
         p = argparse.ArgumentParser(prog="calibrate_mb_contact.py merge", description="Merges chunk tables of disjoint `run --cells` runs into one table.")
         p.add_argument("out")

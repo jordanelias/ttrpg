@@ -192,7 +192,8 @@ _GEO = None
 
 def test_walls_hold_back_three_to_one_and_not_ten():
     """Row 5, through `resolve_field`, shipped configuration: 300 spearmen behind walls. 900 spearmen beat them less often than the same 300 on
-    open ground, and 3,000 usually beat them; levy behind the same walls lose somebody to 3,000 in most fields. Levy against levy on open ground: somebody is hurt in most fields. Falsifier: the walls change
+    open ground. Foot carry the wall at ten to one if they have mail (3,000 heavy foot usually beat them, 900 do not); 3,000 spearmen, with neither mail nor archers, do not (the coordinating session, 2027-01-02, provisional, `ED-MB-0196`), for
+    each climbs with a dagger; but 300 cannot be everywhere, and 12,000 carry it. Levy behind the same walls lose somebody to 3,000 in most fields. Levy against levy on open ground: somebody is hurt in most fields. Falsifier: the walls change
     nothing, or stop any number."""
     from engine.season.data.rosters import WON
     from engine.season.seam.ladder import field_degree
@@ -200,16 +201,19 @@ def test_walls_hold_back_three_to_one_and_not_ten():
     from modules.mass_battle import terrain
 
     def oob(troop_type, n):
-        return OrderOfBattle((UnitRow('body', troop_type, n),), 'line')
+        k = math.ceil(n / 3000)
+        return OrderOfBattle(tuple(UnitRow(f'body-{i}', troop_type, n / k) for i in range(k)), 'line')
 
     walled = next(t for t in _walled_territories())
     n, wins, hurt = 60, {}, 0
-    for name, men, where in (('open', 900, (None, 0.0)), ('walls', 900, (walled, 1.0)), ('ten to one', 3000, (walled, 1.0))):
-        fields = [_field(oob('spearmen', men), oob('spearmen', 300), *where, seed) for seed in range(n)]
+    for name, arm, men, where in (('open', 'spearmen', 900, (None, 0.0)), ('walls', 'spearmen', 900, (walled, 1.0)), ('spearmen ten to one', 'spearmen', 3000, (walled, 1.0)), ('spearmen forty to one', 'spearmen', 12000, (walled, 1.0)),
+                                  ('mail three to one', 'heavy_infantry', 900, (walled, 1.0)), ('mail ten to one', 'heavy_infantry', 3000, (walled, 1.0))):
+        fields = [_field(oob(arm, men), oob('spearmen', 300), *where, seed) for seed in range(n if men < 12000 else 6)]
         assert not any(isinstance(out, dict) for out in fields), 'a field was refused'
         wins[name] = sum(field_degree(out) == WON for out in fields)
     assert terrain.terrain_row_for_territory(walled, 1.0, geography=_GEO) == terrain.WALLS
-    assert wins['walls'] < wins['open'] and wins['ten to one'] > n / 2, f'the attacker won, of {n}: {wins}'
+    assert wins['walls'] < wins['open'] and wins['mail three to one'] < n / 10 and wins['mail ten to one'] > n / 2, f'the attacker won, of {n}: {wins}'
+    assert wins['spearmen ten to one'] < n / 10 and wins['spearmen forty to one'] > 3, f'the attacker won, of {n} (of 6 at forty to one): {wins}'
     bled = sum(_field(oob('spearmen', 3000), oob('levy', 300), walled, 1.0, seed).defender.share < 100 for seed in range(n))
     assert bled > n / 2, f'behind walls the levy lost nobody in {n - bled} of {n} fields'
     for seed in range(N):

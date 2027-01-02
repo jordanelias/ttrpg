@@ -27,7 +27,7 @@ stats, reach and roles they refer to are `troop_types/registry.py` and `config.p
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Optional, Tuple
 
 from modules.mass_battle.armies import DEPLOY_GAP, ENVELOP_WING_GAP, UNIT_CAP, _centered_line_cols, _spec_span, build_army
@@ -493,16 +493,36 @@ def _posts_for(classes: list, explicit: list, formation: str) -> list:
     return names
 
 
-def line_width(oob: OrderOfBattle) -> int:
-    """How many files an army's first line covers, its units side by side, the horse beside it among them."""
+def first_line(oob: OrderOfBattle) -> list:
+    """How many files wide each unit of an army's first line stands, the horse beside it among them; 0 for a unit posted behind it."""
     frame = _troops.formation(oob.formation)['posts']
     names = _posts_for([class_of(sf.troop_type) for sf in oob.units], [sf.post for sf in oob.units], oob.formation)
-    return sum(hi - lo + 1 for lo, hi in (_spec_span(_spec_for(sf, oob.strategy)) for sf, name in zip(oob.units, names) if frame[name]['rank_line'] == 0))
+    spans = [_spec_span(_spec_for(sf, oob.strategy)) for sf in oob.units]
+    return [hi - lo + 1 if frame[name]['rank_line'] == 0 else 0 for (lo, hi), name in zip(spans, names)]
+
+
+def manned(garrison: OrderOfBattle, storm: OrderOfBattle) -> OrderOfBattle:
+    """The garrison as it stands on its wall against `storm`. Whoever attacks comes at as much of the wall as his first line is wide, so the garrison's first line holds as much, in the ranks it always keeps (a width or depth its orders
+    name gives way to this) and with as many fewer men at each place; those posted behind stand as they would in the field. It never draws in, and spreads no wider than finds room on the field. How long the whole wall is, is not asked: three hundred men
+    would have some 1,900 metres of it, which takes some 30,000 to fill (the coordinating session, 2027-01-02, `ED-MB-0196`)."""
+    wide = first_line(garrison)
+    for front in range(min(sum(first_line(storm)), _MAX_COL - _MIN_COL + 1), sum(wide), -1):
+        spread = replace(garrison, units=tuple(replace(sf, width=max(n, n * front // sum(wide)), depth=_rows_of(_spec_for(sf, garrison.strategy))) if n else sf for sf, n in zip(garrison.units, wide)))
+        specs = [_spec_for(sf, spread.strategy) for sf in spread.units]
+        names = _posts_for([class_of(sf.troop_type) for sf in spread.units], [sf.post for sf in spread.units], spread.formation)
+        if _finds_room(specs, place_posts(specs, names, spread.formation, 'B', _MIN_ROW)):
+            return spread
+    return garrison
+
+
+def _finds_room(specs: list, pos: dict) -> bool:
+    """Whether every unit laid at `pos` stands between the field's sides."""
+    return all(c + lo >= _MIN_COL and c + hi <= _MAX_COL for (_r, c), (lo, hi) in ((pos[i], _spec_span(specs[i])) for i in pos))
 
 
 def _waves(specs: list, first: list, wall: int) -> list:
-    """The line of a storm each unit goes up in, 0 the first. The units of the first line (`first`, in the army's order) are dealt into as many lines as they need, each as near the width of the enemy's own first line (`wall`) as its units allow:
-    nobody can go round a wall, so men who stand past its ends stand idle, and whoever is behind goes up when those before him are spent (the coordinating session, 2027-01-01, `ED-MB-0193`)."""
+    """The line of a storm each unit goes up in, 0 the first. The garrison stands as wide as the storm (`manned`), so the units of the first line (`first`, in the army's order) go up in one, but for a storm wider than the field, where men would
+    stand in one another: they are dealt into as many lines as they need, each as near the width of the enemy's own first line (`wall`) as its units allow, and whoever is behind goes up when those before him are spent (`ED-MB-0193`, `ED-MB-0196`)."""
     waves, wave, front = [0] * len(specs), 0, 0
     for i in first:
         lo, hi = _spec_span(specs[i])
@@ -537,6 +557,9 @@ def _place(specs: list, classes: list, side: str, explicit: Optional[list] = Non
             opening = max(APPROACH_ROWS, opening - max(0, _MIN_ROW - rearmost))
         row = (_A_FRONT_ROW - opening - 1) - (depth - 1) - ahead
     pos = place_posts(specs, names, formation, side, row, waves=None if wall is None else _waves(specs, first, wall))
+    while wall is not None and wall > 1 and not _finds_room(specs, pos):   # the horse beside the line takes room too: more lines, each narrower
+        wall -= 1
+        pos = place_posts(specs, names, formation, side, row, waves=_waves(specs, first, wall))
     for i, (r, c) in pos.items():
         cmin, cmax = _spec_span(specs[i])
         if c + cmin < _MIN_COL or c + cmax > _MAX_COL or r + _rows_of(specs[i]) > BATTLEFIELD_SIZE:

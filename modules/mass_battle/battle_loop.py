@@ -357,6 +357,8 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
     unit_a._bout = unit_b._bout = max(getattr(unit_a, '_bout', 0), getattr(unit_b, '_bout', 0)) + 1
     ticks = 0
     current_phase = 0
+    for atom in unit_a.units + unit_b.units:
+        atom.leave_empty()
     separate_all_bodies(unit_a, unit_b)   # an army is deployed clear of itself and of the enemy
     broke, _named = [], set()
     chasing = {}   # [B19.59] the units that left the fight to chase a broken unit, for the rest of this bout (`chase_step`)
@@ -380,6 +382,8 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
     for t in range(1, max_ticks + 1):
         ticks = t
         trace_event('tick', t=t)
+        for atom in unit_a.units + unit_b.units:
+            atom.leave_empty()
         if unit_a.routed or unit_b.routed or unit_a.rallied or unit_b.rallied: break   # a rallied side does not re-enter the fight (B19.58)
         # CP-T04-03: a side every subunit of which has retreated or routed has conceded the field; the battle stops for
         # it as a rout stops it, and `unit.routed` is not set, so it takes no rout facing flip. `massbattle._grade`

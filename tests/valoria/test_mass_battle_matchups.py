@@ -434,15 +434,15 @@ def test_a_storm_is_fought_with_one_hand_until_there_is_a_breach():
 
 def test_an_overwhelming_storm_goes_on_to_its_end(monkeypatch):
     """Game-state, lane mass_battle, ~25 s. One of the storms a forced war threw away (seed 1, season 7): 13,944 men, half of them levy, against 4,534 townspeople behind a whole wall. They carry it, and it costs
-    them more than twice what the same field costs through a breach. While a wall covered its men to the end of the battle, whoever still stood on it, they were beaten. All the while no man still in the fight stands in an enemy, or
-    in a friend of another unit who is still in it, though the broken slip back between their friends. Falsifier: `Unit.wall_carried` False, and the storm is lost."""
+    them more than twice what the same field costs through a breach, over four battles each. While a wall covered its men to the end of the battle, whoever still stood on it, they were beaten. All the while no man still in the fight stands in an enemy, or
+    in a friend of another unit who is still in it, though the broken slip back between their friends. Falsifiers: `Unit.wall_carried` False, and the storm is lost; `Unit.close_ranks` fills a place once emptied, and men stand in one another."""
     from modules.mass_battle import orchestration
     kit = (('cavalry', 920), ('cavalry', 900), ('crossbow', 1154), ('crossbow', 1130), ('heavy_infantry', 1123), ('heavy_infantry', 1122), ('heavy_infantry', 1122), ('levy', 6473))
     rows = tuple(UnitRow(f'{t}-{i}', t, n, role={'cavalry': 'Flanker', 'crossbow': 'Support', 'levy': 'Reserve'}.get(t)) for i, (t, n) in enumerate(kit))
     resolve, closest = orchestration.resolve_engagements, []
 
     def watched(unit_a, unit_b, pairs, t=None):
-        stand = [(side, i, p) for side, army in enumerate((unit_a, unit_b)) for i, u in enumerate(army.units) if u.present and not u.routed for p in u.cells_float()]
+        stand = [(side, i, p) for side, army in enumerate((unit_a, unit_b)) for i, u in enumerate(army.units) if u.present and not u.routed for _c, p, men in u.iter_cells() if men > 0]   # a place whose men are all gone holds no man
         near = {}
         for side, i, p in stand:
             near.setdefault((int(p[0] // 2), int(p[1] // 2)), []).append((side, i, p))
@@ -455,10 +455,11 @@ def test_an_overwhelming_storm_goes_on_to_its_end(monkeypatch):
         inp = MassBattleInput(weights=((13.944,), (4.534,)), territory='T4', fort_level=1.0, stances=_EVEN, walls_dr=walls, origin=None, geography=_GEO, condition_scale=_SCALE,
                               orders_of_battle=(OrderOfBattle(rows, drawn=tuple((u.name, u.name, u.troops) for u in rows)), None), max_bouts=table.deployment()['max_bouts'], entry_stamina=(0.85, 1.0))
         return massbattle.resolve_field(inp, _draw.seeded(_draw.H2('eight', seed)))
-    walled, breached = [field(3, s) for s in (0, 1)], field(0, 0)
-    print(f'\nlost of a thousand: at the wall {[_SCALE - f.attacker.share for f in walled]}, through a breach {_SCALE - breached.attacker.share}; the closest two came {min(closest):.3f}')
-    assert [field_degree(f) for f in (*walled, breached)] == [WON] * 3
-    assert min(_SCALE - f.attacker.share for f in walled) > 2 * (_SCALE - breached.attacker.share)
+    walled, breached = ([field(walls, s) for s in range(4)] for walls in (3, 0))
+    cost, cheap = (sum(_SCALE - f.attacker.share for f in fields) for fields in (walled, breached))
+    print(f'\nlost of a thousand, over four battles: at the wall {cost / 4}, through a breach {cheap / 4}; the closest two came {min(closest):.3f}')
+    assert [field_degree(f) for f in (*walled, *breached)] == [WON] * 8
+    assert cost > 2 * cheap > 0
     assert len(closest) > 60 and min(closest) > 0.99, min(closest)      # men a pitch apart, less the float guard
 
 
@@ -489,9 +490,9 @@ def test_a_wall_is_not_open_ground():
     assert read(end)[1:] == in_the_open[1:] and folk.behind_wall(horse, [min(folk.cell_ids())])
 
 
-def test_a_wall_is_stormed_in_waves(monkeypatch):
-    """Game-state, lane mass_battle, < 5 s. The 30,312 a forced war sent against 6,057 townspeople: at their wall the three units of heavy foot go up first, all but as wide as the town's whole line, and each body of levy behind in a line of its own, no unit
-    standing in another. Through a breach, as in the open, every one of them stands in one row. Falsifier: `orderofbattle._waves` gives every unit 0, and the levy stand beside the foot, whose middle is 90 files off the town's."""
+def test_a_garrison_stands_as_wide_as_the_storm(monkeypatch):
+    """Game-state, lane mass_battle, < 5 s. The 30,312 a forced war sent against 6,057 townspeople: at their wall the town stands as wide as the whole storm, in the ranks it keeps in the field and with no man more or fewer; through a breach it
+    stands as in the open. A garrison wider than the storm does not draw in, and archers posted behind a wall's first line are not spread. Falsifier: `orderofbattle.manned` hands the garrison back as it came, and the town's line is a fifth of the storm's."""
     kit = (('cavalry', 920), ('cavalry', 900), ('crossbow', 1154), ('crossbow', 1130), ('heavy_infantry', 2237), ('heavy_infantry', 2234), ('heavy_infantry', 2233), ('levy', 9752), ('levy', 9752))
     rows = OrderOfBattle(tuple(UnitRow(f'{t}-{i}', t, float(n)) for i, (t, n) in enumerate(kit)))
     fields = []
@@ -499,24 +500,25 @@ def test_a_wall_is_stormed_in_waves(monkeypatch):
 
     def storm(mine, theirs, walls=3):
         massbattle.resolve_field(MassBattleInput(weights=((30.312,), (6.057,)), territory='T4', fort_level=1.0, stances=_EVEN, walls_dr=walls, origin=None, geography=_GEO, condition_scale=_SCALE, orders_of_battle=(mine, theirs)))
-    storm(rows, None)
-    storm(rows, None, 0)
+        return fields[-1]
 
-    def foot(army):
-        """Where each unit of the first line's foot stands: its front row, its first file and its last."""
-        at = [list(u.cell_positions().values()) for u in army.units if u.troop_type in ('heavy_infantry', 'levy')]
-        return [(min(r for r, _c in p), min(c for _r, c in p), max(c for _r, c in p)) for p in at]
-    (stormers, town), (through, _town) = fields
-    front = foot(stormers)
-    line = [c for u in town.units for _r, c in u.cell_positions().values()]
-    assert front[0][0] == front[1][0] == front[2][0] < front[3][0] < front[4][0]
-    assert abs((front[2][2] - front[0][1]) - (max(line) - min(line))) < 11 and abs((front[2][2] + front[0][1]) - (max(line) + min(line))) <= 2
-    assert abs((front[3][1] + front[3][2]) - (front[4][1] + front[4][2])) <= 2, 'each wave is centred on the one before'
-    # A wing held back stands clear of the waves, and a garrison is as wide as its foot, not as its foot and the archers behind them.
-    storm(OrderOfBattle((UnitRow('a', 'heavy_infantry', 3000.0), UnitRow('b', 'crossbow', 1000.0), UnitRow('c', 'cavalry', 1000.0), UnitRow('d', 'levy', 3000.0)), formation='refused_flank'), OrderOfBattle((UnitRow('s', 'spearmen', 3000.0),)))
-    storm(OrderOfBattle(tuple(UnitRow(f'u{i}', 'heavy_infantry', 3000.0) for i in range(3))), OrderOfBattle((UnitRow('s', 'spearmen', 3000.0), UnitRow('t', 'archers', 3000.0))))
-    for army, _town in (fields[0], *fields[2:]):
+    def files(units):
+        return sum(len({c for _r, c in u.cell_ids()}) for u in units)
+
+    def ranks(army):
+        return [len({r for r, _c in u.cell_ids()}) for u in army.units]
+    (stormers, town), (_through, breached) = storm(rows, None), storm(rows, None, 0)
+    front = files(u for u in stormers.units if u.troop_type != 'crossbow')
+    assert 0.98 * front <= files(town.units) <= front and files(breached.units) < front / 3, (front, files(town.units), files(breached.units))
+    assert ranks(town) == ranks(breached) and town.total_troops() == breached.total_troops()
+    foot = OrderOfBattle(tuple(UnitRow(f'u{i}', 'heavy_infantry', 3000.0) for i in range(3)))
+    guard = OrderOfBattle((UnitRow('s', 'spearmen', 3000.0), UnitRow('t', 'archers', 3000.0)))
+    (_few, wide), (_many, thin), (_open, field) = storm(OrderOfBattle((UnitRow('a', 'heavy_infantry', 1000.0),)), guard), storm(foot, guard), storm(foot, guard, 0)
+    assert [files([u]) for u in wide.units] == [files([u]) for u in field.units]
+    assert files([thin.units[0]]) > 2 * files([field.units[0]]) and files([thin.units[1]]) == files([field.units[1]])
+    # A storm wider than the field, one that fills it but for its horse, a garrison with horse beside it, and a handful of spearmen before many archers: everybody finds a place on the field, and nobody stands in another.
+    levies, horse = [UnitRow(f'l{i}', 'levy', 7700.0) for i in range(5)], UnitRow('h', 'cavalry', 2000.0)
+    for army in (*storm(OrderOfBattle(tuple(UnitRow(f'l{i}', 'levy', 9500.0) for i in range(5))), None), *storm(OrderOfBattle((*levies, horse)), OrderOfBattle((UnitRow('s', 'spearmen', 2000.0), horse))),
+                 *storm(foot, OrderOfBattle((UnitRow('s', 'spearmen', 200.0), UnitRow('t', 'archers', 4000.0))))):
         stand = [p for u in army.units for p in u.cell_positions().values()]
         assert len(set(stand)) == len(stand)
-    assert len({row for row, _lo, _hi in foot(fields[-1][0])}) == 3
-    assert len({row for row, _lo, _hi in foot(through)}) == 1
