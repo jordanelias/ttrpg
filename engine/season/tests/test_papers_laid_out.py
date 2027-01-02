@@ -50,10 +50,10 @@ def test_nobody_lays_out_a_paper_against_themself_unless_they_choose_to():
 
 
 def test_what_was_told_in_confidence_stays_so_when_written_down():
-    """A wrong of a stranger's that somebody told the holder in confidence, which the holder put on paper: kept back from a room outside the confidence. CONTROL: told openly, it is shown."""
-    def letter(visibility):
-        told = Claim("c", HOLDER, ACCUSED, "record.destroyed", True, 0, "told_by", 100, visibility, chain=("p_other",), touched="x")
-        said = {**_word(ACCUSED, "record.destroyed", True, touched="x"), "chain": ["p_other", HOLDER]}
-        return _laid_out({"letter": ("account", {"terms": ACCUSED, "said": said})}, ACCUSED, knows=(told,))
-    assert letter((HOLDER, "p_other")) == set()
-    assert letter("own") == {"letter"}
+    """A wrong somebody told the holder of, which the holder put on paper: kept back from a judge who stands outside the confidence it was told in, and kept back where it is a friend's. CONTROL: a stranger's, told openly, is shown."""
+    def shown(about, visibility):
+        told = Claim("c", HOLDER, about, "record.destroyed", True, 0, "told_by", 100, visibility, chain=("p_teller",), touched="x")
+        said = {**_word(about, "record.destroyed", True, touched="x"), "chain": ["p_teller", HOLDER]}
+        return bool(_laid_out({"letter": ("account", {"terms": about, "said": said})}, about, subject=about, knows=(told,)))
+    friend, stranger = ACCUSED, "p_other"
+    assert [shown(stranger, "own"), shown(stranger, (HOLDER, "p_teller")), shown(friend, "own")] == [True, False, False]
