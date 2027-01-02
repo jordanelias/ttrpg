@@ -6105,10 +6105,10 @@ rosters:
     # another town is ridden to, the less the longer the road (`world_q.worth_the_road`). At the common worth. [ASSUMPTION; Jordan to correct; revert: delete both rows and their terms]
     had_out:     {answered_by: [interview]}
     # HAVE IT OUT, its third part (workplan v19 part 11; `world_q.had_it_out_with`): what each does about it once a matter has been had out, one thing each, whoever was pressed first: a friendship or a forgiveness
-    # where they think no ill of the other, a challenge, a plot or a petition against them where they do, and then only where each of those forms at all (a wrong, a seat, a deed). It is the meeting that gives the reason, as fresh news does for
+    # where they think no ill of the other, a plot or a petition against them where they do (never a challenge: duels are on hold), and then only where each of those forms at all (a wrong, a seat, a deed). It is the meeting that gives the reason, as fresh news does for
     # `last_straw`, and not how ill they think of them, which regard prices already (D-8). `once: any`: one act, whichever it is. At the common worth. [ASSUMPTION; Jordan to correct; revert: delete the row and its term]
     parted_well: {answered_by: [tie, forgive], once: any}
-    parted_ill:  {answered_by: [challenge, conspire, petition], once: any}
+    parted_ill:  {answered_by: [conspire, petition], once: any}
     ride_to:     {answered_by: [move]}
     # `siege`: a besieged town a seat of his may give up, hungry, after a season with no help or once neither it nor its common stores hold grain (`world_q.towns_to_yield`); `surrender` FORMS only on these, and it is worth its `steps` once for each reason there is (`world_q.reasons_to_yield`, ED-SE-0123).
     # [ASSUMPTION; medium; Jordan to correct; revert: delete the row and the `siege` term] Worth: `field`'s.

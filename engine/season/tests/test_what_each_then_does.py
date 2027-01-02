@@ -43,7 +43,7 @@ def test_whoever_was_pressed_first_and_then_whoever_pressed_them_one_thing_each(
     assert not _offered(w, OTHER), "nor is there anything to do about it for somebody merely disliked"
     wrong = _harmed(w, OTHER, DUKE, "body.changed", w.tick, touched=OTHER)
     _move(w, DUKE, world_q.place_of(w, OTHER))
-    assert _offered(w, OTHER) == {"challenge"}, "one who did them a wrong besides may be called out for it"
+    assert any((DUKE, "parted_ill") in q.occasions for q in world_q.questions_for(w, w.persons[OTHER])) and not _offered(w, OTHER), "nor, for a wrong, is anybody pushed to a duel"
     w.persons[OTHER].stance.remove(grudge)
     w.persons[OTHER].ledger[:] = [x for x in w.persons[OTHER].ledger if x.id != wrong]
     tie = Act("a_tie", OTHER, "tie", payload={"subject": DUKE, "to": DUKE}, day=3, scene="s_tie")
