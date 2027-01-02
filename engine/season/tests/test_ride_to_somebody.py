@@ -1,4 +1,4 @@
-"""FIELDWORK, TRAVELLING TO SOMEBODY: whoever has an occasion to call on a person in another town may ride to where they last heard of them (`world_q.worth_the_road`). game-state. Lane: season_loop."""
+"""FIELDWORK, TRAVELLING TO SOMEBODY: whoever has an occasion to call on a person in another town may ride to where they last saw or heard of them (`world_q.worth_the_road`), and calls on them on coming in. game-state. Lane: season_loop."""
 from __future__ import annotations
 
 import pytest
