@@ -7,7 +7,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from ..boot.realm import build_realm
+from ..boot.realm import build_realm, seed_grievance
+from ..data.claims_seed import claim_of
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import HEAD_SEAT, SEEN_PREDICATE
 from ..data.verbs import VERB_TABLE
@@ -15,19 +16,23 @@ from ..decision import assemble, choose, options
 from ..decision.sheet import development_space
 from ..epistemic import Seen
 from ..harness import chronicle as CH
+from ..harness.act_render import Words
 from ..harness.probes import apparatus_receipt
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.witness import forget
 from ..data.days import WROTE
 from ..queries import world_q as Q
 from ..queries.person_q import held_longer, stands_for, thought_to_hold
-from ..state.carriers import Act, Candidate, Claim, Event, Proposition, Record, Tenure, Term, interior_of
+from ..state.carriers import Act, Candidate, Claim, Event, Proposition, Question, Record, Tenure, Term, interior_of
+from ._no_old_quarrels import no_old_quarrels  # noqa: F401
 from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 from .test_command_basis import _move
 from .test_cp_t09_declare import _fold
 from .test_cr91_claim_to_territory import CROWN, DUCHESS, DUCHY_SEAT, HAF, OTHER, TOWN, VAR, _seized
 from .test_v19_decline import _answers
 from .test_in10_record_operands import _content_claim, _formed, _hold_document
+
+pytestmark = pytest.mark.usefixtures("no_old_quarrels")      # they lay down the harms they ask about
 
 KING, DUKE = "p_npc_020", "p_npc_052"
 SEATS = {CROWN: HEAD_SEAT["Valorsmark"], HAF: DUCHY_SEAT, VAR: HEAD_SEAT["Varfell"]}
@@ -157,6 +162,66 @@ def test_a_war_comes_after_a_demand_and_the_king_and_a_season_of_neither_answeri
     for t in (demand.value, *others):
         duke.ledger.append(Claim(f"c_told_{t}", DUKE, t, "seen", True, w.tick, "firsthand", 100, "own"))
     assert others and set(Q.field_occasions(w, duke)) == {demand.value}, "the side that declared may march on whatever town it has heard of"
+    # ED-SE-0128: and a march says in what quarrel it is made, whichever side makes it
+    words = Words(w, CH.telling(), {})
+    said = lambda who, seat, town: words.act(Act("a_march", who, "march", payload={"subject": town}, via=seat), "march.declared")
+    assert Q.march_quarrel(w, Act("a_march", DUKE, "march", payload={"subject": demand.value}, via=SEATS[VAR])) == (HAF, demand.value, demand.predicate, True)
+    assert said(DUKE, SEATS[VAR], demand.value).endswith(", " + CH.telling().quarrels[demand.predicate].format(whom=words.name(HAF), what=words.name(demand.value)))
+    theirs = next(t for t in sorted(w.rungs) if w.rungs[t].kind == "settlement" and Q.holder_faction_of(w, t) == VAR)
+    assert said(DUCHESS, DUCHY_SEAT, theirs).endswith(f"in the war {words.name(VAR)} had declared on them over {words.name(demand.value)}")
+    assert Q.march_quarrel(w, Act("a_march", DUKE, "march", payload={"subject": theirs}, via=SEATS[VAR])) is None, "a march on a town of their own is in no quarrel"
+
+
+def test_a_demand_refused_goes_on_pressing_both_houses_and_waiting_wins_no_town(monkeypatch):
+    """The Duke has asked the Duchess for a town and had no answer. Each season it stands it adds to what either could already do about the other, a word or a case first and a post taken back only later; raising men is one
+    of them. It adds nothing to giving the town up until the Duke's house has done hers some harm since. CONTROLS: the season it is made; a third house's people; forgiven; at war."""
+    w = build_realm(0)
+    duke, duchess = w.persons[DUKE], w.persons[DUCHESS]
+    _wronged(w, DUKE, DUCHESS)
+    seat = next(t.object for t in w.seat_holds(KING) if t.object in w.offices)
+    about = {(DUCHESS, "Complaint"), (DUCHESS, "Accusable"), (DUKE, "Accusable"), (KING, "Accusable"), (seat, "Office")}
+    assert Q.presses(w, duke, about) == (), "nothing has been asked"
+    assert _declare(w, DUKE, VAR, HAF) == ["demand.made"]
+    asked = Q.demand_standing(w, VAR, HAF)
+    assert Q.presses(w, duke, about) == (), "pressed in the season it was asked"
+    w.tick += 1
+    assert Q.presses(w, duke, about) == (("open_case", DUCHESS, 1.0), ("petition", DUCHESS, 1.0)) and Q.presses(w, duchess, about) == (("open_case", DUKE, 1.0),)
+    w.tick += 2
+    assert dict((v, s) for v, _x, s in Q.presses(w, duke, about)) == {"open_case": 3.0, "petition": 3.0}, "it did not grow"
+    assert Q._harm_of("revoke") == 2 > Q._harm_of("motion") > Q._harm_of("open_case") == 0.0
+    q = Question("q:x", "need", (DUCHESS,), DUCHESS, demand_adds=(("open_case", DUCHESS, 3.0),))
+    case = Candidate("open_case", DUCHESS, {"subject": DUCHESS})
+    assert choose.occasion_of(duke, case, q, w.fixtures) == (DUCHESS, "demand_refused", 3.0) and choose.occasion_of(duke, case, replace(q, demand_adds=()), w.fixtures) is None
+    assert choose.occasion_of(duke, case, replace(q, occasions=((DUCHESS, "war_means"),)), w.fixtures) == (DUCHESS, "war_means", w.fixtures.get("occasion_steps") + 3.0), "it did not add to another reason"
+    post = next(o for o in sorted(w.offices) if (h := Q.hold_force(w, o)) is not None and h.subject != DUKE and any(Q.may_dismiss(w, DUKE, t.object, w.offices[o]) for t in w.seat_holds(DUKE)))
+    sits, army = Q.hold_force(w, post), next(r for r, x in w.records.items() if x.kind == "army" and x.subject_matter["faction"] == VAR)
+    hers = next(x for x in sorted(w.persons) if x != DUCHESS and not w.persons[x].is_cohort and Q.faction_holding(w, x) == HAF)
+    more = {*about, (post, "Office"), (army, "Record.army")}
+    assert "revoke" not in {v for v, _x, _s in Q.presses(w, duke, more)}, "his own man's post"
+    sits.until = w.tick
+    w.add_tenure(Tenure("t_hers", hers, post, "hold", since=w.tick))
+    assert {("revoke", post, 1.0), ("recruit", army, 3.0)} <= set(Q.presses(w, duke, more)), "a post taken back weighs less by the harm it does"
+    asks = Q.questions_for(w, duke)
+    assert asks and all(("recruit", army, 3.0) in x.demand_adds for x in asks), "no question of his carries it"
+    w.tick += 9
+    assert {s for _v, _x, s in Q.presses(w, duke, about)} == {w.fixtures.get("occasion_steps")}, "it grew past what an occasion is worth"
+    w.tick -= 9
+    w.records["rec_no_court"] = Record("rec_no_court", TOWN, "case", subject_matter={"terms": DUCHESS, "accuser": DUKE, "charge": None, "arrangement": None, "unheard": "no court"})
+    assert dict((v, s) for v, _x, s in Q.presses(w, duke, about)) == {"petition": 3.0}, "pressed to a case he has been told no court will hear"
+    with monkeypatch.context() as tipped:      # and to the war itself, once it is open and for the one who asked alone
+        tipped.setattr(Q, "war_stage", lambda w, p, own, target: Q.WAR_OPEN if {own, target} == {VAR, HAF} else None)
+        assert ("declare", HAF, 3.0) in Q.presses(w, duke, about) and "declare" not in {v for v, _x, _s in Q.presses(w, duchess, about)}
+        q = next(q for q in Q.questions_for(w, duke) if (HAF, "war_aim") in q.occasions)
+        assert choose.occasion_of(duke, next(c for c in _formed(w, DUKE, q) if c.verb == "declare" and c.subject == HAF), q, w.fixtures) == (HAF, "war_aim", w.fixtures.get("occasion_steps") + 3.0), "it never reached the choice"
+    assert "declare" not in {v for v, _x, _s in Q.presses(w, duke, about)}, "pressed to a war that is not open"
+    straw = _harmed(w, DUCHESS, DUKE, "tenure.revoked", w.tick)
+    _harmed(w, DUCHESS, DUKE, "arrest.made", w.tick)      # told again, or another that season: the worst of it counts
+    assert ("surrender", asked.value, 2) in Q.presses(w, duchess, about) and straw, "pressed on, she has no more reason to yield"
+    with monkeypatch.context() as war:
+        war.setattr(Q, "at_war", lambda *_: True)
+        assert Q.presses(w, duke, about) == ()
+    duke.stance = [*duke.stance, (DUCHESS, 0.0, 0.0, w.tick, 0.0, 99)]
+    assert Q.presses(w, duke, about) == () == Q.presses(w, duchess, about), "forgiven, and still pressed"
 
 
 @pytest.mark.usefixtures("before_the_walls")
@@ -165,6 +230,13 @@ def test_a_town_taken_by_force_is_no_war_by_itself(monkeypatch):
     w = _seized()
     assert _declare(w, DUCHESS, HAF, CROWN) == ["declare.refused"] and Q.quarrels(w, w.persons[DUCHESS])[0] == ()
     _go_to_war(w, DUCHESS, HAF, CROWN)
+    war, town = _wars(w)[0], next(r for r in sorted(w.rungs) if Q.holder_faction_of(w, r) == CROWN and w.rungs[r].kind == "settlement")
+    told = CH.Words(w, CH.telling(), {})
+    march = Act("a_march", DUCHESS, "march", payload={"subject": town}, via=SEATS[HAF])
+    assert told.quarrel(march, w.tick) == f" with {told.name(CROWN)}, over {told.name(war.scope)}" and told.quarrel(march, war.when - 1) == "", "an army's reason does not say whose quarrel it is"
+    w.propositions["war:other"] = replace(war, id="war:other", subject=VAR, value=HAF, scope=None)      # a newer war of hers with another house is not what this march was for
+    assert told.quarrel(march, w.tick) == f" with {told.name(CROWN)}, over {told.name(war.scope)}" and Q.war_told(w, VAR, town, w.tick) is war, "another war was named, or an ally's march told as their own"
+    del w.propositions["war:other"]
     (war,) = _wars(w)
     with monkeypatch.context() as m:
         m.setattr(Q, "_taken_from", lambda w_, o, t: "set_s_001")
@@ -740,8 +812,9 @@ def test_wrongs_from_before_the_first_day_build_a_quarrel_and_tip_none():
     for before in ((-4, -2), (-4,)):
         w = build_realm(0)
         duke, year = w.persons[DUKE], Q.WAR_BUILD
-        for when in before:
-            _harmed(w, DUKE, DUCHESS, "tenure.revoked", when * year // 4)
+        hurt = next(x for x in sorted(w.persons) if x != DUKE and Q.faction_holding(w, x) == VAR)
+        card = [claim_of({"id": f"card_x/{n}", "source": "test", "holders": ["NPC-052"], "subject": DUCHESS, "predicate": "tenure.revoked", "touched": hurt, "seasons_ago": -when * year // 4}) for n, when in enumerate(before)]
+        seed_grievance(w, card, {"NPC-052": DUKE})      # as a card of `deck/*.yaml` lays it down
         assert Q.quarrels(w, duke)[0] == ((HAF,) if len(before) == 2 else ()), before
         if len(before) == 1:
             continue
@@ -761,6 +834,33 @@ def test_wrongs_from_before_the_first_day_build_a_quarrel_and_tip_none():
     assert Q.war_ground(w, duke, VAR, HAF) == (TOWN, "claim"), "the town lost is not the one asked for"
     duke.ledger.append(Claim("c_later", DUKE, TOWN, "town.taken", DUCHESS, 0, "told_by", 100, "own"))      # CONTROL: in play the log says whose it was, and this was never his
     assert [i for _w, _g, i in Q.harms_between(w, duke, VAR, HAF)] == ["c_lost"]
+
+
+def test_once_a_demand_has_stood_a_year_any_fresh_wrong_is_the_last_straw():
+    """ED-FA-0127: a last straw is a small thing on a large pile. In the first year a demand stands only a grave wrong tips it; after that a promise broken does. CONTROLS: an old one does not, nor a motion carried against him,
+    which is a loss and no wrong, nor friendship refused."""
+    w = build_realm(0)
+    duke = w.persons[DUKE]
+    _wronged(w, DUKE, DUCHESS)
+    assert _declare(w, DUKE, VAR, HAF) == ["demand.made"]
+    demand = Q.demand_standing(w, VAR, HAF)
+
+    def tipped():
+        return Q.last_straw(w, duke, Q.harms_between(w, duke, VAR, HAF), demand)
+    w.tick = demand.when + Q.WAR_BUILD - 1
+    small = _harmed(w, DUKE, DUCHESS, "commitment.ended", w.tick)
+    assert tipped() is None, "a small wrong tipped it before the year was out"
+    w.tick += 1
+    assert tipped()[0] == small
+    w.tick += 1
+    assert tipped() is None, "a wrong two seasons old tipped it"
+    _harmed(w, DUKE, DUCHESS, "bond.refused", w.tick)
+    chair = "p_npc_037"      # a motion the Duchess moved against him, counted by another
+    w.dates["d_m"] = {"id": "d_m", "holder": None, "caller": DUCHESS, "motion": "off_lord_treasurer", "seat": "off_lord_treasurer", "leave": None, "against": DUKE, "named_by": "a_x", "convening_attached": True,
+                      "venue": next(r for r, g in w.rungs.items() if g.kind == "realm"), "due_at": w.tick, "due_day": 1, "called": (DUKE, DUCHESS), "votes": {}, "cast": {}, "carried": w.tick}
+    _heard(w, DUKE, Act("a_count", chair, "motion", payload={"subject": DUKE, Q.MOTION_KEY: "d_m"}, day=1), "motion.carried", "d_m", ("d_m",), "carried")
+    assert Q.harms_between(w, duke, VAR, HAF)[-1][2] == "c_carried"
+    assert tipped() is None
 
 
 def _heard(w, who, act, kind, subject, changes, n, causes=()):
@@ -796,26 +896,48 @@ def test_ground_lost_quietly_is_laid_to_whoever_brought_it_and_is_no_last_straw(
         assert {x: Q.regard(duke, x, w.fixtures) for x in felt} == felt
 
 
-def test_war_is_open_only_to_a_head_who_has_tried_two_soft_means(monkeypatch):
-    """ED-FA-0144, where the ladder ends. The quarrel built up, the demand stood and the straw fallen: still no war until the Duke has himself tried two different means on the Duchess's house. CONTROLS: three tried on the King are none on her, a motion refused is none, and one means twice is one. Until then the want of them is said (`means_owed`)."""
+def test_two_soft_means_untried_weigh_against_a_war_and_forbid_none(monkeypatch):
+    """ED-FA-0174. The quarrel built up, the demand stood and the straw fallen: the Duke may go to war, and until he has himself tried two different means on the Duchess's house it weighs against it as much as the quarrel weighs for it, which enough ill will overcomes.
+    CONTROLS: three tried on the King are none on her, a motion refused is none, and one means twice is one; nothing weighs against asking for what he wants, nor on a head whose town was besieged first."""
     w = build_realm(0)
     duke = w.persons[DUKE]
-    monkeypatch.setattr(Q, "harms_between", lambda *a: ((0, 1, "c_first"),))
-    monkeypatch.setattr(Q, "built_up", lambda *a: True)
+    monkeypatch.setattr(Q, "harms_between", lambda w, p, own, target: ((0, 1, "c_first"),) if target == HAF else ())
+    monkeypatch.setattr(Q, "built_up", lambda w, harms: bool(harms))
     monkeypatch.setattr(Q, "war_aim", lambda *a: "a_town")
-    monkeypatch.setattr(Q, "demand_standing", lambda *a: SimpleNamespace(id="prop_d", when=w.tick - 1))
+    monkeypatch.setattr(Q, "demand_standing", lambda w, own, target: SimpleNamespace(id="prop_d", when=w.tick - 1, scope=HAF, value="a_town", predicate="redress", subject=VAR) if (own, target) == (VAR, HAF) else None)
     monkeypatch.setattr(Q, "_king_apart", lambda *a: None)
     monkeypatch.setattr(Q, "last_straw", lambda *a: ("c_straw", "c_first"))
+    monkeypatch.setattr(Q, "unsettled", lambda *a: ())
+
+    def weighs():
+        q = next(q for q in Q.questions_for(w, duke) if (HAF, "war_aim") in q.occasions)
+        war = next(c for c in _formed(w, DUKE, q) if c.verb == "declare" and c.subject == HAF)
+        assert ((DUCHESS, "war_means") in q.occasions) == ((f"{VAR}|{HAF}", "untried") in q.occasions)
+        assert choose.haste_term(duke, replace(war, operands={**war.operands, "via": SEATS[CROWN]}), w.fixtures, q) == 0.0, "a war of another power they head"
+        return choose.haste_term(duke, war, w.fixtures, q), sum(choose.score_terms(duke, war, w.fixtures, choose.deliberation_memo(duke, w.fixtures), None, q)), choose.haste_term(duke, replace(war, verb="petition"), w.fixtures, q)
     _tried(w, DUKE, KING, "petition", "argue", "open_case")
     _tried(w, DUKE, DUCHESS, "motion", kind="motion.refused")
-    for verb, stage in (("petition", Q.WAR_MEANS_OWED), ("petition", Q.WAR_MEANS_OWED), ("argue", Q.WAR_OPEN)):
+    full = -choose.occasion_worth(w.fixtures, w.fixtures.get("occasion_steps"))
+    scores = []
+    for verb, untried in (("petition", True), ("petition", True), ("argue", False)):
         _tried(w, DUKE, DUCHESS, verb)
-        assert Q.war_stage(w, duke, VAR, HAF) == stage, verb
-        assert (DUCHESS in Q.means_owed(w, duke)) == (stage == Q.WAR_MEANS_OWED)
-    for kind, stage in (("requisition.taken", Q.WAR_MEANS_OWED), ("siege.pressed", Q.WAR_OPEN)):      # whoever is attacked first may answer
+        assert Q.war_stage(w, duke, VAR, HAF) == Q.WAR_OPEN
+        cost, score, other = weighs()
+        assert (cost, other) == (full if untried else 0.0, 0.0), verb
+        scores.append(score)
+    assert scores[1] < scores[2], "it never reached the choice"
+    w = build_realm(0)
+    duke = w.persons[DUKE]
+    calm = weighs()[1]
+    _hates(w, DUKE, DUCHESS), w.discard_caches()
+    assert weighs()[1] > max(calm, 0.0), "untried, and no ill will could ever outweigh it"
+    assert "war.declared" in _declare(w, DUKE, VAR, HAF), "chosen, and then refused"
+    for kind, untried in (("requisition.taken", ((VAR, HAF, DUCHESS),)), ("siege.pressed", ())):      # whoever is attacked first may answer
         w = build_realm(0)
         w.persons[DUKE].ledger.append(Claim("c_first", DUKE, DUCHESS, kind, True, 0, "told_by", 100, "own", touched=DUKE))
-        assert Q.war_stage(w, w.persons[DUKE], VAR, HAF) == stage, kind
+        assert Q.means_untried(w, w.persons[DUKE], (HAF,)) == untried, kind
+    monkeypatch.setattr(Q, "demand_standing", lambda *a: None)
+    assert Q.war_stage(w, w.persons[DUKE], VAR, HAF) == Q.WAR_ASK and Q.means_untried(w, w.persons[DUKE], (HAF,)) == ()
 
 
 def test_a_judgment_is_laid_to_who_brought_it_and_a_lord_won_away_to_the_seat_he_swore_to():
