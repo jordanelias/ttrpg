@@ -52,7 +52,7 @@ from .data.rosters import (
     WITNESS_CHANNELS, require_member, roster, shown_post)
 
 AIM_TOLD_KINDS = frozenset(roster("aim_told_kinds"))
-from .data.verbs import DOCKET_PETITION, WISH_STEM, SCHEDULED_KIND, GRANT_KIND, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_KINDS, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
+from .data.verbs import DOCKET_PETITION, WISH_STEM, SCHEDULED_KIND, GRANT_KIND, HEIR_NAMED_KIND, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_KINDS, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, covers_on, live_cover
 from .state.containment import ancestry, edge_named, kept_of_event
@@ -181,6 +181,8 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
     if e.kind in VOTE_KINDS:      # v19 MOTION: a side's Event is about everyone who took that side, read off the motion's own Date
         side = "for" if e.kind in (VOTE_FOR_KIND, GRANT_KIND) else "against"
         return [x for c in e.changes for x, s in w.dates.get(c.subject, {}).get("votes", {}).items() if s == side]
+    if e.kind == HEIR_NAMED_KIND:      # ED-FA-0186: about the ruler who asked, and not whoever counted
+        return [w.dates[c.subject]["caller"] for c in e.changes if c.subject in w.dates]
     if anchor is None:
         anchor = anchor_of(w, e)
     out = [] if rule == "per_change" else [anchor]
@@ -350,6 +352,8 @@ def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
         return held(subject)
     if role == "asked":                           # whom the act was put to
         return world_q.other_party(w, act.verb, act.payload)
+    if role in ("caller", "heir"):                # of a motion an act counted: who brought it, and whom it would have follow them
+        return w.dates.get(pay.get(world_q.MOTION_KEY), {}).get(role)
     if role == "unseated":                        # who lost the seat
         return next((t.subject for t in edges("hold") if t.until is not None), None)
     if role == "house":                           # the faction a released `commit` was to; a private pledge to a cause names nobody
@@ -1001,7 +1005,7 @@ def _heads_hurt(w: "World", e, lords: set) -> set:
 def told_of(w: "World", e) -> frozenset:
     """AFTERMATH (v19): the living persons an Event is owed to by name, whatever channel reaches them (A-33: a death is told, not announced): for `person.died`, whoever is tied, knotted or
     in line to the dead, and whoever is sworn to them or to a seat their death emptied; for a post left empty (by a death, or a hold that closed) or filled, whoever may fill it; for a town taken, razed, entered or
-    besieged, whoever holds it and who judges there (`_lords_of`); for a person taken, whom a death of theirs would be owed to; and for a harm, the head of the house it was done to (`_heads_hurt`). Empty for every other Event."""
+    besieged, whoever holds it and who judges there (`_lords_of`); for a person taken, whom a death of theirs would be owed to; and for a harm, the head of the house it was done to (`_heads_hurt`); and for what may meet a demand, whoever made it (`world_q.demanders_answered`). Empty for every other Event."""
     lords: set = set()
     if e.kind == DUEL_FOUGHT:           # v19 DUELS: whoever a death would be owed to hears it was a duel accepted, so it is no wrong to them
         out = _close_to(w, e, {c.subject for c in e.changes if c.subject})
@@ -1039,12 +1043,14 @@ def told_of(w: "World", e) -> frozenset:
     elif e.kind in VOTE_KINDS:      # v19 MOTION: each vote is told to the one it was against, wherever they are
         act = causing_act(w, e)
         about, did = act.payload.get("subject"), act.payload.get(world_q.MOTION_KEY)
-        out = {about if about in w.persons else w.dates[did]["caller"]}      # v19 PARLIAMENT: on leave about land, to whoever asked it
+        out = {about} & set(w.persons)
+        if w.dates[did]["leave"] is not None:      # v19 PARLIAMENT: where something was asked of it, to whoever asked
+            out.add(w.dates[did]["caller"])
     elif e.kind == "news.told" and (reader := denial_sent(causing_act(w, e))) is not None:      # ED-FA-0144: a denial sent by letter
         out = {reader}
     else:
         out = _served(w, e)
-    out = out | _heads_hurt(w, e, lords)
+    out = out | _heads_hurt(w, e, lords) | world_q.demanders_answered(w, e)
     return frozenset(p for p in out if p in w.persons and not w.persons[p].is_cohort)
 
 

@@ -1,6 +1,6 @@
 # What everybody knows
 
-## Status: APPROVED by the coordinating session, 2027-01-02 (ED-IN-0655): the first piece, now. **A book is what is believed in a place, never a view of the world**: it may be out of date or wrong, is corrected when word comes, and one's own memory overrules it. At the opening a secret is known only to those with reason to. Both questions below: yes. Reference only; resolves nothing at runtime.
+## Status: APPROVED by the coordinating session, 2027-01-02 (ED-IN-0655): the first piece, now. **A book is what is believed in a place, never a view of the world**: it may be out of date or wrong, is corrected when word comes, and one's own memory overrules it. At the opening a secret is known only to those with reason to. Both questions below: yes. **As built:** a book for each town only, holding its people and the great, so that a far town can go by old news; no realm book, no body's roll. Kin and open houses only. Reference only; resolves nothing at runtime.
 
 ## What is wrong now
 
@@ -23,7 +23,7 @@ A fact that everybody of a place knows is written once, in that place's book, an
 
 **Rules.**
 1. **One's own memory comes first, true or false.** The book is read only where a person remembers *nothing at all* on the point. Somebody who has heard that a neighbour left their house is not told the old one again.
-2. **Secrets never go in**: a covert post, a hidden allegiance, a marriage kept quiet, a private grudge, an aim, a plot, an assumed name, anything done unseen. A fact goes in only if its kind is listed above *and* it is not marked secret. Posts, allegiances and kin ties each need that mark. Two people in the cast, Aldric Hann and Maret Uln, are secretly married; without the mark, Hann's town, inquisitors among them, would be told. The Restoration stays as it is: two open leaders, the rest unknown.
+2. **Secrets never go in**: a covert post, a hidden allegiance, a marriage kept quiet, a private grudge, an aim, a plot, an assumed name, anything done unseen. A fact goes in only if its kind is listed above *and* it is not marked secret. Posts, allegiances and kin ties each need that mark. The cast has two secret marriages (Hann and Uln; Krag and Torv) and a spy, Uln, whose house only her Duke knows; without the marks their towns would be told. The Restoration stays as it is: two open leaders, the rest unknown.
 3. **A book changes only when news reaches its place**, by the riders that carry news now, each town on its own day. Today the game announces a post won or lost and a house left. It does not announce a house joined, and never a death, on purpose; nobody marries or is born in play. So kin is fixed for now, and a joining needs to be made public before a book can follow it.
 4. **A book is not news.** It raises no question, nobody tells it as tidings, and it does not add to the people somebody may choose to deal with.
 5. **Newcomers** learn a town's book after a season there, and whoever takes a post over it at once, as they come to know its people now.
@@ -32,7 +32,7 @@ A fact that everybody of a place knows is written once, in that place's book, an
 
 ## What it changes
 
-Kin facts known would rise from 7 to about 2,090 of 4,560 (46%): those about the great or one's own townspeople. The open house of every such person would be known, and not 64%. That is about 208 facts, each written once.
+Kin facts known rise from 7 to about 1,585 of 4,560 (35%): the families of the great and of one's own townspeople. The open house of every such person would be known, and not 64%. That is 123 facts, each written once for each town that knows it.
 
 **First piece, standing alone:**
 - the secret marks, on posts, allegiances and kin, which also close the covert post's leak at the opening and in play;

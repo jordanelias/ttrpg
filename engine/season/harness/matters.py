@@ -37,6 +37,10 @@ def _motion(w, act) -> Optional[dict]:
 
 def _question(words, d: dict) -> str:
     m = words.t.matters
+    if d.get("leave") == world_q.NAMING:
+        return m["name_heir"].format(who=words.name(d["heir"]), whom=words.name(d["against"]))
+    if d["seat"] == world_q.realm_head_seat(words.w) and not d.get("leave") and d.get("behind") is None:      # ED-FA-0185: a member's own wrong asks for no seat
+        return m["account"].format(whom=words.name(d["against"]))
     return (m["leave"].format(who=words.name(d["caller"]), what=words.name(d["against"])) if d.get("leave")
             else m["unseat"].format(post=words.name(d["seat"]), whom=words.name(d["against"])))
 
@@ -125,6 +129,8 @@ def sentence(words, act, kind: str) -> Optional[str]:
             return None
         mover, against = words.name(motion["caller"]), words.name(motion["against"])
         if kind == "date.scheduled":
+            if said_as := words._parliament_asked(motion["caller"], motion["against"]):
+                return said_as
             return m["called_leave"].format(who=mover, what=against) if motion.get("leave") else m["called"].format(who=mover, whom=against, post=words.name(motion["seat"]))
         sides = {k: sum(n for _, n in v) for k, v in _tally(motion).items()}
         few = kind == "motion.failed" and sides.get("for", 0) > sides.get("against", 0)      # more for it than against, and not enough came

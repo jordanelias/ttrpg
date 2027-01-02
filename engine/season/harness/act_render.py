@@ -7,7 +7,7 @@ import re
 
 from ..data.geography import place_names
 from ..data.instruments import ACCORD_FORM, HOMAGE_FORM, TIE_FORMS, is_tie, tie_of, ALSO_KEY, UNLESS_KEY
-from ..data.verbs import CLEARS_KEY, CONDEMNS_KEY, NOT_SO, counterparty_of
+from ..data.verbs import HEIR_NAMED_KIND, CLEARS_KEY, CONDEMNS_KEY, NOT_SO, counterparty_of
 from engine.substrate.names import CANONICAL
 
 from ..boot.realm import venues
@@ -349,7 +349,7 @@ class Words:
         if p.mood == "WAR":
             return f"the war between {self.name(p.subject)} and {self.name(p.value)}"
         if p.mood == world_q.DEMAND_MOOD:
-            return f"the demand of {self.name(p.subject)} for {self.name(p.value)}"
+            return f"the demand of {self.name(p.subject)} {'over' if p.predicate.startswith(('redress', 'killing', 'wrong')) else 'for'} {self.name(p.value)}"
         for written in (p.predicate, p.value):                      # an aim is written out, in the predicate or the value
             if isinstance(written, str) and " " in written:
                 written = written.partition(" -- ")[0]                    # what follows is the row's own note on how it is read
@@ -464,6 +464,14 @@ class Words:
         """What somebody shares with a strife (`trouble_q.in_common`), a phrase each."""
         return [self.t.page[f"share_{what}"].format(whom=self.name(x) if x is not None else "") for what, x in common]
 
+    def _parliament_asked(self, mover, about) -> str:
+        """`mover`'s newest motion about the person or seat `about`, in words, where it is on the throne or on who follows a ruler: their own wrong, their own bid to unseat, one made for the head of a house (`world_q.head_behind`), or whom they would have follow them. "" for any other."""
+        asked = max((d for d in self.w.dates.values() if d.get("motion") and d["caller"] == mover and d["against"] == about and (d["leave"] == world_q.NAMING or d["seat"] == world_q.realm_head_seat(self.w))), key=lambda d: d["named_at"], default=None)
+        if asked is None:
+            return ""
+        row = "motion_heir" if asked["leave"] == world_q.NAMING else "motion_account" if asked["behind"] is None else "motion_own" if asked["behind"] == mover else "motion_for"
+        return self.t.page[row].format(who=self.name(mover), whom=self.name(asked.get("heir", about)), what=self.name(asked["behind"]))
+
     def claim(self, subject, predicate, value, doer: str = "", touched=None) -> str:
         """What a claim says, as a sentence: `subject` is what it is about, `predicate` an Event kind or a stem, `doer` the person the holder saw do it."""
         stem, _, rest = str(predicate).partition(":")
@@ -473,9 +481,11 @@ class Words:
             other = self.name(touched)
             if str(predicate) in ("tenure.revoked", "tenure.opened"):
                 return self.fact(str(predicate), whom, "a post", other)
+            if str(predicate) == "date.scheduled" and (said_as := self._parliament_asked(subject, touched)):
+                return said_as
             if moved := self.t.unattributed.get(f"{predicate}@{'against' if touched in self.names else 'leave'}"):      # a motion: to unseat a person, or for leave over land
                 return moved.format(who=whom, whom=other)
-            did_it = DEED_TOUCHES.get(str(predicate), {}).get("doer", "actor") == "actor"      # a yielding or a refusal is the deed of the one the act was done to
+            did_it = DEED_TOUCHES.get(str(predicate), {}).get("doer", "actor") in ("actor", "caller")      # a yielding or a refusal is the deed of the one the act was done to
             return self.fact(str(predicate), whom, other, other) if did_it else self.fact(str(predicate), other, whom, "")
         if not who and self.reader is not None and f"{predicate}@either" in self.t.unattributed and not self._befell(str(predicate), subject):
             return self.t.unattributed[f"{predicate}@either"].format(whom=whom)
@@ -508,6 +518,8 @@ class Words:
             return f"{whom} has no {rest.replace('_', ' ') or 'goods'} left"
         if stem == "present_at" and rest:                                            # it is about the place, and names who was there
             return (self.t.stems["present_at"] if value else self.t.stems["absent"]).format(whom=v, value=whom)
+        if stem == "quarrel":
+            v = value
         if stem == "card" and value:
             v = next((c.text for c in tensions_data.deck() if c.id == rest), "something befell the place")
         if stem == UNLESS_KEY:
@@ -585,7 +597,7 @@ class Words:
     def choice(self, verb: str, subject, operands, me: str = "") -> str:
         """What a person may do, as a phrase after "they may": `telling.yaml: choices`, the row for what the choice carries where there is one. `me` is the chooser."""
         ops = operands or {}
-        carried = ({"faction"} if str(subject).startswith("fac_") else set()) | {k for k, x in ops.items() if x is not None} | {x for x in ops.values() if isinstance(x, str)}
+        carried = ({"faction"} if str(subject).startswith("fac_") else {"seat"} if subject in self.w.offices else set()) | {k for k, x in ops.items() if x is not None} | {x for x in ops.values() if isinstance(x, str)}
         template = next((text for key, text in self.t.choices.items() if key.startswith(f"{verb}@") and key.partition("@")[2] in carried), self.t.choices[verb])
         name = lambda x: "themselves" if x == me else self.name(x)
         plan = (ops.get("subject_matter") or {}).get("plan")
@@ -644,6 +656,9 @@ class Words:
         whom = who if not about else "themselves" if about == act.actor else self.name(about)
         to = self.name(d["to"]) if d.get("to") and d.get("to") != about else (whom if d.get("to") else "")
         said = d.get("said")
+        if kind == HEIR_NAMED_KIND:      # told of the ruler who asked, and not of whoever counted
+            asked = self.w.dates[d[world_q.MOTION_KEY]]
+            who, whom = self.name(asked["caller"]), self.name(asked["heir"])
         if kind in ("dispensation.issued", "covenant.offered") and d.get("to"):
             if d.get("form") in TIE_FORMS:          # ED-FA-0144: it is drawn up for the maker's house and rests on the two
                 about = tie_of(d["form"], act.actor, d["to"])
@@ -655,8 +670,10 @@ class Words:
         if kind == "march.declared" and (quarrel := world_q.march_quarrel(self.w, act)) is not None:      # ED-SE-0128: a march says in what quarrel it is made
             foe, what, why, ours = quarrel
             return f"{self.fact(kind, who, whom, to)}, " + self.t.quarrels[("war" if what is None else why or "over") if ours else "theirs" if what is None else "theirs_over"].format(whom=self.name(foe), what=self.name(what) if what else "")
+        if kind == "date.scheduled" and act.verb == "motion" and (said_as := self._parliament_asked(act.actor, act.payload.get("subject"))):
+            return said_as
         if kind == "demand.made" and (asked := self.w.propositions.get(f"demand:{act.id}")) is not None:
-            return f"{who} " + self.t.demands[asked.predicate].format(whom=whom, what=self.name(asked.value))
+            return f"{who} " + self.t.demands.get(asked.predicate, self.t.demands[asked.predicate.partition(":")[0]]).format(whom=whom, what=self.name(asked.value))
         if kind in ("news.told", "news.untold") and said is not None:
             head = f"{who} told {self.name(d.get('to'))}{', falsely,' if act.verb == 'lie' else ''} that {self.said(said)}"
             return head if kind == "news.told" else head + ", and was not believed"

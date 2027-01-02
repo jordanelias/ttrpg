@@ -74,7 +74,7 @@ from ..data.rosters import (
 )
 from ..data.rosters import APPROACH_REFUSED, SEASONS_OF_YEAR
 from ..data.rosters import DONE_TO_HOLDER                    # v12 B25.23: the kinds whose untold claim is a deed done to its holder (`done_to_holder`)
-from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, faction_prop_id, is_faction_proposition, RUNG_KINDS, SEAT_ROW_BY_ID, SOVEREIGN_FACTION, seat_rank     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
+from ..data.rosters import FACTION_BY_PROP, known_by_its_people, HEAD_SEAT, HEAD_SEATS, faction_prop_id, is_faction_proposition, RUNG_KINDS, SEAT_ROW_BY_ID, SOVEREIGN_FACTION, seat_rank     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
 from ..data import goals as _goals
 from ..data.geography import on_ground
 from ..data.goals import org_faction         # B21d.05: a seat's faction, the one rule (`office_factions`)
@@ -526,6 +526,32 @@ def put_right(p: Person, doer: str, kind: str, to: str, since: tuple) -> bool:
     return any((c.when, c.lap) > since and (c.predicate in USE_HELPS | {"site.restored"} and _done_to(c) == to or kind == "rung.seized" and c.predicate == "rung.ceded") for c in attributed_deeds(p.ledger, doer))
 
 
+def helpers_named(p: Person) -> tuple:
+    """Everybody `p` holds a deed of, by id."""
+    return tuple(sorted(x for x in _filed(p.ledger).deeds if isinstance(x, str) and x != p.id))
+
+
+def answered_for(p: Person, doer: str, since: tuple, killing: bool, fx) -> bool:
+    """ED-FA-0144: HAS `doer`, AS `p` HAS HEARD, ANSWERED FOR A GRAVE WRONG SINCE `(when, lap)`: a court has judged them, or they are dead; or, where the wrong was no killing, they have lost a post and hold none now. An arrest alone is no answer.
+    [ASSUMPTION; Jordan to correct]"""
+    filed = _filed(p.ledger)
+    after = [c for c in p.ledger if (c.when, c.lap) > since]
+    closed = {(c.when, c.lap) for c in after if c.predicate in HOLD_CLOSE_KINDS and c.subject in SEAT_ROW_BY_ID}
+    return (any(c.predicate == DETERMINED_KIND and _done_to(c) == doer and not _given(filed, c, doer) for c in after) or believed_dead(p, doer, fx)
+            or not killing and any(c.subject == doer and c.predicate in HOLD_CLOSE_KINDS and (c.when, c.lap) in closed for c in after) and not any(doer in holders_named(p.ledger, s) for s in SEAT_ROW_BY_ID))
+
+
+def made_good(p: Person, doers, whom: frozenset, since: tuple) -> bool:
+    """ED-FA-0144: has any of `doers`, as `p` has heard, done any of `whom` a good turn since `(when, lap)` (`USE_HELPS`), or built up again what was broken there: any help counts, however small, as in `put_right`."""
+    return any((c.when, c.lap) > since and c.predicate in USE_HELPS | {"site.restored"} and (_done_to(c) in whom or c.subject in whom and c.predicate == "site.restored") for x in doers for c in attributed_deeds(p.ledger, x))
+
+
+def heard_held(p: Person, whom: str, since: Optional[int] = None) -> bool:
+    """Whether the last `p` heard, in the season `since` or later, is that `whom` was taken and not since let go. An arrest and a pardon are known of whoever did them too, which says nothing of themselves."""
+    words = [(c.when, c.lap, c.predicate) for c in p.ledger if c.subject == whom and c.touched in (None, whom) and (since is None or c.when >= since) and c.predicate in QUARRY_TAKEN | QUARRY_FREED]
+    return bool(words) and max(words, key=lambda x: x[:2])[2] in QUARRY_TAKEN
+
+
 def judged_wrongs(p: Person, x: str) -> tuple:
     """ED-FA-0144, CHURCHMEN REMEMBER: `((what it was, whom it was done to, what forgiveness leaves of it), ...)` for each deed of `x`'s that, as `p` gave out or heard, somebody of a house of `p`'s declared wrong (`deed.condemned`), and that `x` has not put
     right since (`put_right`). Their own ledger (AX-2)."""
@@ -573,6 +599,14 @@ def takes_back(p: Person, key: str, fx, tick: int) -> Optional[tuple]:
     if best is None or weigh(best) <= (0.0 if story is None else weigh(story)):
         return None
     return best, next((t for t in story.chain[:1] if t != UNKNOWN_HAND), None) if story is not None else None
+
+
+QUARREL_STEM = "quarrel:"      # of what is held of an old quarrel (`deck/quarrels.yaml`)
+
+
+def quarrels_kept(p: Person) -> frozenset:
+    """ED-FA-0171: what nobody forgets of an old quarrel of theirs: what each side said of it before the first season, and a plea of theirs then left unanswered (the deeds done to a house are `world_q.harms_kept`'s). News of it passed on to others in play is forgotten like any."""
+    return frozenset(c.id for c in p.ledger if c.when < 0 and (str(c.predicate).startswith(QUARREL_STEM) or is_deed(c) and done_to_holder(c)))
 
 
 def oaths_kept(p: Person) -> frozenset:
@@ -3452,7 +3486,15 @@ def consequence_pursuits(p: Person, verb: str, degree, gain: float):
     return None if moved == held else moved
 
 
-def argued_pursuits(mover: Person, toward: Person, steps: float, gain: float):
+def cares_at_issue(topic, fx) -> frozenset:
+    """ED-FA-0181: THE PURSUITS AN ARGUMENT ABOUT `topic` BEARS ON: an aim's own (`goals.yaml: pursuits`), or, for a house's creed, those of every aim that house has. None for anything else: what somebody said or did, an oath, a bargain or a
+    plot is argued on its facts, and nobody cares less for the peace for having lost it. [ASSUMPTION; Jordan to correct]"""
+    aim = _goals.goal(topic, fx) if isinstance(topic, str) else None
+    aims = (aim,) if aim is not None else tuple(g for g in _goals.world_rows(fx) if _goals.org_faction(g.org_kind, g.org) == FACTION_BY_PROP[topic]) if topic in FACTION_BY_PROP else ()
+    return frozenset(e for g in aims for e in g.pursuits or ())
+
+
+def argued_pursuits(mover: Person, toward: Person, steps: float, gain: float, over: frozenset):
     """v9 IN-12 step 9 (#453 §9.4, `argue`) -- `mover`'s pursuits after he is moved `steps` ladder steps toward
     `toward`'s (B27.05: the caller turns a band into steps, `DEGREE_STEP`; this holds no band logic), or `None` when
     nothing moves. `mover` is the hearer of a won argument, and (B27.07) the arguer of a lost one. A READER, `consequence_pursuits`' sibling: it computes the
@@ -3464,14 +3506,14 @@ def argued_pursuits(mover: Person, toward: Person, steps: float, gain: float):
     pursuit the hearer HOLDS moves TOWARD THE ARGUER'S OWN WEIGHT on it by `gain * DEGREE_STEP[degree]` of
     the gap -- the swept `Fixtures.pursuit_shift` (`H-221`) and the one degree ladder `consequence_pursuits`
     reads, so the field's two movers share one methodology. ONLY HELD KEYS MOVE (`consequence_pursuits`'
-    rule: a weight above zero), so an argument mints no pursuit the mover did not hold; a pursuit `toward`
-    does not hold pulls toward 0. No steps (0 or fewer) moves nothing (the row writes `[]` at `Partial`).
+    rule: a weight above zero), so an argument mints no pursuit the mover did not hold; and only those it is `over` (`cares_at_issue`) that `toward` holds too: nobody is argued out of a care by somebody who
+    has nothing to say for it (ED-FA-0181). No steps (0 or fewer) moves nothing (the row writes `[]` at `Partial`).
     Person-side, no World (AX-2)."""
     held = {e: float(w) for e, w in (mover.pursuits or {}).items()}
     if not gain or steps <= 0 or not held:
         return None
     pull = {e: float(w) for e, w in (toward.pursuits or {}).items()}
-    moved = {e: w + float(gain) * steps * (pull.get(e, 0.0) - w) if w > 0 else w for e, w in held.items()}
+    moved = {e: w + float(gain) * steps * (pull[e] - w) if w > 0 and e in over and pull.get(e, 0.0) > 0 else w for e, w in held.items()}
     return None if moved == held else moved
 
 
@@ -4889,12 +4931,6 @@ def warned_of(c) -> Optional[str]:
     return content.get(ABOUT_KEYS[content_kind(c)]) if content is not None and is_warrant(content_kind(c), content) else None
 
 
-def heard_held(p: Person, whom: str, since: float = -math.inf) -> bool:
-    """Whether the last `p` heard, in season `since` or after, is that `whom` was taken and not since pardoned. An arrest and a pardon are known of whoever did them too, which says nothing of themselves."""
-    words = [(c.when, c.lap, c.predicate) for c in p.ledger if c.subject == whom and c.touched in (None, whom) and c.when >= since and c.predicate in QUARRY_TAKEN | QUARRY_FREED]
-    return bool(words) and max(words, key=lambda x: x[:2])[2] in QUARRY_TAKEN
-
-
 def gives_warning(c) -> bool:
     """Whether to say the claim (or `Said`) `c` is to let a danger out: it warns somebody (`warned_of`), or is any other word of a plot, as that one was asked to join it and would not."""
     return warned_of(c) is not None or c.predicate in _verbs.VERB_TABLE["conspire"].deeds
@@ -4914,7 +4950,7 @@ def live_warnings(p: Person, tick: int, fx) -> list:
                 continue
         else:
             false = doubted(p.ledger) if false is None else false
-            if c.subject in false or heard_held(p, whom, tick - 1):
+            if c.subject in false or heard_held(p, whom, tick - 1):          # whichever warrant they then hear of, that one is past warning
                 continue
         if whom == p.id or not heard_dead(p, whom, since, fx):
             out.append((c, whom))
@@ -5614,6 +5650,17 @@ def house_joined(ledger, who: str) -> frozenset:
     last = max(((c.when, c.lap) for c in moves), default=None)
     joined, left = ({c.touched for c in moves if (c.when, c.lap) == last and c.predicate == kind} for kind in (JOINED_KIND, RELEASE_KIND))
     return frozenset(joined - left)
+
+
+def heard_to_belong(ledger, prop: str) -> tuple:
+    """WHOM THE HOLDER HAS HEARD BELONGS TO THE BODY `prop`, and not that they left it, sorted: word of a joining, whatever post they are known to hold (ED-IN-0659)."""
+    return tuple(sorted(x for x in _filed(ledger).moves if prop in house_joined(ledger, x)))
+
+
+def bodies_heard_of(p: Person) -> frozenset:
+    """THE BODIES `known_by_its_people` THAT `p` HAS HEARD OF, by word of somebody else's joining, which is the only way one hears of them (ED-IN-0659)."""
+    return frozenset(c.touched for moves in _filed(p.ledger).moves.values() for c in moves
+                     if c.predicate == JOINED_KIND and c.doer != p.id and known_by_its_people(FACTION_BY_PROP.get(c.touched)))
 
 
 def _factions_named(ledger, who, held) -> frozenset:

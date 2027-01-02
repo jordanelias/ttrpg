@@ -30,6 +30,7 @@ from ..data.geography import area_of, town_lands
 from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
 from ..data.rosters import PLOT_PREDICATE
+from ..data.rosters import RULERS_GROUND, title_domain      # ED-SC-0110
 from ..data.rosters import (is_stand_in, seat_admits, ADMIT_ACT, PARISH, AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, SERVES, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES, territory_rung_id,
     ESTATE_HEIR_ORDER, SEAT_HEIR_ORDER, SEASONS_OF_YEAR, REGENT_FOR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
 )
@@ -144,6 +145,7 @@ class NotYours(Forbidden):
 # cascade*; `conferral` is named for the thing that licenses it -- the seat's declared conferral
 # basis -- rather than coined.
 T_M = "T-m"
+NAMING = "follow"             # ED-FA-0186: what a motion asks Parliament for that names who follows a ruler, where another holds the act it asks leave for
 MOTION_SPENT = "motion"       # v19 MOTION: the basis of `tenure_write_basis`'s plot closure
 T_O = "T-o"
 # `04 §B.8`'s own name: the actorless closure of an edge whose declared `term` has matured -- MATTER's
@@ -1021,7 +1023,7 @@ def may_claim(w: "World", actor: Optional[str], off: Office, titles,
     """THE CLAIM, AS ONE PREDICATE (v10 IN-61, RS-27): may `actor` take `off`?
 
     `off` is opened by the claim (`FILLED_BY`) or is a faction's head seat. FAMILY FIRST for a seat that descends by blood (`conferral: inheritance`, ED-FA-0162),
-    where `successions` authors no list (the King's is a race, A-19): where its last holder died and left a living kin heir (`heir_of`, `seat_heir_order`), that heir alone, with or without a title. Otherwise one of `claim_titles(off)` is among `titles` -- the seats the CALLER says the actor
+    where `successions` authors no list (the King's is a race, A-19), and before either whoever Parliament named to follow in the seat (`named_heir`), or the regent of a child so named: where its last holder died and left a living kin heir (`heir_of`, `seat_heir_order`), that heir alone, with or without a title. Otherwise one of `claim_titles(off)` is among `titles` -- the seats the CALLER says the actor
     holds the title by. Never a child with a living regent, never somebody who has held it and lost or laid it down, and `off` has no live `hold` but
     `besides`. Two readers, `may_fill`'s shape: `_req_succeed` asks it BEFORE the write with the actor's live seat-holds and `besides=None`; the gate asks
     it AFTER the write -- which closed the title in the same act -- with `released` and `besides` the opened edge itself. ⚠ "First valid claim wins" is
@@ -1030,6 +1032,9 @@ def may_claim(w: "World", actor: Optional[str], off: Office, titles,
         return False
     if held_ruler(w, off.id) is not None:
         return may_keep(w, actor, off.id, besides)
+    named = _named_claimants(w, off, besides)
+    if named:
+        return actor in named and not any(t is not besides and t.kind == "hold" and t.object == off.id and t.live for t in w.tenures)
     by_blood = off.conferral == "inheritance" and off.id not in SUCCESSIONS     # the King's list is a race (A-19)
     dead = last_dead_holder(w, off.id, besides) if w.estates and by_blood else None
     kin = heir_of(w, dead, off.id, SEAT_HEIR_ORDER) if dead is not None else None
@@ -1087,6 +1092,34 @@ def passes_a_seat(off: Office) -> bool:
     (v17 L6 (ED-FA-0080)). `_eff_succeed` closes by it and `tenure_write_basis` counts a title the claim did not close as licence by
     it, so the two cannot disagree."""
     return off.conferral == "appointed" and not off.remit_acts
+
+
+def named_heir(w: "World", seat: str, besides: Optional[Tenure] = None) -> Optional[str]:
+    """ED-FA-0186: WHOM PARLIAMENT HAS NAMED TO FOLLOW WHOEVER SITS IN `seat`: the newest count that carried on it (`NAMING`), while that person lives and nobody has taken the seat outright since; a regent's term in it settles nothing.
+    A later naming sets an earlier one aside. What the throne's own house passes by the same titles (`SUCCESSIONS`, the Crown's duchy) goes with the throne. `besides` is the edge being judged."""
+    asked = HEAD_SEAT.get(w.offices[seat].faction, seat) if seat in SUCCESSIONS else seat
+    carried = [d for d in w.dates.values() if d.get("leave") == NAMING and d["against"] == asked and d.get("carried") is not None]
+    if not carried:
+        return None
+    last = max(carried, key=lambda d: (d["due_at"], d["named_at"]))
+    who = last["heir"]
+    taken = any(t is not besides and t.kind == "hold" and t.object == asked and t.since >= last["carried"] and t.term is None and not is_stand_in(t.subject) and (t.subject, t.since) != (who, w.tick) for t in w.tenures)
+    return who if who in w.persons and not taken else None
+
+
+def _able_to_claim(w: "World", person: str, off: Office) -> bool:
+    return not (_gave_up(w, person, off.id) or ban_reaches(w, person, off.rung))
+
+
+def _named_claimants(w: "World", off: Office, besides: Optional[Tenure]) -> frozenset:
+    """Who alone may claim `off` because Parliament named somebody to follow in it: that person, or for a child the regent of theirs who still can. Empty where nobody is named, or neither can claim: then it goes as it would have."""
+    who = named_heir(w, off.id, besides) if off.conferral == "inheritance" and w.dates else None
+    if who is None:
+        return frozenset()
+    if not under_regency(w, who):
+        return frozenset({who} if _able_to_claim(w, who, off) else ())
+    mine = {t.object for t in w.seat_holds(who)}
+    return frozenset(t.subject for t in w.tenures if t.kind == "hold" and t.live and REGENT_FOR.get(t.object) in mine and _able_to_claim(w, t.subject, off))
 
 
 def claimable_seats(w: "World", actor: Optional[str], titles) -> tuple:
@@ -1393,12 +1426,18 @@ def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: O
         return False
     if party is None or party == actor or party not in w.persons:
         return False
-    if not seat_has_authority(w.offices[via], ARRANGEMENTS.get(row, {}).get("authority")):
+    if not seat_has_authority(w.offices[via], ARRANGEMENTS.get(row, {}).get("authority")) or names_it(w, party, w.offices[via]):
         return False
     if sits_over(w, w.offices[via], at or home_of_one(w, party), party):
         return True
     # v19 COURT (CRT-064): a court of this season that listed them may rule them though they have left its ground (a Church seat's reach still asks whose land they stand on); that word of it reached them is the ruling's own precondition (`world_q._room_allows`)
     return at is None and any(d.get("due_at") == w.tick and party in d.get("list", ()) and sits_over(w, w.offices[via], d.get("venue"), party) for d in w.dates.values())
+
+
+def names_it(w: "World", who: str, off: Office) -> bool:
+    """ED-SC-0110: IS `who` THE RULER WHOSE JUSTICE SITS IN `off` -- an appointed seat of their own faction that judges over the very ground their title governs? Such a judge has no power over them, as no seat had before there were justices."""
+    return off.conferral == "appointed" and any(
+        r.id != off.id and "confer" in t.granted_acts and title_domain(r.post) in RULERS_GROUND and r.faction == off.faction and r.scope_rung == off.scope_rung for t in w.seat_holds(who) for r in (w.offices[t.object],))
 
 
 def may_appeal(w: "World", actor: Optional[str], via: Optional[str], edge: Tenure) -> bool:

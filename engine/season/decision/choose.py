@@ -706,13 +706,13 @@ def peace_term(c: Candidate, fx: "Fixtures", q: Optional[Question]) -> float:
 
 
 def settling_term(c: Candidate, fx: "Fixtures", q: Optional[Question]) -> float:
-    """ED-FA-0127: WHAT IT COSTS WHOEVER MADE A DEMAND TO SETTLE IT (`covenant`, `commit`) OR LET IT DROP (`release`), on stance's ladder: what they asked for, a town's worth (`theirs_worth`) as at a peace, less a step for each
+    """ED-FA-0127: WHAT IT COSTS WHOEVER MADE A DEMAND TO SETTLE IT (`covenant`, `commit`) OR LET IT DROP (`release`), on stance's ladder: what they asked for (`world_q.ASKED_WORTH`), less a step for each
     season it has stood unmet. Never above `0.0`, and no bar. Who was asked gives up nothing by it but what they promise. [ASSUMPTION; Jordan to correct]"""
-    stood = dict(q.settles).get(c.subject) if q is not None and c.verb in ("covenant", "commit", "release") else None
-    if stood is None:
+    worth = dict(q.settles).get(c.subject) if q is not None and c.verb in ("covenant", "commit", "release") else None
+    if worth is None:
         return 0.0
     g, share = stance_scalers(fx)
-    return (1.0 + g) * share * VALENCE_STEP * min(0.0, stood - THEIRS_WORTH["town"])
+    return (1.0 + g) * share * VALENCE_STEP * min(0.0, -worth)
 
 
 def haste_term(p: Person, c: Candidate, fx: "Fixtures", q: Optional[Question]) -> float:
@@ -1291,6 +1291,13 @@ def refused_for_birth(p: Person, act: Act, fx: "Fixtures", draw=None) -> bool:
     """ED-FA-0176: WAS `p`'S NO TO `act` FOR THE ASKER'S BIRTH: what they believe of it counts against them (`person_q.heritage_regard`), and with that left out, all else as it was, they would have said yes?
     No threshold and no number: it is `answer_request` asked twice. Asked only where the no was the computed one; why a player says no is not read."""
     return heritage_regard(p, act.actor, fx) < 0 and answer_request(p, None, act, _birth_aside(fx), draw) == YES
+
+
+def lets_in(p: Person, rider: str, fx: "Fixtures") -> str:
+    """FIELDWORK, TRAVELLING TO SOMEBODY: WHAT `p` SAYS TO ONE WHO HAS RIDDEN FROM ANOTHER TOWN TO SPEAK TO THEM: `NO` where they think ill of `rider` by a whole step of regard, as they would give their word no credit (`distrusts`), else `YES`, if only
+    to hear what it is. A passing coolness does not shut the door on somebody who has come days for it, nor does whether `p` likes asking questions, which `answer_request` weighs of anybody's call. What they then say is another matter
+    (`what_they_answer`). [ASSUMPTION; Jordan to correct: one step]"""
+    return NO if regard(p, rider, fx) <= MEMBER_BAND else YES
 
 
 def _answer_arrest(p: Person, act: Act, fx: "Fixtures") -> str:

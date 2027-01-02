@@ -130,7 +130,7 @@ from ..data.files import TELLING_YAML
 from ..data.matrix import MATRIX
 from engine.substrate.descriptors import PURSUITS
 
-from ..data.rosters import OCCASION_ANSWERS, OWN_WORTH
+from ..data.rosters import HARM_ASKS, OCCASION_ANSWERS, OWN_WORTH
 from ..data.rosters import ERA_CONDITIONS, ERA_RULE_STANDINGS, ERA_UNKNOWN, HEAD_SEATS, SEASONS_OF_YEAR, STRIFE_KINDS, load_yaml
 from ..data.rosters import PERSON_DIED
 from ..data.geography import capitals
@@ -350,7 +350,7 @@ def load_telling(text: Optional[str] = None) -> Telling:
                 _refuse_telling(f"`{name}` row {key!r} is {text!r}", name, f"a sentence over {list(fields)}")
     strays = sorted({*(k.partition("@")[0] for k in doc["unattributed"]), *(k for k in doc["weights"] if k != "capital")} - set(EVENT_KINDS))
     strays += sorted(set(doc["feelings"]) ^ (set(OWN_WORTH) - {"self"} | {"harmed", "faith"}))
-    strays += sorted(set(doc["reasons"]) ^ {"house", *CHOOSE.TERM_NAMES} - {"occasion"}) + sorted(set(doc["occasions"]) ^ set(OCCASION_ANSWERS)) + sorted(set(doc["pursuits"]) ^ set(PURSUITS)) + sorted(set(doc["demands"]) ^ set(world_q.DEMAND_REASONS)) + sorted(set(doc["quarrels"]) ^ {*world_q.DEMAND_REASONS, "war", "over", "theirs", "theirs_over"}) + sorted(set(doc["promises"]) ^ PROMISES)
+    strays += sorted(set(doc["reasons"]) ^ {"house", *CHOOSE.TERM_NAMES} - {"occasion"}) + sorted(set(doc["occasions"]) ^ set(OCCASION_ANSWERS)) + sorted(set(doc["pursuits"]) ^ set(PURSUITS)) + sorted({d for d in doc["demands"] if d.partition(":")[2] not in HARM_ASKS} - {*world_q.DEMAND_REASONS} | {*world_q.DEMAND_REASONS} - {*doc["demands"]}) + sorted(set(doc["quarrels"]) ^ {*world_q.DEMAND_REASONS, "war", "over", "theirs", "theirs_over"}) + sorted(set(doc["promises"]) ^ PROMISES)
     strays += sorted({k.partition("@")[0] for k in doc["choices"]} - set(VERB_TABLE)) + sorted(set(VERB_TABLE) - set(doc["choices"]))
     if strays:
         _refuse_telling(f"`unattributed`, `weights`, `reasons`, `occasions`, `pursuits`, `demands`, `quarrels`, `promises` or `choices` miss or hold {strays}", "tables", "an Event kind, a term of the score, an occasion, a pursuit or a verb")
