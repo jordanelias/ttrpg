@@ -1,6 +1,6 @@
 # The four issues: for whoever builds it
 
-## Status: PROPOSED with `00_FOR_JORDAN.md`. Reference; resolves nothing at runtime. Not built. Every number is an assumption, for Jordan to correct.
+## Status: APPROVED with `00_FOR_JORDAN.md` (`ED-FA-0173`). Reference; resolves nothing at runtime. Built so far: births, sides and the no that says why (`ED-FA-0175`, `0176`). Every number is an assumption, for Jordan to correct.
 
 Rulings answered: `ED-FA-0153`, `ED-FA-0156`; beside them `ED-IN-0607` and `0611` (the axes and sides), `ED-IN-0609` and `ED-WR-0079` (Altonia: no town, envoys and trade), `ED-SC-0107` (heresy, by deeds and words; "being Einhir by birth is not heresy" is its coordinator's reading), `ED-FA-0128` (the three rulers). It starts from the rulers' session's draft (`claude/opening-tensions`, `1c891078d`); section 4 says what it changes there.
 
@@ -64,6 +64,8 @@ Where someone starts: a southerner against the caste; a member of a house by its
 | northern | the Duchess and her council; Himlensendt, Olafsson, Jarnstal, Haelgrund, Linder; Brandt, Haldorsen; Kessler, Bergvall; Holdar |
 | southern | the Duke (canon); Uln, Stenskald, Torberg; Vossen, Askeland; Torsvald, Virke, Grindvold; Edeyja, Orm |
 | Altonian | Laskaris (written), Palaiologina, Doukas |
+
+As built (`ED-FA-0175`) brothers and sisters share a birth: Virke is central; Stenskald, Torberg, Askeland, Kronvald and Feldhaus northern.
 
 Thale's southern birth is a rumour in the archive ("unconfirmed"); let it stay one, as a claim some hold.
 
