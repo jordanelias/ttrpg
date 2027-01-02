@@ -601,6 +601,9 @@ class Words:
             said_only = p is not None and p.mood != "WAR" and not str(about).startswith("fac_")           # nothing is granted out of a thing merely said
             form = self.t.forms["claim"] if said_only else self.t.forms.get(d.get("form") or "*") or self.t.forms["*"]
             return f"{who} " + form.format(to=self.name(d["to"]), about=whom)          # what it grants or orders, and to whom; its maker's grounds are not in the paper
+        if kind == "march.declared" and (quarrel := world_q.march_quarrel(self.w, act)) is not None:      # ED-SE-0128: a march says in what quarrel it is made
+            foe, what, why, ours = quarrel
+            return f"{self.fact(kind, who, whom, to)}, " + self.t.quarrels[("war" if what is None else why or "over") if ours else "theirs" if what is None else "theirs_over"].format(whom=self.name(foe), what=self.name(what) if what else "")
         if kind == "demand.made" and (asked := self.w.propositions.get(f"demand:{act.id}")) is not None:
             return f"{who} " + self.t.demands[asked.predicate].format(whom=whom, what=self.name(asked.value))
         if kind in ("news.told", "news.untold") and said is not None:

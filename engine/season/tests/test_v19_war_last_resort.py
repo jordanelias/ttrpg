@@ -15,6 +15,7 @@ from ..decision import assemble, choose, options
 from ..decision.sheet import development_space
 from ..epistemic import Seen
 from ..harness import chronicle as CH
+from ..harness.act_render import Words
 from ..harness.probes import apparatus_receipt
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.witness import forget
@@ -148,6 +149,14 @@ def test_a_war_comes_after_a_demand_and_the_king_and_a_season_of_neither_answeri
     for t in (demand.value, *others):
         duke.ledger.append(Claim(f"c_told_{t}", DUKE, t, "seen", True, w.tick, "firsthand", 100, "own"))
     assert others and set(Q.field_occasions(w, duke)) == {demand.value}, "the side that declared may march on whatever town it has heard of"
+    # ED-SE-0128: and a march says in what quarrel it is made, whichever side makes it
+    words = Words(w, CH.telling(), {})
+    said = lambda who, seat, town: words.act(Act("a_march", who, "march", payload={"subject": town}, via=seat), "march.declared")
+    assert Q.march_quarrel(w, Act("a_march", DUKE, "march", payload={"subject": demand.value}, via=SEATS[VAR])) == (HAF, demand.value, demand.predicate, True)
+    assert said(DUKE, SEATS[VAR], demand.value).endswith(", " + CH.telling().quarrels[demand.predicate].format(whom=words.name(HAF), what=words.name(demand.value)))
+    theirs = next(t for t in sorted(w.rungs) if w.rungs[t].kind == "settlement" and Q.holder_faction_of(w, t) == VAR)
+    assert said(DUCHESS, DUCHY_SEAT, theirs).endswith(f"in the war {words.name(VAR)} had declared on them over {words.name(demand.value)}")
+    assert Q.march_quarrel(w, Act("a_march", DUKE, "march", payload={"subject": theirs}, via=SEATS[VAR])) is None, "a march on a town of their own is in no quarrel"
 
 
 @pytest.mark.usefixtures("before_the_walls")

@@ -8000,6 +8000,23 @@ def held_then(w: World, place: str, when: int) -> frozenset:
     return frozenset({holder_faction_of(w, place)} - {None})
 
 
+def march_quarrel(w: World, a) -> Optional[tuple]:
+    """ED-SE-0128: THE QUARREL THE MARCH `a` WAS MADE IN, `(the other power, what it is over, why, whether the marcher's side began it)`: the newest war, declared by then, between its seat's side and whoever held the place marched on; what
+    that war is for (`Proposition.scope`) and the `DEMAND_REASONS` word of the demand that came before it, each `None` where none was named. `None` for a march on a place of its own side or nobody's, or with no war behind it
+    (on a power from outside, `march_occasions`). Read off what was declared, so it says the same after the peace."""
+    own, place = seat_faction(w, a.via) if a.via else None, subject_of(a)
+    if own is None or place not in w.rungs:
+        return None
+    when = next((e.emitted_at for _i, e in w.log.of_kinds((VERB_TABLE["march"].emits_at(DECLARED)[0],)) if a.id in e.causes), w.tick)
+    foes = held_then(w, place, when) - {own}
+    war = next((x for x in reversed(list(w.propositions.values())) if x.mood == WAR_MOOD and x.when <= when and own in (x.subject, x.value) and ({x.subject, x.value} - {own}) & foes
+                and minting_verb(w, x.id) == "declare"), None)
+    if war is None:
+        return None
+    asked = next((d for d in reversed(list(w.propositions.values())) if d.mood == DEMAND_MOOD and (d.subject, d.scope, d.value) == (war.subject, war.value, war.scope) and d.when <= war.when), None)
+    return war.value if war.subject == own else war.subject, war.scope, asked and asked.predicate, war.subject == own
+
+
 def _brought_by(w: World, e: Event, judge: str) -> Optional[str]:
     """WHO BROUGHT THE MATTER A JUDGMENT SETTLED: the maker of the petition it was docketed or opened on, else whoever opened the case; `None` where that was the judge, of their own motion, or nothing says."""
     for cause in (event_by_id(w, k) for k in e.causes):
