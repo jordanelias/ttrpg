@@ -243,6 +243,8 @@ def test_a_wronged_member_of_parliament_moves_against_the_king_with_no_plot():
     assert date["against"] == king and date["seat"] == CROWN and king in date["called"] and set(date["called"]) >= set(Q.members_of(w))
     _wronged(w, members[1], king)
     assert [e.kind for e in _move(w, members[1], king, "m2")[1]] == ["motion.refused"], "a second motion while one is named"
+    _wronged(w, _head(w, king), king)
+    assert [e.kind for e in _move(w, _head(w, king), king, "m3")[1]] == ["date.scheduled"], "one that can empty nothing bars none a head of a house is behind"
 
 
 def test_a_king_has_a_season_to_mend_a_wrong():
@@ -314,19 +316,21 @@ def test_only_a_head_or_one_who_moves_for_a_head_can_empty_the_throne(behind, en
     head, (mover, lesser) = _head(w, king), members[:2]
     for who in members:
         _wronged(w, who, king)
-    maker = {"head": head, "lesser": lesser}.get(behind)
-    if maker is not None:
+    makers = {"head": (lesser, head), "lesser": (lesser,)}.get(behind, ())      # drawn into a lesser man's plot first, and then into the head's
+    for maker in makers:
         seat = Q.target_seat(w, king)
         pid = Q.plot_id(maker, seat, king)
         w.propositions[pid] = Proposition(pid, "OUGHT", king, f"plot:{seat}", None, w.tick)
-        w.add_tenure(Tenure("t_maker", maker, pid, "hold", w.tick))
-        for n, who in enumerate((maker, mover)):
-            w.add_tenure(Tenure(f"t_in{n}", who, pid, "commit", w.tick))
+        w.add_tenure(Tenure(f"t_{maker}", maker, pid, "hold", w.tick))
+        for who in (maker, mover):
+            w.add_tenure(Tenure(f"t_in_{maker}_{who}", who, pid, "commit", w.tick))
         w.discard_caches()
     d, out = _move(w, mover, king)
     (did,) = [k for k, x in w.dates.items() if x.get("against") == king and x.get("failed") is None]
     assert w.dates[did]["behind"] == (head if behind == "head" else None)
-    said = CH.Words(w, CH.telling(), {p: x.name for p, x in w.persons.items()}).act(next(a for a in w.acts if a.id == "m1"), "date.scheduled")
+    words = CH.Words(w, CH.telling(), {p: x.name for p, x in w.persons.items()})
+    said = words.act(next(a for a in w.acts if a.id == "m1"), "date.scheduled")
+    assert said == words.claim(mover, "date.scheduled", True, touched=king), "what is heard of it is what was done"
     assert (f"for {w.persons[head].name}" in said) == (behind == "head") and ("be unseated" in said) == (behind == "head"), said
     _to_the_count(d, w)
     assert [e.kind for e in w.log if e.kind in ("motion.carried", "motion.failed", "throne.censured")] == [ending]

@@ -841,7 +841,7 @@ unattributed:
   compliance.withheld@person: "{whom} refused an order"
   covenant.offered@person: "{whom} offered terms to someone"
   date.scheduled@person: "{whom} set a day for something"
-  date.scheduled@against: "{who} has called {whom} to account before Parliament"      # a motion names whom it is against; a day set for a court does not
+  date.scheduled@against: "{who} has moved that {whom} be unseated"      # a motion names whom it is against; a day set for a court does not
   date.scheduled@leave: "{who} has asked Parliament for its leave over {whom}"      # or the land it asks leave for
   determine.declared@person: "a matter that had to do with {whom} began to be heard"
   determine.refused@person: "a matter that had to do with {whom} could not be judged"
