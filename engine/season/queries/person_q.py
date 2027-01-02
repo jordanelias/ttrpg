@@ -4570,7 +4570,7 @@ def paper_words(content) -> tuple:
 
 
 def as_read(p: Person, content):
-    """LITERATURE: A PAPER'S CONTENT AS `p` CAN READ IT: whole, but for one in a tongue they do not read, which tells them what it is about and in what tongue, and nothing it says."""
+    """LITERATURE (ED-IN-0657): A PAPER'S CONTENT AS `p` CAN READ IT: whole, but for one in a tongue they do not read, which tells them what it is about and in what tongue, and nothing it says."""
     if not isinstance(content, dict) or content.get(ACCOUNT_TONGUE_KEY) in (None, *p.tongues):
         return content
     return {k: v for k, v in content.items() if k not in (ACCOUNT_SAID_KEY, ACCOUNT_FURTHER_KEY)}

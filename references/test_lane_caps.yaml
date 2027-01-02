@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4197
     warrants:
+      - batch: LITERATURE, who can read a writing (`ED-IN-0657`, 2027-01-02)
+        added: 1
+        behaviour: >-
+          whoever holds or consults a book in a tongue they do not read learns what it is about and nothing it says, by any road; whoever reads the tongue learns each thing
       - batch: LITERATURE, a writing may say several things (`ED-IN-0653`, 2027-01-02)
         added: 4
         behaviour: >-

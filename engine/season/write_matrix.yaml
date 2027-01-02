@@ -311,7 +311,7 @@ rows:
     steps:   []
     class:   "—"
     social:  "n/a"
-    by:      "LITERATURE: the tongues beside the common speech that the person reads (`rosters.yaml: tongues`), seated at world build from their `npcs.yaml` row's `tongues:` (`boot/realm.py::_authored_tongues`) and written NOWHERE in play, as `lines` is. Empty where unauthored. Read by `person_q.as_read`."
+    by:      "LITERATURE (ED-IN-0657): the tongues beside the common speech that the person reads (`rosters.yaml: tongues`), seated at world build from their `npcs.yaml` row's `tongues:` (`boot/realm.py::_authored_tongues`) and written NOWHERE in play, as `lines` is. Empty where unauthored. Read by `person_q.as_read`."
     emits:   "—"
   - kind:    "Person"
     field:   "conviction"

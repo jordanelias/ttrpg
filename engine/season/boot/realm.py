@@ -634,7 +634,7 @@ def _authored_tongues(row: dict) -> tuple:
     """`npcs.yaml`'s `tongues` for one roster row, `()` where it authors none: the tongues beside the common speech that they read. Refused, naming the row, where one is none of `rosters.yaml: tongues` or listed twice."""
     tongues = row.get("tongues", ())
     if not isinstance(tongues, (list, tuple)) or len(set(map(str, tongues))) != len(tongues) or not set(map(str, tongues)) <= set(site_roster("tongues")):
-        raise Forbidden(f"`npcs.yaml` row {row.get('case')!r} reads {tongues!r}", "ED-IN-0653", law="a tongue somebody reads is one of `rosters.yaml: tongues`, listed once")
+        raise Forbidden(f"`npcs.yaml` row {row.get('case')!r} reads {tongues!r}", "ED-IN-0657", law="a tongue somebody reads is one of `rosters.yaml: tongues`, listed once")
     return tuple(tongues)
 
 

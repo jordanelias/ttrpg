@@ -3341,7 +3341,7 @@ rosters:
     values: [tension, grievance, weather, sickness, tear, outside]
 
   tongues:
-    source: "LITERATURE: `proposals/2027-01-02-literature/01_what_people_read.md` §1 and §3; approved by the coordinating session, 2027-01-02. [ASSUMPTION; Jordan to correct]"
+    source: "LITERATURE (ED-IN-0657): `proposals/2027-01-02-literature/01_what_people_read.md` §1 and §3; approved by the coordinating session, 2027-01-02. [ASSUMPTION; Jordan to correct]"
     note: >-
       THE TONGUES A WRITING MAY BE IN THAT NOT EVERYBODY READS. A writing that names none is in the common speech and is read by whoever holds it, as every paper was. Who reads these is
       `Person.tongues` (`npcs.yaml: tongues`). Whoever does not learns what the writing is about and nothing it says (`person_q.as_read`). The Church's tongue waits on Jordan, and who cannot read even the common
