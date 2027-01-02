@@ -322,6 +322,10 @@ lanes:
   mass_battle:
     base: 433
     warrants:
+      - batch: getting round an enemy, and broken men (`ED-MB-0194`, 2027-01-01)
+        added: 7
+        behaviour: >-
+          men past an enemy's end come round behind him, the near files first and the furthest never, on either side of the field and on no forest or narrow pass; a broken unit with the enemy round it loses far more as it runs than one with its rear open, and each man is counted once
       - batch: a storm is no open field (`ED-MB-0193`, 2027-01-01)
         added: 2
         behaviour: >-

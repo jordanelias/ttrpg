@@ -181,6 +181,53 @@ def _close_on(atom, runner):
     return mine, his
 
 
+def _stands_to_strike(atom):
+    """Whether a unit strikes the runners within its reach: it stands, in order, and has not been told to leave them be."""
+    return atom.present and not atom.routed and not atom.disordered and not atom.called_back
+
+
+def _in_reach(atom, runner):
+    """`(atom's cells, the runner's)` in reach of one another (`_reach`), the far-off told at a glance."""
+    a, b = atom.cells(), runner.cells()
+    far = 2.0 * CELL_RADIUS + max(_TOUCH, reach_for(atom.troop_type, atom.in_hand))
+    if not a or not b or any(min(p[i] for p in a) - max(q[i] for q in b) > far or min(q[i] for q in b) - max(p[i] for p in a) > far for i in (0, 1)):
+        return [], []
+    return _reach(atom, runner)[1:]
+
+
+def _at_the_runners(unit_a, unit_b, t, rearguard):
+    """`[(striker, struck unit, its army, men felled)]`: what each unit that stands fells this tick of the broken men within its reach: a chaser's blow (`pursuit_damage`) from men who
+    keep their place, each at one enemy, and none from a man with a standing enemy on him. Read off where all stand, so two that broke together strike nothing. Who has a clear way to his rear is
+    out of reach in a tick or two; who has the enemy round him is not."""
+    from modules.mass_battle.orchestration import pursuit_damage
+    blows = []
+    for me, foe in ((unit_a, unit_b), (unit_b, unit_a)):
+        broke = [u for u in foe.units if u.routed and u.present]
+        for atom in me.units if broke else ():
+            busy = set() if foe.routed else set(atom.halted_cells)
+            for runner in broke if _stands_to_strike(atom) else ():
+                mine, his = _in_reach(atom, runner)
+                mine = [c for c in mine if c not in busy and not atom.cell_broken(c)]
+                busy.update(mine)
+                if mine:
+                    blows.append((atom, runner, foe, pursuit_damage(me, atom, foe, tick=t, target=runner, touching=(mine, his), rearguard=rearguard)))
+    return blows
+
+
+def _fell_runners(foe, broken, dmg, t, striker):
+    """`striker` cuts down `dmg` men of `broken`, a running unit of `foe`, or as many as it has left."""
+    from modules.mass_battle.orchestration import apply_to_subunit, attribute_hp_loss
+    hp_before, before = foe.hp, broken.cur_troops
+    apply_to_subunit(foe, broken, dmg)
+    felled = max(0.0, before - broken.cur_troops)
+    foe.hp = max(0, foe.hp - felled)
+    attribute_hp_loss(foe, hp_before, foe.hp, 'pursuit', t=t)
+    foe.recalc_size()
+    broken.pursuit_lost += felled
+    if felled > 0 and striker not in broken.felled_by:
+        broken.felled_by += (striker,)
+
+
 def chase_step(unit_a, unit_b, t, chasing, rearguard=False):
     """THE CHASE INSIDE A BOUT (B19.59, 26_MASS_BATTLE_rout_pursuit_and_giving_ground section 3), once per tick before `assign_targets`, `stand.arm` on only.
     A unit whose last target (`target_atom`) has routed while its army stands decides what it does about the runners:
@@ -191,18 +238,19 @@ def chase_step(unit_a, unit_b, t, chasing, rearguard=False):
         it a tick (`target_delay_ticks`), Failure pursues.
     A CHASE IS A REAL MOVE (`ED-MB-0170`). Every tick a broken unit flees one tick's march (`_run`), chased or not. Its chaser strikes the runners its men can
     reach (`pursuit_damage`; the men come off the runner's army and cells and are counted in its `pursuit_lost`), then closes on the nearest of them at its own
-    pace (`chase_pace`), and each file it brings tires by one clash. It ends when there is nobody left to follow (`_follows`: rallied, no men left, off the field, or faster
+    pace (`chase_pace`), and each file it brings tires by one clash. Whoever else stands strikes the runners within his reach (`_at_the_runners`). It ends when there is nobody left to follow (`_follows`: rallied, no men left, off the field, or faster
     than the chaser), or when the chaser is called back by its commander (`Unit.called_back`); the chaser then picks its
     next target. A unit never stands over a body it is not chasing. `chasing` keeps every chase of the bout, `(id(chaser), id(runner))` ->
     `[chaser, runner, ticks chased, side, slot]`: `run_battle` keeps a unit that is chasing out of every contact.
     Once an army has broken (`rout_exits`) every unit of it runs, so a chaser with no runner of its own takes the nearest; `rearguard`: it withdrew in order."""
     from modules.mass_battle.orchestration import (
         STAND, Degree, _draw, rngsource, pool_of, roll_net_continuous, degree_from_net, degree_label, may_pursue, pursuit_damage,
-        chase_order, apply_to_subunit, attribute_hp_loss, trace_event)
+        chase_order, trace_event)
     if STAND['arm'] != 'on':
         return
     bout = getattr(unit_a, '_bout', 0)
-    now = _chasing_now(chasing)
+    followed = set()   # who chases this tick: his blow is the chaser's
+    now, standing = _chasing_now(chasing), _at_the_runners(unit_a, unit_b, t, rearguard)
     for side, me, foe in (('A', unit_a, unit_b), ('B', unit_b, unit_a)):
         for slot, atom in enumerate(me.units):
             if atom.routed or atom.disordered or getattr(atom, '_held_back', None) == bout:
@@ -233,18 +281,16 @@ def chase_step(unit_a, unit_b, t, chasing, rearguard=False):
                     continue
                 entry = chasing.setdefault((id(atom), id(broken)), [atom, broken, 0, side, slot])
             entry[2] += 1
+            followed.add(id(atom))
             for b in files:
                 b.stamina = max(0.0, b.stamina - _clash_drain() * carry_fatigue(me, b))
             touching = _close_on(atom, entry[1])
             dmg = pursuit_damage(me, atom, foe, tick=t, target=entry[1], touching=touching, rearguard=rearguard) if all(touching) else 0.0
-            if dmg <= 0:
-                continue
-            broken, hp_before, before = entry[1], foe.hp, entry[1].cur_troops
-            foe.hp = max(0, foe.hp - dmg)
-            attribute_hp_loss(foe, hp_before, foe.hp, 'pursuit', t=t)
-            apply_to_subunit(foe, broken, dmg)
-            foe.recalc_size()
-            broken.pursuit_lost += max(0.0, before - broken.cur_troops)
+            if dmg > 0:
+                _fell_runners(foe, entry[1], dmg, t, atom)
+    for atom, broken, foe, dmg in standing:
+        if dmg > 0 and id(atom) not in followed:
+            _fell_runners(foe, broken, dmg, t, atom)
     _run(unit_a, unit_b, t)
 
 
