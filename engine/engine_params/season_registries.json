@@ -5851,6 +5851,7 @@
         },
         {
           "id": "off_riskbreaker_covert",
+          "secret": true,
           "post": "Riskbreaker",
           "rung": {
             "territory": "T1"
@@ -23095,6 +23096,17 @@
         },
         {
           "kind": "Rung",
+          "field": "known",
+          "steps": [
+            "WIT"
+          ],
+          "class": "INTERIOR",
+          "social": "false",
+          "by": "COMMON KNOWLEDGE (ED-IN-0655): what everybody of a town is taken to know, corrected when public word comes there",
+          "emits": "\u2014"
+        },
+        {
+          "kind": "Rung",
           "field": "stores",
           "steps": [
             "MAT",
@@ -23536,6 +23548,7 @@
           "manner",
           "relations",
           "kin",
+          "house_secret",
           "unaware",
           "goals",
           "beliefs"
@@ -23652,13 +23665,17 @@
           "first_name": "Maret",
           "last_name": "Uln",
           "faction": "Varfell",
+          "house_secret": [
+            "NPC-052"
+          ],
           "role": "Practitioner / Succession Fallback",
           "lifepath": "3-VA1",
           "status": "canonical",
           "kin": [
             {
               "to": "NPC-041",
-              "as": "spouse"
+              "as": "spouse",
+              "secret": true
             }
           ],
           "age": null,
@@ -26442,7 +26459,8 @@
           "kin": [
             {
               "to": "NPC-002",
-              "as": "spouse"
+              "as": "spouse",
+              "secret": true
             }
           ],
           "age": null,
@@ -30932,7 +30950,10 @@
             },
             {
               "to": "NPC-112",
-              "as": "spouse"
+              "as": "spouse",
+              "secret": [
+                "NPC-115"
+              ]
             }
           ],
           "goals": [
@@ -31053,7 +31074,10 @@
             },
             {
               "to": "NPC-111",
-              "as": "spouse"
+              "as": "spouse",
+              "secret": [
+                "NPC-115"
+              ]
             }
           ],
           "goals": [
