@@ -4817,6 +4817,61 @@ def levy_cohorts(w: World, person: str, raising: bool = True) -> tuple:
                  if p.is_cohort and p.weight > 1 and raisable_by(w, p.id, faction) and any(may_levy(w, person, s, p.id, faction, raising=raising) for s in seats))
 
 
+def men_kept(w: World, p: Person, town: str) -> int:
+    """ED-SE-0130: HOW MANY MEN `p` LEAVES IN `town` WHEN THEY RAISE AN ARMY THERE: never fewer than the smallest body that counts as one (`UNIT_ROUT_FLOOR`), and, where they have word of an enemy on the move at it or beside it
+    (`enemy_heard_near`), all but the share it gives in peace (`FOOTING_SHARE`). The one reading of it: the count of men who hold a town's walls replaces the body of this when it lands. [ASSUMPTION; Jordan to correct]"""
+    army = _module_of_role(ARMY_ORDER)
+    if not enemy_heard_near(w, p, town):
+        return army.UNIT_ROUT_FLOOR
+    under_arms = sum(army.under_arms_cap(w.persons[c].weight) for c, home in residence_of(w).items() if c in w.persons and w.persons[c].is_cohort and settlement_at(w, home) == town)
+    return max(army.UNIT_ROUT_FLOOR, int(under_arms * (1 - army.FOOTING_SHARE["peace"])))
+
+
+def enemy_heard_near(w: World, p: Person, town: str) -> bool:
+    """HAS `p` WORD, this season or the last, OF SOLDIERS OF A POWER THEIR SIDE IS AT WAR WITH marching on `town`, shutting it in, or passing it or a town of a land beside it? Their own ledger alone."""
+    land, side = enclosing_territory(w, town), faction_holding(w, p.id)
+    near = {land, *geo_data.adjacent_territories().get(land, ())}
+    for c in p.ledger if side is not None else ():
+        if c.predicate not in ENEMY_STIR or w.tick - c.when > 1:
+            continue
+        place, who = (next((x for x in (c.subject, c.touched) if x in found), None) for found in (w.rungs, w.persons))      # the news of a march is about the place, of a passing about who led it
+        theirs = house_then(w, c.doer or who, c.when) if c.doer or who else None
+        if place is not None and enclosing_territory(w, place) in near and theirs not in (None, side) and at_war(w, side, theirs):
+            return True
+    return False
+
+
+def levy_spared(w: World, person: str, cohorts: tuple) -> tuple:
+    """ED-SE-0130: `cohorts` (`levy_cohorts`) WITH WHAT EACH TOWN KEEPS TAKEN OFF: no town is left with nobody because its lord raised an army in it. ITS GUARD STAYS ON ITS WALLS: a body sworn
+    to a post, and not of the town's own people, gives no more than its share in peace (`FOOTING_SHARE`), war or no war, unless enough men stand there who are not his to raise; where the guard left is fewer than are to be kept
+    (`men_kept`), the largest bodies of the townspeople give fewer. Nothing is kept by a lord at war who has neither an army yet nor men anywhere else, unless he has word of an enemy near the town. Read wherever men are raised, and by what offers it; never where they are sent home."""
+    p, army = w.persons[person], _module_of_role(ARMY_ORDER)
+    enrolled, homes = enrolled_men(w), residence_of(w)
+    free = {c: free_men(w, c, enrolled) for c in homes if c in w.persons and w.persons[c].is_cohort}
+    towns: dict = {}
+    for c in free:
+        if (t := settlement_at(w, homes[c])) is not None:
+            towns.setdefault(t, []).append(c)
+    his, off = {c for c, *_ in cohorts}, {}
+    faction = faction_holding(w, person)
+    has_army = (rid := army_of(w, faction)) is not None and army_men(army_read(w, w.records[rid])[0]) >= army_floor()
+    for t, there in towns.items():
+        mine = sorted((c for c in there if c in his), key=lambda c: (is_townspeople(w, c), -free[c], c))      # the guard first
+        if not mine:
+            continue
+        others = has_army or any(free[c] > army.UNIT_ROUT_FLOOR for c in his if c not in there)
+        if not others and faction is not None and footing_wanted(w, person, faction) == "war" and not enemy_heard_near(w, p, t):
+            continue
+        keep = men_kept(w, p, t) - sum(free[c] for c in there if c not in his)
+        for c in mine:
+            if keep > 0:
+                cap = army.under_arms_cap(w.persons[c].weight)
+                off[c] = min(free[c], keep if is_townspeople(w, c) else max(keep, cap - int(cap * army.FOOTING_SHARE["peace"])))
+                keep -= off[c]
+    per = army.under_arms_cap(1)
+    return tuple((c, (army.under_arms_cap(wt) - off[c] + 0.5) / per if off.get(c) else wt, sites) for c, wt, sites in cohorts)
+
+
 def footing_wanted(w: World, person: Optional[str], faction: str) -> str:
     """THE FOOTING `person` WOULD KEEP `faction`'S ARMY ON: `war` where they have heard of a live war it is a side of (`wars_heard`, ED-WR-0124), else `peace`. The one reading, what they are offered and what their order does."""
     TRACE.query("footing_wanted", "resolver")
@@ -4833,7 +4888,7 @@ def army_state(w: World, rid: str, actor: str, record: Optional[dict] = None, ra
     read = army_read(w, rec)[0] if record is None else record
     cohorts = levy_cohorts(w, actor, raising)
     if raising:
-        cohorts = tuple(c for c in cohorts if not barred_from_raising(w, rec.subject_matter["faction"], c[0]))
+        cohorts = levy_spared(w, actor, tuple(c for c in cohorts if not barred_from_raising(w, rec.subject_matter["faction"], c[0])))
     full, others = w.fixtures.get("condition_scale"), other_army_records(w, rid)
     state = _entry(ARMY_OPTIONS)(ArmyOptionsQuery(read, cohorts, full, others, footing_wanted(w, actor, rec.subject_matter["faction"])))
     return {**state, "surplus": state["surplus"] and not cut_too_small(read, {"cohorts": cohorts, "full": full, "others": others})}
@@ -4887,6 +4942,8 @@ def unfriendly_near(w: World, p: Person, faction: str) -> bool:
 
 #: The deeds of a neighbour's people that say its men are gathering or on the move.
 STIR_KINDS = ("army.recruited", "march.declared", "army.arrived")
+#: ED-SE-0130: and those that say they are at a place, or coming to it (`enemy_heard_near`).
+ENEMY_STIR = ("march.declared", "army.arrived", ARMY_PASSED, "siege.pressed")
 
 
 def _menaces(w: World, p: Person, faction: str, other: str) -> bool:

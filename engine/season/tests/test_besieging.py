@@ -519,3 +519,38 @@ def test_starved_townspeople_may_open_the_gates_and_their_lord_holds_it_against_
     held = [c for c in w.persons[DUCHESS].ledger if c.predicate == "place.surrendered" and c.subject == folk.id]
     assert held and held[0].touched == DUCHESS, [(c.subject, c.predicate) for c in w.persons[DUCHESS].ledger if "surr" in c.predicate]
     assert world_q.regard(w.persons[DUCHESS], folk.id, w.fixtures) < before
+
+
+def test_a_lord_who_raises_an_army_does_not_leave_his_town_with_nobody():
+    """ED-SE-0130, game-state. At war the Jarl may raise every man of his towns but those who hold them: a guard sworn to a post gives no more than in peace; a town with no guard keeps the smallest body that counts as one; where he has
+    word of an enemy on the move beside a town, its people too give no more than in peace. A lord with no army yet and no other men may take them all. And the men raised are those left. Falsifier: a town of his with nobody in it."""
+    from ._before_walls import give_men
+    jarl, hall, army = "p_npc_052", "off_duke_varfell", world_q._module_of_role(world_q.ARMY_ORDER)
+    w, d = _world()
+    town = next(t for t in sorted(w.rungs) if w.rungs[t].kind == "settlement" and world_q.holder_faction_of(w, t) == "fac_varfell" and t != world_q.settlement_at(w, world_q.place_of(w, jarl)))
+    give_men(w, jarl, "off_skald_chief", at=town)
+    guard, folk = "cohort_men_off_skald_chief", [c for c, home in world_q.residence_of(w).items() if world_q.is_townspeople(w, c) and world_q.settlement_at(w, home) == town]
+    free = lambda c: world_q.free_men(w, c, world_q.enrolled_men(w))
+    left = lambda cohorts=None: {c: army.under_arms_cap(wt) for c, wt, _s in world_q.levy_spared(w, jarl, cohorts or world_q.levy_cohorts(w, jarl))}
+    whole = {c: army.under_arms_cap(w.persons[c].weight) for c in (guard, *folk)}
+    assert folk and left()[guard] == whole[guard] // 4 and [left()[c] for c in folk] == [whole[c] for c in folk], "the people may be raised, their guard may not"
+    bare = tuple(c for c in world_q.levy_cohorts(w, jarl) if c[0] != guard)
+    guarding, w.persons[guard].weight = w.persons[guard].weight, 1                          # FIXTURE EDIT, NAMED: no guard there
+    w.discard_caches()
+    assert sum(whole[c] - left(bare)[c] for c in folk) == army.UNIT_ROUT_FLOOR
+    w.persons[guard].weight = guarding
+    w.discard_caches()
+    with mock.patch.object(world_q, "enemy_heard_near", lambda _w, p, t: t == town):
+        assert sum(whole[c] - left()[c] for c in (guard, *folk)) >= 0.75 * sum(whole.values()) - 1
+    with mock.patch.object(world_q, "army_floor", lambda: 10 ** 9), mock.patch.object(world_q, "footing_wanted", lambda *_a: "war"):
+        assert left(tuple(c for c in world_q.levy_cohorts(w, jarl) if c[0] in whole)) == whole, "he has nobody else and a war to fight"
+    assert not world_q.enemy_heard_near(w, w.persons[jarl], town)
+    w.persons[jarl].ledger.append(Claim("c_march", jarl, town, "march.declared", True, w.tick, "firsthand", 90, "own", doer=KING))
+    with mock.patch.object(world_q, "at_war", lambda _w, a, b: {a, b} == {"fac_varfell", CROWN}):
+        assert world_q.enemy_heard_near(w, w.persons[jarl], town)
+    rid = world_q.army_of(w, "fac_varfell")
+    with mock.patch.object(world_q, "footing_wanted", lambda *_a: "war"):
+        from .test_dispatch_sends import _resolve
+        w.records[rid].subject_matter["footing"] = "war"
+        assert "army.recruited" in [e.kind for e in _resolve(w, d, Act(id="raise", actor=jarl, verb="recruit", via=hall, payload={"subject": rid}))]
+    assert free(guard) >= whole[guard] * 3 // 4 and all(free(c) + free(guard) > 0 for c in folk), "his own town was left with nobody"

@@ -87,8 +87,9 @@ def _apply(w: "World", a: "Act", op: str, args: dict, kind: str, res: "Resolutio
 
 def _levied_through_seat(w: "World", a: "Act", faction: str, raising: bool = False) -> tuple:
     """The cohorts the doctrine's step may raise or send home for this act: those the actor's seat may levy (`world_q.levy_cohorts`) THROUGH THE SEAT THE ACT NAMES (`a.via`, `may_levy`)."""
-    return tuple(c for c in world_q.levy_cohorts(w, a.actor, raising) if may_levy(w, a.actor, a.via, c[0], faction, raising=raising)
-                 and not (raising and world_q.barred_from_raising(w, faction, c[0])))
+    found = tuple(c for c in world_q.levy_cohorts(w, a.actor, raising) if may_levy(w, a.actor, a.via, c[0], faction, raising=raising)
+                  and not (raising and world_q.barred_from_raising(w, faction, c[0])))
+    return world_q.levy_spared(w, a.actor, found) if raising else found      # ED-SE-0130: a town keeps some of its men
 
 
 def _step_facts(w: "World", a: "Act", rec, res: "Resolution | None", raising: bool = False) -> dict:
@@ -191,7 +192,8 @@ def _eff_recruit(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     # B07.02 (18-A edit 5), B22.21: the turnout is the band's share of the `count` asked for (`_scaled`; no band, or a full one, is all of it): the one `task_fraction` table.
     if isinstance(args["count"], int):
         args = dict(args, count=_scaled(args["count"], res))
-    args = dict(args, weight=cohort.weight, sites=world_q.training_sites(w, cohort.id),
+    weight, sites = next(((wt, s) for c, wt, s in world_q.levy_spared(w, a.actor, world_q.levy_cohorts(w, a.actor)) if c == cohort.id), (0, {}))
+    args = dict(args, weight=weight, sites=sites,
                 full=w.fixtures.get("condition_scale"), others=world_q.other_army_records(w, rec.id))
     return _apply(w, a, "recruit", args, "army.recruited", res)
 
