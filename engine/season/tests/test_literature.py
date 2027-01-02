@@ -21,9 +21,9 @@ OWNER, READER, OTHER = "p_low", "p_mid", "p_high"
 LINES = (("Hh", "calamity_blamed_on", "nobody"), ("Hh", "conquest_was", "a_taking"), ("Hh", "secession_was", "a_quarrel"))
 
 
-def _book(writer, lines=LINES):
+def _book(writer, lines=LINES, tongue=None):
     said = [{"subject": s, "predicate": p, "value": v, "confidence": 100, "chain": [writer] if writer else []} for s, p, v in lines]
-    return {"terms": lines[0][0], "said": said[0], **({"further": said[1:]} if said[1:] else {})}
+    return {"terms": lines[0][0], "said": said[0], **({"further": said[1:]} if said[1:] else {}), **({"tongue": tongue} if tongue else {})}
 
 
 def _shelve(w, rid, holder, content):
@@ -92,3 +92,28 @@ def test_two_copies_may_differ_by_a_whole_thing_and_two_people_hold_each_in_good
     _give(w, d, "rec:short", OTHER, "g2")
     assert sorted(_read(w.persons[READER])) == sorted(LINES) and sorted(_read(w.persons[OTHER])) == sorted(LINES[:2])
     assert not any(c.predicate == "forged" for x in (READER, OTHER) for c in w.persons[x].ledger)
+
+
+def test_a_book_in_a_tongue_they_do_not_read_tells_its_holder_nothing_it_says(monkeypatch):
+    """Taken in hand, consulted where it is kept, or had from the first day: who reads the tongue learns each thing; who does not knows what it is about and in what tongue, and nothing it says, by any road."""
+    content = _book(None, tongue="old_einhir")
+    for how in ("given", "consulted"):
+        for reads in ((), ("old_einhir",)):
+            w = P.tiny_world()
+            d = SeasonDriver(w)
+            _shelve(w, "rec:book", OWNER, content)
+            p = w.persons[READER]
+            p.tongues = reads
+            if how == "given":
+                _give(w, d, "rec:book", READER)
+            else:
+                _look(w, d, Act(id="c", actor=READER, verb="research", payload={"subject": "rec:book"}), "Success")
+            assert sorted(_read(p)) == (sorted(LINES) if reads else []), (how, reads)
+            (known,) = [dict(c.value) for c in p.ledger if c.subject == "rec:book" and c.predicate == "content:account"]
+            assert known["terms"] == "Hh" and known["tongue"] == "old_einhir" and ("said" in known) == ("further" in known) == bool(reads), (how, known)
+    first = claims_seed.claims()
+    rows = [claims_seed.SeedClaim(f"a_book_{h}", (h,), None, None, None, "test", {"kind": "account", "content": content | {"terms": "r_valoria"}}) for h in ("NPC-113", "NPC-112")]
+    monkeypatch.setattr(claims_seed, "claims", lambda: (*first, *rows))
+    w = build_realm(0)
+    told = {h: sum(c.chain == (UNKNOWN_HAND,) for c in w.persons[h].ledger) for h in ("p_npc_113", "p_npc_112")}
+    assert told == {"p_npc_113": len(LINES), "p_npc_112": 0}, told      # the provost reads the old tongue; the tally clerk, a reciter's child, does not

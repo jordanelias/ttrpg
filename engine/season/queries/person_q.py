@@ -56,7 +56,7 @@ from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, SUCCESSIONS, FOREIGN_CAST, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
 from ..data.rosters import BESIEGED_KINDS, CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, HINTS, OWN_WORTH, PLOT_PREDICATE, TAKEN_KINDS, TOWN_TAKEN, crowd_of, ERRAND_SEP
-from ..data.rosters import ACCOUNT_FURTHER_KEY, ACCOUNT_SAID_KEY, UNKNOWN_HAND      # LITERATURE: what a paper says, and who by (`paper_words`)
+from ..data.rosters import ACCOUNT_FURTHER_KEY, ACCOUNT_SAID_KEY, ACCOUNT_TONGUE_KEY, UNKNOWN_HAND      # LITERATURE: what a paper says, and who by (`paper_words`)
 from ..data.rosters import NEVER_NEWS                        # v17 NEWS/2: what `said_of` never passes on
 from ..data.rosters import PROCLAIMED                       # the verbs that proclaim an order (`ORDER_GIVEN_KINDS`)
 from ..data.rosters import FORM_KEY                          # v12 B32.03: the content key naming an instrument's form (`kept`)
@@ -4567,6 +4567,13 @@ def paper_words(content) -> tuple:
             said = Said(**dict(word))
             out.append(said._replace(chain=tuple(said.chain) or (UNKNOWN_HAND,)))
     return tuple(out)
+
+
+def as_read(p: Person, content):
+    """LITERATURE: A PAPER'S CONTENT AS `p` CAN READ IT: whole, but for one in a tongue they do not read, which tells them what it is about and in what tongue, and nothing it says."""
+    if not isinstance(content, dict) or content.get(ACCOUNT_TONGUE_KEY) in (None, *p.tongues):
+        return content
+    return {k: v for k, v in content.items() if k not in (ACCOUNT_SAID_KEY, ACCOUNT_FURTHER_KEY)}
 
 
 def claim_words(c) -> tuple:

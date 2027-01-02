@@ -62,7 +62,7 @@ from ..queries import cache, trouble_q, world_q
 from ..data.instruments import UNLESS_KEY
 from ..queries.person_q import present_persons
 from ..data.verbs import CONDEMNED_KIND, CLEARED_KIND, CLEARS_KEY, CONDEMNS_KEY
-from ..queries.person_q import is_offence, _filed, known_persons, FORGED_KIND, LIE_CALLED, distrusts, doubted, claim_words, paper_words, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance, oaths_kept, RELEASE_KIND, judgments_kept     # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import is_offence, _filed, known_persons, FORGED_KIND, LIE_CALLED, distrusts, doubted, as_read, claim_words, paper_words, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance, oaths_kept, RELEASE_KIND, judgments_kept     # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.containment import ancestry, edge_named
@@ -1587,6 +1587,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 # `rosters.yaml: finding_terms` -- the one band-keyed table (no row, `Failure`, lists none) -- and at `Partial` a number goes through the
                 # lossy-copy rule (`_told_value`, the same hash-keyed selection a told copy takes, spending no draw). A GATING read (the row's own cell's) is
                 # no look: its stem is none of `observes:`'s (`data/verbs.py::_build_looks` refuses the overlap), so it is deposited at every band as before.
+                if o.predicate == f"{content_stem}:{ACCOUNT_KIND}":      # LITERATURE: what they could read of it
+                    o = replace(o, value=content_value(as_read(p, w.records[o.subject].subject_matter)))
                 value = o.value
                 if str(o.predicate).partition(":")[0] in looks:
                     if str(o.predicate).partition(":")[0] not in FINDING_TERMS.get(e.degree, ()):
@@ -1673,7 +1675,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if holder != pid and not addressee_reads(rec, pid, made_by.get(rec.id)) and taken.get((pid, e.id)) != rec.id and not (actor == pid and (e.id, rec.id) in drafted):
                 continue
             pred = f"{content_stem}:{rec.kind}"
-            said = content_value(rec.subject_matter)
+            said = content_value(as_read(p, rec.subject_matter))
             if any(c.value == said for c in _filed(p.ledger).cell(rec.id, pred)):
                 continue
             dc = Claim(H(w.world_seed, w.tick, pid, f"content:{e.id}:{rec.id}"),
@@ -1890,7 +1892,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if not _reads or rec.id in doubted(p.ledger):      # FORGERIES: nobody is taken in by a paper they know to be forged
                 continue
             fresh = []
-            for i, _said in enumerate(paper_words(rec.subject_matter)):
+            for i, _said in enumerate(paper_words(as_read(p, rec.subject_matter))):
                 _chain = _said.chain
                 if _chain[-1] == pid or str(_said.predicate).partition(":")[0] in LEDGER_DERIVED_STEMS:
                     continue
