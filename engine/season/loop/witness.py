@@ -704,6 +704,37 @@ def _of_house(w, house: str) -> frozenset:
     return frozenset(world_q.members(w, house)) | {d for d, e in w.estates.items() if any(t[0] == "commit" and t[1] == house and t[3] in (None, e["tick"]) for t in e.get("ties", ()))}
 
 
+def what_papers_rest_on(w) -> set:
+    """WHAT NOBODY FORGETS WHILE A PAPER RESTS ON IT (`held_longer`'s `cited`): claim ids, `(subject, predicate)` and `(subject, predicate, str(value))`. A case or a petition keeps the wrong it speaks of while it waits on an answer, and
+    once decided its judgment is what is left of it; an account says what it says and keeps nobody's memory of it (ED-FA-0144: kept for good, they filled a memory by the seventh season and pushed out who heads each house)."""
+    cited = set()
+    terms_stem = RECORD_CONTENT.get("predicate")
+    open_files = {world_q.case_file_of(w, item) for item in w.docket if item.get("matter") is not None}      # a decided matter leaves its slot behind, emptied
+    answered = world_q.pleas_answered(w)
+    for r in w.records.values():
+        content = r.subject_matter if isinstance(r.subject_matter, dict) else {}
+        waiting = (r.kind == world_q.PETITION_RECORD_KIND and r.id not in answered and not world_q.plea_closed(w, r.id) and w.class_of(world_q._petition_terms(content)) is not None
+                and any(a in w.persons for a in addressees_of(content)) and not world_q._ruled(w, r.id))
+        if r.kind == CHALLENGE_KIND:
+            grounds = content.get(GROUNDS_KEY, ())
+            if isinstance(grounds, (list, tuple)):
+                cited.update(x for x in grounds if isinstance(x, str))
+        elif waiting or r.id in open_files:
+            said = [content.get("charge"), *(st[4] for st in r.stages if world_q.is_filed(st)), *paper_words(content)]
+            for c in said:       # a paper's key may hold anything a forger wrote into it; only a claim's three cells protect one
+                c = c._asdict() if isinstance(c, Said) else c
+                if isinstance(c, dict) and {"subject", "predicate", "value"} <= set(c):
+                    cited.add((c["subject"], c["predicate"], str(c["value"])))
+        if r.kind == "dispensation" and content.get(FORM_KEY) in INSTRUMENTS:     # v19 DELIVERED: a paper read by post binds only while its reader has its text (`person_q.paper_read`)
+            cited.add((r.id, f"{terms_stem}:{r.kind}", str(content_value(content))))
+            cited.add((r.id, TERMS_DECLINED, "True"))     # v19 DECLINE: and the no to it stays with whoever holds that, or the paper would reopen
+        if waiting:     # v19 PLEA: a waiting petition is not forgotten, of hunger or of a person; answered, or its town fed, it may be
+            cited.add((r.id, f"{terms_stem}:{r.kind}", str(content_value(content))))
+    cited.update((did, SCHEDULED_KIND) for did, d in w.dates.items()      # v19 PARLIAMENT: word of a sitting still to come is kept, months as it may wait
+                 if world_q.for_parliament(w, d) and "votes" not in d and d["due_at"] >= w.tick)
+    return cited
+
+
 def forget(w, token, p, cap: int, cited) -> None:
     """`p`'s ledger cut to `cap`, and the opinion that rested on what left it KEPT (`ED-IN-0320`: a person's opinion of nobody moves on the day
     a deed is forgotten). Which leaves first is `held_longer`'s rank, then S20/S34's key; `regard` of each person and faction the leaving claims
@@ -1184,30 +1215,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             notice_trail.pop((pid, e.id), None)
             seen_by.pop((pid, e.id), None)
             fan.append((pid, e, ch))
-    cited = set()      # what a paper or a case rests on, read for the cap at the end of this step
-    terms_stem = RECORD_CONTENT.get("predicate")
-    answered = world_q.pleas_answered(w)
-    for r in w.records.values():
-        content = r.subject_matter if isinstance(r.subject_matter, dict) else {}
-        if r.kind == CHALLENGE_KIND:
-            grounds = content.get(GROUNDS_KEY, ())
-            if isinstance(grounds, (list, tuple)):
-                cited.update(x for x in grounds if isinstance(x, str))
-        elif r.kind in (CASE_KIND, ACCOUNT_KIND, world_q.PETITION_RECORD_KIND):
-            said = ([content.get("charge")] + [st[4] for st in r.stages if world_q.is_filed(st)] if r.kind == CASE_KIND
-                    else paper_words(content))
-            for c in said:       # a paper's key may hold anything a forger wrote into it; only a claim's three cells protect one
-                c = c._asdict() if isinstance(c, Said) else c
-                if isinstance(c, dict) and {"subject", "predicate", "value"} <= set(c):
-                    cited.add((c["subject"], c["predicate"], str(c["value"])))
-        if r.kind == "dispensation" and content.get(FORM_KEY) in INSTRUMENTS:     # v19 DELIVERED: a paper read by post binds only while its reader has its text (`person_q.paper_read`)
-            cited.add((r.id, f"{terms_stem}:{r.kind}", str(content_value(content))))
-            cited.add((r.id, TERMS_DECLINED, "True"))     # v19 DECLINE: and the no to it stays with whoever holds that, or the paper would reopen
-        if (r.kind == world_q.PETITION_RECORD_KIND and r.id not in answered and not world_q.plea_closed(w, r.id) and w.class_of(world_q._petition_terms(content)) is not None
-                and any(a in w.persons for a in addressees_of(content)) and not world_q._ruled(w, r.id)):     # v19 PLEA: a waiting petition is not forgotten, of hunger or of a person; answered, or its town fed, it may be
-            cited.add((r.id, f"{terms_stem}:{r.kind}", str(content_value(content))))
-    cited.update((did, SCHEDULED_KIND) for did, d in w.dates.items()      # v19 PARLIAMENT: word of a sitting still to come is kept, months as it may wait
-                 if world_q.for_parliament(w, d) and "votes" not in d and d["due_at"] >= w.tick)
+    cited = what_papers_rest_on(w)
     fade = w.fixtures.claim_decay() / w.fixtures.get("confidence_default") if w.fixtures.get("grievance_fades") else 0.0
     for _pid, p in sorted(w.persons.items()):     # kept opinions wear with the season, once, for everyone, whether or not he forgets today
         if any(row[1] < w.tick for row in p.remembered.values()):

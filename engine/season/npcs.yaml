@@ -11,8 +11,9 @@
 #   institution  which body they answer to, or null for an unaffiliated life
 #   age_years    how old they are, in whole years
 #   lines        the acts they will not do (`verb_table.yaml` verbs), from a belief or goal their `references/npc_registry.yaml` row already states; a line holds about nine times in ten (`ED-IN-0606` D). Hand-authored, as `age_years` is; most people have none
+#   sides        the side they take themself in a quarrel of the realm (`rosters.yaml: political_axes`), `null` where they have not decided: from an approved page or a belief their registry row states. Absent: they take their house's, if it has one
+#   passes_for   the descent they are taken for, where it is not the one their registry row's `heritage:` gives. Most people have none
 #   tongues      the tongues beside the common speech that they read (`rosters.yaml: tongues`). Most people have none
-#   undecided    the quarrels of the realm (`rosters.yaml: political_axes`) they have taken no side in, though their house has: from an approved page or a belief their registry row states. Most people have none
 #   home         the building they are seated in  (`engine/season/venues.yaml`, canonical settlement)
 #   concerns     whom or what the first want is about: a case id, or a rung id
 #   stance       `for` or `against` that person or place
@@ -61,6 +62,7 @@ npcs:
   concerns: NPC-080
   stance: for
   second: {concerns: NPC-032, stance: for}
+  sides: {caste: end}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] a southerner
 - case: NPC-010
   name: Dalla Virke
   age_years: 44   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Syndicate Broker
@@ -158,7 +160,7 @@ npcs:
   second: {concerns: NPC-020, stance: for}
 - case: NPC-020
   name: Almud Almqvist
-  undecided: [caste]   # ED-FA-0144, the King's page: "he doubts the caste is just and has never decided"
+  sides: {caste: null}   # ED-FA-0144, the King's page: "he doubts the caste is just and has never decided"
   age_years: 52   # PROVISIONAL-CONTENT H-1656 [ASSUMPTION; medium; Jordan to correct; revert: `age_years: 58`, the R04.c2d B37.09 draft] canon/03_canonical_timeline.md:138 gives the King "Early 50s" at game start (245 AG); the role draft read 58, outside canon
   institution: null
   home: b_s_001_court   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_002_cottage`, R04.c2d B37.16] the seat's ground (the ducal or royal residence)
@@ -219,6 +221,7 @@ npcs:
   concerns: NPC-003
   stance: for
   second: {concerns: NPC-020, stance: for}
+  sides: {caste: end}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] her goal: "Dismantle the caste by royal decree"
 - case: NPC-031
   name: Torben Almqvist
   age_years: 13   # PROVISIONAL-CONTENT H-1656 [ASSUMPTION; medium; Jordan to correct; revert: `age_years: 28`, the R04.c2d B37.09 draft] canon/03_canonical_timeline.md:141 gives Prince Torben "Early teens" at game start; the role draft read 28, outside canon
@@ -226,6 +229,7 @@ npcs:
   home: b_s_001_court
   concerns: NPC-020
   stance: against
+  sides: {caste: null}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] the heir, whose convictions are left open at the start; he has not thought about it
 - case: NPC-030
   name: Elske Almqvist
   age_years: 26   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Princess
@@ -316,6 +320,7 @@ npcs:
   home: b_s_014_barracks
   concerns: NPC-050
   stance: for
+  sides: {caste: end}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] his belief: "Practical competence ought to count before caste"
 - case: NPC-073
   name: Björn Holdar
   age_years: 62   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Senior Jarl of the Western Highlands
@@ -345,6 +350,7 @@ npcs:
   home: b_s_020_cottage   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_006_cottage`, S-R04.c4.01] lives in a settlement his own faction holds, so a field fought there has a defender to re-home (WAR-006)
   concerns: NPC-050
   stance: against
+  sides: {caste: null}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] the communes she speaks for have southerners in them
 - case: NPC-082
   name: Njal Torberg
   age_years: 49   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Military Jarl
@@ -359,6 +365,7 @@ npcs:
   home: b_s_009_market
   concerns: NPC-007
   stance: against
+  sides: {caste: keep}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] a guild master: fewer may be masters
 - case: NPC-085
   name: Nessa Grindvold
   age_years: 33   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Guild Advocate
@@ -366,6 +373,7 @@ npcs:
   home: b_s_001_court
   concerns: NPC-020
   stance: against
+  sides: {caste: end}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] a southerner
 - case: NPC-089
   name: Zoe Palaiologina
   age_years: 38   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Katepano
@@ -404,6 +412,7 @@ npcs:
   second:
     concerns: NPC-020
     stance: for
+  sides: {caste: keep}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] a guild master: fewer may be masters
 - case: NPC-093
   name: Emil Nordholt
   age_years: 31
@@ -414,6 +423,8 @@ npcs:
   second:
     concerns: NPC-091
     stance: against
+  sides: {caste: end}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] a southerner under an invented northern name, and nobody is told so
+  passes_for: northern_einhir   # his registry row: "The northern name on his papers is invented, and Brask knows"
 - case: NPC-094
   name: Ulrik Sander
   age_years: 58
@@ -434,6 +445,7 @@ npcs:
   second:
     concerns: NPC-091
     stance: for
+  sides: {caste: keep}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] her goal: "Keep the wharf in the hands of the families who work it"
 - case: NPC-096
   name: Sverre Lohse
   age_years: 29
@@ -452,6 +464,7 @@ npcs:
   home: b_s_001_palace
   concerns: NPC-091
   stance: against
+  sides: {caste: null}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] a kitchen maid whom nobody has asked
 - case: NPC-098
   name: Pelle Rask
   age_years: 68
@@ -490,6 +503,7 @@ npcs:
   second:
     concerns: NPC-050
     stance: for
+  sides: {caste: end}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] a southerner
 - case: NPC-102
   name: Margrit Hallberg
   age_years: 30
@@ -500,6 +514,7 @@ npcs:
   second:
     concerns: NPC-100
     stance: against
+  sides: {caste: null}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] raised a burgher, and has found what her father paid for it
 - case: NPC-103
   name: Dietrich Koller
   age_years: 41
@@ -510,6 +525,7 @@ npcs:
   second:
     concerns: NPC-100
     stance: for
+  sides: {caste: null}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] paid by a southerner to win and promised to an alderman to lose
 - case: NPC-104
   name: Lothar Grimm
   age_years: 50
@@ -520,6 +536,7 @@ npcs:
   second:
     concerns: NPC-007
     stance: against
+  sides: {caste: keep}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] he keeps the harbour as the alderman likes it
 - case: NPC-105
   name: Ortlieb Hasse
   age_years: 49
@@ -537,6 +554,7 @@ npcs:
   home: b_s_018_archive
   concerns: NPC-099
   stance: for
+  sides: {caste: null}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] he has seen the false page and not decided what it means
 - case: NPC-107
   name: Ebba Krall
   age_years: 57
@@ -544,6 +562,7 @@ npcs:
   home: b_s_018_market
   concerns: NPC-104
   stance: against
+  sides: {caste: end}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] a southerner
 - case: NPC-108
   name: Halldora Ness
   age_years: 48
@@ -577,6 +596,7 @@ npcs:
   second:
     concerns: NPC-082
     stance: for
+  sides: {caste: keep}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] his belief: "My grandfather's tenants knew their place, and they ate"
 - case: NPC-111
   name: Ove Krag
   age_years: 22
@@ -619,6 +639,7 @@ npcs:
   second:
     concerns: NPC-052
     stance: for
+  sides: {caste: keep}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] he would be the only carrier on the fjord
 - case: NPC-115
   name: Mette Skov
   age_years: 39

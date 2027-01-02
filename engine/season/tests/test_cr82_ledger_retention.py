@@ -32,7 +32,8 @@ from ..loop import witness
 from ..queries import person_q, world_q
 from ..queries.person_q import PAIRED_KINDS
 from ..epistemic import SEEN_PREDICATE, Seen
-from ..state.carriers import Claim, Tenure
+from ..data.requires import Observation
+from ..state.carriers import Claim, Event, Record, Tenure
 from ..loop.driver import mint_token
 
 SEED = 1
@@ -174,3 +175,18 @@ def test_a_lord_does_not_forget_who_serves_under_him():
     left = {c.id for c in lord.ledger}
     assert len(left) == 20 and {"new", "gone", "founded", "oath"} <= left and not {"old", "talk"} & left, left
     assert man in person_q.commanded_read(lord)
+
+
+def test_a_wrong_is_remembered_while_its_case_waits_and_not_after():
+    """ED-FA-0144. What a case or a petition rests on is kept while it waits on an answer. CONTROLS: the case decided (off the docket), the petition refused, and an account of the same thing keep nothing."""
+    w = build_realm(SEED)
+    wrong = lambda who: {"subject": who, "predicate": "record.forged", "value": True}
+    for rid, kind, content in (("rec:case", "case", {"terms": "p_a", "charge": wrong("p_a"), "arrangement": None, "accuser": None}), ("rec:plea", "petition", {"terms": "p_npc_052", "to": ["p_npc_020"], "from": None, "said": wrong("p_b")}), ("rec:tale", "account", {"terms": "p_c", "said": wrong("p_c")})):
+        w.records[rid] = Record(rid, "p_npc_020", kind,  subject_matter=content)
+    w.docket.append({"date": None, "matter": "p_a", "case": "rec:case"})
+    kept = lambda: {who for who in ("p_a", "p_b", "p_c") if (who, "record.forged", "True") in witness.what_papers_rest_on(w)}
+    assert kept() == {"p_a", "p_b"}
+    w.docket[-1]["matter"] = None          # as a verdict leaves it
+    w.log.append(Event(id="no", kind=world_q.TERMS_DECLINED, changes=[], causes=["ROOT"], emitted_at=0, observed=(Observation("rec:plea", world_q.PLEA_PREDICATE, world_q.REFUSED_PLEA),)))
+    w.discard_caches()
+    assert kept() == set()

@@ -20,6 +20,7 @@ from ..queries.person_q import DEED_TOUCHES, PAIRED_KINDS, deed_doer
 from ..queries.trouble_q import OVER, STANDS, STRIFE_STEM, STRIFE_TOLD, card_named
 from ..state.attribution import causing_act
 from ..state.carriers import subject_of
+from . import matters
 
 
 def deepest_chain(rows: dict) -> list:
@@ -259,8 +260,39 @@ class Words:
                 self.stood_for.setdefault(t.subject, []).append(t)
             if t.kind == "contain":
                 self.stood.setdefault(t.subject, []).append(t)
+        self.bonds: dict = {}                       # person id -> every Tenure that binds them to a person, a seat or a faction, from either side
+        self.holds: dict = {}                       # seat -> every hold on it, ended or live
+        for t in w.tenures if reader is None else ():
+            if t.kind in ("kin", "tie", "knot", "oblige", "commit"):
+                for x in {t.subject, t.object} & self.names.keys():
+                    self.bonds.setdefault(x, []).append(t)
+            if t.kind == "hold" and t.object in w.offices:
+                self.holds.setdefault(t.object, []).append(t)
+        self._opened: dict | None = None            # act id -> its Events; and in `_done`, where in the log each act was done and each Tenure begun and ended
+        self._done: dict = {}
         self.persons_named = frozenset(map(self.name, self.names))
         self.factions_named = frozenset(self.proposition(pid) for pid in w.propositions if str(pid).startswith("fac_"))
+
+    def events_of(self, act) -> list:
+        if self._opened is None:
+            self._opened = {}
+            for i, e in enumerate(self.w.log):
+                if e.kind != "claim.deposited" and (a := causing_act(self.w, e)) is not None:
+                    self._opened.setdefault(a.id, []).append(e)
+                    self._done.setdefault(a.id, i)
+                for c in e.changes:
+                    if c.field in ("since", "until"):
+                        self._done.setdefault((c.field, c.subject), i)
+        return self._opened.get(act.id, [])
+
+    def opened_by(self, act) -> list:
+        """The Tenures `act` began."""
+        return [self.tenures[c.subject] for e in self.events_of(act) for c in e.changes if c.field == "since" and c.subject in self.tenures]
+
+    def stood_at(self, t, act) -> bool:
+        """Whether the Tenure `t` stood as `act` was done: by the season, and within it by the order of the log."""
+        season, at = next((e.emitted_at for e in self.events_of(act)), 0), self._done.get(act.id, 0)
+        return (t.since < season or t.since == season and self._done.get(("since", t.id), -1) < at) and (t.until is None or t.until > season or t.until == season and self._done.get(("until", t.id), at) >= at)
 
     # -- names ---------------------------------------------------------------------------------
 
@@ -569,6 +601,16 @@ class Words:
         parts = [(label.partition(":")[0], label.partition(":")[2]) for label in labels if label]
         return [by_name[term][name] if name else self.t.reasons[term] for term, name in parts]
 
+    def quarrel(self, act, when: int) -> str:
+        """Whom a march was against and over what (`world_q.war_told`), said after why it was made: a house is at war with somebody and for something."""
+        own = world_q.seat_faction(self.w, act.via)
+        war = world_q.war_told(self.w, own, subject_of(act), when)
+        if war is None:
+            return ""
+        held = world_q.held_then(self.w, subject_of(act), when)
+        foe = self.name(war.value if war.subject == own or war.subject not in held else war.subject)
+        return self.t.page["quarrel.over" if war.scope else "quarrel"].format(who=foe, what=self.name(war.scope) if war.scope else "")
+
     def foe(self, act, event) -> str:
         """Who was fought, off what the battle wrote: an army of another faction, else a person of another faction who was hurt and is not sworn to the seat that marched;
         `""` where neither shows, and where the marcher's side cannot be told. A battle's changes hold the marchers as well as those they met."""
@@ -590,12 +632,14 @@ class Words:
         if moved:
             few = moved[:3] + ([f"{len(moved) - 3} others"] if len(moved) > 3 else [])
             return self.fact(kind, self.name(act.actor), " and ".join(filter(None, (", ".join(few[:-1]), few[-1]))), "")
+        if self.reader is None and (whole := matters.sentence(self, act, kind)) is not None:      # a player's page has what its reader knows, and no more
+            return whole
         d = act.payload if isinstance(act.payload, dict) else {}
         who, about = self.name(act.actor), subject_of(act)
         rec = self.w.records.get(about)
         if rec is not None and rec.kind == "challenge" and d.get("to"):          # a duel is between persons, not with the paper that called it
             about = d["to"]
-        if kind.startswith("argument.") or kind in ("plot.joined", "plot.declined"):     # the one argued with or asked in, not what it was about
+        if kind.startswith("argument.") or kind in ("plot.joined", "plot.declined", "birth.refused"):     # the one argued with or asked, not what it was about
             about = counterparty_of(act.verb, d) or about
         whom = who if not about else "themselves" if about == act.actor else self.name(about)
         to = self.name(d["to"]) if d.get("to") and d.get("to") != about else (whom if d.get("to") else "")
@@ -608,6 +652,9 @@ class Words:
             said_only = p is not None and p.mood != "WAR" and not str(about).startswith("fac_") and not is_tie(about)           # nothing is granted out of a thing merely said
             form = self.t.forms["claim"] if said_only else self.t.forms.get(d.get("form") or "*") or self.t.forms["*"]
             return f"{who} " + form.format(to=self.name(d["to"]), about=whom)          # what it grants or orders, and to whom; its maker's grounds are not in the paper
+        if kind == "march.declared" and (quarrel := world_q.march_quarrel(self.w, act)) is not None:      # ED-SE-0128: a march says in what quarrel it is made
+            foe, what, why, ours = quarrel
+            return f"{self.fact(kind, who, whom, to)}, " + self.t.quarrels[("war" if what is None else why or "over") if ours else "theirs" if what is None else "theirs_over"].format(whom=self.name(foe), what=self.name(what) if what else "")
         if kind == "demand.made" and (asked := self.w.propositions.get(f"demand:{act.id}")) is not None:
             return f"{who} " + self.t.demands[asked.predicate].format(whom=whom, what=self.name(asked.value))
         if kind in ("news.told", "news.untold") and said is not None:

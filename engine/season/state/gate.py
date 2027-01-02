@@ -30,7 +30,7 @@ from ..data.geography import area_of, town_lands
 from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
 from ..data.rosters import PLOT_PREDICATE
-from ..data.rosters import (is_stand_in, seat_admits, ADMIT_ACT, PARISH, AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES, territory_rung_id,
+from ..data.rosters import (is_stand_in, seat_admits, ADMIT_ACT, PARISH, AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, SERVES, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES, territory_rung_id,
     ESTATE_HEIR_ORDER, SEAT_HEIR_ORDER, SEASONS_OF_YEAR, REGENT_FOR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
@@ -1113,7 +1113,7 @@ def may_dismiss(w: "World", actor: Optional[str], via: Optional[str], off: Offic
     return may_revoke(w, actor, via, off) and off.revocation not in CONCURRED_BASES
 
 
-def may_fill(w: "World", actor: Optional[str], via: Optional[str], off: Office) -> bool:
+def may_fill(w: "World", actor: Optional[str], via: Optional[str], off: Office, besides: Optional[Tenure] = None) -> bool:
     """THE CONFERRAL BASIS, AS ONE PREDICATE: may `actor`, exercising `via`, open (or re-grant) a
     `hold` on the seat `off` FOR SOMEBODY ELSE?
 
@@ -1132,7 +1132,8 @@ def may_fill(w: "World", actor: Optional[str], via: Optional[str], off: Office) 
 
     ⚠ A DECLARED BASIS IS NOT ENOUGH ON A SEAT WITH NO RUNG: a rungless (cluster) seat has no
     ground, so no seat's purview reaches it and no `confer` fills it; it is filled only when its
-    owner gives it a rung (H-142, decided (a), ladder step 4)."""
+    owner gives it a rung (H-142, decided (a), ladder step 4).
+    `besides` is the hold this very write opens, which the gate asks about after it is made: whoever is being seated is not yet a sitting head."""
     if seat_hold(w, actor, via) is None or via == off.id:
         return False
     if not has_conferral_basis(off) or CONFERRAL not in filled_by(off):
@@ -1146,8 +1147,13 @@ def may_fill(w: "World", actor: Optional[str], via: Optional[str], off: Office) 
         officers = set(claim_titles(w, off.id))
         if any(held_by_name(w, o) for o in officers):
             return False
+    # ED-SC-0107: A HOUSE'S POSTS ARE ITS OWN TO FILL WHILE SOMEBODY HEADS IT: the sovereign's officers act in every land, and the sovereign names no duke's. A house that serves theirs is theirs to fill.
+    if (head := HEAD_SEAT.get(off.faction)) and w.offices[via].faction not in (off.faction, SERVES.get(off.faction)) and held_by_name(w, head, besides):
+        return False
     if is_parish(off):
         return heads_parish(w, via, off)      # v19 PARISH: a priest is the Church's man; no lord whose ground holds the parish names him
+    if via == head:      # nor is any post of theirs out of its head's reach, wherever it stands
+        return True
     if is_parish(w.offices[via]) or via in PARISH["named_by"]:      # ED-SE-0120: nor does a priest name a lord, though both posts stand on one town's land: the post grants nothing; nor a cardinal anybody but a priest
         return False
     return purview_reaches(w, w.offices[via], off.rung)
@@ -2147,7 +2153,7 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     if (not opened and t.live and moved == {"payload"}
             and set(was.granted_acts) - set(t.granted_acts)):
         return T_O if may_revoke(w, actor, via, seat) else None
-    if ((opened and may_sit(w, t.subject)) or moved == {"payload"}) and may_fill(w, actor, via, seat):
+    if ((opened and may_sit(w, t.subject)) or moved == {"payload"}) and may_fill(w, actor, via, seat, besides=t):
         return CONFERRAL
     return None
 
