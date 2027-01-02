@@ -4,6 +4,8 @@
 
 **Changed since it was first sent to you:** in the trial five cards (1, 3, 8, 10 and 14) lay quiet, for a memory alone gives nobody anything to act on. Each now holds one small wrong that somebody did, shown in *italics* in its row. Nothing else has changed.
 
+**Changed when built** (`ED-IN-0640`): each card now also says what is at stake, who gains by it and why it has come to a head this spring. The details added are invented, and are listed in `01_FOR_THE_BUILDER.md` under *As built*.
+
 **A few cards are dealt when a world is made.** A card that is dealt is true in that world: it happened, and those who would know of it remember it. **A card not dealt did not happen there.** After that it is ordinary politics, and no outcome is written for any of them.
 
 Einhir heritage, Altonian influence, the Church and caste are live in every world whatever is dealt; another page brings you those. Here they appear only as what a card is often about.

@@ -88,7 +88,7 @@ def test_a_letter_already_sent_tells_the_other_side_what_the_writer_holds(monkey
     own, told = sorted((c for c in king.ledger if c.predicate == "quarrel:ford_toll"), key=lambda c: len(c.chain))
     assert (own.chain, told.chain) == ((), (DUKE,))
     words = Words(w, chronicle.telling(), {}, king)
-    assert words.claim(told.subject, told.predicate, told.value) == "the toll at Goldenfurt was for the use of the money, and the loan stands"
+    assert words.claim(told.subject, told.predicate, told.value) == "the toll at Goldenfurt was for the use of the money, and the King now keeps both the toll and the loan"
     assert not any(c.chain for c in w.persons[CONFESSOR].ledger if c.predicate == "quarrel:books"), "of a cold quarrel nobody has written"
 
 
@@ -131,7 +131,7 @@ def test_a_quarrel_is_put_to_the_other_and_answered_and_not_said_twice_in_a_year
     assert may() == {CONFESSOR: [DUKE]}, "it has been put to the Confessor, who may answer for their own side"
     plan[1, 0, CONFESSOR] = [_puts(w, CONFESSOR, CONFESSOR, DUKE)]
     season()
-    assert {c.value for c in w.persons[DUKE].ledger if c.predicate == "quarrel:books" and c.chain} == {"the books of Grauwald are kept from doing harm"}
+    assert {c.value for c in w.persons[DUKE].ledger if c.predicate == "quarrel:books" and c.chain} == {"the books of Grauwald draw people away from the Church, and are kept from doing harm"}
     spoken, duke = [], w.persons[DUKE]
     w.step = Step.WITNESS
     never = held_longer(duke, frozenset(c.id for c in duke.ledger if c.predicate.startswith("quarrel:") and c.when < 0) | Q.harms_kept(w, duke), w.tick)

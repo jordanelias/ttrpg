@@ -181,6 +181,9 @@ def _interviews_at_fold(monkeypatch, seed):
             docket[a.id] = (a.verb, bool(s) and bool(world_q.docketed(w, s)))
         if (a.verb in QUALIFIED or a.verb in BARE_AND_HELD) and a.id not in docs:
             kinds = VERBS.RECORD_SUBKINDS_BY_VERB.get(a.verb)
+            if kinds:       # v19 PLEA: a cell of `a|b` forms on the first and the fold admits either (`evade / defy`: a lord's written no to a petition)
+                cell = row.requires_typed.requirement
+                kinds = {k for c in getattr(cell, "clauses", (cell,)) if isinstance(c, VERBS.Existence) and c.of == "subject" for k in c.kind.split("|")}
             docs[a.id] = (a.verb, bool(kinds) and s in w.records and w.records[s].kind not in kinds, bool(out[0]))
         return out
 
