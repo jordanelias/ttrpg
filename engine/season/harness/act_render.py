@@ -20,6 +20,7 @@ from ..queries.person_q import DEED_TOUCHES, PAIRED_KINDS, deed_doer
 from ..queries.trouble_q import OVER, STANDS, STRIFE_STEM, STRIFE_TOLD, card_named
 from ..state.attribution import causing_act
 from ..state.carriers import subject_of
+from . import matters
 
 
 def deepest_chain(rows: dict) -> list:
@@ -259,8 +260,39 @@ class Words:
                 self.stood_for.setdefault(t.subject, []).append(t)
             if t.kind == "contain":
                 self.stood.setdefault(t.subject, []).append(t)
+        self.bonds: dict = {}                       # person id -> every Tenure that binds them to a person, a seat or a faction, from either side
+        self.holds: dict = {}                       # seat -> every hold on it, ended or live
+        for t in w.tenures if reader is None else ():
+            if t.kind in ("kin", "tie", "knot", "oblige", "commit"):
+                for x in {t.subject, t.object} & self.names.keys():
+                    self.bonds.setdefault(x, []).append(t)
+            if t.kind == "hold" and t.object in w.offices:
+                self.holds.setdefault(t.object, []).append(t)
+        self._opened: dict | None = None            # act id -> its Events; and in `_done`, where in the log each act was done and each Tenure begun and ended
+        self._done: dict = {}
         self.persons_named = frozenset(map(self.name, self.names))
         self.factions_named = frozenset(self.proposition(pid) for pid in w.propositions if str(pid).startswith("fac_"))
+
+    def events_of(self, act) -> list:
+        if self._opened is None:
+            self._opened = {}
+            for i, e in enumerate(self.w.log):
+                if e.kind != "claim.deposited" and (a := causing_act(self.w, e)) is not None:
+                    self._opened.setdefault(a.id, []).append(e)
+                    self._done.setdefault(a.id, i)
+                for c in e.changes:
+                    if c.field in ("since", "until"):
+                        self._done.setdefault((c.field, c.subject), i)
+        return self._opened.get(act.id, [])
+
+    def opened_by(self, act) -> list:
+        """The Tenures `act` began."""
+        return [self.tenures[c.subject] for e in self.events_of(act) for c in e.changes if c.field == "since" and c.subject in self.tenures]
+
+    def stood_at(self, t, act) -> bool:
+        """Whether the Tenure `t` stood as `act` was done: by the season, and within it by the order of the log."""
+        season, at = next((e.emitted_at for e in self.events_of(act)), 0), self._done.get(act.id, 0)
+        return (t.since < season or t.since == season and self._done.get(("since", t.id), -1) < at) and (t.until is None or t.until > season or t.until == season and self._done.get(("until", t.id), at) >= at)
 
     # -- names ---------------------------------------------------------------------------------
 
@@ -598,6 +630,8 @@ class Words:
         if moved:
             few = moved[:3] + ([f"{len(moved) - 3} others"] if len(moved) > 3 else [])
             return self.fact(kind, self.name(act.actor), " and ".join(filter(None, (", ".join(few[:-1]), few[-1]))), "")
+        if self.reader is None and (whole := matters.sentence(self, act, kind)) is not None:      # a player's page has what its reader knows, and no more
+            return whole
         d = act.payload if isinstance(act.payload, dict) else {}
         who, about = self.name(act.actor), subject_of(act)
         rec = self.w.records.get(about)
