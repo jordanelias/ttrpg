@@ -260,14 +260,16 @@ def season_pairs():
 
 def test_in62_score_is_the_sum_of_score_terms_for_every_candidate_a_season_forms(season_pairs):
     checked = 0
-    for score, (pursuit, stance, fit, aim, duty, occasion) in season_pairs:
+    for score, (pursuit, stance, fit, aim, duty, occasion, fear, respect) in season_pairs:
         assert occasion >= 0.0, occasion    # `occasion_steps` ships 4.5 (v14 B49.08): the occasion is a worth, never a cost
         # `fit` (B49.07), `duty` (B21d.05) and `occasion` (B49.08) are each 0.0 on most candidates and added only when non-zero: the score is the left-to-right sum
         expected = pursuit + stance
         for extra in (fit, aim, duty, occasion):
             if extra:
                 expected = expected + extra
-        assert score == expected, (score, pursuit, stance, fit, duty, occasion)
+        if fear or respect:      # ED-FA-0172: only an answer to an order has these, and they are added together
+            expected = expected + (fear + respect)
+        assert score == expected, (score, pursuit, stance, fit, duty, occasion, fear, respect)
         checked += 1
     assert checked >= 1000, f"a seeded realm season formed only {checked} candidates"
     assert any(t[0] != 0 for _, t in season_pairs), "no pursuit term was nonzero: the sum proved nothing"
