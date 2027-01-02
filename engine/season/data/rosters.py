@@ -1965,7 +1965,7 @@ def collection_class(cls: str) -> str:
 #: closed set a `Question.classes` pair and a verb row's `referent_class:` column may name. A classed
 #: referent is a partition beside the plain `referents` (`rosters.yaml: referent_classes`' note).
 #: DECREES: a Proposition that says something to be done -- what ought to be, or a war to be waged -- which a person can be ordered to; `HOLDS` (a thing held to be so, news and outcomes among
-#: them), a claim to a territory and a faction's creed are none. Which those are is `queries/world_q.py::_class_pairs`.
+#: them), a claim to a territory, a faction's creed and a plot are none. Which those are is `queries/world_q.py::_class_pairs`.
 DEED_CLASS = "Proposition.Deed"
 REFERENT_CLASSES = roster("referent_classes") | frozenset(record_subclass(k) for k in RECORD_KINDS) | {DEED_CLASS}
 #: v10 REM-21 (AM-A-06's exclusion): THE CLASSES ONLY A STANDING OCCASION STAMPS -- held back from
