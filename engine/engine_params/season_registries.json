@@ -4110,58 +4110,6 @@
           "source": "research/governance/political_hierarchy_standing.md:457-461; audits/15_INSTITUTIONS_COLONIAL.md \u00a74.3"
         },
         {
-          "id": "land_grant",
-          "made_by": "issue",
-          "in_person": false,
-          "grantor_act": "issue",
-          "offered_when": "holds_land",
-          "term": null,
-          "lapse": "reverts",
-          "due": [
-            {
-              "by": "grantee",
-              "kind": "rung.founded",
-              "every": "once",
-              "to": "grant_ground"
-            }
-          ],
-          "forbears": [
-            {
-              "by": "grantor",
-              "kind": "requisition.taken",
-              "over": "grant_ground"
-            }
-          ],
-          "grade": "assumption",
-          "source": ".audit/2026-07-09-comparative-governance-research/comparative_governance_research_v1.md:103; audits/15_INSTITUTIONS_COLONIAL.md \u00a74.3"
-        },
-        {
-          "id": "march",
-          "made_by": "issue",
-          "in_person": false,
-          "grantor_act": "issue",
-          "offered_when": "commands_men",
-          "term": null,
-          "lapse": "reverts",
-          "due": [
-            {
-              "by": "grantee",
-              "kind": "site.restored",
-              "every": "year",
-              "to": "grant_ground"
-            }
-          ],
-          "forbears": [
-            {
-              "by": "grantor",
-              "kind": "case.opened",
-              "over": "grantee"
-            }
-          ],
-          "grade": "assumption",
-          "source": "audits/15_INSTITUTIONS_COLONIAL.md \u00a74.3 (the march)"
-        },
-        {
           "id": "peace",
           "made_by": "covenant",
           "in_person": true,
@@ -4266,100 +4214,11 @@
           "source": "workplans/valoria_workplan_v19_part9.md PARISH; ED-IN-0352 ruling 5"
         },
         {
-          "id": "farm",
-          "made_by": "covenant",
-          "in_person": false,
-          "grantor_act": "issue",
-          "offered_when": "never",
-          "term": 4,
-          "lapse": "reverts",
-          "due": [
-            {
-              "by": "grantee",
-              "kind": "transfer.made",
-              "every": "once",
-              "to": "grantor_rung"
-            },
-            {
-              "by": "grantee",
-              "kind": "transfer.made",
-              "every": 1,
-              "to": "grantor_rung"
-            }
-          ],
-          "forbears": [
-            {
-              "by": "grantor",
-              "kind": "requisition.taken",
-              "over": "grant_ground"
-            }
-          ],
-          "grade": "assumption",
-          "source": "audits/15_INSTITUTIONS_COLONIAL.md \u00a74.3 (the farm)"
-        },
-        {
-          "id": "charter",
-          "made_by": "issue",
-          "in_person": false,
-          "grantor_act": "issue",
-          "offered_when": "rules_a_place",
-          "term": null,
-          "lapse": "reverts",
-          "due": [
-            {
-              "by": "grantee",
-              "kind": "transfer.made",
-              "every": "once",
-              "to": "grantor_rung"
-            }
-          ],
-          "forbears": [
-            {
-              "by": "grantor",
-              "kind": "tenure.closed",
-              "over": "grantee"
-            },
-            {
-              "by": "grantor",
-              "kind": "tenure.opened",
-              "over": "grantee"
-            }
-          ],
-          "grade": "assumption",
-          "source": "audits/15_INSTITUTIONS_COLONIAL.md \u00a74.3 (the charter)"
-        },
-        {
-          "id": "staple",
-          "made_by": "issue",
-          "in_person": false,
-          "grantor_act": "issue",
-          "offered_when": "rules_a_place",
-          "term": null,
-          "lapse": "reverts",
-          "due": [
-            {
-              "by": "grantee",
-              "kind": "transfer.made",
-              "every": "year",
-              "to": "grantor_rung"
-            }
-          ],
-          "forbears": [
-            {
-              "by": "grantor",
-              "kind": "dispensation.issued",
-              "over": "grant_ground"
-            }
-          ],
-          "grade": "assumption",
-          "source": "research/proactive_governance_scale_research_v1.md:123, :84; audits/15_INSTITUTIONS_COLONIAL.md \u00a74.3"
-        },
-        {
           "id": "immunity",
           "made_by": "issue",
           "in_person": false,
           "grantor_act": "issue",
-          "offered_when": "rules_a_place",
+          "offered_when": "never",
           "term": 4,
           "lapse": "reverts",
           "due": [],
@@ -6758,7 +6617,7 @@
         },
         "harm_grades": {
           "source": "ED-IN-0606 (the same design, changes B and C)",
-          "note": "HOW GRAVE A HARM EACH KIND OF DEED DOES TO THE ONE IT TOUCHES, and every kind that harms at all: a death 3, a seizure of a person, a post or land 2, a wound or a siege's hunger 1, anything else a third. `person_q._harms` weighs each by how much the one touched is the onlooker's own. Each must say whom it was done to: a paired deed, or a `deed_touches` row. LEFT OUT, because their claims name nobody harmed: a seized or destroyed paper, prisoners taken on a field. [ASSUMPTION; Jordan to correct: which grade each kind takes; revert: delete the member.]",
+          "note": "HOW GRAVE A HARM EACH KIND OF DEED DOES TO THE ONE IT TOUCHES, and every kind that harms at all: a death 3, a seizure of a person, a post or land 2, a wound or a siege's hunger 1, anything else a third. Men raised from a town harm the town (ED-FA-0166, for Jordan to overturn), but not while an enemy is on its land (`effects_army._towns_levied`). `person_q._harms` weighs each by how much the one touched is the onlooker's own. Each must say whom it was done to: a paired deed, or a `deed_touches` row. LEFT OUT, because their claims name nobody harmed: a seized or destroyed paper, prisoners taken on a field. [ASSUMPTION; Jordan to correct: which grade each kind takes; revert: delete the member.]",
           "ends": [
             "person.died",
             "rung.razed"
@@ -6817,6 +6676,7 @@
             "requisition.taken": 0.33,
             "commitment.ended": 0.33,
             "bond.refused": 0.33,
+            "men.levied": 0.33,
             "plot.laid": 1,
             "record.forged": 1,
             "lie.called": 0.33,
