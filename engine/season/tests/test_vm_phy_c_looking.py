@@ -126,7 +126,7 @@ def test_a_failed_watch_is_seen_by_those_present():
     assert {e.kind for e in watch} == {"finding.none", "watcher.seen"}
     assert _of(w, WATCHER, gift.kind) == []
     seen_ev = next(e for e in watch if e.kind == "watcher.seen")
-    assert _of(w, BY, "watcher.seen")
+    assert {c.subject for c in _of(w, BY, "watcher.seen")} == {WATCHER}, "it is the watcher's deed, and not that of whoever he watched"
     assert any(c.value.who == WATCHER for c in _of(w, BY, "seen") if c.when == seen_ev.emitted_at)
     w, _, _ = _watched_gift("Success")
     assert _of(w, BY, "watcher.seen") == [], "control: a watch that finds is not seen"

@@ -39,7 +39,7 @@ from ..data.verbs import VERB_TABLE
 from ..decision import choose as CH
 from ..harness import decision_spread as DS
 from ..boot.realm import build_realm
-from ..state.carriers import Candidate, Person
+from ..state.carriers import Candidate, Person, Question
 from ..state.ids import draw_factory
 
 import pytest
@@ -214,7 +214,7 @@ def test_in62_the_harness_top_is_the_real_choosers_top(monkeypatch):
     for i, name in enumerate(PURSUITS):
         p = _person(f"p_in62_c{i}", **{name: 1.0, PURSUITS[(i + 3) % len(PURSUITS)]: 0.5})
         seen.clear()
-        chooser(p, SimpleNamespace(question=SimpleNamespace(occasions=(), source="claim_landed", demand_adds=())), SimpleNamespace(), lambda: 1)
+        chooser(p, SimpleNamespace(question=Question("q:in62", "claim_landed", (), None)), SimpleNamespace(), lambda: 1)
         assert "ranked" in seen, "the chooser never ranked: the falsifier did not run"
         r = DS.attribute_top(p, cands, DEFAULT_FIXTURES, draw)
         assert r["top"] is seen["ranked"][0], (p.id, r["top"].verb, seen["ranked"][0].verb)
@@ -261,14 +261,16 @@ def season_pairs():
 
 def test_in62_score_is_the_sum_of_score_terms_for_every_candidate_a_season_forms(season_pairs):
     checked = 0
-    for score, (pursuit, stance, fit, aim, duty, occasion) in season_pairs:
+    for score, (pursuit, stance, fit, aim, duty, occasion, fear, respect) in season_pairs:
         assert occasion >= 0.0, occasion    # `occasion_steps` ships 4.5 (v14 B49.08): the occasion is a worth, never a cost
         # `fit` (B49.07), `duty` (B21d.05) and `occasion` (B49.08) are each 0.0 on most candidates and added only when non-zero: the score is the left-to-right sum
         expected = pursuit + stance
         for extra in (fit, aim, duty, occasion):
             if extra:
                 expected = expected + extra
-        assert score == expected, (score, pursuit, stance, fit, duty, occasion)
+        if fear or respect:      # ED-FA-0172: only an answer to an order has these, and they are added together
+            expected = expected + (fear + respect)
+        assert score == expected, (score, pursuit, stance, fit, duty, occasion, fear, respect)
         checked += 1
     assert checked >= 1000, f"a seeded realm season formed only {checked} candidates"
     assert any(t[0] != 0 for _, t in season_pairs), "no pursuit term was nonzero: the sum proved nothing"
@@ -331,7 +333,7 @@ def test_in62_people_with_their_own_pursuits_part_and_people_given_the_average_m
     shipped = DS.read_decisions(build_realm(0))
     with DS.no_goals():
         control = DS.read_decisions(DS._build(0, True))
-    cast = lambda read: [row for row in read["rows"] if row["stratum"] == "cast"]
+    cast = lambda read: [row for row in read["rows"] if row["stratum"] == "cast" and row["referent"] != "fac_restoration_movement"]      # a hidden house: most of the cast know nothing of its people to act on (ED-IN-0660)
     assert all(row["common"] > 2 for row in cast(shipped) + cast(control)), "the cast's common set is back to the cohorts' narrow one"
     won = lambda read: [sum(row["deciders"].get(d, 0) for row in cast(read)) for d in ("pursuit", "draw")]
     (by_own, drawn), (by_mean, drawn_mean) = won(shipped), won(control)

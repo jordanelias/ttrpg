@@ -23,7 +23,7 @@ from engine.substrate import composition
 from ..data.arrangements import ARRANGEMENTS, RITES, adjourns, kind_at, kinds_of
 from ..data.content import untried         # v19 SENTENCE: what the offence list gives a court
 from ..data.days import FIRST_DAY
-from ..data.instruments import ACCORD_FORM, SETTLEMENT_FORM, ALSO_KEY, INSTRUMENTS, PEACE_FORMS, PROMISES, TIE_FORMS, tie_of     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
+from ..data.instruments import ACCORD_FORM, SETTLEMENT_FORM, ALSO_KEY, INSTRUMENTS, PEACE_FORMS, PROMISES, PASSAGE_FORM, ANSWERS_KEY, TIE_FORMS, tie_of     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import DEMAND_ID, SHOWN_KEY
 from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
@@ -484,7 +484,15 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     if (form in PEACE_FORMS and not on_a_war) or (form == ACCORD_FORM and not creed and terms != tie_of(form, a.actor, man)):
         return NO_CHANGE
     sworn = None          # ED-FA-0144: homage and an accord are made with whoever offers them, a tie between the two: nobody leaves their house, or joins one, by it
-    if form in TIE_FORMS and creed:
+    if form == PASSAGE_FORM:      # ED-SE-0127: asked for one's own house, of whoever rules the other, and about nothing else
+        again = w.propositions[terms]      # sent once more with the promise asked for, it rests on the leave itself
+        own, land = (again.subject, again.value) if again.predicate == form else (terms, _operand(a, ANSWERS_KEY))
+        if land == own or own not in headed_houses(w, a.actor) or man not in w.persons or land not in headed_houses(w, man):
+            return NO_CHANGE
+        terms, creed = tie_of(form, own, land), False
+        if terms not in w.propositions:
+            sworn = Proposition(terms, HOLDS_MOOD, own, form, land, w.tick)
+    elif form in TIE_FORMS and creed:
         if man is None:
             return NO_CHANGE
         terms, creed = tie_of(form, a.actor, man), False

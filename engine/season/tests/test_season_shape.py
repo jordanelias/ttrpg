@@ -37,6 +37,7 @@ from .. import decision
 from .. import seam
 from ..data import tensions
 from ..data.fixtures import DEFAULT_FIXTURES
+from ..data.rosters import OPENLY_LED_BY
 from ..data.matrix import (
     MATRIX, MATRIX_RETIRED, STEP_CLASS, Step, WRITE_MATRIX_YAML, partition_lookup,
 )
@@ -10179,7 +10180,7 @@ def test_the_populated_world_is_not_everybody_in_one_room():
         "every faction back at HOLDS no member has a standing question about their faction at all")
     leaders_named = {p.subject for p in creeds.values()}
     for fid, prop in creeds.items():
-        want = _cast_data.faction_leader(prop.value)
+        want = next(iter(OPENLY_LED_BY.get(prop.value) or ()), None) or _cast_data.faction_leader(prop.value)      # ED-IN-0660: a hidden house puts forward its known face
         assert want and prop.subject == f"p_{_slug(want)}", (
             f"{fid}'s creed names {prop.subject}, but `rosters.yaml: faction_leaders.by_faction` "
             f"names {want} for {prop.value}. The creed's referent is the authored leader or it is "

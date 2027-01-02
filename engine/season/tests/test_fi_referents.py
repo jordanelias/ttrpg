@@ -206,7 +206,7 @@ def test_the_realm_starts_with_seat_news():
                     assert same or not heard, (pid, t.object)
                     drawn_out += same and not heard
                 else:
-                    assert heard == same, (pid, t.object)
+                    assert heard == (same and world_q.in_on_post(w, pid, t.object)), (pid, t.object)      # ED-IN-0655: a secret post is news to nobody but those in on it
                 checked += 1
     assert checked > 2500 and drawn_out > 0, (checked, drawn_out)
 

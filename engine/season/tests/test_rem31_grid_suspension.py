@@ -55,7 +55,7 @@ SEED = 0
 # other AUTOMATED. BA1.99 re-pin (BA1.01's authored `stats:` and `capabilities:`): the pairs this file held (p_npc_035 against
 # p_npc_072, p_npc_005 against p_npc_083) each ended at turn 1 on the authored cast, so no suspended fight ran two turns; the
 # pairs now are the scan's, by a round-robin of every person against every other, the seed unmoved (0).
-FIGHTS = (("p_npc_005", "p_npc_036"), ("p_npc_041", "p_npc_039"))
+FIGHTS = (("p_npc_005", "p_npc_036"), ("p_npc_004", "p_npc_039"))
 
 
 def _scripted(p, v, s, ask_budget, auto):

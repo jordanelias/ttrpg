@@ -9,8 +9,8 @@ from typing import NamedTuple, Optional
 
 from . import want_q
 from ..data import goals as _goals
-from ..data.rosters import faction_prop_id, GRAVE_ACTS, GRAVE_WEIGHS, HARM_GRADES, HEAD_SEAT, OWN_WORTH, SEAT_ROW_BY_ID, SOVEREIGN_FACTION, THEIRS_WORTH, seat_rank
-from .person_q import ASKED_IN_VAIN, ENDING_KINDS, KIN_OF, _harms, harm_deeds, house_named, how_dear, own_by, content_said, office_factions, named_station, orders_refused, own_station, projected_axes, regard, regard_parts, thought_to_hold
+from ..data.rosters import faction_prop_id, GRAVE_ACTS, GRAVE_WEIGHS, HARM_GRADES, HEAD_SEAT, OWN_WORTH, SOVEREIGN_FACTION, THEIRS_WORTH, seat_rank
+from .person_q import ASKED_IN_VAIN, ENDING_KINDS, KIN_OF, _harms, fault_weight, harm_deeds, house_of, how_dear, own_by, content_said, office_factions, named_station, orders_refused, own_station, projected_axes, regard, regard_parts, thought_to_hold
 
 #: What a full step of harm is worth: the grade by what one is to oneself, as `person_q._harms` reckons it.
 FULL = OWN_WORTH["self"]
@@ -53,19 +53,6 @@ def turned_regard(p, x: str, fx, turn: dict) -> float:
     return regard(p, x, fx) + (harmed - felt.harmed) + (own - felt.own)
 
 
-def faith_owed(p, x: str) -> bool:
-    """DOES `p` OWE `x` FAITH: is `x`, as `p` knows, the holder of a seat they are sworn to, the head of a house of theirs, or their king?"""
-    seats = {t.object for t in p.tenures if t.kind == "oblige" and t.live and t.object in SEAT_ROW_BY_ID}
-    seats |= {HEAD_SEAT[f] for f in office_factions(p) if f in HEAD_SEAT}
-    return any(thought_to_hold(p, s) == x for s in seats | ({CROWN} if CROWN else set()))
-
-
-def fault(p, x: str, base: float) -> float:
-    """HOW GRAVE IT IS TO WRONG `x` BEHIND THEIR BACK, as `p` sees it: `base` for an equal, half as much again for each rank `x` stands above them, twice that where they owe `x` faith; never above 10.
-    [STAND-IN for the lies session's `fault_weight`, in its own form; goes when that lands]"""
-    return min(HARM_GRADES["tenure.revoked"] * FULL, base * _by_rank(named_station(p.ledger, x) - own_station(p)) * (GRAVE_WEIGHS["faith"] if faith_owed(p, x) else 1.0))
-
-
 def _by_rank(above: int) -> float:
     """What a wrong done upward is multiplied by: half as much again for each rank the one wronged stands above whoever does it."""
     return 1.0 + GRAVE_WEIGHS["rank"] * max(0, above)
@@ -76,7 +63,7 @@ def gravity(p, verb: str, victim: Optional[str]) -> float:
     row = GRAVE_ACTS.get(verb)
     if row is None or victim in (None, p.id):
         return 0.0
-    return max(HARM_GRADES[row["does"]] * FULL if "does" in row else 0.0, fault(p, victim, row["fault"]) if "fault" in row else 0.0)
+    return max(HARM_GRADES[row["does"]] * FULL if "does" in row else 0.0, fault_weight(p, row["fault"], victim, p.id) if "fault" in row else 0.0)
 
 
 def _aim(p, victim: str, fx) -> Stake:
@@ -134,7 +121,7 @@ def trusts_with(p, to: str, victim: str, fx) -> bool:
     if to == victim or not to.startswith("p_"):      # a guard or a crowd keeps no secret
         return False
     felt = regard(p, to, fx)
-    ours = own_by(p, to)[1] > 0 or house_named(p.ledger, to) in {faction_prop_id(f) for f in office_factions(p)}
+    ours = own_by(p, to)[1] > 0 or house_of(p, to) in {faction_prop_id(f) for f in office_factions(p)}
     return felt >= GRAVE_WEIGHS["trusted"] or ours and felt >= 0 or any(x in (to, KIN_OF + to) for _kind, x, _c, _left in harm_deeds(p, victim))
 
 

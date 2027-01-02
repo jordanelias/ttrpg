@@ -112,8 +112,9 @@ def test_an_officer_is_dismissed_for_cause_and_not_for_dislike():
 
 def test_a_lie_about_an_equal_is_an_everyday_thing_and_one_about_a_king_is_not():
     w = build_realm(0)
+    crowned = [c for c in w.persons[_free(w)].ledger if c.subject in ("off_king", KING)]
     p, peer = _plain(w, _free(w)), _free(w, 1)
-    p.ledger.append(Claim("c_king", p.id, "off_king", "held_by", KING, 0, "told_by", 100, "own"))
+    p.ledger = crowned      # how the world has told them who is king
     assert S.gravity(p, "lie", peer) <= S.EVERYDAY < S.gravity(p, "lie", KING)
     assert _mind(p, "lie", peer, w.fixtures) and not _mind(p, "lie", KING, w.fixtures)
 

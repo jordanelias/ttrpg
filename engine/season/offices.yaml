@@ -109,7 +109,7 @@
 #     `[NEW]`-marked holders (NPC-007, NPC-013, NPC-021, NPC-070) are already seated by it under a
 #     registry-derived post, so those four are OVERLAID, not minted; six rows are MINTED
 #     (`off_duke_valorsmark` -- the King's second seat -- `off_lord_steward`, `off_cardinal_fortitude`,
-#     `off_cardinal_temperance`, `off_senior_inquisitor`, `off_restoration_leader`). NPC-084's
+#     `off_cardinal_temperance`, `off_senior_inquisitor`). NPC-084's
 #     seat, which the loop builds with no row, took one at B21.03 (`off_guild_leader`).
 #   * `obligees` become `oblige` Tenures on the seat, with no term (`04 §B.8`'s `term?`, lawful
 #     null): a seat seeded at world-gen has no opening act to declare one.
@@ -155,7 +155,7 @@ post_kinds:
   judge:      {main: law, also: [copying, rebut], posts: [Cardinal of Justice, Justice of the Crown, Justice of Varfell, Chief Parliamentary Clerk, Legal Advisor to Baralta, Senior Jarl of the Western Highlands, Jarl of the southern farms, Skald-Chief, Knight of the Peace]}
   finder:     {main: inquiry, also: [deceit, law], posts: ["Crown's Spymaster", Senior Inquisitor, Royal Investigator]}
   agent:      {main: deceit, also: [arms, inquiry], posts: [Riskbreaker, Riskbreaker Commander]}
-  spokesman:  {main: argue, also: [rebut], posts: ["Archbishop's Representative", Guild Leader, Commune Representative (Banneret), Leader]}
+  spokesman:  {main: argue, also: [rebut], posts: ["Archbishop's Representative", Guild Leader, Commune Representative (Banneret)]}
   priest:     {main: argue, also: [healing], posts: [Parish Priest]}
   guard:      {main: arms, also: [command], posts: [Royal Guard Captain]}
   archivist:  {main: copying, also: [law], posts: [Cardinal of Temperance]}
@@ -941,6 +941,7 @@ seats:
   # `revocation: null` follows `off_grand_master`'s ruled null (Jordan 2026-10-11): a Löwenritter
   # seat at T1 whose parent rung holds only Crown seats is strippable by nobody either way.
   - id:         off_riskbreaker_covert
+    secret:     true   # ED-IN-0655: no news of it goes out; known to its holder and to whoever they are sworn to (`world_q.in_on_post`)
     post:       "Riskbreaker"
     rung:       {territory: "T1"}
     body:       "Riskbreakers"
@@ -966,18 +967,7 @@ seats:
     source:     "references/npc_registry.yaml NPC-080 `faction: Löwenritter (Riskbreakers)`; ED-IN-0293 (7)"
     note:       "[LIVE]. v9 IN-64. Loop-built from the registry cell; this row overlays rung, remit and bases."
 
-  - id:         off_restoration_leader
-    post:       "Leader"
-    rung:       {territory: "T15"}
-    body:       null
-    faction:    "Restoration Movement"
-    remit_acts: [issue]
-    conferral:  elected
-    revocation: null
-    holder:     "NPC-003"
-    obligees:   ["NPC-041"]
-    source:     "systems/world/reference/worldbuilding_v30.md §8 (\"informal\")"
-    note:       "[NEW]. r2 03 §A.15 flags this as the weakest row: canon gives the movement no organ and no territory, so `body: null` is honest and the rung (T15 Askeheim, the one realm territory no faction holds) is authored. `revocation: null` follows from canon's own \"informal\"."
+# ED-IN-0660: THE RESTORATION HAS NO SEAT. Its leader is whoever most of it follow, and there is no post for an outsider to fill (`rosters.known_by_its_people`).
 
 # v19 PARISH: ONE PRIEST'S POST PER OLD MAP AREA WITH A CHURCH, ON ITS CHIEF TOWN'S LAND, built EMPTY: none appears unraised, save where a row's
 # `raised_by:` names who had somebody of the place put in it before the game began (`boot/realm.py::seat_the_raised`; ED-SE-0119). The Church's head or a cardinal fills it (`parish.named_by`, `state/gate.py::may_fill`) with somebody who lives in that

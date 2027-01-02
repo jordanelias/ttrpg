@@ -172,7 +172,7 @@ npcs:
   name: Gustav Linder
   age_years: 47   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Archbishop's Representative / Father
   institution: Church
-  home: b_s_036_cathedral
+  home: b_s_001_cathedral   # the four-towns session, 2027-01-02: he lives in the capital, by the court his post is at [ASSUMPTION; Jordan to correct; revert: b_s_036_cathedral]
   wants:
     - {text: "Have the capital's cathedral when Sander gives it up", how: get, thing: off_priest_terr_T1, when: empty, from: NPC-021, against: [NPC-094]}   # inv
     - {text: "Hold the Church's place at court", how: keep, thing: off_archbishops_rep}
@@ -337,8 +337,8 @@ npcs:
 - case: NPC-041
   name: Aldric Hann
   age_years: 46   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: RM Visible Leadership
-  institution: Church
-  home: b_s_036_cathedral
+  institution: Einhir   # ED-IN-0660: he lives in the Church's city, in lodgings and not in its cathedral, and answers to no churchman
+  home: b_s_036_market   # [ASSUMPTION; Jordan to correct]
   wants:
     - {text: "Protect the cells by keeping their copyist out of a cell", how: avoid, done: {kind: arrest.made, to: NPC-088}, against: [NPC-038]}   # inv
     - {text: "Have a house at Kronmark where the movement may feed people openly", how: get, thing: charter, place: b_s_004_market, from: NPC-037}   # inv
