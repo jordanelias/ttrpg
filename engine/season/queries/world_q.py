@@ -76,6 +76,7 @@ from ..data.verbs import KIND_VERB, PLEDGE_SOURCED, TOPIC_OPERAND
 from ..data.rosters import pressed
 from ..data.content import asks
 from ..data.verbs import _remit_acts_of      # the one reading of a row's `remit:` acts
+from .person_q import TIES_OF_PEOPLE, ties_to
 from .person_q import doubted, paper_read, peace_letters, posted_claims, REFUSING_ANSWERS, answered_writs      # v17 PROMPTS/8: the offers of peace he holds
 from ..data.instruments import PEACE_FORMS
 from .person_q import harms_known, instrument_ground, instrument_parties, kept, denied_truly, put_right, takes_back
@@ -13130,13 +13131,12 @@ def takers_heard(w: World, p: Person) -> tuple:
 
 
 def bereaved_by(w: World, p: Person) -> tuple:
-    """AFTERMATH (v19): WHOM `p`'s OWN LEDGER NAMES AS HAVING KILLED SOMEBODY WHO WAS SOMETHING TO THEM, this season or the last: a death they were told of or saw, of one they hold a stance toward
-    (dear or hated) or a bond with, its doer read off the sighting (`person_q.deed_doer`)."""
+    """AFTERMATH (v19): WHOM `p`'s OWN LEDGER NAMES AS HAVING KILLED SOMEBODY WHO WAS SOMETHING TO THEM, this season or the last: a death they were told of or saw, of one they were tied to, liked or
+    hated (`person_q.TIES_OF_PEOPLE`), its doer read off the sighting (`person_q.deed_doer`)."""
     dead = [c for c in p.ledger if c.predicate == PERSON_DIED and c.value is True and c.when >= w.tick - 1 and c.subject != p.id]
     if not dead:
         return ()
-    bonds = {c.subject for c in p.ledger if c.predicate.startswith(BOND_STEM)} | {t.object for t in p.tenures if t.kind in ("tie", "knot", "kin", "oblige") and (t.live or t.until >= w.tick - 1)}     # the death ended it: still what they were to each other
-    felt = [c for c in dead if stance_toward(p, c.subject) or c.subject in bonds]
+    felt = [c for c in dead if not TIES_OF_PEOPLE.isdisjoint(ties_to(p, c.subject, c.when))]
     seen = _seen_index(p.ledger)
     return tuple(dict.fromkeys(who for c in felt if (who := deed_doer(c, seen)) not in (None, p.id, c.subject) and who in w.persons))
 
