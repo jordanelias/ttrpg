@@ -372,6 +372,7 @@ def _wins_vs_the_churchs_territory(sites):
 
 def test_a_preset_army_with_sites_beats_a_town_s_levy_and_the_sites_are_why(monkeypatch):
     monkeypatch.setitem(A.FOOTING_SHARE, "peace", 1.0)      # this measures what the SITES are worth, at the full strength the window below was picked at; the peace raise is the test above's
+    monkeypatch.setattr(world_q, "kept_on_the_walls", lambda *_a: ())      # FIXTURE EDIT, NAMED (ED-SE-0130): nor does this Crown keep men at home, or its full strength is never in the field
     with_sites, levy_only = _wins_vs_the_churchs_territory(True), _wins_vs_the_churchs_territory(False)
     assert with_sites >= len(SEEDS) // 2, with_sites
     assert with_sites > levy_only, ("CONTROL: the same troops as levy alone", with_sites, levy_only)
