@@ -54,7 +54,9 @@ def _worth(w, town) -> float:
 def _yes(w, d, paper):
     """The post has brought the letter, and the Duke gives his word to it."""
     w.add_tenure(Tenure(f"t_{paper}", DUKE, paper, "hold", w.tick))
-    assert "commitment.made" in _run(w, d, Act(id="yes", actor=DUKE, verb="commit", payload={"subject": WITH_LEAVE}))
+    w.discard_caches()
+    yes = next(c for _q, c in _offered(w, DUKE) if c.verb == "commit" and c.subject == WITH_LEAVE)      # he is offered it, and it is no act made up here
+    assert "commitment.made" in _run(w, d, Act(id="yes", actor=DUKE, verb="commit", payload=dict(yes.operands)))
 
 
 def test_a_king_at_war_asks_the_ruler_whose_land_he_would_cross_and_nobody_else_does():
