@@ -121,7 +121,7 @@ def _acts(w, words: Words) -> tuple:
             text = f"{words.name(health.subject)}'s health came to {health.value}"                        # up or down: the Event says only where it came to
         else:
             text = words.fact(e.kind, "", words.name(CH._about_of(e)) if CH._about_of(e) else "", "")
-        why = [f"because {said}" for said in words.because(a.decided.split("+"))] if a is not None and a.decided else []
+        why = words.because(a.decided.split("+")) if a is not None and a.decided else []
         asked = getattr(w.acts.scene_of(a.id), "occasion", None) if a is not None else None
         aim = None
         if asked is not None and asked.source == "need" and asked.about in w.propositions and subject_of(a) in asked.asked_about():     # else the aim is not what this act was about

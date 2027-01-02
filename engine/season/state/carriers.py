@@ -894,7 +894,7 @@ class Act:
     # `prompt` (CONVENTION departure, as `after` is).
     prompt: Optional[str] = field(default=None, compare=False)
     # v19 WORDS (B10.05; SEAT-009): WHAT SPOKE FOR THE ACT CHOSEN -- `choose.spoke`'s labels over its own score (`pursuit:<name>`, `stance`, `fit`, `aim`, `duty`,
-    # `occasion:<name>`; two joined by `+` where close). No score and no list of what lost. Stamped by `choose.pack_scenes`; `""` for an act nothing spoke for or no chooser ranked. Read by the chronicle alone, so it is UNHASHED and not saved (`state/world.py::_object_head`): no world's fingerprint holds it.
+    # `occasion:<name>`; two joined by `+` where close), and last `oath` where it went against one of two oaths of theirs (`choose.between_oaths`, ED-IN-0660). No score and no list of what lost. Stamped by `choose.pack_scenes`; `""` for an act nothing spoke for or no chooser ranked. Read by the chronicle alone, so it is UNHASHED and not saved (`state/world.py::_object_head`): no world's fingerprint holds it.
     # A CONVENTION departure from `04` §B.9's `Act`, as `after` and `prompt` are.
     decided: str = field(default="", compare=False, metadata={"unhashed": True})
 

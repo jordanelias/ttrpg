@@ -510,6 +510,7 @@ reasons:
   aim: "it served what they are after"
   house: "it served what their house is after"            # an aim of the house's and not their own (`choose.py::house_term`)
   duty: "their office asked it of them"
+  oath: "it went against another oath of theirs"         # told after "though": somebody sworn to two (`choose.py::between_oaths`)
 
 # What lay at the bottom of a feeling, where it was no plain liking (`decision/choose.py::felt_for`; `rosters.yaml: own_worth`).
 feelings:

@@ -348,7 +348,7 @@ def load_telling(text: Optional[str] = None) -> Telling:
                 _refuse_telling(f"`{name}` row {key!r} is {text!r}", name, f"a sentence over {list(fields)}")
     strays = sorted({*(k.partition("@")[0] for k in doc["unattributed"]), *(k for k in doc["weights"] if k != "capital")} - set(EVENT_KINDS))
     strays += sorted(set(doc["feelings"]) ^ (set(OWN_WORTH) - {"self"} | {"harmed", "faith"}))
-    strays += sorted(set(doc["reasons"]) ^ {"house", *CHOOSE.TERM_NAMES} - {"occasion"}) + sorted(set(doc["occasions"]) ^ set(OCCASION_ANSWERS)) + sorted(set(doc["pursuits"]) ^ set(PURSUITS)) + sorted(set(doc["demands"]) ^ set(world_q.DEMAND_REASONS)) + sorted(set(doc["promises"]) ^ PROMISES)
+    strays += sorted(set(doc["reasons"]) ^ {"house", CHOOSE.OATH, *CHOOSE.TERM_NAMES} - {"occasion"}) + sorted(set(doc["occasions"]) ^ set(OCCASION_ANSWERS)) + sorted(set(doc["pursuits"]) ^ set(PURSUITS)) + sorted(set(doc["demands"]) ^ set(world_q.DEMAND_REASONS)) + sorted(set(doc["promises"]) ^ PROMISES)
     strays += sorted({k.partition("@")[0] for k in doc["choices"]} - set(VERB_TABLE)) + sorted(set(VERB_TABLE) - set(doc["choices"]))
     if strays:
         _refuse_telling(f"`unattributed`, `weights`, `reasons`, `occasions`, `pursuits`, `demands`, `promises` or `choices` miss or hold {strays}", "tables", "an Event kind, a term of the score, an occasion, a pursuit or a verb")
@@ -1100,19 +1100,8 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
         a = items[k][0]
         if head[k].kind.startswith("field."):       # why he marched is no reason why he won or lost
             return ""
-        said = []
-        for label in (a.decided.split("+") if a is not None and a.decided else []):
-            term, _, name = label.partition(":")
-            if term == "occasion":
-                if not led:                         # said only where no line above has said what led to it
-                    said.append(t.occasions[name])
-            elif term == "pursuit" and name:
-                said.append(t.pursuits[name])
-            elif term == "stance" and name:
-                said.append(t.feelings[name])
-            elif term in t.reasons:
-                said.append(t.reasons[term])
-        return ("because " + ", and because ".join(said)) if said else ""
+        labels = a.decided.split("+") if a is not None and a.decided else []
+        return words.account(x for x in labels if not (led and x.startswith("occasion:")))      # the occasion is said only where no line above has said what led to it
 
     n = len(SEASONS_OF_YEAR)
     out: list = []

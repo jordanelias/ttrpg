@@ -14,6 +14,7 @@ from ..boot.realm import venues
 from ..data import tensions as tensions_data
 from ..data.rosters import MARGIN_ENDING, SEASONS_OF_YEAR, SEEN_PREDICATE, WRITTEN_AS, ERRAND_SEP
 from ..data.states import TROUBLE_KINDS
+from ..decision.choose import OATH
 from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
 from ..queries import world_q
 from ..queries.person_q import DEED_TOUCHES, PAIRED_KINDS, deed_doer
@@ -562,10 +563,15 @@ class Words:
         return as_they(text, self.name(me)) if me in self.names else text                     # a cause or a paper may name them
 
     def because(self, labels) -> list:
-        """What spoke for an act, one clause a label (`decision/choose.py::spoken_for`; `Act.decided`, split)."""
+        """What spoke for an act, one clause a label (`decision/choose.py::spoken_for`; `Act.decided`, split), and last the oath it went against (`between_oaths`)."""
         by_name = {"occasion": self.t.occasions, "pursuit": self.t.pursuits, "stance": self.t.feelings}
         parts = [(label.partition(":")[0], label.partition(":")[2]) for label in labels if label]
-        return [by_name[term][name] if name else self.t.reasons[term] for term, name in parts]
+        return [("though " if term == OATH else "because ") + (by_name[term][name] if name else self.t.reasons[term]) for term, name in parts]
+
+    def account(self, labels) -> str:
+        """`because`'s clauses as one: "because A, and because B, though C"; `""` where nothing is said."""
+        said = self.because(labels)
+        return "".join(x if not i else f", {x}" if x.startswith("though ") else f", and {x}" for i, x in enumerate(said))
 
     def foe(self, act, event) -> str:
         """Who was fought, off what the battle wrote: an army of another faction, else a person of another faction who was hurt and is not sworn to the seat that marched;

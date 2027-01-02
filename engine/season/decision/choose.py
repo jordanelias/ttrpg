@@ -63,7 +63,7 @@ from ..data.matrix import Step
 from ..queries.person_q import (telling_costs, whose_hand, wrong_known, faith_in, cause_against, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
-    foes_declared, heard_in, hidden_houses_of, house_joined, house_named, ill_of_head,                      # v19 OWN DEED: `house_standing`
+    foes_declared, heard_in, heard_to_belong, hidden_houses_of, house_joined, thought_to_hold, JOINED_KIND, house_named, ill_of_head,                      # v19 OWN DEED: `house_standing`
     SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, opening_kinds, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, answers_had, sent_after, giver_named, giver_seen, gives_warning, warns,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     declined_post, grievance_against, known_persons, officers_named, order_read, present_persons, tied_to,                                             # ED-FA-0141: whom there is to put in a post
     DEED_TOUCHES, DONE_FOR_SELF, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
@@ -634,6 +634,13 @@ def _holds_a_post(p: Person, who: str, besides: str, memo: Optional[dict]) -> bo
     return bool(memo[_POSTED].get(who, set()) - {besides})
 
 
+def house_props(p: Person) -> list:
+    """THE HOUSES AND BODIES SOMEBODY HOLDS WITH: those they are sworn to, and their own house where they head one, sworn to it now or not."""
+    seats = {t.object for t in p.tenures if t.kind == "hold" and t.live}
+    return list(dict.fromkeys([*(t.object for t in p.tenures if t.kind == "commit" and t.live and is_faction_proposition(t.object)),
+                               *(faction_prop_id(f) for f, seat in HEAD_SEAT.items() if f not in CAUSE_FACTIONS and seat in seats)]))
+
+
 def leaving_steps(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> dict:
     """v19 JOINING: WHAT `p` HOLDS AGAINST AN OFFER, AND FOR IT, in steps of feeling by its name in `rosters.yaml: theirs_worth`: on a `commit` to another house than the one they are sworn to, and on a
     `release` of it, minus the oath (nothing where they think ill of the head) and each post of that house they would lay down, plus kin they know to be in the other. Empty for everybody sworn to
@@ -644,14 +651,13 @@ def leaving_steps(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> dict:
         return {}
     sworn = [t.object for t in p.tenures if t.kind == "commit" and t.live and is_faction_proposition(t.object)]
     seats = {t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in SEAT_ROW_BY_ID}
-    headed = [faction_prop_id(f) for f, seat in HEAD_SEAT.items() if f not in CAUSE_FACTIONS and seat in seats]     # their own house, sworn to it now or not
     if c.verb == "release":
         left = [to] if to in sworn else []
     else:
-        left = [] if to in sworn else [h for h in dict.fromkeys((*sworn, *headed)) if h != to and not factions_compatible(FACTION_BY_PROP[h], FACTION_BY_PROP[to])]
+        left = [] if to in sworn else [h for h in house_props(p) if h != to and not factions_compatible(FACTION_BY_PROP[h], FACTION_BY_PROP[to])]
     steps = dict.fromkeys(THEIRS_WORTH, 0.0)
     # ED-IN-0660: TO BELONG TO A BODY BESIDE ONE'S HOUSE IS LEAVING NOTHING AND BREAKS THE OATH ALL THE SAME; for it, kin who belong, and its faith (below). A house joined by one of such a body breaks nothing (`kept`).
-    beside = [] if c.verb == "release" or to in sworn else [h for h in dict.fromkeys((*sworn, *headed)) if h != to and stands_beside(FACTION_BY_PROP[to], FACTION_BY_PROP[h])]
+    beside = [] if c.verb == "release" or to in sworn else [h for h in house_props(p) if h != to and stands_beside(FACTION_BY_PROP[to], FACTION_BY_PROP[h])]
     kept = [] if c.verb == "release" or to in sworn else [h for h in sworn if h != to and stands_beside(FACTION_BY_PROP[h], FACTION_BY_PROP[to])]
     for house in beside:
         if not ill_of_head(p, house, fx):
@@ -664,7 +670,7 @@ def leaving_steps(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> dict:
         head = HEAD_SEAT.get(name)
         if not any(h != p.id and regard(p, h, fx) < 0 for h in holders_named(p.ledger, head) if head):
             steps["sworn_lord"] -= THEIRS_WORTH["sworn_lord"]
-        if house in headed and c.verb == "commit" and FACTION_BY_PROP[to] in CAUSE_FACTIONS:
+        if name not in CAUSE_FACTIONS and head in seats and c.verb == "commit" and FACTION_BY_PROP[to] in CAUSE_FACTIONS:
             continue                                  # a head taking up a cause gives up the oath and keeps the posts
         steps["post"] -= THEIRS_WORTH["post"] * len(seats & set(SEATS_OF_FACTION.get(name, ())))
     if left and c.verb == "commit" and any(house_named(p.ledger, t.object) == to for t in p.tenures if t.kind == "kin" and t.live):
@@ -675,6 +681,36 @@ def leaving_steps(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> dict:
         if theirs > 0 >= old and (beside or any(goals_data.engaged_poles(FACTION_BY_PROP[h], fx) for h in (*left, *kept))):      # to share a house's faith is no reason to leave one's own, but where one's own stood for another
             steps["faith"] += THEIRS_WORTH["faith"] * theirs
     return steps
+
+
+#: What is said of an act done against one of two oaths (`between_oaths`): the last label of `Act.decided`, and no term of the score.
+OATH = "oath"
+
+
+def between_oaths(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = None) -> bool:
+    """ED-IN-0660: DOES `c` SET SOMEBODY AGAINST ONE OF TWO OATHS: they take up a body beside their house (`leaving_steps`); or, sworn already to both, they do a thing against whoever heads the house or
+    against one they have heard belongs to the body with them, answer either way an order against such a one, or tell an outsider who belongs. Nothing where they think ill of whom it is done to. Own tenures and ledger only (AX-2)."""
+    memo, ops = {} if memo is None else memo, c.operands or {}
+    sworn = [t.object for t in p.tenures if t.kind == "commit" and t.live and is_faction_proposition(t.object)]
+    beside = lambda body, houses: [h for h in houses if h != body and stands_beside(FACTION_BY_PROP[body], FACTION_BY_PROP[h])]
+    if c.verb == "commit":
+        return bool(c.subject) and is_faction_proposition(c.subject) and bool(beside(c.subject, house_props(p))) and leaving_steps(p, c, fx, memo).get("sworn_lord", 0.0) < 0
+    fellows = {b: heard_to_belong(p.ledger, b) for b in sworn if beside(b, house_props(p))}
+    if not fellows:
+        return False
+    said = ops.get(SAID_KEY)
+    if said is not None and said.predicate == JOINED_KIND and said.touched in fellows:
+        return said.subject != p.id and ops.get("to") is not None and ops["to"] not in fellows[said.touched] and regard(p, said.subject, fx) >= 0
+    if c.verb in ANSWER_VERBS:
+        against = set(order_read(p.ledger, c.subject).get("touches") or ())
+    elif VERB_TABLE[c.verb].regard_sign < 0:
+        against = {stance_referent(p, c, fx, memo)}
+        heads = {thought_to_hold(p, HEAD_SEAT.get(FACTION_BY_PROP[h])) for b in fellows for h in beside(b, house_props(p)) if FACTION_BY_PROP[h] in HEAD_SEAT}
+        if any(x != p.id and regard(p, x, fx) >= 0 for x in against & heads):
+            return True
+    else:
+        return False
+    return any(x != p.id and regard(p, x, fx) >= 0 for x in against & set().union(*fellows.values()))
 
 
 def leaving_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> float:
@@ -2062,7 +2098,7 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
             held = next((x for x in order if x is c), None) or next((x for x in order if (x.verb, x.subject) == (c.verb, c.subject)), None)
             if held is None:
                 return ""
-            return "+".join(spoken_for(p, held, _terms[id(held)], q, fx, memo))
+            return "+".join([*spoken_for(p, held, _terms[id(held)], q, fx, memo), *([OATH] if between_oaths(p, held, fx, memo) else [])])
 
         def forgone_of(lead: Candidate, chunk: list) -> tuple:
             # B10.24: a STRUCK candidate that out-scored the Scene's lead (what he gave up for what he did), and any marked one that

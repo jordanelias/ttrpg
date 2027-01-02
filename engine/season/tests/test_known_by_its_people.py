@@ -8,9 +8,12 @@ import pytest
 
 from ..boot.realm import build_realm
 from ..data.rosters import CHANNEL_CLAIM_SOURCE, COMPATIBLE_WITH, FACTION_BY_PROP, HEAD_SEAT, known_by_its_people
-from ..decision.choose import leaving_steps
+from ..decision import choose
+from ..decision.choose import between_oaths, leaving_steps
 from ..decision.options import Candidate, _admitters
 from ..queries import world_q
+from ..harness.act_render import Words
+from ..harness.chronicle import telling
 from ..loop.witness import OPEN_LEADERS
 from ..queries.person_q import JOINED_KIND, brought_by, cited_said, heard_in, heard_to_belong, hidden_houses_of, regard, stake_in, telling_costs
 from ..state.carriers import Claim, Tenure
@@ -105,11 +108,23 @@ def test_who_belongs_is_no_trifle_to_tell(realm):
     assert telling_costs(p, "p_npc_004", said(VOSSEN)) >= 2.0 > telling_costs(p, "p_npc_004", said(HANN))
 
 
-def test_to_belong_beside_a_house_breaks_its_oath_and_gives_up_no_post(realm):
+def test_to_belong_beside_a_house_breaks_its_oath_and_gives_up_no_post(realm, monkeypatch):
     fx = realm.fixtures
     torberg = realm.persons["p_npc_082"]        # the Duke's military jarl, who holds to the old faith and thinks no ill of the Duke
     assert stake_in(torberg, CAUSE, ["fac_varfell"], fx) and regard(torberg, "p_npc_052", fx) >= 0
     steps = leaving_steps(torberg, Candidate("commit", CAUSE, {"to": ELDER}), fx, {})
     assert steps["sworn_lord"] < 0 < steps["faith"] and steps["post"] == 0, steps
+    # and the account of their choices says so: as they join, and after; CONTROL: not before, nor of a deed against somebody of neither
+    duke, stranger = "p_npc_052", _plain(realm).id
+    torn = lambda verb, subject, **ops: between_oaths(torberg, Candidate(verb, subject, ops), fx)
+    _hears(torberg, VEDEL)
+    assert torn("commit", CAUSE, to=VEDEL) and not torn("arrest", VEDEL) and not torn("conspire", duke)
+    torberg.tenures.append(Tenure("t_beside", torberg.id, CAUSE, "commit", since=0))
+    named = cited_said(torberg.ledger[-1])
+    assert torn("arrest", VEDEL) and torn("conspire", duke) and torn("tell", VEDEL, to=duke, said=named)
+    assert not torn("arrest", stranger) and not torn("tell", VEDEL, to=VEDEL, said=named) and not torn("train", duke)
+    monkeypatch.setattr(choose, "order_read", lambda _ledger, order: {"touches": (VEDEL,) if order == "rec:hers" else (stranger,)})
+    assert all(torn(v, "rec:hers") and not torn(v, "rec:another") for v in choose.ANSWER_VERBS)
+    assert Words(realm, telling(), {}).account(["stance:faith", "oath"]) == "because it was what they believed, though it went against another oath of theirs"
     plain = leaving_steps(torberg, Candidate("commit", "fac_hafenmark", {"to": "p_npc_050"}), fx, {})
     assert plain["post"] < 0, "control: to join another house is to leave his own"
