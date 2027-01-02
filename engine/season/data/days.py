@@ -101,6 +101,11 @@ class Reach(NamedTuple):
         return self.marches or self.form == ROAD
 
 
+def after_work_on(r: Reach, matter, begun) -> Reach:
+    """`r`, or the same not beside their long work where it is done alone on the very thing that work is on (`begun`): nobody carries out a commission they are still reading."""
+    return r._replace(beside=False) if r.form == OWN and r.days and matter is not None and matter in begun else r
+
+
 def take_days(day: int, held: int, days: int, form: str, beside: bool, walks: bool = False) -> tuple:
     """`(the day a thing begins, the first day free after it, the last day long work holds him)`, for one who is free from `day` and held by long work until `held` (0: by none).
     The one reckoning of a person's days, asked by the packer and again at the release. Long work takes the day it begins and holds him for the rest; what may be done beside it is done

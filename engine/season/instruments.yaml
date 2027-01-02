@@ -20,7 +20,7 @@
 #   grantor_act  a `remit_acts` member the exercised seat's grant must carry for the form to be offered (`decision/options.py`'s form fan)
 #   offered_when the reason a person would draw it up, a closed name `decision/options.py::_form_fan` reads off what that person knows (FORMS, v19; decision C9):
 #                war_other_side: on a war they heard declared, to someone not of their side. head_accepting: they hold the highest head seat, `to` another head, for the
-#                house they speak for and on no other matter. to_lower_unsworn: `to` stands lower and holds no seat of their faction. to_officer: `to` holds a seat of their faction. church_on_land: the
+#                house they speak for and on no other matter. demand_between: on a demand between a house they head and another, to its head. to_lower_unsworn: `to` stands lower and holds no seat of their faction. to_officer: `to` holds a seat of their faction. church_on_land: the
 #                maker heads the Church and the terms are the tithe's (who holds land is the fan's). never: not offered -- an immunity only answers a petition;
 #                a ward needs an age the game does not hold; a tribute and a surrender need to know who beat whom, and no claim says it (a beaten man holds `field.won` of himself).
 #                [ASSUMPTION; Jordan to correct; revert: drop the column]
@@ -109,6 +109,22 @@ forms:
       - {by: grantor, kind: march.declared, over: grantee}
     grade:       assumption
     source:      "v17 part 2 card ACCORD; 11_time J2's default"
+
+  # ED-FA-0127: A DEMAND SETTLED WITHOUT A WAR. Drawn up by either head on the demand itself. The other head's yes ends it as a peace ends a war: it no longer stands, whoever heads either house later, and the wrongs before it build no quarrel (`world_q._last_peace`). What is given in
+  # its place is the promise a maker may be asked to add (`data/instruments.py::ALSO_KEY`). Not an `accord`: that binds the other's land to the King's house. [ASSUMPTION; Jordan to correct: neither marches on the other]
+  - id:          settlement
+    made_by:     covenant
+    in_person:   false
+    grantor_act: issue
+    offered_when: demand_between
+    term:        null
+    lapse:       reverts
+    due:         []
+    forbears:
+      - {by: grantor, kind: march.declared, over: grantee}
+      - {by: grantee, kind: march.declared, over: grantor}
+    grade:       assumption
+    source:      "ED-FA-0127; the coordinator's ruling (2027-01-01): two heads may settle a demand by an agreement that names it"
 
   # v19 PARISH: THE TITHE AS AN AGREEMENT. THERE IS ONE TITHE AND IT IS MONEY'S (`loop/money.py`, taken from each town's earnings), so this form carries NO clause: nothing is paid
   # under it. The Church's head draws it up for the lords who hold land; a lord refuses it by `evade / defy` (or gives up the word they gave), and while that stands MONEY takes no

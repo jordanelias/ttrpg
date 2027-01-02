@@ -99,3 +99,14 @@ def test_shipped_chances_leave_some_unheard():
     assert checked >= len(unheard_persons), "the loop asserted on every unheard person"
     assert 0 < len(unheard_persons) <= asked / 4, (
         f"{len(unheard_persons)} of {asked} persons with a seat_holders goal heard of none of one goal's seats at build")
+
+
+def test_every_ruler_knows_who_heads_each_other_house():
+    """ED-FA-0144: whoever heads a house starts out knowing who heads each other one, in three worlds. Before, the King of world 1 had not heard who the Confessor was, and what he felt about him counted for nothing."""
+    from ..data.rosters import HEAD_SEATS
+    for seed in range(3):
+        w = build_realm(seed)
+        heads = {t.object: t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in HEAD_SEATS}
+        assert len(heads) >= 7
+        for ruler in heads.values():
+            assert {s: person_q.thought_to_hold(w.persons[ruler], s) for s in heads} == heads, (seed, ruler)

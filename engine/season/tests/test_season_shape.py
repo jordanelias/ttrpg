@@ -2875,6 +2875,7 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
             "person.taken",          # WOUNDS: its three cells are 0.0: being taken is no deed of the one taken
             "transfer.sent", "transfer.taken", "transfer.returned",   # v19 TRANSFER: 0.0, so one sending is one deed (the arrival)
             "tenure.revoked",        # OWN DEED: a dismissal, judged as `petition.ignored` is
+            "warning.given",         # ED-IN-0634: a warning is weighed by whoever it crosses and by nobody else: its cell is 0.0
             "terms.declined",        # v19 DECLINE: an offer turned down in writing is no defiance: its three cells are 0.0
             "plea.granted"}, (       # v19 PLEA: a lord's grant is judged by the act that grants it, not twice: its three cells are 0.0
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
