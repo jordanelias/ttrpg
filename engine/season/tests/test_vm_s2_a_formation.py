@@ -52,7 +52,7 @@ from .test_in12_seize import DUKE as SEIZER, _world as _seize_world
 from .test_in53_vacancy_need import _formed, _know
 from .test_cp_t05_02_self_plea import _docketed_party
 from .test_sc01_fired_slot import _sitting
-from .test_u7_remit import DUKE, OUTSIDER, _fold, _open, _world as _remit_world
+from .test_u7_remit import _judge_no_ruler, DUKE, OUTSIDER, _fold, _open, _world as _remit_world
 from .test_works_founding import ABSENT, PRESENT, _world
 
 # The seeds of the gate's reading. The base's admitted `interview`s of a present person other than the actor, read at the fold at B25.02's
@@ -124,6 +124,7 @@ def _summoned_world():
     witnessed, so the Duke holds the firing's claim, sits on the bench (`judging_set`) and saw the docketing; and the King, outside the duchy and on
     no bench, handed the Duke's claims of the docketing and of the firing (a witness of both, off the bench)."""
     w, d = _remit_world()
+    _judge_no_ruler(w)
     did = _sitting(w, d)
     out = _fold(w, d, _open("oc"))
     w.log.extend(out)
@@ -181,6 +182,9 @@ def _interviews_at_fold(monkeypatch, seed):
             docket[a.id] = (a.verb, bool(s) and bool(world_q.docketed(w, s)))
         if (a.verb in QUALIFIED or a.verb in BARE_AND_HELD) and a.id not in docs:
             kinds = VERBS.RECORD_SUBKINDS_BY_VERB.get(a.verb)
+            if kinds:       # v19 PLEA: a cell of `a|b` forms on the first and the fold admits either (`evade / defy`: a lord's written no to a petition)
+                cell = row.requires_typed.requirement
+                kinds = {k for c in getattr(cell, "clauses", (cell,)) if isinstance(c, VERBS.Existence) and c.of == "subject" for k in c.kind.split("|")}
             docs[a.id] = (a.verb, bool(kinds) and s in w.records and w.records[s].kind not in kinds, bool(out[0]))
         return out
 

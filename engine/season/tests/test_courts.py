@@ -11,7 +11,7 @@ from ..harness import probes as P
 from ..loop.driver import SeasonDriver
 from ..queries import world_q
 from ..state.carriers import Candidate, Claim, Office, Rung, Tenure, Underway
-from .test_u7_remit import DUKE, OPENS, OUTSIDER, PARTY, SEAT, _act, _fold, _kinds, _knows, _open, _world
+from .test_u7_remit import _judge_no_ruler, DUKE, OPENS, OUTSIDER, PARTY, SEAT, _act, _fold, _kinds, _knows, _open, _world
 
 VENUE, ELSEWHERE = "S", "S2"
 
@@ -19,6 +19,7 @@ VENUE, ELSEWHERE = "S", "S2"
 def _town(monkeypatch, legs=3):
     """The world, a matter waiting at `VENUE`, and a second town `legs` away in which nobody lives yet."""
     w, d = _world()
+    _judge_no_ruler(w)
     w.rungs[ELSEWHERE] = Rung(ELSEWHERE, "settlement")
     w.add_tenure(Tenure("t_town", ELSEWHERE, "D", "contain", since=0))
 

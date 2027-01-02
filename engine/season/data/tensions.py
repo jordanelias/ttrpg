@@ -48,7 +48,7 @@ CARD_PREDICATE = "card"
 PLACE_EFFECTS = {"store_share": ("settlement", "farming_territory"), "site_share": ("harbour_town", "farming_territory"),
                  "paper_to": ("seat",), "landings_short": ("harbour_town",), "road_days": ("territory", "settlement"), "body_step": ("household", "garrison"),
                  "garrison_loss": ("garrison",), "set_spell": ("territory", "farming_territory")}
-#: E01 (DRW-1): THE FAMILIES MATTER DRAWS FROM IN PLAY. `tension` is drawn once at the world's making and `grievance` beside it (K11); neither is drawn here.
+#: E01 (DRW-1): THE FAMILIES MATTER DRAWS FROM IN PLAY. `tension` is drawn once at the world's making and `grievance` beside it (K11), and the `quarrel`s are dealt there too (ED-FA-0171); none is drawn here.
 DRAWN_FAMILIES = ("weather", "sickness", "tear", "outside")
 #: A CARD'S `where: {kind}` AND THE `scale:` IT MUST CARRY. The one closed list of kinds of place; `loop/matter.py::PLACE_FINDERS` finds them, and is held to
 #: these names at import. No kind names a particular place. [ASSUMPTION; Jordan to correct: the list and each scale.]
@@ -277,12 +277,12 @@ def _card(row, base: dict) -> Card:
                     f"a card MATTER draws whose `where.kind` is one of {list(PLACE_EFFECTS[kind])}")
         if kind == "set_spell" and learns != "place":
             _refuse(Forbidden, cid, "a `set_spell` card with `learns:` other than `place`", "`learns: place`: a poor year is felt by all who live in it")
-        if family == "grievance" and kind == "yield_scale":
-            _refuse(Forbidden, cid, "a `yield_scale` effect on a grievance card", "a claim (`seed_fact`) and an aim about it (`goal`)")
+        if family in ("grievance", "quarrel") and kind == "yield_scale":
+            _refuse(Forbidden, cid, f"a `yield_scale` effect on a {family} card", "a claim (`seed_fact`) and an aim about it (`goal`)")
         if kind == "goal":
             goals.append(_goal_effect(cid, left))
         elif kind == "seed_fact":
-            row = {k: left.pop(k) for k in ("holders", "subject", "predicate", "value") if k in left}
+            row = {k: left.pop(k) for k in ("holders", "subject", "predicate", "value", "touched", "seasons_ago", "told_to") if k in left}
             seeds.append(claims_seed.claim_of({"id": f"{cid}/{len(seeds)}", "source": source, **row}))
         elif kind == "set_spell":
             spell, terms = left.pop("spell", None), DEFAULT_FIXTURES.get("season_spell_draw")

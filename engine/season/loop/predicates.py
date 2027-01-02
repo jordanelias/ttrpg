@@ -35,6 +35,7 @@ from ..queries.world_q import inherited_from      # B37p.03: the estate claim's 
 from ..queries.world_q import WorldReader         # v17 COURTS/2: the one reading of `with`, asked by `_req_interrogate`
 from ..queries.world_q import waiting_matters     # v19 COURT: what `_req_convene` asks
 from ..queries.world_q import sits_for_a_rival, stands_over, order_stands      # ED-FA-0117 on an appointment; no oath downward
+from ..data.rosters import one_bench
 from ..data.rosters import CASUS_GROUNDS     # the trace's list of the grounds asked; which holds is `casus_ground`'s
 from ..state.carriers import Office, operand_of, subject_of
 from ..trace_log import TRACE
@@ -45,7 +46,7 @@ from ..trace_log import TRACE
 # here and the gate there cannot disagree (`CLAUDE.md` §8) -- and a `monkeypatch` of this module's
 # `has_conferral_basis` still reaches both preconditions that call it by that name.
 from ..state.gate import (  # noqa: F401 -- `REVOCATION_RULES`, `in_holdings`, `seated_on_the_rung_above` re-exported
-    CONCURRED_BASES, CONFIRMED_BASES, REVOCATION_RULES, across_chains, has_conferral_basis, has_filler, has_revocation_disposal, in_holdings,
+    CONCURRED_BASES, CONFIRMED_BASES, titles_held, REVOCATION_RULES, across_chains, has_conferral_basis, has_filler, has_revocation_disposal, in_holdings,
     may_claim, is_parish, may_fill, may_revoke, waits_on_claim, holds_a_town, lord_seat, may_sit, may_wage, purview_reaches, seat_hold, seated_on_the_rung_above, scope_reaches)
 
 
@@ -176,6 +177,8 @@ def _req_confer(w: "World", a: "Act") -> Answer:
                           "a confer on a conferee who is no living person the world holds")
     if not may_sit(w, conferee):           # B21.60: a seat is held by an individual -- the gate's own `may_sit`, asked early
         return _refuse_at("conferee", f"{a.actor} to {conferee!r}", "a confer on a conferee who may hold no seat: a cohort, or a stand-in")
+    if any(one_bench(t.object, obj) for t in w.seat_holds(conferee)):
+        return _refuse_at("conferee", f"{a.actor} to {conferee!r} on {obj!r}", "a confer of a second seat on a bench the conferee sits on")
     if (said := a.payload.get(LETTER_ANSWER_KEY)) == LATER:
         return _refuse_at("put_off", f"{a.actor} to {conferee!r} on {obj!r}", "a confer on somebody who was asked and has yet to say")
     if said is not None:      # ED-FA-0141: whether they take a post is theirs to say (`loop/deliberate.py::_settle_approaches`)
@@ -241,7 +244,7 @@ def _req_confer(w: "World", a: "Act") -> Answer:
 
 @requires_predicate("motion")
 def _req_motion(w: "World", a: "Act") -> bool:
-    """v19 MOTION: TO BRING ONE, `world_q.motion_open` admits the actor against the man named, or `leave_open` on the land named. TO COUNT ONE (`MOTION_KEY`, the act `loop/calendar.py::fall_due` mints on
+    """v19 MOTION: TO BRING ONE, `world_q.motion_open` admits the actor against the man named, `heir_to_name` on the seat of theirs whose next holder is to be named, or `leave_open` on the land named. TO COUNT ONE (`MOTION_KEY`, the act `loop/calendar.py::fall_due` mints on
     the day), the Date is about that man or land and falls today, and the actor is its mover, or for Parliament's whoever presides."""
     p, subject = w.persons.get(a.actor), subject_of(a)
     if p is None:
@@ -258,6 +261,8 @@ def _req_motion(w: "World", a: "Act") -> bool:
         return counts or _refuse("motion", f"{did} is no motion for {a.actor} to count today")
     if world_q.needs_count(w, subject):
         return world_q.leave_open(w, p, subject, now) is not None or _refuse("motion", f"{a.actor} may ask no leave on {subject!r}")
+    if subject in w.offices:
+        return world_q.heir_to_name(w, p, subject, now) is not None or _refuse("motion", f"{a.actor} may have nobody named to follow them in {subject!r}")
     if subject not in w.persons or world_q.motion_open(w, p, subject, now) is None:
         return _refuse("motion", f"{a.actor} may bring no motion against {subject!r}")
     return True
@@ -287,7 +292,7 @@ def _req_succeed(w: "World", a: "Act") -> Answer:
     if restrained(w, a.actor, BAN_KIND, at=w.offices[seat].rung):
         # a banned man is seated by no route within the banning seat's reach (`confer` declines him, `_req_oblige` 5)
         return _refuse_at("banned", f"{a.actor} on {seat!r}")
-    titles = {t.object for t in w.seat_holds(a.actor)}
+    titles = titles_held(w, a.actor)
     if may_sit(w, a.actor) and may_claim(w, a.actor, w.offices[seat], titles):     # B21.60: `may_sit`, the gate's own, asked first
         return ADMITTED
     return _refuse_at("claim", f"{a.actor} on {seat!r}", "a succeed the heir's claim does not admit")
