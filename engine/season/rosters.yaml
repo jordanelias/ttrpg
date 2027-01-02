@@ -6161,7 +6161,7 @@ rosters:
     friend:          {answered_by: [speak, petition, move, tell], tie: [kin, friend]}
     two_offers:      {answered_by: [commit, give, tell], tie: [kin, friend, sworn, bound]}
     plot_asked:      {answered_by: [tell, interview], tie: [kin, friend, sworn, bound]}
-    plot_heard:      {answered_by: [tell, interview], tie: [kin, friend, sworn, bound], warns: true}      # anyone may be told; the nearest tie counts the one it is against and the head of their house (`world_q._to_warn`)
+    plot_heard:      {answered_by: [tell, interview], tie: [kin, friend, sworn, bound], to_named: [tell], warns: true}      # the reason to tell is for the one it is against and whoever could stop it (`person_q.to_warn`); to anybody else it is ordinary talk, and may break a confidence
     word_due:        {answered_by: [tell, transfer, restore], tie: [kin, friend, sworn, bound]}
     last_order:      {answered_by: [comply, "evade / defy", construe, tell, move], tie: [kin, friend, sworn, bound]}
     # v19 OFFICE CARDS (workplan v19 part 13): each called by the post a person holds now (`world_q`'s `_card_*`), one card at a time with the private ones; an answer the post's powers do not allow is
