@@ -817,8 +817,9 @@ def build_hearing(seed: int = 0, exhibits: tuple = (EXHIBITS, EXHIBITS)) -> Worl
         did, = w.dates          # a hand-built act posts no letter, so the accused's word of the court is planted, as `hear:charge` is: nobody is ruled against who held none
         w.persons[ACCUSED].ledger.append(Claim("hear:summons", ACCUSED, did, "date.scheduled", True, w.tick, "told_by", 100, "own"))
         for who, held in zip((ACCUSER, ACCUSED), exhibits):
+            said = {"subject": HEARING_VENUE, "predicate": "spoken_of_there", "value": True, "confidence": 100, "chain": [who], "touched": ACCUSED}      # a paper that bears on the accused and is no file on them: laid out (ED-SC-0112), and no occasion to cite it
             for n in range(held):
-                _open(w, d, Act(id=f"hear:file:{who}:{n}", actor=who, verb="create_record", payload={"kind": "text"}))
+                _open(w, d, Act(id=f"hear:file:{who}:{n}", actor=who, verb="create_record", payload={"kind": "account", "subject_matter": {"terms": HEARING_VENUE, "said": said}}))
     finally:
         w.fixtures = played
     w.tick = HEARING_OPENS
