@@ -487,14 +487,13 @@ def ties_to(p: Person, x: str, then: Optional[int] = None, gone: bool = False, d
     return near
 
 
-def bears(p: Person, x: Optional[str]) -> tuple:
+def bears(p: Person, x: Optional[str], but: Optional[str] = None, gone: bool = False) -> tuple:
     """`(how near `x` is to `p`, the path to it)`: the nearest of its ties (`ties_to`), `((tie, x),)`; or, at half as near, one step further, what somebody or something of theirs is thought to hold, `((tie, y), ("holds", x))`,
     or whose family `x` is known to be, `((tie, y), ("kin of", x))`; `(0.0, ())` where it is no business of theirs. No further than that, and ties are not added. It says whose business a thing is: never how
-    grave it is, nor what they want done about it (ED-IN-0654)."""
+    grave it is, nor what they want done about it (ED-IN-0654). `but` is a tie to `x` itself that the caller reads another way; `gone` is `ties_to`'s, for one who is dead."""
     if x is None:
         return 0.0, ()
-    direct = ties_to(p, x)
-    best = max(((float(n), ((k, x),)) for k, n in sorted(direct.items())), key=lambda b: b[0], default=(0.0, ()))
+    best = max(((float(n), ((k, x),)) for k, n in sorted(ties_to(p, x, gone=gone).items()) if k != but), key=lambda b: b[0], default=(0.0, ()))
     if best[0] * 2 >= NEARNESS["self"] or not isinstance(x, str):
         return best
     steps = [(thought_to_hold(p, x), "holds")] + [(y, "kin of") for y in sorted(kin_known(p, x))]
@@ -2333,6 +2332,18 @@ def deed_doer(c, seen: tuple):
     return doer
 
 
+def hurt_in(c, seen: tuple) -> Optional[str]:
+    """WHOM THE HARM `c` WAS DONE TO, as its holder saw it: whom it says it touched, or its subject; `None` where the subject was seen doing such a deed in that lap and nobody was seen doing it to them (the claim is then
+    about whoever did it: a death is filed under the killer as well as the dead). `seen` is `_seen_index` of the same ledger. A deed nobody was seen at is taken to be its subject's hurt, as the words say."""
+    if c.touched is not None or c.predicate not in PAIRED_KINDS:
+        return c.touched
+    by_subject, acting, hand, _, told = seen
+    strata, at = _KIND_STRATA[c.predicate], (c.subject, c.when, c.lap)
+    sights = told.get((*at, c.chain), ()) if c.chain else by_subject.get(at, ())
+    did = any(getattr(s.value, "who", None) == c.subject for s in sights) if c.chain else any(who == c.subject and st in strata for who, st in acting.get((c.when, c.lap), ()))
+    return None if did and not (not c.chain and at in hand) and _named_hand(sights, c.subject, strata) is None else c.subject
+
+
 def _named_hand(sightings, subject: str, strata: frozenset):
     """THE ONE `who` THE `sightings` OF A DEED ON `subject` NAME, or `None`: `deed_doer`'s two pairings (the holder's own, and a told deed's own telling) read it
     alike. A sighting that names no `who` makes the pairing ambiguous, so `None`: an unnamed hand may be the one that did it. A `who` that is the subject, or a
@@ -2567,7 +2578,7 @@ def paired_deed_term(p: Person, axis_w: dict, c, seen_of) -> tuple:
     lives once). `c` is a deed claim `p` holds; `axis_w` is `p`'s projected pursuits; `seen_of` is a
     zero-argument callable returning `_seen_index(p.ledger)` (called only when a pairing is read).
     `doer` is the one `deed_doer` names and `term = lean · bond` (`_lean`, `_bond`) is what the deed
-    adds to `p`'s judgement of that doer; `world_q.attention_key`'s tier 2 ranks a claim by `|term|`
+    adds to `p`'s judgement of that doer; `world_q.attention_key` brings a claim nearer by `|term|`
     (`deed_term` is the same number for `deeds_judged` and `world_q.reception`). `(None, 0.0)` for every claim that is not a paired deed, that `p`'s
     pursuits do not lean on, or whose pairing names no doer (no `seen`, `who`
     withheld, ambiguous; a told claim is paired with the sighting its telling carried, B11.22): an unpaired claim scores 0, so a hidden actor stays hidden. Person-side (AX-2)."""

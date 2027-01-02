@@ -76,7 +76,7 @@ from ..data.verbs import KIND_VERB, PLEDGE_SOURCED, TOPIC_OPERAND
 from ..data.rosters import pressed
 from ..data.content import asks
 from ..data.verbs import _remit_acts_of      # the one reading of a row's `remit:` acts
-from .person_q import TIES_OF_PEOPLE, bears, ties_to
+from .person_q import TIES_OF_PEOPLE, bears, hurt_in, ties_to
 from .person_q import doubted, paper_read, peace_letters, posted_claims, REFUSING_ANSWERS, answered_writs      # v17 PROMPTS/8: the offers of peace he holds
 from ..data.instruments import PEACE_FORMS
 from .person_q import harms_known, instrument_ground, instrument_parties, kept, denied_truly, put_right, takes_back
@@ -121,7 +121,7 @@ from .person_q import CAPABILITY_CLAIM, HELD_BY_PREDICATE
 from .person_q import (
     COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, DETERMINED_KIND, PLEA_GRANTED, TERMS_DECLINED, WRIT_ANSWERED_KINDS, LedgerReader, OwnStateReader, addressed_to, content_said, content_value, ledger_names,
     suspicions)
-# v9 IN-57: `attention_key`'s tier 2 scores a deed claim by `deed_valence`, one owner per factor.
+# `attention_key` scores how far one leans for or against a deed by `deed_valence`, one owner per factor.
 from .person_q import (
     _seen_index, deed_valence, paired_deed_term, projected_axes)
 # v9 SC-02 `22a`: `reception` and `proofs` read which claims record a person's deeds, what each is worth
@@ -1192,7 +1192,7 @@ def docket_question(w: World, p: Person) -> Optional[Question]:
     THE CLASS DECIDES FORMATION, NOT WHAT THE QUESTION IS ABOUT: `Matter` is a `rosters.yaml:
     question_own_classes` member, so `Question.asked_about` still names the matters, and `attention_key`
     orders this question by them exactly as it ordered the plain referents (the hearing's accuser, whose
-    charge is about the accused, ranks it tier 0, after the sitting he is summoned to: B25.26's summons is the
+    charge is about the accused, ranks it among what he is called to, after the sitting he is summoned to: B25.26's summons is the
     sitting question's alone), and an act on one keeps this question's occasion
     (`_occasion_ids`, `_occasion_claim`). ⚠ ONE LIMIT, READ AT THE EXIT NOT FIXED (`-08` AM-D-05):
     `question_aggregation_rule="first"` (`data/fixtures.py`) delivers `out[0]` alone, so this question reaches
@@ -2054,7 +2054,7 @@ def reach(w: World, p: Person) -> set[str]:
 
 def own_purview(w: World, p: Person) -> set[str]:
     """`reach`'s limbs 2 and 4, extracted ONCE (v9 IN-57, `CLAUDE.md` §8) so `reach` and
-    `attention_key`'s tier 1 read one rule: every live Tenure's object (`mine`), and, over every
+    `attention_key` read one rule: every live Tenure's object (`mine`), and, over every
     live `hold` on an Office, the rungs that seat's purview reaches -- `state/gate.py::purview_of`,
     the SET FORM of `purview_reaches` (B21b.21, CR-09 with `H-101`): the seat's own ground
     `{seat.rung} | descendants(seat.rung)` (the inclusive walk, LB-2e) UNION the ground of each seat
@@ -7399,8 +7399,8 @@ def want_state(p: Person, want, fx) -> str:
 
 def goal_referents(w: World, p: Person, prop) -> tuple:
     """WHO OR WHAT AN AMBITION IS ABOUT, read when the question forms (v9 IN-67, A-31 / ED-IN-0293
-    (8)) -- THE ONE OWNER Q4 asks instead of `(prop.subject,)`, and `attention_key`'s tier 0 with it,
-    so a goal's tier-0 claims are about its referents and never about the id of a seat. `()` forms no
+    (8)) -- THE ONE OWNER Q4 asks instead of `(prop.subject,)`, and `attention_key` with it,
+    so what an aim makes near is its referents and never about the id of a seat. `()` forms no
     question (`boot/realm.py`'s rule, *an OUGHT about nobody is not a motive*, now at read).
 
     The Proposition's id IS the goal's id (`data/goals.py`, the row mints it), so a Proposition no goal
@@ -11463,7 +11463,7 @@ def stage_referents(w: World, p: Person, ambs: Optional[list] = None) -> tuple:
     and `pursuits`, and no referent field): the referent `current_stage` keyed it by, which is a referent of the
     ambition (`goal_referents`). The plain referents of his `need` question already name it; what this adds is
     that it is stamped (as the class `World.class_of` gives it) onto the question he answers, `out[0]`, which
-    is the ambition's own `need` question only when that one sorts first (tier 3, `attention_key`). `()` for
+    is the ambition's own `need` question only when that one sorts first (`attention_key`). `()` for
     everyone while `goal_stages` is `[]`, the shipped state. Resolver-side and read-only: it reads `p`'s own
     ledger through `current_stage` and asks the World only for ids' classes."""
     out: list = []
@@ -11866,7 +11866,7 @@ def accusables_held(w: World, p: Person) -> tuple:
 # --- B21b.18 (CP-T09-09, AM-F-17): A PLOT WITH BACKERS, AS AN OCCASION --------------------------------------------------------------------------------------------
 # A plot is a Proposition on the creed shape (`state/gate.py::is_plot`: mood OUGHT, `subject` the target seat's holder, `predicate` `plot:<seat>`), minted by the first
 # `conspire` (`loop/effects_information.py::_eff_conspire`) with the plotter's own `commit`. Because a `commit` to an OUGHT is an ambition (`ambitions`) and an ambition's
-# referent is tier 0 (`goal_referents`: `(prop.subject,)`), every conspirator attends to his target first with no code of its own here; what is built here is the FIRST act's
+# referent is as near as an aim (`goal_referents`: `(prop.subject,)`), the target's news is nearer to every conspirator with no code of its own here; what is built here is the FIRST act's
 # occasion (`plot_targets`) and the reading of a plot held (`plot_held`).
 
 
@@ -13136,7 +13136,7 @@ def bereaved_by(w: World, p: Person) -> tuple:
     dead = [c for c in p.ledger if c.predicate == PERSON_DIED and c.value is True and c.when >= w.tick - 1 and c.subject != p.id]
     if not dead:
         return ()
-    felt = [c for c in dead if not TIES_OF_PEOPLE.isdisjoint(ties_to(p, c.subject, c.when))]
+    felt = [c for c in dead if not TIES_OF_PEOPLE.isdisjoint(ties_to(p, c.subject, gone=True))]
     seen = _seen_index(p.ledger)
     return tuple(dict.fromkeys(who for c in felt if (who := deed_doer(c, seen)) not in (None, p.id, c.subject) and who in w.persons))
 
@@ -13932,46 +13932,50 @@ _SOURCE_ORDER = {src: i for i, src in enumerate(QUESTION_SOURCES)}
 ASKED_SIZE, NEWS_SIZE = 1.0, min(HARM_GRADES.values())
 
 
-def bears_on(w: World, p: Person, x: Optional[str], aims: frozenset, ground: Callable[[str], tuple]) -> tuple:
-    """`(how near `x` is to `p`, the path to it)`, for one who knows where things lie (`person_q.bears` reads the rest off `p`): what their aims are about; and a place by the map's ladder (`near_ground`'s `ground`),
-    what is AT a place being a step from it."""
-    near, path = bears(p, x)
-    if path and path[0][0] == "charge":                     # `ties_to` makes all that one governs alike near: the ladder says how near
-        near, path = 0.0, ()
-    if x in aims and near < NEARNESS["aim"]:
-        near, path = float(NEARNESS["aim"]), (("aim", x),)
-    if near * 2 >= NEARNESS["self"] or (at := None if x is None else x if x in w.rungs and x not in w.persons else place_of(w, x)) is None:
+def bears_on(w: World, p: Person, x: Optional[str], aims: dict, ground: Callable[[str], tuple], gone: bool = False) -> tuple:
+    """`(how near `x` is to `p`, the path to it)`, for one who knows the map (`person_q.bears` reads the rest off `p`): what their aims are about, as near as the aim is (`aims`, `{thing: how near}`); and a place by the map's ladder
+    (`near_ground`'s `ground`), what stands AT a place, and whoever LIVES there, being a step from it. Where somebody is at the moment is not read: `p` may not know it (AX-2). `gone` is `bears`'s."""
+    near, path = bears(p, x, but="charge", gone=gone)            # `ties_to` makes all that one governs alike near: the ladder says how near
+    if aims.get(x, 0.0) > near:
+        near, path = aims[x], (("aim", x),)
+    if near * 2 >= NEARNESS["self"] or x is None:
+        return near, path
+    at = next((t.object for t in w.persons[x].tenures if t.kind == "reside" and t.live), None) if x in w.persons else None if x in w.records else place_of(w, x)
+    if at is None:
         return near, path
     n, way = ground(at)
     return max((near, path), (n, way) if at == x else (n / 2, (*way, ("at", x))), key=lambda b: b[0])
 
 
 def near_ground(w: World, p: Person) -> Callable[[str], tuple]:
-    """`rung -> (how near, the path)`: A PLACE, BY THE MAP'S LADDER (ED-IN-0654). Where `p` lives and its town are home; above it each rung halves, never under a half; what a post of theirs governs is near as their charge, and
-    each rung below it halves: a king is not equally concerned with every barn. A rung in none of it is as near as the ground it lies in."""
-    out: dict = {}
+    """`rung -> (how near, the path)`: A PLACE, BY THE MAP'S LADDER (ED-IN-0654). Where `p` lives and its town are home; above it each rung halves, never under a half; what a post or a title of theirs governs (`Tenure.places`) is near
+    as their charge, and each rung below it halves: a king is not equally concerned with every barn. A rung in none of it is as near as the ground it lies in. The nearer of the two ways counts."""
+    up: dict = {}
     home = next((t for t in p.tenures if t.kind == "reside" and t.live), None)
     if home is not None:
         mine, n = (home.object, *home.places), float(NEARNESS["home"])
         for r in (home.object, *ancestry(w, home.object)):
             n = n if r in mine else max(0.5, n / 2)
-            out.setdefault(r, (n, (("home", r),)))
-    posts = {w.offices[t.object].rung if t.object in w.offices else t.object for t in p.tenures if t.kind == "hold" and t.live}
-    out.update({r: (float(NEARNESS["charge"]), (("charge", r),)) for r in posts if r in w.rungs and out.get(r, (0.0,))[0] < NEARNESS["charge"]})
+            up.setdefault(r, (n, (("home", r),)))
+    posts = {t.places[0] for t in p.tenures if t.kind == "hold" and t.live and t.places}
 
     @functools.cache
-    def at(r: str) -> tuple:
-        if r in out:
-            return out[r]
-        up = parent_of(w, r)
-        if up is None:
+    def charge(r: Optional[str]) -> tuple:
+        if r is None:
             return 0.0, ()
-        n, way = at(up)
-        return (n / 2 if way and way[0][0] == "charge" else n), way
-    return at
+        if r in posts:
+            return float(NEARNESS["charge"]), (("charge", r),)
+        n, way = charge(parent_of(w, r))
+        return n / 2, way
+
+    @functools.cache
+    def lived(r: Optional[str]) -> tuple:
+        return (0.0, ()) if r is None else up[r] if r in up else lived(parent_of(w, r))
+
+    return lambda r: max(lived(r), charge(r), key=lambda b: b[0])
 
 
-def matter_bears(p: Person, q: Question, held, of: Callable, leaning: float = 0.0) -> tuple:
+def matter_bears(p: Person, q: Question, held, of: Callable, leaning: float = 0.0, seen: tuple = ()) -> tuple:
     """`(how near, how much hangs on it, the path)` of the matter `q` asks `p` about, `held` the claim that raised it and `of` the nearness of a thing (`bears_on`) (ED-IN-0654). A HARM is as near as whoever it was done to and as grave as its kind (`harm_grades`);
     any other matter as near as the nearest it names, `ASKED_SIZE` where something is asked of them, a need or a docketed matter, else `NEWS_SIZE`. `leaning`, how far they lean for or against the deed by what they hold dear, makes it near by
     that, to `NEARNESS["friend"]`: a just person minds a stranger's wrong."""
@@ -13980,7 +13984,7 @@ def matter_bears(p: Person, q: Question, held, of: Callable, leaning: float = 0.
         return *max((of(x) for x in about), key=lambda b: b[0], default=(0.0, ()))[:1], ASKED_SIZE, ()
     size = HARM_GRADES.get(held.predicate) if held.touched is not None or held.predicate in PAIRED_KINDS else None
     if size is not None:
-        near, path = of(held.touched if held.touched is not None else held.subject)
+        near, path = of(hurt_in(held, seen))
     else:
         mine = held.touched == p.id or held.subject == p.id or p.id in q.asked_about()
         near, path = (float(NEARNESS["self"]), (("self", p.id),)) if mine else max((of(x) for x in dict.fromkeys((*about, held.subject, held.touched, held.doer if held.doer != p.id else None))), key=lambda b: b[0])
@@ -13995,7 +13999,7 @@ def matter_bears(p: Person, q: Question, held, of: Callable, leaning: float = 0.
 
 
 def attention_key(w: World, p: Person, ambs: Optional[list] = None,
-                  refs_of: Optional[dict] = None, sittings: Optional[list] = None, stakes: tuple = (), own_wants: frozenset = frozenset()) -> Callable[[Question], tuple]:
+                  refs_of: Optional[dict] = None, sittings: Optional[list] = None, stakes: tuple = ()) -> Callable[[Question], tuple]:
     """THE ORDER `p` TAKES UP WHAT IS ON THEIR MIND IN (ED-IN-0654; v9 IN-57 before it), a sort key over `questions_for`'s output, built once per call:
 
       0. what they are CALLED to: a summons, a matter before a sitting whose bench they sit on (`sittings_before`); then a matter docketed before their own bench;
@@ -14009,12 +14013,12 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         ambs = ambitions(w, p)
     if refs_of is None:
         refs_of = {pid: set(goal_referents(w, p, w.propositions[pid])) - {None} for pid in ambs}
-    aims = frozenset().union(*refs_of.values()) - {p.id}
     mine, ground, held_by_id = own_purview(w, p), near_ground(w, p), {c.id: c for c in p.ledger}
+    gone = frozenset(c.subject for c in p.ledger if c.predicate == PERSON_DIED)
 
     @functools.cache
     def of(x) -> tuple:
-        return bears_on(w, p, x, aims, ground)
+        return bears_on(w, p, x, aims(), ground, gone=x not in w.persons and x in gone)
 
     def unmet_need(held) -> float:
         """The amount short a claim records (`SHORTFALL_PREDICATE`, MATTER's write), else `0.0`."""
@@ -14066,6 +14070,18 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         cosine = pursuit_cosine_axes(axis_w(), to_axes(target))
         return 0.0 if cosine is None else cosine
 
+    def aim_near(pid: str) -> float:
+        return NEARNESS["aim"] * (1.0 + salience(pid)) / 2
+
+    @functools.cache
+    def aims() -> dict:
+        """What each aim is about, as near as the nearest aim about it."""
+        out: dict = {}
+        for pid, refs in refs_of.items():
+            for x in refs - {p.id}:
+                out[x] = max(out.get(x, 0.0), aim_near(pid))
+        return out
+
     gain = float(w.fixtures.get("flow_salience_gain")) if stakes else 0.0
     at_stake = frozenset(stakes)
 
@@ -14073,7 +14089,7 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         tie, about = (_SOURCE_ORDER[q.source], q.id), q.asked_about()
         bump = gain if gain and any(r in at_stake for r in about) else 0.0
         if q.source == "need":
-            near = NEARNESS["aim"] * (1.0 + salience(q.about)) / 2 if q.about in refs_of else 0.0
+            near = aim_near(q.about) if q.about in refs_of else 0.0
             return (1, -(near * ASKED_SIZE + bump), 0.0, (0, 0)) + tie
         if not summoned().get(q.about, frozenset()).isdisjoint(about):
             return (0, 0.0, 0.0, (0, 0)) + tie
@@ -14084,7 +14100,7 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         if own and not any(r in mine for r in about):
             return (2, 0.0, 0.0, (0, 0)) + tie
         lean = 0.0 if held is None else deed_valence(axis_w(), held) or paired_deed_term(p, axis_w(), held, seen_of)[1]
-        near, size, _path = matter_bears(p, q, held, of, lean)
+        near, size, _path = matter_bears(p, q, held, of, lean, seen_of())
         return (1, -(near * size + bump), -unmet_need(held) or -abs(lean), (0, 0) if held is None else (-held.when, -held.lap)) + tie
     return key
 
@@ -14306,7 +14322,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         # question on the absent man is one he forms the same refused act on (`test_t4_a_with_read_is_observed_and_never_deposited...`'s own ground for the `with` read).
         if c.predicate == ABSENT_PREDICATE or c.predicate.startswith(CAPABILITY_CLAIM):      # nor is how good somebody is at a thing (ED-FA-0158): it is weighed, not asked about
             continue
-        if _is_person_subject(w, c.subject, known):
+        mourned = c.predicate == PERSON_DIED and c.subject in gone and bool(ties_to(p, c.subject, gone=True))      # ED-IN-0654: one's own dead are on one's mind (H-209)
+        if mourned:
+            admitted = True
+        elif _is_person_subject(w, c.subject, known):
             admitted = c.subject not in gone or any(x in R for x in named(c))
         else:
             admitted = (c.subject in R                                       # clause 1 -- the thing itself
@@ -14317,7 +14336,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
             # opinion of it is below indifference (`opinion_referents`); the subject stays first, and
             # admission (the three clauses above) is untouched. REVERT: `(c.subject,)` alone.
             drawn = opinion_referents(w, p, c, opinions)
-            extra = tuple(x for x in drawn if x != c.subject)
+            slayer = deed_doer(c, _seen_index(p.ledger)) if mourned else None
+            extra = tuple(x for x in dict.fromkeys((*((slayer,) if slayer is not None and slayer != p.id else ()), *drawn)) if x != c.subject)
             # B21b.12 (CP-T09-02 (b)): the wound's doer (`drawn[0]`, `opinion_referents`' first) is collected for the splice below.
             if drawn and c.predicate == WOUND_KIND:
                 wound_doers.append(drawn[0])
@@ -14400,7 +14420,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
 
     # B12c.20 (`14_VERBS_MATERIAL_C` §3 (a)(ii); [ASSUMPTION; medium; Jordan to correct; revert: drop these three lines, and the works waits on a referent coincidence]): A MASTER OF AN UNMADE WORKS IS ASKED ABOUT
     # IT -- one standing question per works he holds that is not yet made (`works_unmade`, read once here and below for the plan carried on the head), `claim_landed` about his own content claim on it, or the `need`
-    # form where he holds none (the authored works; `works_question`). No source is added; `attention_key` sorts it (a held works is among his own live-tenure objects: tier 1).
+    # form where he holds none (the authored works; `works_question`). No source is added; `attention_key` sorts it (a held works is among what he holds).
     works = works_unmade(w, p)
     out.extend(works_question(w, p, rid) for rid, _plan in works)
     # v19 TORN GROUND: ONE WHO HOLDS A SEALED INSTRUCTION IS ASKED ABOUT IT, the paper the one plain referent (`tell` and `conceal` form on no classed id); the works question's shape, `about` their claim of what it says.
@@ -14413,16 +14433,14 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     for sid in (ruin := ruin_learned(w, p)):
         out.append(Question(f"q:ruin:{sid}", "claim_landed", (sid,), [c.id for c in p.ledger if c.subject == sid][-1], mandatory=True))
 
-    # v9 IN-57: the order is `attention_key`'s tiered read of the person's own state; the
+    # The order is `attention_key`'s (ED-IN-0654); the
     # `(source, q.id)` key is its final tiebreak (hole_register H-54).
     # B10.71 (A-47): a MANDATORY question sorts ahead of every other, `attention_key` ordering within each side; with none
     # marked the key is `False` throughout and the order is `attention_key`'s alone.
     # v12 B11F2.08 (CR-101): WHAT IS AT STAKE FOR HIM, read once -- his own ledger's flows (`flow_stakes`, while `stamp_flow_stakes` is on) -- is the `flow_stake` term below
     # AND the ids `attention_key` orders by (`flow_salience_gain`). `()` leaves both as they stood.
     flow_stake_ids = (flow_stakes(w, p) if w.fixtures.get("stamp_flow_stakes") else ())
-    order = attention_key(w, p, ambs, refs_of, sittings, flow_stake_ids,
-                         own_wants=frozenset() if since is not None else frozenset(      # their own, not one taken up from another; the opening lap only
-                             q.about for q in out if q.source == "need" and getattr(_goals.want(q.about, w.fixtures), "holder", None) == p.id))
+    order = attention_key(w, p, ambs, refs_of, sittings, flow_stake_ids)
     out.sort(key=lambda q: (not q.mandatory, order(q)))
     # IN-53 (H-207, DECISION 2026-10-13 D1): A VACANT SEAT THE PERSON MAY FILL IS A STANDING
     # OCCASION, AND IT RIDES ON WHATEVER QUESTION HE ANSWERS. After the sort, so it displaces

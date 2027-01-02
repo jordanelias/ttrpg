@@ -1304,9 +1304,9 @@ DEFAULT_FIXTURES = Fixtures(
     # `build_realm(0)` and one-season default runs (seeds 0-2) EQUAL and moves some seeds from two to three seasons on; made on the
     # strife guard and HR-9 controls (2) and (4) holding, on against off (H-274's cite), IN-52's precedent.
     stamp_flow_stakes=True,            # `H-274`, swept False (the control, the revert) / True (SHIPPED, CR-78)
-    # `H-1594` (v12 B11F2.08, CR-101). HOW FAR A STAKE ORDERS THE QUESTIONS A PERSON ANSWERS: `queries/world_q.py::attention_key` subtracts `flow_salience_gain` from the salience slot of a
-    # tier 0, 2 or 3 question whose referent is at stake for him (the ids `questions_for` stamps as the `flow_stake` term: his own ledger's `flow_stakes`),
-    # so a stake orders questions INSIDE a tier and never lifts one across tiers; a tier-4 own-act echo stays tier 4. `0` is the CONTROL and the revert: no key moves.
+    # `H-1594` (v12 B11F2.08, CR-101). HOW FAR A STAKE ORDERS THE QUESTIONS A PERSON ANSWERS: `queries/world_q.py::attention_key` adds `flow_salience_gain` to how much bears on them in a
+    # question whose referent is at stake for him (the ids `questions_for` stamps as the `flow_stake` term: his own ledger's `flow_stakes`),
+    # so a stake lifts a question among the rest, never above a summons, and the echo of one's own act stays last. `0` is the CONTROL and the revert: no key moves.
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1594 -- site: Fixtures flow_salience_gain, graded `assumption`; the source gives the term and no value, so it ships at 0.5, the middle of the swept 0 / 0.25 / 0.5 / 1, at R01.era/3]
     # R01.era/3: SHIPPED at 0.5, the middle of the swept values; [ASSUMPTION; medium; Jordan to correct; revert: 0].
