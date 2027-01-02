@@ -1,9 +1,6 @@
-# THE NPC ROSTER — who exists, where they live, and whom or what each one wants something of.
+# THE NPC ROSTER — who exists, where they live, and what each one wants.
 #
 # WRITTEN BY HAND; nothing writes it. `tools/export_npc_roster.py --check` fails where a row names a case, a place or a person that is not there.
-#
-# THE SENTENCE of a want is NOT here: it is the first of the person's `goals:` (else `beliefs:`) in `references/npc_registry.yaml`, and the
-# second want's sentence is the second of its `goals:`. This file says whom or what it is about.
 #
 # FIELDS
 #   case         the NPC case this person is  (`engine/season/cases/NPC*.yaml`)
@@ -14,13 +11,17 @@
 #   sides        the side they take themself in a quarrel of the realm (`rosters.yaml: political_axes`), `null` where they have not decided: from an approved page or a belief their registry row states. Absent: they take their house's, if it has one
 #   passes_for   the descent they are taken for, where it is not the one their registry row's `heritage:` gives. Most people have none
 #   home         the building they are seated in  (`engine/season/venues.yaml`, canonical settlement)
-#   concerns     whom or what the first want is about: a case id, or a rung id
-#   stance       `for` or `against` that person or place
-#   second       the second want's `concerns` and `stance`; taken up when the first is met, lost or given up. Absent: none written
-#   met          the seat or rung whose holding by this person is the want won (on what they believe); no death settles such a want. Absent: only a
-#                death settles it (an `against` want is met, a `for` want lost)
-# [ASSUMPTION; Jordan to correct] EVERY `concerns`, `stance`, `second` AND `met` CELL BELOW is a session's reading of the written sentence.
-# Revert: the columns as `git log` holds them.
+#   wants        WHAT THEY WANT (ED-IN-0656), most wanted first: they are after two at once, the second at half, and a later one waits until one of those is won, lost or given up. Each row:
+#                  text     the want in a sentence
+#                  how      `get` a thing, `keep` it, have something `done`, or `avoid` it
+#                  thing    a seat, place, house or person by its world id, or a form of paper (`instruments.yaml`), and then `place:` is what the paper is over
+#                  for      who is to have it, if not themself
+#                  from     who could grant it; for a post it is worked out
+#                  against  who stands in the way or wants it too, beside whoever holds it now; `when: empty` is a post wanted after its holder and not against them
+#                  worth    in steps of feeling, where it is not the usual (`want_q.worth`)
+#                  done     `{kind: <Event kind>, by:, to:, about:}`, at or to `place:` (`leave: true`: out of it); `null` where nothing in the game could be it yet. Then, as with `about:` (what an order or a letter is to say, which
+#                           nothing can tell yet), it is a sentence they hold and do not pursue.
+# [ASSUMPTION; Jordan to correct] EVERY WANT MARKED `inv` IS INVENTED, and so is how each of the others is got; the sentences rest on `goals:` and `beliefs:` of `references/npc_registry.yaml`.
 
 npcs:
 - case: NPC-088
@@ -28,669 +29,673 @@ npcs:
   age_years: 29   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Copyist
   institution: Einhir
   home: b_s_026_workshop
-  concerns: NPC-004
-  stance: against
+  wants:
+    - {text: "Finish copying the Collection while the keeper still opens the door at night", how: done, done: {kind: record.created, by: NPC-088, about: the_oldest_book}}   # inv
+    - {text: "Keep the copies from the fire", how: avoid, done: {kind: record.destroyed, by: NPC-004}, against: [NPC-004]}
+    - {text: "Have a room of her own in the old workshop for the copying, by the Duke's leave", how: get, thing: charter, place: b_s_026_workshop, from: NPC-052}   # inv; Vossen wants the same paper
 - case: NPC-087
   name: Uwe Askeland
   age_years: 53   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Buditel
   institution: Einhir
   home: b_s_026_workshop
-  concerns: NPC-038
-  stance: against
+  wants:
+    - {text: "Teach until they come for him, and not be there when they do", how: avoid, done: {kind: arrest.made, to: NPC-087}, against: [NPC-038]}
+    - {text: "Find his best pupil an honest place in the scriptorium at Sigurdshelm", how: get, thing: commission, place: b_s_031_scriptorium, for: NPC-088, from: NPC-052}   # inv
 - case: NPC-086
   name: Joren Bergvall
   age_years: 41   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Guild Surveyor
   institution: Guild
   home: b_s_006_guildhall
-  concerns: NPC-085
-  stance: for
+  wants:
+    - {text: "Sail from Oastad and show what bars the southern route", how: get, thing: commission, place: set_s_034, from: NPC-052, against: [NPC-081]}
+    - {text: "Be believed by the guild that paid him", how: done, done: {kind: proposition.believed, by: NPC-085}}   # inv
 - case: NPC-075
   name: Orm
   age_years: 59   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Second Senior Warden
   institution: null
   home: b_s_001_market
-  concerns: set_s_001
-  stance: for
+  wants:
+    - {text: "Take winter grain home to the Southernmost before the road closes", how: done, done: {kind: transfer.made, by: NPC-073}, place: terr_T15}   # inv
+    - {text: "Bring back one pair of younger hands for the work", how: done, done: {kind: duty.taken, to: NPC-001}}   # inv
 - case: NPC-005
   name: Sigrid Torsvald
   age_years: 34   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: TS Riskbreaker
   institution: Crown
   home: b_s_001_court
-  concerns: NPC-080
-  stance: for
-  second: {concerns: NPC-032, stance: for}
   sides: {caste: end}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] a southerner
+  wants:      # what she wants for herself waits for Jordan; these are the sentences she came with, which nothing in the game can bring about
+    - {text: "Complete the mission", how: done, done: null}
+    - {text: "Keep Thread collateral to what is acceptable", how: done, done: null}
 - case: NPC-010
   name: Dalla Virke
   age_years: 44   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Syndicate Broker
   institution: Guild
   home: b_s_006_guildhall
-  concerns: NPC-007
-  stance: for
-  second: {concerns: NPC-084, stance: for}
+  wants:
+    - {text: "Maintain the Virke network by holding the lease of Goldenfurt's guildhall stores", how: get, thing: charter, place: b_s_006_guildhall, from: NPC-020, against: [NPC-007], worth: 7}   # inv
+    - {text: "Keep the Inquisitor from asking her in court whom she buys from", how: avoid, done: {kind: case.opened, by: NPC-004, to: NPC-010}}   # inv
 - case: NPC-012
   name: Rikard Solberg
   age_years: 48   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Schoenland Factor
   institution: null
   home: b_s_001_townhouse
-  concerns: NPC-007
-  stance: for
+  wants:
+    - {text: "Win a recall home", how: done, done: {kind: residence.changed, by: NPC-012}, place: set_s_037}
+    - {text: "Have his house's goods safe from the Crown's taking on the capital's wharf", how: get, thing: immunity, place: b_s_001_wharf, from: NPC-020, against: [NPC-095]}   # inv
+    - {text: "See his house's loan to the baker repaid", how: done, done: null}
 - case: NPC-002
   name: Maret Uln
   age_years: 36   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Practitioner / Succession Fallback
   institution: null
   home: b_s_002_market
-  concerns: NPC-052
-  stance: for
+  wants:
+    - {text: "Serve Varfell without harming the Restoration's communities, her husband's first", how: avoid, done: {kind: arrest.made, to: NPC-041}}
+    - {text: "See Krag lose the seat he used to clear her people's farms", how: done, done: {kind: tenure.revoked, to: NPC-110}, against: [NPC-110]}   # inv
 - case: NPC-004
   name: Sæmund Haelgrund
   age_years: 43   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Field Inquisitor
   lines: [forge, lie]   # [ASSUMPTION; Jordan to correct] "Evidence ought never to be fabricated nor drawn out by torture"
   institution: Church
   home: b_s_036_cathedral
-  concerns: NPC-003
-  stance: against
-  second: {concerns: NPC-021, stance: for}
+  wants:
+    - {text: "Have the Cardinal put in writing that he ordered the arrest at Skogheim", how: done, done: {kind: record.given, by: NPC-038, to: NPC-004, about: order_for_skogheim}, against: [NPC-038]}   # inv
+    - {text: "Investigate the healing at the spring by the book", how: done, done: {kind: case.opened, by: NPC-004, to: NPC-119}, against: [NPC-013, NPC-117, NPC-119]}
 - case: NPC-033
   name: Kolbrun Thale
   age_years: 45   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Spymaster
   institution: Löwenritter
   home: b_s_014_barracks
-  concerns: NPC-020
-  stance: for
+  wants:
+    - {text: "Keep the Inquisitor from calling her or her people to answer", how: avoid, done: {kind: case.opened, by: NPC-004, to: NPC-033}}   # inv
+    - {text: "Keep the lordship of the pass, where the messengers come in", how: keep, thing: off_lord_terr_T3, against: [NPC-006]}   # inv
+    - {text: "Learn what the Cardinal has been buying before the Duchess says it aloud", how: done, done: {kind: conclusion.reached, by: NPC-033}, against: [NPC-038]}   # inv
 - case: NPC-083
   name: Hedda Kronvald
   age_years: 48   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Governor of Ehrenfeld
   institution: Crown
   home: b_s_001_court
-  concerns: NPC-070
-  stance: for
+  wants:
+    - {text: "Keep her governorship from one of the Marshal's captains", how: keep, thing: off_lord_terr_T14, against: [NPC-036]}
+    - {text: "See the smithy at Ehrenfeld finished, so that the road brings trade and not only soldiers", how: done, place: set_s_014, done: {kind: site.built}}   # inv
+    - {text: "Keep the roads through Ehrenfeld open and governed", how: done, done: null}
 - case: NPC-008
   name: Peder Almstedt
   age_years: 51   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Ministry Bureaucrat
   lines: [forge, conspire, seize]   # [ASSUMPTION; Jordan to correct] "A bad outcome of process ought to be reformed through process and never bypassed"
   institution: Parliament
   home: b_s_018_hall
-  concerns: NPC-050
-  stance: against
-  second: {concerns: NPC-052, stance: against}
+  wants:
+    - {text: "Hear his daughter's cases fairly and keep his post doing it", how: keep, thing: off_parliamentary_clerk}
+    - {text: "Block the Queen's decrees by procedure", how: avoid, done: {kind: dispensation.issued, by: NPC-020, to: NPC-032, about: the_caste}, against: [NPC-032]}
+    - {text: "Have a house of his own in the capital and stop lodging under the Duchess's roof", how: done, place: set_s_001, done: {kind: residence.changed, by: NPC-008}}   # inv
+    - {text: "Not be made to put Hallberg's name on the King's list", how: avoid, done: {kind: dispensation.issued, by: NPC-020, to: NPC-100}, against: [NPC-100]}   # inv
 - case: NPC-038
   name: Arnlod Olafsson
   age_years: 64   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Cardinal Justice
   institution: Church
   home: b_s_036_cathedral
-  concerns: NPC-003
-  stance: against
-  second: {concerns: NPC-004, stance: against}
+  wants:
+    - {text: "Close the hedge school at Grauwald and take its teacher", how: done, done: {kind: arrest.made, to: NPC-087}, against: [NPC-087, NPC-003]}   # inv
+    - {text: "Keep his dealings with the underworld hidden", how: avoid, done: {kind: case.opened, to: NPC-038}, against: [NPC-050]}
+    - {text: "Be Confessor after Himlensendt, and have the Inquisition answer to nobody else", how: get, thing: off_confessor, when: empty, against: [NPC-013]}   # inv
 - case: NPC-013
   name: Aldric Tormann
   age_years: 59   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Fourth Cardinal
   institution: Church
   home: b_s_036_cathedral
-  concerns: NPC-021
-  stance: for
-  second: {concerns: NPC-021, stance: for}
+  wants:
+    - {text: "Roof the cathedral before the frost", how: done, done: null, against: [NPC-116]}   # inv
+    - {text: "Have the Duchess put her name to Gransol's tithe", how: done, done: null, against: [NPC-050]}   # inv
+    - {text: "Be Confessor after Himlensendt, on the strength of the roof and the full chests", how: get, thing: off_confessor, when: empty, against: [NPC-038]}   # inv
 - case: NPC-007
   name: Annika Feldhaus
   age_years: 42   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Guilds Representative
   institution: Guild
   home: b_s_006_guildhall
-  concerns: NPC-085
-  stance: for
-  second: {concerns: NPC-084, stance: for}
+  wants:
+    - {text: "Raise the Guilds' wealth with a staple for Goldenfurt", how: get, thing: charter, place: set_s_006, from: NPC-020, against: [NPC-084]}   # inv
+    - {text: "Keep the Comptroller's post until the accounts are in order", how: keep, thing: off_guild_comptroller, against: [NPC-084, NPC-009]}
 - case: NPC-071
   name: Torvi Heljason
   age_years: 37   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Legal Advisor to Baralta
   lines: [forge, construe]   # [ASSUMPTION; Jordan to correct] goals "Ground the Duchess's claim in law", "Keep Hafenmark's procedure correct"
   institution: Hafenmark
   home: b_s_019_moot_hall   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_002_inn`, S-R04.c4.01] lives in a settlement his own faction holds, so a field fought there has a defender to re-home (WAR-006)
-  concerns: NPC-050
-  stance: for
-  second: {concerns: NPC-008, stance: for}
+  wants:
+    - {text: "Keep the treasury and find what was missing from it before she came", how: keep, thing: off_lord_treasurer, against: [NPC-037]}   # inv
+    - {text: "Ground the Duchess's claim in law", how: done, done: null, against: [NPC-020]}
+    - {text: "Have a house at Gransol, and the Hallbergs' would do", how: get, thing: charter, place: b_s_018_townhouse, from: NPC-050, against: [NPC-100, NPC-102], worth: 7}   # inv
 - case: NPC-034
   name: Gustav Linder
   age_years: 47   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Archbishop's Representative / Father
   institution: Church
   home: b_s_036_cathedral
-  concerns: NPC-021
-  stance: for
-  second: {concerns: NPC-020, stance: for}
+  wants:
+    - {text: "Have the capital's cathedral when Sander gives it up", how: get, thing: off_priest_terr_T1, when: empty, from: NPC-021, against: [NPC-094]}   # inv
+    - {text: "Hold the Church's place at court", how: keep, thing: off_archbishops_rep}
 - case: NPC-020
   name: Almud Almqvist
   sides: {caste: null}   # ED-FA-0144, the King's page: "he doubts the caste is just and has never decided"
   age_years: 52   # PROVISIONAL-CONTENT H-1656 [ASSUMPTION; medium; Jordan to correct; revert: `age_years: 58`, the R04.c2d B37.09 draft] canon/03_canonical_timeline.md:138 gives the King "Early 50s" at game start (245 AG); the role draft read 58, outside canon
   institution: null
   home: b_s_001_court   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_002_cottage`, R04.c2d B37.16] the seat's ground (the ducal or royal residence)
-  concerns: r_valoria
-  stance: for
-  second: {concerns: NPC-031, stance: for}      # wakes only if the first is given up: a want about a place is never met. Torben is meanwhile their house's aim (`goal_crown_resist_altonia`)
+  wants:
+    - {text: "Keep the realm whole and the last word in it his", how: keep, thing: off_king, against: [NPC-050, NPC-052]}
+    - {text: "Have Torben ratified as heir", how: done, done: null}
+    - {text: "Have the Duchess swear him homage before witnesses", how: done, done: {kind: commitment.made, by: NPC-050}, against: [NPC-050]}   # inv
 - case: NPC-021
   name: Arne Himlensendt
   age_years: 66   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Confessor
   institution: null
   home: b_s_003_market
-  concerns: NPC-003
-  stance: against
-  second: {concerns: NPC-020, stance: for}
+  wants:
+    - {text: "Put a priest of his own choosing at Sigurdshelm, with or without the Duke's leave", how: get, thing: off_priest_terr_T12, for: NPC-113, against: [NPC-052]}   # inv
+    - {text: "Root out heresy, beginning with the woman who leads it", how: done, done: {kind: case.opened, to: NPC-003}, against: [NPC-003]}
 - case: NPC-050
   name: Inge Baralta
   age_years: 49   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Duchess
   lines: [conspire, forge]   # [ASSUMPTION; Jordan to correct] "Constitutional procedure is justice and justice follows when it is followed"
   institution: Crown
   home: b_s_018_hall   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_001_court`, R04.c2d B37.16] the seat's ground (the ducal or royal residence)
-  concerns: NPC-020
-  stance: against
-  second: {concerns: NPC-021, stance: for}      # served, not judged (ED-FA-0144)
-  met: off_king
+  wants:
+    - {text: "Take the Crown by right of deed", how: get, thing: off_king}
+    - {text: "See the Cardinal of Justice answer for what he has bought", how: done, done: {kind: case.opened, to: NPC-038}, against: [NPC-038]}
+    - {text: "Keep Halvardshelm", how: keep, thing: terr_T11, against: [NPC-052]}
 - case: NPC-052
   name: Magnus Vaynard
   age_years: 61   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Duke
   institution: null
   home: b_s_031_jarls_hall   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_003_inn`, R04.c2d B37.16] the seat's ground (the ducal or royal residence) PLC-3: the court is dropped at Sigurdshelm, so the ducal residence is the jarls' hall
-  concerns: NPC-020
-  stance: against
-  second: {concerns: NPC-021, stance: against}
-  met: off_king
+  wants:
+    - {text: "Take the throne for Varfell", how: get, thing: off_king}
+    - {text: "Have Halvardshelm back", how: get, thing: terr_T11}
 - case: NPC-070
   name: Lisbeth Ehrenwall
   age_years: 57   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Grandmaster
   institution: null
   home: b_s_003_cottage
-  concerns: NPC-020
-  stance: for
-  second: {concerns: NPC-036, stance: for}
+  wants:
+    - {text: "Keep Ehrenfeld in the Order's hands", how: keep, thing: commission, place: set_s_014, against: [NPC-036]}
+    - {text: "Have it written that the Order acts when the King cannot", how: done, done: {kind: dispensation.issued, by: NPC-020, to: NPC-070, about: the_regency}, against: [NPC-032]}   # inv
+    - {text: "Have the pass at Lowenskyst put in the Order's keeping as well", how: get, thing: commission, place: set_s_007, from: NPC-020, against: [NPC-033]}   # inv
 - case: NPC-003
   name: Yrsa Vossen
   age_years: 52   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: RM Leader
   lines: [fight, accept, march, raze, sabotage, capture, riot]   # [ASSUMPTION; Jordan to correct] "Violence is the tool of the powerful and the movement wins through community"
   institution: null
   home: b_s_004_market
-  concerns: NPC-032
-  stance: for
-  second: {concerns: NPC-020, stance: for}
+  wants:
+    - {text: "Restore Einhir culture, beginning with one school nobody may close", how: get, thing: charter, place: b_s_026_workshop, from: NPC-052, against: [NPC-038]}   # inv
+    - {text: "Win equity and a fair social contract by a vote of Parliament", how: done, done: null}
 - case: NPC-032
   name: Lenneth Almqvist
   age_years: 54   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Queen
   institution: null
   home: b_s_001_court   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_004_inn`, R04.c2d B37.16] the seat's ground (the ducal or royal residence)
-  concerns: NPC-003
-  stance: for
-  second: {concerns: NPC-020, stance: for}
   sides: {caste: end}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] her goal: "Dismantle the caste by royal decree"
+  wants:
+    - {text: "Have the regency settled in writing before anybody needs it", how: done, done: {kind: dispensation.issued, by: NPC-020, to: NPC-032, about: the_regency}, against: [NPC-070]}   # inv
+    - {text: "Open the capital's scriptorium to Einhir books under the Crown's patronage", how: get, thing: charter, place: b_s_001_scriptorium, from: NPC-020, against: [NPC-039]}   # inv
+    - {text: "Dismantle the caste by royal decree", how: done, done: {kind: dispensation.issued, by: NPC-020, about: the_caste}, against: [NPC-008]}
 - case: NPC-031
   name: Torben Almqvist
   age_years: 13   # PROVISIONAL-CONTENT H-1656 [ASSUMPTION; medium; Jordan to correct; revert: `age_years: 28`, the R04.c2d B37.09 draft] canon/03_canonical_timeline.md:141 gives Prince Torben "Early teens" at game start; the role draft read 28, outside canon
   institution: court
   home: b_s_001_court
-  concerns: NPC-020
-  stance: against
   sides: {caste: null}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] the heir, whose convictions are left open at the start; he has not thought about it
+  wants:
+    - {text: "Be asked before he is promised to anybody", how: avoid, done: null, against: [NPC-020]}   # inv
+    - {text: "Ride out with the Marshal as he was told he would", how: done, done: {kind: travel.ordered, by: NPC-031}, against: [NPC-020]}   # inv
 - case: NPC-030
   name: Elske Almqvist
   age_years: 26   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Princess
   institution: court
   home: b_s_001_court
-  concerns: NPC-011
-  stance: for
+  wants:
+    - {text: "Return home with Alexios kept safe", how: done, place: set_s_001, done: {kind: residence.changed, by: NPC-011}}
+    - {text: "Be heir before her brother, because she is the elder", how: get, thing: off_heir, against: [NPC-031, NPC-020]}   # inv
 - case: NPC-001
   name: Edeyja
   age_years: 63   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Warden-Chief
   institution: null
   home: b_s_004_cottage
-  concerns: NPC-052
-  stance: against
-  second: {concerns: NPC-003, stance: for}
+  wants:
+    - {text: "Hold the Southernmost as long as she draws breath", how: keep, thing: off_warden_chief, against: [NPC-052]}
+    - {text: "Have the Duke's word in writing that his men stay out of Askeheim", how: done, place: terr_T15, done: {kind: dispensation.issued, by: NPC-052, to: NPC-001}}   # inv
 - case: NPC-006
   name: Halvar Brandt
   age_years: 38   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Officer
   institution: Löwenritter
   home: b_s_014_barracks
-  concerns: NPC-070
-  stance: for
-  second: {concerns: NPC-020, stance: for}
+  wants:
+    - {text: "Have a soldier command the pass at Lowenskyst, and be that soldier", how: get, thing: off_lord_terr_T3}   # inv
+    - {text: "Have his wife winter with him at the pass", how: done, place: set_s_007, done: {kind: residence.changed, by: NPC-007}}   # inv
 - case: NPC-009
   name: Gerik Strand
   age_years: 60   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Crown Minister
   institution: court
   home: b_s_001_court
-  concerns: NPC-020
-  stance: for
-  second: {concerns: NPC-032, stance: for}
+  wants:
+    - {text: "Hold Stillhelm by grant and not at pleasure, as those born to rank do", how: get, thing: charter, place: set_s_012, from: NPC-020, worth: 7}   # inv
+    - {text: "Run the Crown's administration again from the Steward's chair, and be indispensable in it", how: get, thing: off_lord_steward, from: NPC-020, against: [NPC-073]}
 - case: NPC-011
   name: Alexios Laskaris
   age_years: 31   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Doux
   institution: Altonian
   home: b_s_007_barracks
-  concerns: NPC-030
-  stance: for
-  second: {concerns: NPC-089, stance: against}
+  wants:
+    - {text: "Keep Elske safe, on his own side of the pass", how: done, done: {kind: residence.changed, by: NPC-030}, against: [NPC-020], place: set_s_007}
+    - {text: "Keep the governor of the frontier from starting a war through his province", how: avoid, done: {kind: march.declared, by: NPC-089}, against: [NPC-089]}
 - case: NPC-035
   name: Theodor Kreutz
   age_years: 41   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Royal Guard Captain
   institution: Löwenritter
   home: b_s_014_barracks
-  concerns: NPC-020
-  stance: for
+  wants:
+    - {text: "Keep the King's person safe", how: avoid, done: {kind: person.died, to: NPC-020}}
+    - {text: "Have the townhouse by the precinct for himself and his wife", how: get, thing: charter, place: b_s_001_townhouse, from: NPC-020, against: [NPC-012], worth: 7}   # inv
 - case: NPC-036
   name: Wilhelm Voss
   age_years: 53   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Royal Marshal
   institution: Crown
   home: b_s_001_court
-  concerns: NPC-070
-  stance: against
+  wants:
+    - {text: "Have the Crown's own man command at Ehrenfeld", how: done, done: {kind: tenure.revoked, to: NPC-083}, against: [NPC-070, NPC-083]}
+    - {text: "See his daughter out of the Riskbreakers alive", how: done, done: {kind: tenure.closed, by: NPC-005}, against: [NPC-070], thing: off_riskbreaker_covert}   # inv
 - case: NPC-037
   name: Annalie Reichard
   age_years: 50   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Lord Treasurer
   lines: [forge, conspire, seize]   # [ASSUMPTION; Jordan to correct] "Constitutional procedure ought to be respected"; goal "Keep the Crown's accounts sound"
   institution: Church
   home: b_s_036_cathedral
-  concerns: NPC-020
-  stance: for
+  wants:
+    - {text: "Have the treasury back from the Duchess's lawyer", how: get, thing: off_lord_treasurer}
+    - {text: "Keep the lordship she still has", how: keep, thing: off_lord_terr_T2}
 - case: NPC-039
   name: Magnus Klapp
   age_years: 55   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Cardinal
   institution: Church
   home: b_s_036_cathedral
-  concerns: NPC-021
-  stance: for
+  wants:
+    - {text: "Have the book he paid Aasen to bring him", how: done, done: {kind: record.given, to: NPC-039, about: the_oldest_book}, against: [NPC-114, NPC-109]}   # inv
+    - {text: "Keep the Church's archives and what they hold in Church hands", how: keep, thing: charter, place: b_s_036_scriptorium, against: [NPC-032]}
+    - {text: "Have the seminary's teaching put under him with its books", how: get, thing: commission, place: b_s_036_seminary, from: NPC-021}   # inv
 - case: NPC-040
   name: Osten Jarnstal
   age_years: 61   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Cardinal
   institution: Church
   home: b_s_036_cathedral
-  concerns: NPC-021
-  stance: against
+  wants:
+    - {text: "Answer the widow without costing Stahl his command", how: avoid, done: {kind: matter.determined, to: NPC-120}, against: [NPC-121]}   # inv
+    - {text: "Have the King write that no prince's officer may try a Templar", how: done, done: {kind: dispensation.issued, by: NPC-020, to: NPC-040, about: templars_tried_by_their_own}}   # inv
+    - {text: "Spend one winter at Brynjard with his sister", how: done, place: set_s_032, done: {kind: travel.moved, by: NPC-040}}   # inv
 - case: NPC-041
   name: Aldric Hann
   age_years: 46   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: RM Visible Leadership
   institution: Church
   home: b_s_036_cathedral
-  concerns: NPC-003
-  stance: for
-  second: {concerns: NPC-038, stance: against}
+  wants:
+    - {text: "Protect the cells by keeping their copyist out of a cell", how: avoid, done: {kind: arrest.made, to: NPC-088}, against: [NPC-038]}   # inv
+    - {text: "Have a house at Kronmark where the movement may feed people openly", how: get, thing: charter, place: b_s_004_market, from: NPC-037}   # inv
 - case: NPC-072
   name: Olaf Geirson
   age_years: 52   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Military Commander
   institution: Löwenritter
   home: b_s_014_barracks
-  concerns: NPC-050
-  stance: for
   sides: {caste: end}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] his belief: "Practical competence ought to count before caste"
+  wants:
+    - {text: "Be given Halvardshelm to govern and not only to guard", how: get, thing: off_lord_terr_T11, from: NPC-050, against: [NPC-082]}   # inv
+    - {text: "Have winter stores sent to the border garrisons before he has to ask twice", how: done, done: {kind: transfer.made, by: NPC-050}, place: set_s_021}
 - case: NPC-073
   name: Björn Holdar
   age_years: 62   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Senior Jarl of the Western Highlands
   institution: null
   home: b_s_027_croft   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_005_croft`, S-R04.c4.01] lives in a settlement his own faction holds, so a field fought there has a defender to re-home (WAR-006)
-  concerns: NPC-052
-  stance: for
+  wants:
+    - {text: "Win a mill for Skogheim, as the Duke has promised each spring", how: done, done: {kind: site.built, by: NPC-052}}   # inv
+    - {text: "Have the Inquisitor say before a judge where the family from Skogheim is", how: done, done: {kind: case.opened, to: NPC-004}, against: [NPC-004, NPC-038]}   # inv
 - case: NPC-074
   name: Ingrid Stenskald
   age_years: 55   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Skald-Chief
   institution: null
   home: b_s_032_market   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_006_market`, S-R04.c4.01] lives in a settlement his own faction holds, so a field fought there has a defender to re-home (WAR-006)
-  concerns: NPC-052
-  stance: against
+  wants:
+    - {text: "Have no land in the Oastad country granted over her head", how: avoid, done: {kind: dispensation.issued, by: NPC-052}, place: set_s_035, against: [NPC-110, NPC-114], worth: 7}   # inv
+    - {text: "Keep Varfell's oral law, and be the one who says what it is", how: keep, thing: off_skald_chief, against: [NPC-109]}
+    - {text: "Have her brother the Cardinal home at Brynjard for one winter before they are both too old", how: done, done: {kind: travel.moved, by: NPC-040}, place: set_s_032}   # inv
 - case: NPC-080
   name: Vidar Haldorsen
   age_years: 40   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Riskbreaker
   institution: null
   home: b_s_006_inn
-  concerns: NPC-031
-  stance: for
-  second: {concerns: NPC-005, stance: for}
+  wants:
+    - {text: "Keep the royal family safe, the boy before the rest", how: avoid, done: {kind: person.died, to: NPC-031}}
+    - {text: "Have the lease of his father's croft when his knees give out", how: get, thing: charter, place: b_s_027_croft, from: NPC-073, worth: 7}   # inv
 - case: NPC-081
   name: Uta Falkenrath
   age_years: 39   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Commune Representative
   institution: null
   home: b_s_020_cottage   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_006_cottage`, S-R04.c4.01] lives in a settlement his own faction holds, so a field fought there has a defender to re-home (WAR-006)
-  concerns: NPC-050
-  stance: against
   sides: {caste: null}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] the communes she speaks for have southerners in them
+  wants:
+    - {text: "Win Saltbrück its own charter", how: get, thing: charter, place: set_s_020, from: NPC-050, against: [NPC-050]}   # inv
+    - {text: "Have her husband home before the southern water takes him", how: done, done: {kind: residence.changed, by: NPC-086}, against: [NPC-086], place: set_s_020}   # inv
 - case: NPC-082
   name: Njal Torberg
   age_years: 49   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Military Jarl
   institution: null
   home: b_s_033_cottage   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_008_croft`, S-R04.c4.01] lives in a settlement his own faction holds, so a field fought there has a defender to re-home (WAR-006)
-  concerns: NPC-052
-  stance: for
+  wants:
+    - {text: "Take Halvardshelm and be the lord put over it", how: get, thing: off_lord_terr_T11, against: [NPC-072]}   # inv
+    - {text: "Eat at his sister's table at Ehrenfeld without either being called a traitor", how: done, place: set_s_014, done: {kind: travel.moved, by: NPC-082}}   # inv
 - case: NPC-084
   name: Frieda Kessler
   age_years: 56   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Zunftmeisterin
   institution: null
   home: b_s_009_market
-  concerns: NPC-007
-  stance: against
   sides: {caste: keep}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] a guild master: fewer may be masters
+  wants:
+    - {text: "Turn the guild from the Comptroller's course by taking the Comptroller's post", how: get, thing: off_guild_comptroller, against: [NPC-007]}
+    - {text: "Have the staple for Feldmark's grain and not for Goldenfurt", how: get, thing: charter, place: set_s_009, from: NPC-036, against: [NPC-007]}   # inv
 - case: NPC-085
   name: Nessa Grindvold
   age_years: 33   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Guild Advocate
   institution: court
   home: b_s_001_court
-  concerns: NPC-020
-  stance: against
   sides: {caste: end}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] a southerner
+  wants:
+    - {text: "Carry the riverside's bills to the King and keep the guild council's fee", how: done, done: {kind: petition.carried, by: NPC-085, to: NPC-020}, against: [NPC-009, NPC-091]}   # inv
+    - {text: "Have the capital's guildhall put beyond the Crown's officers", how: get, thing: charter, place: b_s_001_guildhall, from: NPC-020}   # inv
 - case: NPC-089
   name: Zoe Palaiologina
   age_years: 38   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Katepano
   institution: null
   home: b_s_009_inn
-  concerns: r_valoria
-  stance: against
-  met: r_valoria
+  wants:
+    - {text: "Take the pass at Lowenskyst for the empire", how: get, thing: set_s_007, against: [NPC-011, NPC-020]}
+    - {text: "Have the Doux relieved of his province for softness", how: done, done: null, against: [NPC-011]}   # inv
 - case: NPC-090
   name: Stephanos Doukas
   age_years: 45   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Kommerkiarios
   lines: [construe, forge]   # [ASSUMPTION; Jordan to correct] "The treaty's terms ought to be kept to the letter"
   institution: null
   home: b_s_009_cottage
-  concerns: NPC-089
-  stance: for
 # THE FOUR CITIES' PEOPLE (ED-WR-0130). [ASSUMPTION; Jordan to correct: every row below]
+  wants:
+    - {text: "See the treaty's customs taken at Feldmark and not argued about", how: get, thing: charter, place: set_s_009, from: NPC-036, against: [NPC-084], worth: 7}   # inv
+    - {text: "Have the harbour lists that the Schoenland factor is getting", how: done, done: {kind: record.given, by: NPC-104, to: NPC-090}, against: [NPC-012]}   # inv
 - case: NPC-091
   name: Henning Brask
   age_years: 47
   institution: "Crown"
   home: b_s_001_palace
-  concerns: NPC-092
-  stance: against
-  second:
-    concerns: NPC-093
-    stance: against
+  wants:
+    - {text: "Keep the palace table full and the bills uncounted", how: keep, thing: commission, place: b_s_001_palace, against: [NPC-092, NPC-093]}
+    - {text: "Have Nordholt out of the accounts before he adds them up", how: done, done: {kind: tenure.revoked, to: NPC-093}}
 - case: NPC-092
   name: Birgitta Lohse
   age_years: 52
   institution: "Guild"
   lines: [forge]
   home: b_s_001_market
-  concerns: NPC-091
-  stance: against
-  second:
-    concerns: NPC-020
-    stance: for
   sides: {caste: keep}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] a guild master: fewer may be masters
+  wants:
+    - {text: "Put the whole riverside's bills before the King at once", how: done, done: {kind: petition.carried, by: NPC-092, to: NPC-020}, against: [NPC-091]}
+    - {text: "Have the bakery's ground in her own name before the factor's loan falls due", how: get, thing: charter, place: b_s_001_market, from: NPC-020, against: [NPC-095]}   # inv
+    - {text: "Be paid in coin for every loaf the palace has eaten", how: done, done: null}
 - case: NPC-093
   name: Emil Nordholt
   age_years: 31
   institution: "Crown"
   home: b_s_001_chancery
-  concerns: NPC-032
-  stance: for
-  second:
-    concerns: NPC-091
-    stance: against
   sides: {caste: end}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] a southerner under an invented northern name, and nobody is told so
   passes_for: northern_einhir   # his registry row: "The northern name on his papers is invented, and Brask knows"
+  wants:
+    - {text: "Keep the post and the name that goes with it", how: keep, thing: off_clerk_of_accounts, against: [NPC-091]}
+    - {text: "Get the true total in front of someone who will act on it", how: done, done: {kind: case.opened, to: NPC-091}}
 - case: NPC-094
   name: Ulrik Sander
   age_years: 58
   institution: "Church"
   home: b_s_001_cathedral
-  concerns: NPC-021
-  stance: for
-  second:
-    concerns: NPC-091
-    stance: for
+  wants:
+    - {text: "Be confirmed in the cathedral he already serves, and not put out to grass", how: get, thing: off_priest_terr_T1, from: NPC-021, against: [NPC-034]}   # inv
+    - {text: "Have the Crown hand the care of the city's poor to the Church", how: get, thing: commission, place: q_s_001_riverside, from: NPC-020}
 - case: NPC-095
   name: Katrin Voll
   age_years: 44
   institution: "Guild"
   home: b_s_001_wharf
-  concerns: NPC-092
-  stance: against
-  second:
-    concerns: NPC-091
-    stance: for
   sides: {caste: keep}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] her goal: "Keep the wharf in the hands of the families who work it"
+  wants:
+    - {text: "Keep the wharf in the hands of the families who work it", how: keep, thing: charter, place: b_s_001_wharf, against: [NPC-012]}
+    - {text: "Keep her brother out of a cell", how: avoid, done: {kind: arrest.made, to: NPC-091}, against: [NPC-093, NPC-092]}
+    - {text: "Have the baker's landing stage, which the baker never uses", how: get, thing: charter, place: b_s_001_market, from: NPC-020, against: [NPC-092], worth: 7}   # inv
 - case: NPC-096
   name: Sverre Lohse
   age_years: 29
   institution: "Löwenritter"
   lines: [lie]
   home: b_s_001_barracks
-  concerns: NPC-070
-  stance: for
-  second:
-    concerns: NPC-092
-    stance: for
+  wants:
+    - {text: "Keep his mother from being arrested", how: avoid, done: {kind: arrest.made, to: NPC-092}}
+    - {text: "Be captain of the riverside watch without having paid for it", how: get, thing: commission, place: b_s_001_barracks, from: NPC-020}   # inv
 - case: NPC-097
   name: Tilde Marsk
   age_years: 19
   institution: "Crown"
   home: b_s_001_palace
-  concerns: NPC-091
-  stance: against
   sides: {caste: null}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] a kitchen maid whom nobody has asked
+  wants:
+    - {text: "Tell the serjeant the other half of it", how: done, done: {kind: news.told, by: NPC-097, to: NPC-096, about: night_barges}, against: [NPC-091]}   # inv
+    - {text: "Get her wages for the last two seasons", how: done, done: null}
+    - {text: "Have a bed outside the palace before Brask learns who talked", how: done, place: b_s_001_palace, leave: true, done: {kind: residence.changed, by: NPC-097}, against: [NPC-091]}   # inv
 - case: NPC-098
   name: Pelle Rask
   age_years: 68
   institution: "Guild"
   home: b_s_001_wharf
-  concerns: NPC-095
-  stance: for
+  wants:
+    - {text: "See the porters paid by the day again", how: done, done: null}
+    - {text: "Tell the baker what the night barges carry, before he drinks it away", how: done, done: {kind: news.told, by: NPC-098, to: NPC-092, about: night_barges}, against: [NPC-095]}   # inv
+    - {text: "Have the warm room behind the cathedral that the Dean keeps for old men", how: done, place: b_s_001_cathedral, done: {kind: residence.changed, by: NPC-098}}   # inv
 - case: NPC-099
   name: Griseldis Amtmann
   age_years: 63
   institution: "court"
   lines: [forge]
   home: b_s_018_archive
-  concerns: NPC-100
-  stance: against
-  second:
-    concerns: NPC-106
-    stance: for
+  wants:
+    - {text: "Set down one burden before she dies", how: done, done: {kind: news.told, by: NPC-099, to: NPC-050, about: false_line}, against: [NPC-100]}
+    - {text: "Hand on a Roll that can be trusted, to somebody who can be", how: get, thing: commission, place: b_s_018_archive, for: NPC-106, from: NPC-050}
 - case: NPC-100
   name: Ruprecht Hallberg
   age_years: 55
   institution: "Hafenmark"
   home: b_s_018_townhouse
-  concerns: NPC-101
-  stance: against
-  second:
-    concerns: NPC-020
-    stance: for
+  wants:
+    - {text: "Close the Roll to newcomers", how: avoid, thing: charter, place: b_s_018_guildhall, for: NPC-101, against: [NPC-101]}
+    - {text: "Be named by the King to speak for one of his towns in Parliament", how: done, done: {kind: dispensation.issued, by: NPC-020, to: NPC-100}, against: [NPC-037]}
 - case: NPC-101
   name: Signe Maurer
   age_years: 38
   institution: "Guild"
   home: b_s_018_guildhall
-  concerns: NPC-100
-  stance: against
-  second:
-    concerns: NPC-050
-    stance: for
   sides: {caste: end}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] a southerner
+  wants:
+    - {text: "Be entered on the Roll and own the forge she built", how: get, thing: charter, place: b_s_018_guildhall, from: NPC-050, against: [NPC-100]}
+    - {text: "Have Grimm answer in court for the iron he is holding", how: done, done: {kind: case.opened, to: NPC-104}}
 - case: NPC-102
   name: Margrit Hallberg
   age_years: 30
   institution: "Guild"
   home: b_s_018_townhouse
-  concerns: NPC-103
-  stance: for
-  second:
-    concerns: NPC-100
-    stance: against
   sides: {caste: null}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] raised a burgher, and has found what her father paid for it
+  wants:
+    - {text: "Run the house of Hallberg in her own right", how: get, thing: charter, place: b_s_018_townhouse, from: NPC-050, against: [NPC-071, NPC-103, NPC-100]}
+    - {text: "Stop her father before he is found out", how: avoid, done: {kind: case.opened, to: NPC-100}}
 - case: NPC-103
   name: Dietrich Koller
   age_years: 41
   institution: "Hafenmark"
   home: b_s_018_hall
-  concerns: NPC-101
-  stance: against
-  second:
-    concerns: NPC-100
-    stance: for
   sides: {caste: null}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] paid by a southerner to win and promised to an alderman to lose
+  wants:
+    - {text: "Argue the armourer's case before the realm's justice, whoever wins", how: done, done: {kind: matter.determined, by: NPC-008, to: NPC-100}}
+    - {text: "Sit as an alderman beside his wife's father", how: done, done: null}
 - case: NPC-104
   name: Lothar Grimm
   age_years: 50
   institution: "Guild"
   home: b_s_018_lake_harbour
-  concerns: NPC-100
-  stance: for
-  second:
-    concerns: NPC-007
-    stance: against
   sides: {caste: keep}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] he keeps the harbour as the alderman likes it
+  wants:
+    - {text: "Have the harbour dues granted to him for life", how: get, thing: charter, place: b_s_018_lake_harbour, from: NPC-050, worth: 7}
+    - {text: "Never have to open his shed for a court", how: avoid, done: {kind: case.opened, to: NPC-104}, against: [NPC-101, NPC-107]}   # inv
 - case: NPC-105
   name: Ortlieb Hasse
   age_years: 49
   institution: "Church"
   home: b_s_018_chapel
-  concerns: NPC-050
-  stance: against
-  second:
-    concerns: NPC-038
-    stance: for
+  wants:
+    - {text: "Be priest of all Gransol and not of one chapel", how: get, thing: off_priest_terr_T8, from: NPC-021}   # inv
+    - {text: "Bring the Duchess back to confession", how: done, done: null, against: [NPC-050]}
 - case: NPC-106
   name: Wenzel Pohl
   age_years: 24
   institution: "court"
   home: b_s_018_archive
-  concerns: NPC-099
-  stance: for
   sides: {caste: null}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] he has seen the false page and not decided what it means
+  wants:
+    - {text: "Be the next keeper of the Roll", how: get, thing: commission, place: b_s_018_archive, from: NPC-050}
+    - {text: "Be told why one page is younger than the rest", how: done, done: {kind: news.told, to: NPC-106, about: false_line}}
 - case: NPC-107
   name: Ebba Krall
   age_years: 57
   institution: "Guild"
   home: b_s_018_market
-  concerns: NPC-104
-  stance: against
   sides: {caste: end}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] a southerner
+  wants:
+    - {text: "Be heard in a court about the iron", how: done, done: {kind: matter.determined, to: NPC-104}, against: [NPC-104]}
+    - {text: "Have her stall on the quay side back", how: get, thing: charter, place: b_s_018_market, from: NPC-050, against: [NPC-104], worth: 7}   # inv
 - case: NPC-108
   name: Halldora Ness
   age_years: 48
   institution: "Varfell"
   home: b_s_031_collection
-  concerns: NPC-109
-  stance: against
-  second:
-    concerns: NPC-088
-    stance: for
+  wants:
+    - {text: "Have the missing book back in its case before the Duke next asks to see it", how: done, done: {kind: record.given, to: NPC-108, about: the_oldest_book}, against: [NPC-109]}
+    - {text: "Keep the Collection whole and herself its keeper", how: keep, thing: commission, place: b_s_031_collection}
+    - {text: "Have the cathedral's scriptorium joined to the Collection", how: get, thing: charter, place: b_s_031_scriptorium, from: NPC-052, against: [NPC-113]}   # inv
 - case: NPC-109
   name: Ragnfrid Aslaksdottir
   age_years: 64
   institution: null
   lines: [forge, fight]
   home: b_s_031_townhouse
-  concerns: NPC-052
-  stance: against
-  second:
-    concerns: NPC-003
-    stance: for
+  wants:
+    - {text: "Carry her people's book home", how: done, done: {kind: record.given, to: NPC-109, about: the_oldest_book}, against: [NPC-039, NPC-052, NPC-108]}
+    - {text: "Have southern law recited in the jarls' hall", how: done, done: null, against: [NPC-074]}
+    - {text: "Have Oastad judged by southern law, with the Duke's seal on it", how: get, thing: charter, place: set_s_034, from: NPC-052, against: [NPC-074]}   # inv
 - case: NPC-110
   name: Styrbjorn Krag
   age_years: 53
   institution: "Varfell"
   home: b_s_031_jarls_hall
-  concerns: NPC-052
-  stance: against
-  second:
-    concerns: NPC-082
-    stance: for
   sides: {caste: keep}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] his belief: "My grandfather's tenants knew their place, and they ate"
+  wants:
+    - {text: "Hold his land against the tenants who say it is theirs", how: get, thing: charter, place: set_s_035, from: NPC-052, against: [NPC-114, NPC-115], worth: 7}   # inv
+    - {text: "Keep his seat among the jarls", how: keep, thing: off_jarl_southern_farms}
 - case: NPC-111
   name: Ove Krag
   age_years: 22
   institution: "Varfell"
   home: b_s_031_barracks
-  concerns: NPC-112
-  stance: for
-  second:
-    concerns: NPC-110
-    stance: against
+  wants:
+    - {text: "Live openly with his wife", how: done, done: {kind: residence.changed, by: NPC-111}, against: [NPC-110], place: b_s_031_townhouse}
+    - {text: "Earn the command of the hall guard under his own name", how: get, thing: commission, place: b_s_031_barracks, from: NPC-052}   # inv
 - case: NPC-112
   name: Liss Torv
   age_years: 27
   institution: "Guild"
   home: b_s_031_wharf
-  concerns: NPC-114
-  stance: against
-  second:
-    concerns: NPC-111
-    stance: for
+  wants:
+    - {text: "Keep a post no southerner has held before", how: keep, thing: commission, place: b_s_031_wharf, against: [NPC-114]}
+    - {text: "Have a roof with both their names on it", how: get, thing: charter, place: b_s_031_townhouse, from: NPC-052, against: [NPC-110], worth: 7}   # inv
 - case: NPC-113
   name: Evert Rosing
   age_years: 60
   institution: "Church"
   lines: [raze]
   home: b_s_031_cathedral
-  concerns: NPC-052
-  stance: against
-  second:
-    concerns: NPC-039
-    stance: for
+  wants:
+    - {text: "Keep the infirmary open in a duchy that wants the Church gone", how: get, thing: immunity, place: b_s_031_cathedral, from: NPC-052}
+    - {text: "Do right by something left in his keeping", how: done, done: {kind: record.given, by: NPC-113, about: the_oldest_book}, against: [NPC-039]}
 - case: NPC-114
   name: Grim Aasen
   age_years: 45
   institution: "Guild"
   home: b_s_031_guildhall
-  concerns: NPC-112
-  stance: against
-  second:
-    concerns: NPC-052
-    stance: for
   sides: {caste: keep}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] he would be the only carrier on the fjord
+  wants:
+    - {text: "Be repaid by the Duke in land", how: get, thing: charter, place: set_s_035, from: NPC-052, against: [NPC-110], worth: 7}   # inv
+    - {text: "Be the only carrier on the fjord", how: get, thing: charter, place: b_s_031_wharf, from: NPC-052}
 - case: NPC-115
   name: Mette Skov
   age_years: 39
   institution: null
   home: b_s_031_market
-  concerns: NPC-110
-  stance: against
+  wants:
+    - {text: "Get the families Krag turned out back into their houses", how: done, done: {kind: matter.determined, by: NPC-052, to: NPC-110}, against: [NPC-110]}
+    - {text: "Have a house in Sigurdshelm where turned-out women may lie in", how: get, thing: charter, place: b_s_031_market, from: NPC-052}   # inv
 - case: NPC-116
   name: Agathe Winter
   age_years: 57
   institution: "Church"
   home: b_s_036_almonry
-  concerns: NPC-013
-  stance: against
-  second:
-    concerns: NPC-121
-    stance: for
+  wants:
+    - {text: "Win back the almonry's endowment from the cathedral works", how: get, thing: charter, place: b_s_036_almonry, from: NPC-021, against: [NPC-013]}
+    - {text: "Keep the girl from ever being asked about her eyes on oath", how: avoid, done: {kind: case.opened, to: NPC-118}, against: [NPC-004]}   # inv
 - case: NPC-117
   name: Lukas Ahrend
   age_years: 33
   institution: "Church"
   lines: [lie]
   home: b_s_036_hostel
-  concerns: NPC-118
-  stance: for
-  second:
-    concerns: NPC-004
-    stance: against
+  wants:
+    - {text: "Protect the spring from being closed", how: keep, thing: charter, place: q_s_036_pilgrim_quarter, against: [NPC-004, NPC-120]}
+    - {text: "Hear from the father whether the first one was sick", how: done, done: {kind: news.told, to: NPC-117, about: false_cure}, against: [NPC-119]}   # inv
+    - {text: "Have the hostel kept by the brothers, with no price at the door", how: get, thing: charter, place: b_s_036_hostel, from: NPC-021, against: [NPC-119]}   # inv
 - case: NPC-118
   name: Hanne Bruck
   age_years: 17
   institution: null
   home: b_s_036_hostel
-  concerns: NPC-119
-  stance: against
+  wants:
+    - {text: "Leave Himmelenger and be nobody", how: done, done: {kind: residence.changed, by: NPC-118}, against: [NPC-119], place: set_s_036, leave: true}
+    - {text: "Keep her father from the rope", how: avoid, done: {kind: arrest.made, to: NPC-119}}
 - case: NPC-119
   name: Bertram Bruck
   age_years: 51
   institution: "Guild"
   home: b_s_036_hostel
-  concerns: NPC-004
-  stance: against
-  second:
-    concerns: NPC-013
-    stance: for
+  wants:
+    - {text: "Build a second hostel", how: done, done: {kind: site.built, by: NPC-119}, place: set_s_036}
+    - {text: "Have the spring declared a holy place", how: done, done: {kind: dispensation.issued, by: NPC-021, about: the_spring}, against: [NPC-004], place: q_s_036_pilgrim_quarter}
 - case: NPC-120
   name: Rurik Stahl
   age_years: 46
   institution: "Church"
   home: b_s_036_chapter_house
-  concerns: NPC-121
-  stance: against
-  second:
-    concerns: NPC-040
-    stance: for
+  wants:
+    - {text: "Keep the guard of the spring in Templar hands", how: keep, thing: commission, place: q_s_036_pilgrim_quarter, against: [NPC-117]}   # inv
+    - {text: "Keep his men out of the inquisitor's courtroom", how: avoid, done: {kind: case.opened, to: NPC-120}, against: [NPC-121, NPC-004]}
+    - {text: "Have barracks built by the spring, so that four men never stand there alone again", how: done, place: set_s_036, done: {kind: site.built, by: NPC-021}, against: [NPC-119]}   # inv
 - case: NPC-121
   name: Gerda Pfister
   age_years: 66
   institution: null
   home: b_s_036_almonry
-  concerns: NPC-120
-  stance: against
+  wants:
+    - {text: "Have someone say how her son died", how: done, done: {kind: deed.condemned, to: NPC-120}, against: [NPC-120]}
+    - {text: "Lay his coat and the buckle in it before a judge", how: done, done: {kind: petition.carried, by: NPC-121}, against: [NPC-120, NPC-040]}   # inv
