@@ -1747,6 +1747,9 @@ DEFAULT_FIXTURES = Fixtures(
     # `0` is the CONTROL (shipped before v14 B49.07): the factor is exactly 1.0 for every person and the draw is today's. v14 B49.07 SHIPS `-0.5` (`EV x1.md`'s `temper_gain` row: the plans' 0.5 / 1.0 RAISE and are refused). [ASSUMPTION; medium; Jordan to correct; revert: the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-476 -- site: Fixtures temper_gain, graded `assumption`; the design names no live value to ship, so it is injected at the control and swept 0 / -0.5 / -0.75]
     temper_gain=-0.5,                  # `H-476`, swept 0 (the control) / -0.5 (SHIPPED) / -0.75; # B49.07 [ASSUMPTION; content; Jordan to correct; revert: 0.0]
+    # `dread_gain`: how far a person's own Will turns what they fear (`queries/person_q.py::fear`, through the `fear` row of `rosters.yaml: tables.capability_uses`): half as much again at the bottom of the scale, half at the top.
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2441 -- site: Fixtures dread_gain, graded `assumption`]
+    dread_gain=-0.5,                   # `H-2441`, swept 0 (the control) / -0.5 (SHIPPED) / -0.75
     # `H-477` (B10.30; `02_CHAR_goal_lean_on_its_own_question` edit 3). THE GAIN ON `aim`, THE SCORE TERM THAT IS THE GOAL'S OWN LEAN ON THE QUESTION IT RAISED:
     # `decision/choose.py::score_terms` adds `aim_gain * Σ_axis to_axes(goal.pursuits)[axis] * align(verb, axis) * odds_weight` on a `need` question whose
     # `about` is a goal in `goals.yaml` that the person holds a live `commit` to, and 0.0 on every other question. Must be >= 0 (a negative gain would

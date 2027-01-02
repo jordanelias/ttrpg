@@ -271,7 +271,8 @@ def test_a_believer_is_held_back_from_an_enemy_creed_and_one_who_has_turned_is_d
     p.conviction = {"solmund_orthodoxy": 5}      # a churchman still: a house of no creed is a step away from what he believes, and no more than that
     assert steps(p, old)["faith"] <= steps(p, "fac_guilds")["faith"] < 0
     duke = w.persons[world_q.hold_force(w, "off_duke_varfell").subject]
-    assert steps(duke, old)["faith"] == 0, "a lord left their own house for a movement because they share its faith"
+    secret, open_join = steps(duke, old), steps(duke, "fac_hafenmark")      # ED-IN-0660: he may belong in secret, for its faith, against his oath, and gives up nothing of his own; to join another house is to leave it
+    assert secret["faith"] > 0 > open_join["faith"] + open_join["post"] and secret["post"] == 0
 
 
 def test_a_letter_of_homage_asks_for_a_yes_that_leaves_them_in_their_own_house():
@@ -352,11 +353,11 @@ def test_whoever_is_asked_to_take_somebody_in_weighs_whose_they_are():
 
 
 def test_whoever_leads_a_house_openly_is_known_for_it_on_the_first_day_and_its_other_people_are_not():
-    """FALSIFIERS: the Confessor, an inquisitor, the head of a house or a neighbour cannot say whose the Restoration's leaders are; the realm at large can, unheard; somebody of the movement who leads nothing is known."""
+    """FALSIFIERS: the Confessor, an inquisitor, the head of a house or a neighbour cannot say whose the Restoration's open leader is; the realm at large can, unheard. Who knows of its other people: `test_known_by_its_people.py`."""
     from ..boot.realm import _settlement_of
     from ..data.rosters import HEAD_SEAT
     w = build_realm(0)
-    movement, leaders = "fac_restoration_movement", {"p_npc_003", "p_npc_041"}
+    movement, leaders = "fac_restoration_movement", {"p_npc_041"}
     knows = lambda who: {p for p in w.persons if p != who and house_named(w.persons[p].ledger, who) == movement}
     homes = world_q.home_of(w)
     sitting = {t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in {*HEAD_SEAT.values(), "off_cardinal_justice", "off_senior_inquisitor"}}
@@ -365,8 +366,6 @@ def test_whoever_leads_a_house_openly_is_known_for_it_on_the_first_day_and_its_o
         neighbours = {p for p in w.persons if _settlement_of(w, homes.get(p)) == town}
         assert town is not None and len(sitting) >= 8 and sitting | neighbours <= knows(who) | {who}, (who, (sitting | neighbours) - knows(who))
     assert len(knows("p_npc_041")) < len(w.persons) / 2, "he holds no post, and everybody knew him"
-    quiet = set(world_q.members(w, movement)) - leaders
-    assert quiet and not any(knows(who) for who in quiet), {who: knows(who) for who in quiet}
 
 
 def test_word_of_whose_somebody_is_passes_on_and_the_last_heard_stands_where_no_post_says():

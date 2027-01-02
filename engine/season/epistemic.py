@@ -44,7 +44,8 @@ from typing import Optional
 
 from .data.instruments import is_tie
 from .data.matrix import MATRIX
-from .data.rosters import ARMY_PASSED, HARM_GRADES, SECRET_SEATS, hidden_house, SHOWN_KEY, UNSENT_HARMS, GAVE_AWAY_KEY, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
+from engine.substrate import descriptors
+from .data.rosters import ARMY_PASSED, HARM_GRADES, SECRET_SEATS, hidden_house, SEEN_OF, SEEN_WORDS, SHOWN_KEY, UNSENT_HARMS, GAVE_AWAY_KEY, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
 from .state.gate import TENURE_CLOSED
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
@@ -61,7 +62,8 @@ from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .state.gate import TENURE_CLOSED
 from .queries import cache, trouble_q, world_q
-from .queries.person_q import LIE_CALLED_BY, WARNED_AGAINST
+from .queries.person_q import LIED_OF, WARNED_AGAINST
+from .data.rosters import ERRAND_SEP
 from .queries.person_q import DEED_TOUCHES, DUEL_FOUGHT, GIVEN_UP_KINDS, JOINED_KIND, RELEASE_KIND, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts, claims_by_id, DUTY_OATHS, addressees_of, denial_sent   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
 from .state.carriers import OBEYED_WRIT, Event, Person, subject_of
 from .state.world import World, register_snapshot_type
@@ -369,7 +371,7 @@ def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
     if role == "other_party":                     # the party to a two-party fight who did not yield
         return next((x for x in (act.actor, subject, pay.get("to")) if x in w.persons and x not in changed), None)
     if role == "accuser":                         # who called the teller a liar
-        return next((o.value for o in e.observed or () if o.predicate == LIE_CALLED_BY), None)
+        return next((o.value.split(ERRAND_SEP)[0] for o in e.observed or () if o.predicate == LIED_OF), None)
     if role == "threatener":                      # whom a warning was against: whoever laid the plot, or gave the warrant
         return next((o.value for o in e.observed or () if o.predicate == WARNED_AGAINST), None)
     if role == "shown":                           # whom a forged paper was made for
@@ -787,7 +789,7 @@ def _ch_post_remit(w: "World", e, pid) -> bool:
     mints `inferred` claims for seat holders. `oblige`'s row is untyped and declares
     `counterparty: subject`, so `opening_set` forms no `oblige` Candidate (plan position 16's
     precedent -- and no Question's referent is ever a seat anyway). The realm seeds one `oblige`
-    Tenure (`boot/realm.py` mints `off_restoration_leader` and opens its authored obligee, NPC-041,
+    Tenure (`boot/realm.py` opens each authored obligee's, such as the Warden-Chief's NPC-075,
     as a term-less `oblige`), and at the Batch C close `populated.run(n, 0)` measured no `inferred` claim in any ledger after 1 season or after 4 (re-measure before citing: the IN-22 limb above post-dates it); WHY it stays 0 with an
     obligee present is NOT isolated here. The channel is exercised by acts
     that name their seat (the test that showed it, `tests/test_obligees.py`, was dropped at `FORK:217340fc`, ED-IN-0314).
@@ -1562,7 +1564,13 @@ def _term_marks(w: "World", e: "Event", act, pid: str) -> Optional[tuple]:
         return None
     posts = sorted({t.post for t in actor.tenures if t.live and t.kind == "hold" and shown_post(t.post)})
     shown = actor.passes_for or actor.heritage      # ED-FA-0175: one who passes for another birth is taken for it
-    return ((shown,) if shown is not None else ()) + tuple(posts)
+    return ((shown,) if shown is not None else ()) + tuple(posts) + _looks(actor)
+
+
+
+def _looks(actor) -> tuple:
+    """ED-FA-0149: HOW SOMEBODY STRIKES WHOEVER SEES THEM: a word for their presence and one for their manners (`rosters.yaml: seen_words`), of each they have a score in."""
+    return tuple(words[round(held - descriptors.scale_of(SEEN_OF[what])[0])] for what, words in SEEN_WORDS.items() if (held := (actor.attributes or {}).get(SEEN_OF[what])) is not None)
 
 
 def _term_who(w: "World", e: "Event", act, pid: str) -> Optional[str]:

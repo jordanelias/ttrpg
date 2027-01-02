@@ -286,8 +286,8 @@ goals:
       row and the Inquisitors' `derives`.]
   - id: goal_church_suppress_restoration
     org: {faction: Church of Solmund}
-    text: the Church suppresses the Restoration Movement -- its leader is the Church's rival
-    object: {kind: seat_holders, seats: [off_restoration_leader]}
+    text: the Church suppresses the Restoration Movement -- whoever a churchman has heard belongs to it
+    object: {kind: deed_doers, belonging: Restoration Movement}
     deeds: against
     axis: {faith: church}
     stance: -1
@@ -295,8 +295,8 @@ goals:
     source: >-
       Intent only: `faction_canon_v30` Part B Church, Strategic Goals ("suppress Restoration Movement") and
       Foil Dynamics (axes 2, 4: the Restoration the Church's primary opposition). A rival goal: `stance -1`
-      toward the rival head's seat. DECLARED RISK as FA-05's evade-capture row: `fight` may form on the
-      Restoration leader. [ASSUMPTION; medium; Jordan to correct -- revert: delete the row.]
+      toward whoever a churchman has heard belongs (ED-IN-0660: it has no head's seat): at the start, Aldric Hann.
+      [ASSUMPTION; medium; Jordan to correct -- revert: delete the row.]
   - id: goal_holy_see_orthodoxy
     org: {body: Holy See}
     text: the Holy See keeps the Confessor's doctrine whole -- orthodoxy preserved and pastoral care extended to every territory
@@ -629,8 +629,8 @@ goal_stages:
         predicate: {form: relation, of: subject, relation: held_by}
         pursuits: {honour: 0.7, stability: 0.3}
 
-  # PROVISIONAL-CONTENT H-1688 [ASSUMPTION; medium; Jordan to correct; revert: delete the two rows below (to the end of this file)]:
-  # TWO STANDING ENMITIES OF THE REALM ARE DUTIES A MEMBER MAY NOT PASS OVER ONCE HE KNOWS WHOM THEY NAME. Each row is the
+  # PROVISIONAL-CONTENT H-1688 [ASSUMPTION; medium; Jordan to correct; revert: delete the row below (to the end of this file)]:
+  # A STANDING ENMITY OF THE REALM IS A DUTY A MEMBER MAY NOT PASS OVER ONCE HE KNOWS WHOM IT NAMES (the Church's, toward the movement, went with its seat: ED-IN-0660). The row is the
   # Loewenritter row's shape (above: `opens: mandatory`, a last stage over `held_by`, which no claim about a person deposits, so the
   # duty is never believed met): the first stage is passed when his own ledger holds that the named seat-holder EXISTS (an
   # `exists:Person` claim, which the boot deposits for the persons he knows), so a member who knows his faction's named rival
@@ -649,15 +649,3 @@ goal_stages:
         term: medium
         predicate: {form: relation, of: subject, relation: held_by}
         pursuits: {liberty: 0.8, individuality: 0.2}
-  - id: stages_church_suppress_restoration
-    for: [goal_church_suppress_restoration]
-    opens: mandatory
-    stages:
-      - id: know_the_heresiarch
-        term: short
-        predicate: {form: existence, of: subject, kind: Person}
-        pursuits: {doctrine: 0.6, stability: 0.4}
-      - id: bring_him_down
-        term: medium
-        predicate: {form: relation, of: subject, relation: held_by}
-        pursuits: {doctrine: 0.7, stability: 0.3}

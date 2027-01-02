@@ -30,7 +30,8 @@
 
 schema:
   required: [id, faction, role, status]
-  optional: [heritage, lifepath, ts, stats, convictions, affiliations, title, capabilities, resonant_style, manner, relations, kin, house_secret, unaware, goals, beliefs]
+  optional: [heritage, lifepath, ts, stats, convictions, affiliations, title, capabilities, resonant_style, manner, relations, kin, promised_post, house_secret, unaware, goals, beliefs]
+  # `promised_post:` (ED-FA-0188) is a list of `{to: <registry case id>, post: <an `engine/season/offices.yaml` id>}`: whom this person had promised which post before the game opens (`cast.py::promised_posts_of`).
   # B04.12: `engine/season/data/cast.py` reads `required` + `optional` as the keys a row may carry THAT A READER TAKES BY NAME, and
   # REFUSES any other, except the keys it declares unread (`cast.UNREAD_KEYS`, the one list: authored prose and threadwork's tracks
   # that no engine code reads -- `first_name`, `last_name`, `age`, `birthplace`, `territory`, `notes`, `source`, `certainty`,
@@ -726,6 +727,8 @@ characters:
         - {conviction: family, weight: 0.02}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.05}
+    promised_post:  # the four-towns session, 2027-01-02: the capital's priesthood, empty when the game opens, promised to his agent at the King's court [ASSUMPTION; Jordan to correct]
+      - {to: NPC-034, post: off_priest_terr_T1}
     goals: ["Root out heresy wherever it is found", "Extend the Church's care to every territory"]  # PEO-1: canon/03_canonical_timeline.md:142; npc_behavior_v30 §2.2; [ASSUMPTION; Jordan to correct: wording]
     beliefs: ["Solmund's word is the only truth", "The people need the Church's protection", "Thread practitioners are deluded or deceived and compassion demands they be saved from themselves"]  # PEO-1: canon/03_canonical_timeline.md:142; npc_behavior_v30 §2.2; [ASSUMPTION; Jordan to correct: wording]
     resonant_style: Evidence  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]

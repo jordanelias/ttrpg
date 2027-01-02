@@ -643,6 +643,8 @@ class Question:
     plans: tuple = ()      # v19 PLANS: `((town, site kind), ...)`, the buildings the person may have a plan drawn for (`world_q.plans_open`); never hashed
     occasions: tuple = ()
     issuers: tuple = ()      # ED-FA-0059, v19 REGARD: `((writ id, seat id) or (paper or terms, (maker, paper, predicate[, True where the maker could order him])), ...)`, the seat that sent each writ he may answer; never hashed
+    over: tuple = field(default=(), metadata={"unhashed": True})      # ED-FA-0172: `((seat, "post" | "freedom"), ...)`, what each seat over him may take (`world_q.seats_over_person`), where he has an order to answer
+    closing: tuple = field(default=(), metadata={"unhashed": True})      # ED-FA-0172: the orders he may answer this season and never after, which can be put off no longer
     card: tuple = ()         # v19 PRIVATE CARDS: the ids the person's one private card rests on, and the people a vote in Parliament is between (`world_q.canvassing`); a row declaring no class forms on them too, and `attention_key` never reads them; never hashed
     told_to: tuple = field(default=(), metadata={"unhashed": True})      # `(((occasion, id), persons), ...)`: whom a `to_named` verb must be said to, to answer that occasion on that id; what may be written is offered to them wherever they are
     card_done: tuple = field(default=(), metadata={"unhashed": True})      # and `(verb, id)` of what they have already done about it this season: a `once` row asks none of them again
@@ -828,6 +830,7 @@ EFFORT = "effort"       # the payload key (`Candidate.operands` -> `Act.payload`
 
 
 PUT_OFF = "later"       # v17 M.D5: the payload key of an order put off, which `put_off` reads and `decision/choose.py::pack_scenes` sets
+GRUDGED = "grudged"     # ED-FA-0172: its value where whoever put the order off would sooner not do it at all, and is not asked again until the next season (`world_q.writs_addressed`)
 
 
 def put_off(payload: Any) -> bool:
@@ -901,7 +904,7 @@ class Act:
     # `prompt` (CONVENTION departure, as `after` is).
     prompt: Optional[str] = field(default=None, compare=False)
     # v19 WORDS (B10.05; SEAT-009): WHAT SPOKE FOR THE ACT CHOSEN -- `choose.spoke`'s labels over its own score (`pursuit:<name>`, `stance`, `fit`, `aim`, `duty`,
-    # `occasion:<name>`; two joined by `+` where close). No score and no list of what lost. Stamped by `choose.pack_scenes`; `""` for an act nothing spoke for or no chooser ranked. Read by the chronicle alone, so it is UNHASHED and not saved (`state/world.py::_object_head`): no world's fingerprint holds it.
+    # `occasion:<name>`; two joined by `+` where close), and last `oath` where it went against one of two oaths of theirs (`choose.between_oaths`, ED-IN-0660). No score and no list of what lost. Stamped by `choose.pack_scenes`; `""` for an act nothing spoke for or no chooser ranked. Read by the chronicle alone, so it is UNHASHED and not saved (`state/world.py::_object_head`): no world's fingerprint holds it.
     # A CONVENTION departure from `04` §B.9's `Act`, as `after` and `prompt` are.
     decided: str = field(default="", compare=False, metadata={"unhashed": True})
 

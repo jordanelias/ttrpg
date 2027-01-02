@@ -76,9 +76,10 @@ def _grievance(w, holder=A, about=B):
     p.pursuits = {"liberty": 1.0}
 
 
-def _formed(w, pid, verb):
+def _formed(w, pid, verb, about=None):
+    """What `pid` forms of `verb` on the question they answer first; or, given `about`, on their first one that names that person."""
     p = w.persons[pid]
-    qs = world_q.questions_for(w, p)
+    qs = [q for q in world_q.questions_for(w, p) if about is None or about in q.referents]
     if not qs:
         return []
     q = qs[0]
@@ -150,7 +151,7 @@ def test_falsifier_the_chain_fires_from_a_planted_grievance_and_the_revert_forms
     revert_b11a(monkeypatch)
     w2, d2 = _world()
     _grievance(w2)
-    ch2, *_ = [c for c in _formed(w2, A, "challenge") if c.subject == B]     # B28.06: one per stakes term
+    ch2, *_ = [c for c in _formed(w2, A, "challenge", about=B) if c.subject == B]     # B28.06: one per stakes term
     out2 = _resolve(w2, d2, *_acts(w2, A, [ch2]))
     d2.witness(mint_token(w2, WriteClass.INTERIOR), out2)
     assert O.documents_known_as(w2.persons[B]) == {}

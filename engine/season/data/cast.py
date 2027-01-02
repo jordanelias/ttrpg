@@ -34,7 +34,7 @@ import re
 from typing import Optional
 
 from . import files
-from .rosters import FACTION_ALIAS, FACTIONS, KIN_ROLES, LIFEPATH_RANKS, LIFEPATH_TEMPLATES, MANNER_OFFSET_AXES, RELATION_GROUNDS, SELF_BELIEVED, STANCE_VALENCE_SCALE, load_yaml, roster
+from .rosters import SEAT_ROW_BY_ID, FACTION_ALIAS, FACTIONS, KIN_ROLES, LIFEPATH_RANKS, LIFEPATH_TEMPLATES, MANNER_OFFSET_AXES, RELATION_GROUNDS, SELF_BELIEVED, STANCE_VALENCE_SCALE, load_yaml, roster
 from ..gaps import Unspecified
 from ...substrate.descriptors import (
     ATTRIBUTE_CEILING, ATTRIBUTE_FLOOR, ATTRIBUTES, CAPABILITIES, HERITAGES, PRACTITIONER_STATS, TRAIT_BY_SEATING,
@@ -605,6 +605,19 @@ def kin_of(r: dict) -> tuple:
                               needs="one entry per `to`", law="B37p.01 -- a repeated pair would mint the one edge id twice")
         out.append((to, role))
     return tuple(out)
+
+
+PROMISED_POST_FIELDS = frozenset({"to", "post"})   # [JUSTIFIED: ED-FA-0188 -- the two fields the entry names: `{to: NPC-nnn, post: <offices.yaml id>}`]
+
+
+def promised_posts_of(r: dict) -> tuple:
+    """The row's authored `promised_post:` (ED-FA-0188), as a tuple of `(to, post)`, or `()` where there is none: whom this person had promised which post before the game opened. `kin_of`'s shape: anything it cannot read REFUSES, naming the row."""
+    raw, who = (r or {}).get("promised_post"), (r or {}).get("id", "?")
+    if raw is None:
+        return ()
+    if not isinstance(raw, list) or not all(isinstance(e, dict) and set(e) == PROMISED_POST_FIELDS and e["to"] in _rows() and e["to"] != who and e["post"] in SEAT_ROW_BY_ID for e in raw):
+        raise Unspecified(f"cast row {who}: promised_post {raw!r}", "references/npc_registry.yaml", needs="a list of `{to, post}`: another case of this registry, and an `offices.yaml` id", law="ED-FA-0188 -- a promise names whom it was made to and which post")
+    return tuple((e["to"], e["post"]) for e in raw)
 
 
 def unaware_of(r: dict) -> frozenset:

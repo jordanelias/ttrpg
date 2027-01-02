@@ -110,7 +110,8 @@ def test_whoever_is_told_to_take_somebody_weighs_what_that_person_is_to_them(mon
     fellow, = [t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_skald_chief"]
     friend = next(x for x in person_q.known_persons(jarl.ledger, jarl.id) if x not in (lord, fellow, KING) and not person_q.officers_named(jarl, person_q.office_factions(jarl)).get(x))
     feels = {}
-    monkeypatch.setattr(choose, "feeling_toward", lambda _p, who, _fx: feels.get(who, 0.0))
+    monkeypatch.setattr(choose, "regard", lambda _p, who, _fx=None: feels.get(who, 0.0))
+    twice = 2 * choose._in_steps(4.0, fx)      # an arrest is twice as grave a harm as a wound (`harm_grades`, ED-FA-0172)
 
     def weighs(whom, by=KING, verb="comply"):
         jarl.ledger.append(Claim("c_w", jarl.id, "rec:w", "content:dispensation", {"terms": whom, "to": [jarl.id], "warrant": True, "by": by, "touches": [whom] if whom else []}, 0, "told_by", 100, "own"))
@@ -120,9 +121,9 @@ def test_whoever_is_told_to_take_somebody_weighs_what_that_person_is_to_them(mon
             jarl.ledger.pop()
     assert weighs(friend) == 0 and weighs(None) == 0, "a stranger, and nobody"
     feels[friend] = 4.0
-    assert (weighs(friend), weighs(friend, verb="evade / defy")) == (-4.0, 4.0)
+    assert (weighs(friend), weighs(friend, verb="evade / defy")) == (-twice, twice)
     feels[friend] = -4.0
-    assert weighs(friend) == 4.0
+    assert weighs(friend) == twice
     assert weighs(lord) < weighs(fellow) < 0
     assert weighs(fellow, by=lord) == 0, "CONTROL"
     monkeypatch.setattr(choose, "known_persons", lambda *_a: ())

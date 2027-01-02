@@ -7,7 +7,7 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 4197
+    base: 4196
     warrants:
       - batch: written orders to people named in play, and posts neither stripped for nothing nor heaped (`ED-FA-0141`, 2027-01-01)
         added: 7
@@ -34,6 +34,14 @@ lanes:
         added: 6
         behaviour: >-
           while the head of a house is held whoever stands next rules for them and gives it back on release, the seat falls empty only if they die, and the house lays the taking to whoever it was done for
+      - batch: COMMON KNOWLEDGE (`ED-IN-0655`, 2027-01-02)
+        added: 14
+        behaviour: >-
+          whoever lives in a town takes its people and the great to be of the kin and house the town believes, until word comes there or their own memory says otherwise; a secret post, house or marriage is known to those it concerns and to nobody else, and no news of it goes out in play; joining a house openly is heard of and joining a hidden one is not
+      - batch: THE RESTORATION HIDES (`ED-IN-0660`, 2027-01-02)
+        added: 4
+        behaviour: >-
+          on the first day each member of the Restoration is known to their own circle and only Hann to the realm; naming a hidden member breaks a confidence and naming Hann costs nothing; to belong beside one's house breaks its oath and gives up no post; word of somebody's own house does not undo word that they belong in secret
       - batch: KNOWN BY ITS PEOPLE (`ED-IN-0659`, 2027-01-02)
         added: 4
         behaviour: >-
@@ -42,6 +50,18 @@ lanes:
         added: 4
         behaviour: >-
           a king, duke or duchess is not on the bench of a case they brought and no post of theirs rules it; the justice they named does; with that post empty and nobody else to sit it waits, and the empty post comes before the ruler
+      - batch: A LIAR FOUND OUT (`ED-FI-0062`, 2027-01-02)
+        added: 7
+        behaviour: >-
+          whoever is known to have lied is believed less, is less able to blacken others, and is less trusted with a post, a promise or a secret; a lie about the King costs far more than one about an equal; it wears off by honest dealing alone;
+          nobody takes the word of an accuser less dear to them than the accused; and nobody is called a liar over how good somebody else is at a thing
+      - batch: LIKING, FEAR AND RESPECT, first part, orders (`ED-FA-0172`, 2027-01-01)
+        added: 17
+        behaviour: >-
+          the same order from a lord liked, respected, feared or none of these is done, done, put off and then done, and refused; fear rises with a dismissal heard of and falls with one resisted, a strong will and a death believed in; one
+          dismissal is thought the better of by some and the worse of by others; a harm to oneself costs liking alone; the largest thing
+          owed counts alone; an arrest weighs twice what is felt for whoever is taken, and men raised from one's own town a third of it; an order put off is asked again the next season, and a call to a sitting the same one, and never put off in its last;
+          a refusal that was let go makes a lord feared less, a grant turned down does not; word that it waits is a player's pick of its own
       - batch: THE LOSS OF THEIR RULE (after `ED-IN-0622`, 2027-01-01)
         added: 1
         behaviour: >-
@@ -155,6 +175,10 @@ lanes:
         added: 9
         behaviour: >-
           somebody who turned down an offer and is argued round gives their word, and the paper then binds both; argued with and not brought round, they turn it down again; what it gives and asks still counts, the word can be broken and wrongs its maker, and a paper sent again since is the one that stands
+      - batch: whoever is asked weighs who asks, and not whether they would ask (the coordinator's word, 2027-01-02)
+        added: 2
+        behaviour: >-
+          somebody whose whole bent is against asking questions still receives a stranger with one; a grudge still shuts the door, and what is done with them goes by their own bent; a head hears out one they dislike who brings terms on the demand between them, and one they hate not
       - batch: FIELDWORK, a part of the truth (`ED-FI-0061`, 2027-01-01)
         added: 6
         behaviour: >-
@@ -406,11 +430,6 @@ lanes:
         added: 2
         behaviour: >-
           a player's page says what its reader has in common with a strife they have heard of, by what they themselves know and no more; the record says who else took a part in a trouble, and what they share with it
-      - batch: COMMON KNOWLEDGE (`ED-IN-0655`, 2027-01-02)
-        added: 14
-        behaviour: >-
-          people know who is family, who holds a post and which house somebody is of where they live, as their town believes it; what they learned themself comes first; a secret marriage, house or post is known
-          only to those in it or named, in the book, in the news and by riders; joining a house is heard of across the realm unless the house is hidden
       - batch: who heads each house is not lost (ED-FA-0144)
         added: 2
         behaviour: >-
@@ -439,6 +458,14 @@ lanes:
         added: 1
         behaviour: >-
           what one house demands of another is read off the wrong it holds: a captive, a place, whoever did it, or the thing made good; each is met by its own answer, and a war for it ends on that
+      - batch: leave to march (`ED-SE-0127`, 2027-01-01)
+        added: 5
+        behaviour: >-
+          a king at war asks the ruler whose land his road crosses, once, and his captain does not; crossing without leave costs a march its worth, more through a capital, until word of leave comes back; leave runs one way, lapses, and is none to an enemy; a friend gives it, an enemy refuses it, and one who is cool sells it, by a second letter that is taken; wanting leave is a reason for no other offer, and nobody asks themself
+      - batch: a post promised (ED-FA-0188, 2027-01-02)
+        added: 8
+        behaviour: >-
+          a post promised is kept, turned down or broken as the one promised has heard it, held against whoever promised and forgiven, and weighs on them until then
       - batch: ONE READING OF WHOSE A THING IS (`ED-IN-0654`, 2027-01-02)
         added: 7
         behaviour: >-

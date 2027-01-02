@@ -85,7 +85,7 @@ def _heard_of(w, pid, who):
 
 
 def _moved(w, pid):
-    w.persons[pid].ledger.append(Claim("c_moved", pid, pid, "travel.moved", "Hh", w.tick, "firsthand", 100, "own", 1))
+    w.persons[pid].ledger.append(Claim("c_moved", pid, pid, "travel.moved", "Hh", w.tick, "firsthand", 100, "own", 1, doer=pid))      # their own journey, as play records it
 
 
 def test_offer1_a_person_only_heard_of_and_found_absent_is_not_approached():
@@ -103,6 +103,7 @@ def test_offer1_a_man_sought_and_not_found_may_be_looked_for_again_after_a_journ
     """What a refused `with` really leaves its actor is two claims, the absence and that the person exists: the second makes him a known person nobody has seen, who was then never sought again. CONTROL: a man
     known and never looked for is still not approached until he is seen (B11.69)."""
     w, _ = _world()
+    w.persons[PRESENT].stance = [(ABSENT, 1, 5)]          # dear to him, so word of him comes before word of his own town (ED-IN-0654)
     _know(w, PRESENT, ABSENT)
     assert _on_subject(w, PRESENT, ABSENT) == [], "control failed -- a man known and unseen was approached"
     _found_absent(w, PRESENT, ABSENT, when=w.tick)

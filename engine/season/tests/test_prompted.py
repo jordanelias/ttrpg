@@ -191,5 +191,8 @@ def test_in_a_season_no_prompt_names_a_later_event_and_standing_wants_name_none(
                 # a want may be prompted only by the Event that opened a thing the act names: the Event's receipts name one of the act's operands
                 named = {v for v in a.payload.values() if isinstance(v, str)} if isinstance(a.payload, dict) else set()
                 named |= {t.id for t in w.tenures if (t.kind == "hold" and t.object in named) or (t.kind in RESTRAINT_KINDS and t.subject in named)}      # or the holding of it, or its custody
-                assert named & {c.subject for c in by_id[p].changes}, (a.verb, a.payload, p)
+                # or, for one called to it who canvasses beforehand, that set the day of a motion concerning somebody the act names
+                day = next((w.dates[c.subject] for c in by_id[p].changes if c.subject in w.dates), {})
+                canvassed = a.verb == "tell" and a.actor in day.get("called", ()) and named & {*day["called"], day["caller"], day["against"], day.get("heir")}
+                assert named & {c.subject for c in by_id[p].changes} or canvassed, (a.verb, a.payload, p)
     assert prompted >= 20 and wants >= 1, (prompted, wants)

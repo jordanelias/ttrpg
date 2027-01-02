@@ -75,7 +75,7 @@ def test_a_seat_that_descends_by_blood_goes_to_kin_before_the_officers(roles, he
     assert not any(G.may_claim(w, p, off, {t.object for t in w.seat_holds(p)}) for p in _sitters(w, G.claim_titles(w, HAFENMARK)))
 
 
-@pytest.mark.parametrize("seat", [VARFELL, "off_confessor", "off_grand_master", "off_restoration_leader"])
+@pytest.mark.parametrize("seat", [VARFELL, "off_confessor", "off_grand_master", "off_warden_chief"])
 def test_a_seat_filled_as_its_row_says_is_not_inherited(seat):
     w, (brother,) = _bereaved(seat, ("sibling",))
     assert not G.may_claim(w, brother, w.offices[seat], set())

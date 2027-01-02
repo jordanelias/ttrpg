@@ -108,7 +108,7 @@ def test_speak_and_open_case_partition_the_docket():
     from .test_u7_remit import _wronged
     _wronged(w, duke, Q)                                                                        # v17 OFFER/2: he holds a wrong of Q, so only the CLASS withholds `open_case` below (after `qs`, so no stamp)
     docket = next(q for q in qs if q.id.startswith("q:docket:"))
-    assert docket.classes == ((P, "Matter"),) and docket.referents == (), docket
+    assert (P, "Matter") in docket.classes and not {(P, "Person"), (P, "Accusable")} & set(docket.classes) and docket.referents == (), docket      # the matter is P's and is no plain person in it, whatever else rides on a question answered first
     on_docket = formed(docket)
     q_known = next(q for q in qs if q.referents == (Q,))
     on_q = formed(q_known)
