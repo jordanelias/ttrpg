@@ -46,7 +46,7 @@ from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
 from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, FACTION_BY_PROP, HEAD_SEATS, JOURNEY_VERBS, LETTER_ANSWER_KEY, SEASONS_OF_YEAR
-from ..data.days import DRAFT, LATER, LETTERS, MET, NO, REPLY, SITTING, SMALL, TALK, WORK, WROTE, YES, season_days, span, stretch_days, take_days, ROAD
+from ..data.days import DRAFT, LATER, LETTERS, MET, NO, REPLY, SITTING, SMALL, TALK, WORK, WROTE, YES, after_work_on, season_days, span, stretch_days, take_days, ROAD
 from ..data.verbs import DELIVERY_SOURCED, VERB_TABLE, act_key, opportunity_key, refusal_key, seems
 from ..decision import aggregate_questions
 from ..gaps import Forbidden, Ungraded
@@ -198,16 +198,17 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
             self._minds[p.id] = v.questions          # FIELDWORK: what was on a player's mind as they chose, which is what they may raise on a visit
         # HIS OWN CALENDAR: the days from here to the season's end he has nothing on. What he packs is counted on these alone, as if the days he has promised were not there, so a long
         # thing goes on around a meeting.
-        gone = self._busy.get(p.id, set()) | {day for season, day in promised.get(p.id, ()) if season == w.tick}
+        to_their_own = court is not None and any(w.dates[did].get("caller") == p.id for did, _when in courts)       # they set out to a court they called on the first day, whatever they had agreed to since
+        gone = self._busy.get(p.id, set()) | (set() if to_their_own else {day for season, day in promised.get(p.id, ()) if season == w.tick})
         open_days = [day for day in range(first, end + 1) if day not in gone]
         free = open_days[0] if open_days else end + 1
         here = sum(1 for day in open_days if day <= last)
         held = free - 1 + sum(1 for day in open_days if day <= held) + max(0, held - end) if held else 0        # the same count of days: along his open ones
-        ask_budget = lambda p=p, me=me, v=v, reach=reach, taken=taken, closed=closed, free=free, here=here, held=held, n_open=len(open_days), held_back=held_back, court=court, riding=riding: decision.Allowance(
+        ask_budget = lambda p=p, me=me, v=v, reach=reach, taken=taken, closed=closed, free=free, here=here, held=held, n_open=len(open_days), held_back=held_back, court=court, riding=riding, named=bool(world_q.days_named(w, p.id)): decision.Allowance(
             max(0, decision.budget(me, v, k_budget, w.fixtures) - self._spent.get((p.id, MET), 0) - held_back[MET]),
             wrote=max(0, decision.budget(me, v, k_written, w.fixtures) - self._spent.get((p.id, WROTE), 0) - held_back[WROTE]),
             talks=max(0, decision.budget(me, v, k_small, w.fixtures) - self._spent.get((p.id, TALK), 0) - held_back[TALK]),
-            day=free, last=free + here - 1, end=free + n_open - 1, held=held, reach=reach, court=court, away=riding, done=lambda verb, payload, via: _spent_opportunity(verb, payload, via, taken, closed))
+            day=free, last=free + here - 1, end=free + n_open - 1, held=held, reach=reach, court=court, away=riding, named=named, done=lambda verb, payload, via: _spent_opportunity(verb, payload, via, taken, closed))
         b = ask_budget()
         # -------------------------------------------------------------------
         # `U2`: EVERYONE IS ASKED TO CHOOSE ONCE A STRETCH, AND NO PLAN IS STORED: what `choose` returns is what he does in it, and the next stretch asks again over what he then
@@ -236,11 +237,12 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         # that carried five, and the `Forbidden` message would misstate what the person returned.
         # The filter runs AFTER both, on a return already judged.
         answered: set = set()
+        begun: set = set()
         reached: dict = {}                      # `id(act)` -> how it reaches: what the scene's days are counted from, once the filter below has said which acts are left in it
         for sc in chosen:
             drafted: set = set()                # FORGERY: the papers forged in this scene
             for a in sc.acts:                   # stamped here for every caller, the packer's own included: one reading, no caller's word for it
-                r = decision.first_reply(reach(a.verb, a.payload, a.via), _subject_of(a), answered)
+                r = after_work_on(decision.first_reply(reach(a.verb, a.payload, a.via), _subject_of(a), answered), _subject_of(a), begun)
                 if a.verb in DELIVERY_SOURCED and _subject_of(a) in drafted:
                     r = r._replace(form=SMALL, days=0)       # FORGERY: the paper just forged, slipped to someone standing here: no meeting, no day
                 if r.form == DRAFT:
@@ -249,6 +251,8 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
                 reached[id(a)] = r
                 if r.form == REPLY:
                     answered.add((r.other, _subject_of(a)))
+                if r.form == WORK:
+                    begun.add(_subject_of(a))
         met, wrote, talk = sum(sc.met for sc in chosen), sum(sc.wrote for sc in chosen), sum(sc.talk for sc in chosen)
         # S26.3: the engine does NOT truncate. Any cap applied here would be AN ENGINE
         # DECIDING A PERSON'S OPTIONS, which is L1. Over-budget is the CALLER'S defect.

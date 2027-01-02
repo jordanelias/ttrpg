@@ -20,7 +20,7 @@ from ..loop.driver import SeasonDriver, mint_token
 from ..loop.witness import forget
 from ..queries import world_q as Q
 from ..queries.person_q import held_longer, stands_for, thought_to_hold
-from ..state.carriers import Act, Claim, Event, Proposition, Record, Tenure, Term, interior_of
+from ..state.carriers import Act, Candidate, Claim, Event, Proposition, Record, Tenure, Term, interior_of
 from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 from .test_command_basis import _move
 from .test_cp_t09_declare import _fold
@@ -50,7 +50,7 @@ def _harmed(w, who, whom, kind, when, touched=None, by=None):
 
 def _wronged(w, who, whom):
     """A quarrel that has built up: small harms heard in two seasons, the first a year ago."""
-    first = [_harmed(w, who, whom, "bond.refused", w.tick + n) for n in range(2)][0]
+    first = [_harmed(w, who, whom, "commitment.ended", w.tick + n) for n in range(2)][0]
     w.tick += Q.WAR_BUILD
     _tried(w, who, whom)
     return first
@@ -89,11 +89,13 @@ def test_nobody_goes_to_war_at_the_start_for_a_dislike_alone():
     assert _declare(w, DUKE, VAR, HAF) == ["declare.refused"] and not _wars(w)
     duke = w.persons[DUKE]
     _hates(w, DUKE, DUCHESS)
+    for n in range(Q.WAR_BUILD):
+        _harmed(w, DUKE, DUCHESS, "bond.refused", w.tick + n)
     w.tick += Q.WAR_BUILD
-    assert Q.quarrels(w, duke) == ((), (), ()), "ill will alone"
-    _harmed(w, DUKE, DUCHESS, "bond.refused", w.tick), _harmed(w, DUKE, KING, "tenure.revoked", w.tick)
+    assert Q.quarrels(w, duke) == ((), (), ()) and Q.harms_between(w, duke, VAR, HAF) == (), "ill will alone, or friendship refused every season of a year"
+    _harmed(w, DUKE, DUCHESS, "commitment.ended", w.tick), _harmed(w, DUKE, KING, "tenure.revoked", w.tick)
     w.tick += Q.WAR_BUILD - 1
-    _harmed(w, DUKE, DUCHESS, "bond.refused", w.tick), _harmed(w, DUKE, KING, "tenure.revoked", w.tick - Q.WAR_BUILD + 1)
+    _harmed(w, DUKE, DUCHESS, "commitment.ended", w.tick), _harmed(w, DUKE, KING, "tenure.revoked", w.tick - Q.WAR_BUILD + 1)
     assert Q.quarrels(w, duke)[0] == (), "not a year old"
     w.tick += 1
     assert Q.quarrels(w, duke)[0] == (HAF,), "the King's harms all came in one season"
@@ -130,7 +132,7 @@ def test_a_war_comes_after_a_demand_and_the_king_and_a_season_of_neither_answeri
     assert any(c.verb == "evade / defy" and c.subject == plea for q in Q.questions_for(w, w.persons[KING]) for c in _formed(w, KING, q)), "the King cannot say no"
     assert _declare(w, DUKE, VAR, HAF, 1) == ["declare.refused"], "the King was given no season to answer"
     w.tick += 1
-    _harmed(w, DUKE, DUCHESS, "bond.refused", w.tick)
+    _harmed(w, DUKE, DUCHESS, "commitment.ended", w.tick)
     assert _declare(w, DUKE, VAR, HAF, 2) == ["declare.refused"] and Q.quarrels(w, duke)[0] == (), "a slight tipped it, or the refusals did"
     straw = _harmed(w, DUKE, DUCHESS, "tenure.revoked", w.tick)
     w.tick += 2
@@ -217,6 +219,55 @@ def test_a_march_on_the_others_town_breaks_the_peace_for_whoever_saw_it():
                       Claim("c_march_seen", DUCHESS, town, SEEN_PREDICATE, Seen(stratum="contested_physical", marks=(), who=KING), w.tick, "firsthand", 100, "own", 0)]
         assert Q.holder_faction_of(w, town) == (CROWN if town == "set_s_012" else HAF), town
         assert Q.breaches(w, me) == broken, (town, after, again)
+
+
+def test_a_demand_is_settled_by_the_two_heads_or_let_drop():
+    """The Duke has asked the Duchess for a town. Either may offer the other a settlement of it; the other's yes ends it as a peace ends a war, whatever becomes of their word after, and the wrongs before it build no
+    quarrel. Whoever asked may also let it drop, settlement offered or not, which ends nothing the Duchess holds against his house. Settling costs the Duke what he asked for, less the longer it has stood, and the Duchess nothing. CONTROLS: nobody but the two heads can; no other form is offered on it."""
+    w = build_realm(0)
+    duke, duchess = w.persons[DUKE], w.persons[DUCHESS]
+    _wronged(w, DUKE, DUCHESS)
+    assert _declare(w, DUKE, VAR, HAF) == ["demand.made"]
+    demand = Q.demand_standing(w, VAR, HAF).id
+
+    def offers(who):
+        return {(c.operands["form"], c.operands["to"]) for q in Q.questions_for(w, who) for c in _formed(w, who.id, q) if c.verb == "covenant" and c.subject == demand}
+
+    def cost(who):
+        q = next(q for q in Q.questions_for(w, who) if (demand, "unsettled") in q.occasions)
+        return choose.settling_term(Candidate("commit", demand, {"subject": demand}), w.fixtures, q)
+    assert offers(duke) == {("settlement", DUCHESS)} and offers(duchess) == {("settlement", DUKE)}
+    w.propositions["demand:now"] = Proposition("demand:now", Q.DEMAND_MOOD, VAR, "redress", next(r for r in sorted(w.rungs) if Q.holder_faction_of(w, r) == HAF), w.tick, HAF)
+    assert Q.demand_standing(w, VAR, HAF).id == "demand:now", "one being made, whose Event is not yet written, is read as it stands"
+    del w.propositions["demand:now"]
+    dear = cost(duke)
+    w.tick += 2
+    assert dear < cost(duke) < 0.0 == cost(duchess)
+
+    def settle(maker, to, n):
+        return [e.kind for e in _fold(w, SeasonDriver(w), Act(f"a_settle{n}", maker, "covenant", payload={"subject": demand, "to": to, "form": "settlement"}, via={DUCHESS: DUCHY_SEAT, KING: SEATS[CROWN]}[maker]))]
+    assert "covenant.offered" not in settle(KING, DUKE, 0) and "covenant.offered" not in settle(DUCHESS, KING, 1)
+    assert settle(DUCHESS, DUKE, 2) == ["covenant.offered"] and Q.demand_standing(w, VAR, HAF) is not None, "an offer alone settled it"
+    paper = next(r for r, x in w.records.items() if x.kind == "dispensation" and x.subject_matter.get("form") == "settlement")
+    w.add_tenure(Tenure("t_paper", DUKE, paper, "hold", w.tick))
+    assert "commitment.made" in [e.kind for e in _fold(w, SeasonDriver(w), Act("a_yes", DUKE, "commit", payload={"subject": demand, "to": demand}))]
+    assert Q.demand_standing(w, VAR, HAF) is None and Q.war_stage(w, duke, VAR, HAF) is None and Q.harms_between(w, duke, VAR, HAF) == () and Q.unsettled(w, duke) == ()
+    assert offers(duke) == offers(duchess) == set(), "settled, and something else is offered over it"
+    _fold(w, SeasonDriver(w), Act("a_unsay", DUKE, "release", payload={"subject": demand}))
+    assert "peace.accepted" not in [e.kind for e in _fold(w, SeasonDriver(w), Act("a_again", DUKE, "commit", payload={"subject": demand, "to": demand}))], "settled twice"
+    _fold(w, SeasonDriver(w), Act("a_back", DUCHESS, "release", payload={"subject": demand}))
+    w.discard_caches()
+    assert Q.demand_standing(w, VAR, HAF) is None and Q.harms_between(w, duke, VAR, HAF) == (), "her word broken is a wrong of its own, and no demand again"
+
+    w = build_realm(0)
+    duke, duchess = w.persons[DUKE], w.persons[DUCHESS]
+    _wronged(w, DUCHESS, DUKE), _declare(w, DUCHESS, HAF, VAR), _wronged(w, DUKE, DUCHESS)
+    assert _declare(w, DUKE, VAR, HAF) == ["demand.made"]
+    demand, hers = Q.demand_standing(w, VAR, HAF).id, Q.demand_standing(w, HAF, VAR)
+    _fold(w, SeasonDriver(w), Act("a_offer", DUKE, "covenant", payload={"subject": demand, "to": DUCHESS, "form": "settlement"}, via=SEATS[VAR]))
+    _fold(w, SeasonDriver(w), Act("a_drop", DUKE, "release", payload={"subject": demand}))
+    assert Q.demand_standing(w, VAR, HAF) is None and Q.war_stage(w, duke, VAR, HAF) is None, "let drop, and it still stands"
+    assert hers is not None and Q.demand_standing(w, HAF, VAR) == hers and Q.harms_between(w, duchess, HAF, VAR), "he dropped his own demand, and hers went with it"
 
 
 def test_a_war_whose_aim_is_had_marches_nowhere_and_asks_for_its_end():
@@ -504,7 +555,7 @@ def test_a_town_taken_and_lost_again_was_never_the_takers():
 
 @pytest.mark.parametrize("kind, verb", [("body.changed", "fight"), ("arrest.made", "arrest"), ("bond.refused", "tie"), ("tenure.revoked", "revoke")])
 def test_a_harm_to_one_of_a_house_reaches_its_head_and_says_who_did_it(kind, verb):
-    """ED-FA-0127: one of the King's men harms one of the Duchess's, far from her. Word comes to her, and it is a harm of the Crown's in her quarrel with it. CONTROLS: the same between two of her own; done under a cover, which
+    """ED-FA-0127: one of the King's men harms one of the Duchess's, far from her. Word comes to her, and it is a harm of the Crown's in her quarrel with it, all but friendship refused, which is no wrong. CONTROLS: the same between two of her own; done under a cover, which
     she hears of and can lay to nobody."""
     for case in ("other house", "own house", "covered", "her own town"):
         w = build_realm(0)
@@ -540,7 +591,7 @@ def test_a_harm_to_one_of_a_house_reaches_its_head_and_says_who_did_it(kind, ver
             d.witness(mint_token(w, WriteClass.INTERIOR), [])
         heard = [c for c in w.persons[DUCHESS].ledger if c.predicate == kind and c.subject == (by if kind in ("bond.refused", "tenure.revoked") or kind == "arrest.made" and case != "covered" else hurt)]      # the doer's own claim, where it names whom they did it to
         assert bool(heard) == (case != "own house") or (case, kind) == ("own house", "tenure.revoked"), (case, "the head was not told")      # a post emptied is told to whoever may fill it
-        assert [i for _when, grade, i in Q.harms_between(w, w.persons[DUCHESS], HAF, CROWN)] == ([heard[0].id] if case in ("other house", "her own town") else []), case
+        assert [i for _when, grade, i in Q.harms_between(w, w.persons[DUCHESS], HAF, CROWN)] == ([heard[0].id] if case in ("other house", "her own town") and kind != "bond.refused" else []), case
 
 
 def test_a_head_remembers_what_a_quarrel_is_built_on():

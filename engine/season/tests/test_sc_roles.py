@@ -397,7 +397,7 @@ def test_r11_the_dice_are_reason_and_presence_by_the_ground_and_the_venue():
     def slopes(lean):
         inp = _trial({}, {}, {}, col=0.5, rite=_rite(turns=5, standard=5.0, reason_lean=lean))
         a = inp.room[0]
-        pool = lambda **kw: P.case_pool(inp, replace(a, **kw), "consequence")
+        pool = lambda **kw: P.case_pool(inp, P.start(inp), replace(a, **kw), "consequence", "raises")
         return pool(reason=HI) - pool(reason=LO), pool(presence=HI) - pool(presence=LO)
 
     r, p = slopes(0.2)

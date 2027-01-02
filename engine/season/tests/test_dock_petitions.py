@@ -16,6 +16,8 @@ from .test_sc_consent import OWNER, _owner_files
 from .test_u7_remit import _fold, _kinds
 import pytest
 
+from ..epistemic import told_of
+
 pytestmark = pytest.mark.flat_fold
 
 
@@ -34,6 +36,7 @@ def test_a_petition_to_a_judge_who_sits_over_the_matter_is_docketed_once_and_cau
     items = world_q.docketed(w, PARTY)
     assert len(items) == 1 and items[0][world_q.DOCKET_PETITION] == PETITION
     assert world_q._docketing_ref(w, docked[0]) == PETITION
+    assert {DUKE, PARTY} <= told_of(w, docked[0])                # ED-IN-0637: its judge and the one it is about are served with it, wherever they are
     assert _matter(w, d) == []                                   # once: nothing is docketed twice
 
 

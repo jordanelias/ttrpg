@@ -2875,6 +2875,7 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
             "person.taken",          # WOUNDS: its three cells are 0.0: being taken is no deed of the one taken
             "transfer.sent", "transfer.taken", "transfer.returned",   # v19 TRANSFER: 0.0, so one sending is one deed (the arrival)
             "tenure.revoked",        # OWN DEED: a dismissal, judged as `petition.ignored` is
+            "warning.given",         # ED-IN-0634: a warning is weighed by whoever it crosses and by nobody else: its cell is 0.0
             "terms.declined",        # v19 DECLINE: an offer turned down in writing is no defiance: its three cells are 0.0
             "plea.granted"}, (       # v19 PLEA: a lord's grant is judged by the act that grants it, not twice: its three cells are 0.0
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
@@ -4942,7 +4943,8 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(mo
     from ..state.carriers import EFFORT
     from ..data.rosters import SHOWN_KEY     # FORGERY: who a forged paper is to be handed to
     from ..data.rosters import FORM_KEY      # v12 B32.05: `form` is a `choice_sourced` key whose range is filtered per Candidate (`options.py::_form_fan`), read by the mint alone, dropped by `binding_of`
-    carry_ok = {"subject", "said", SAID_RANK_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CITES_KEY, CITED_KEY, MOOD_OPERAND, TOPIC_OPERAND, EFFORT, FORM_KEY, SHOWN_KEY}
+    from ..data.rosters import GAVE_AWAY_KEY, HINT_KEY      # FIELDWORK: what the fold itself writes on a question answered and on a telling, once they are done, for WITNESS to read; bound by no cell
+    carry_ok = {"subject", "said", SAID_RANK_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CITES_KEY, CITED_KEY, MOOD_OPERAND, TOPIC_OPERAND, EFFORT, FORM_KEY, SHOWN_KEY, GAVE_AWAY_KEY, HINT_KEY}
     carried = {k for a in minted for k in (a.payload or {})}
     assert carried <= set(REQUIRES_OPERANDS) | carry_ok | set(CHOICE_RANGES), (
         f"a minted act carries "
@@ -7422,6 +7424,7 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     GREEN."""
     w = P.tiny_world()
     p = w.persons["p_low"]
+    p.capability = {"argue": 1}                 # something to teach, or no lesson is offered (ED-FA-0168)
     # ⚠ TELLING WORKPLAN `T4`: `tell` forms only for a teller with something to say about the
     # referent AND somebody known to say it to (`operand_bags`). One `seen` claim supplies both --
     # `p_low` saw `p_mid` at `Hh` -- and no requirement reads `seen`, so no other verb's clause 4

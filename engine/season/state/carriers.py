@@ -639,7 +639,7 @@ class Question:
     occasions: tuple = ()
     issuers: tuple = ()      # ED-FA-0059, v19 REGARD: `((writ id, seat id) or (paper or terms, (maker, paper, predicate[, True where the maker could order him])), ...)`, the seat that sent each writ he may answer; never hashed
     card: tuple = ()         # v19 PRIVATE CARDS: the ids the person's one private card rests on, and the people a vote in Parliament is between (`world_q.canvassing`); a row declaring no class forms on them too, and `attention_key` never reads them; never hashed
-    told_to: tuple = field(default=(), metadata={"unhashed": True})      # `(((occasion, id), persons), ...)`: whom a `to_named` verb must be said to, to answer that occasion on that id
+    told_to: tuple = field(default=(), metadata={"unhashed": True})      # `(((occasion, id), persons), ...)`: whom a `to_named` verb must be said to, to answer that occasion on that id; what may be written is offered to them wherever they are
     card_done: tuple = field(default=(), metadata={"unhashed": True})      # and `(verb, id)` of what they have already done about it this season: a `once` row asks none of them again
     pressed: tuple = field(default=(), metadata={"unhashed": True})      # ED-SE-0123: `(((occasion, id), reasons), ...)`: how many times over an occasion is worth answering (`world_q.reasons_to_yield`); once where it is not here
     backers: tuple = field(default=(), metadata={"unhashed": True})      # v19 MOTION: who is already in the plot he holds, so none is invited twice
@@ -648,6 +648,7 @@ class Question:
     straws: tuple = ()       # v19 STRAWS: `((id, straw claim id, older wrong claim or plea id), ...)`, what tipped him and what it was piled on, read by the telling; never hashed
     sworn: tuple = field(default=(), metadata={"unhashed": True})      # v19 ROLLS: `((Proposition id, predicate), ...)` of its referents, what each word would be given to
     peaces: tuple = field(default=(), metadata={"unhashed": True})      # v19 WAR AND PEACE: of each peace offered to the head of a side, what it would cost them and what going on does (`world_q.peace_terms`)
+    settles: tuple = field(default=(), metadata={"unhashed": True})      # `((demand, seasons stood), ...)`: each standing demand of their own (`world_q.unsettled`), what an agreement on it gives up
     hearings: tuple = ()     # HEAR/2: `((man, seat id, paper id), ...)`, each man before his bench, a seat of his that may hear him and the paper his matter rests on; never hashed
 
     def referents_for(self, cls: Optional[str]) -> tuple:

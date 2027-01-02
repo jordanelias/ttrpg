@@ -7,11 +7,14 @@ import pytest
 
 from .. import decision
 from ..epistemic import Seen
-from ..harness import probes as P
+from ..data.matrix import WriteClass
+from ..harness import chronicle, probes as P
+from ..harness.act_render import Words
 from ..loop import resolve
+from ..loop.driver import mint_token
 from ..queries import person_q as PQ, world_q
 from ..seam.wrappers import sigma
-from ..state.carriers import Act, Claim, Said, View
+from ..state.carriers import Act, Claim, Event, Said, View
 from .test_cr27_lie import CELL, HOLDER as KNOWS, KNOWNOT as HEARS, T, _cands, _season, _world
 
 ALIVE = PQ.KNOWN_PERSON_CLAIM["predicate"]
@@ -98,11 +101,15 @@ def test_a_lie_that_gains_nothing_is_not_offered():
     assert not _lies(w, "Hh"), "to somebody who can ask nothing of him it gains him nothing"
 
 
-def _forger(monkeypatch):
-    """T forged a paper, has moved since, thinks ill of the king, who is elsewhere, and has both the others about him."""
+PAPER = "rec:x"
+
+
+def _forger(monkeypatch, raised=True):
+    """T forged a paper, has moved since, thinks ill of the king, who is elsewhere, and has both the others about him, who have since spoken to him of it."""
     w = _world()
     t = w.persons[T]
     _claim(t, T, "record.forged", True, 12, doer=T)
+    _claim(t, PAPER, "record.forged", True, 12, doer=T)
     _claim(t, KING, ALIVE, 1, 3)
     monkeypatch.setattr(PQ, "regard", lambda p, x, fx=None: -2.0 if x == KING else 0.0)
     monkeypatch.setattr("engine.season.decision.options.regard", PQ.regard)
@@ -110,7 +117,46 @@ def _forger(monkeypatch):
     _claim(t, T, sorted(PQ.MOVE_KINDS)[0], True, 15)
     _saw(t, HEARS, 16)
     _saw(t, KNOWS, 16)
+    for who in (HEARS, KNOWS) if raised else ():
+        _says(w, who, T, FORGED, who)
     return w, t
+
+
+def _says(w, who, to, said, tag, day=20, verb="tell"):
+    """`who` says `said` to `to`, through the real WITNESS."""
+    act = Act(f"a_{tag}", who, verb, payload={"subject": said.subject, "to": to, "said": said}, day=day)
+    w.acts.append(act)
+    d = P.SeasonDriver(w)
+    e = Event(f"ev_{tag}", "news.told", [], [act.id], w.tick, "Success", (), day=day)
+    d.act_of[e.id] = act
+    w.log.append(e)
+    d.witness(mint_token(w, WriteClass.INTERIOR), [e])
+
+
+FORGED = Said(PAPER, "record.forged", True, 100, as_of=(0, 12))
+
+
+def test_his_own_deed_is_lied_about_only_to_whoever_raised_it_and_once(monkeypatch):
+    w, t = _forger(monkeypatch, raised=False)
+    assert not _lies(w, KING), "nobody has said a word of it: a lie would make it known"
+    _says(w, KNOWS, T, Said(PAPER, "exists:Record", 1, 100, as_of=(0, 12)), "other")
+    _says(w, HEARS, T, FORGED, "raised")
+    got = _lies(w, KING)
+    assert {(c.operands["to"], c.operands["gain"]) for c in got} == {(HEARS, PQ.HIDES)}, "nor to KNOWS, who spoke of the paper that same day, and not of its being forged"
+    _says(w, KNOWS, T, FORGED, "too", day=21)
+    _says(w, T, HEARS, got[0].operands["said"], "lie", day=22, verb="lie")
+    assert {c.operands["to"] for c in _lies(w, KING)} == {KNOWS}, "each is answered once, and one answer is not another's"
+    (told,) = [c for c in t.ledger if c.doer == T and c.predicate == "news.told"]
+    words = Words(w, chronicle.telling(), {})
+    assert told.touched == HEARS and words.claim(told.subject, told.predicate, True, "", HEARS) == words.claim(told.subject, told.predicate, True), "the King, whom he blamed, brought nobody any news"
+
+
+def test_who_says_to_his_face_that_he_did_it_is_not_told_that_another_did(monkeypatch):
+    w, t = _forger(monkeypatch, raised=False)
+    _says(w, HEARS, T, FORGED, "raised")
+    _says(w, HEARS, T, Said(T, "record.forged", True, 100, as_of=(0, 12)), "named", day=21)
+    assert [c for c in t.ledger if c.subject == T and c.predicate == "record.forged" and c.chain == (HEARS,)], "he keeps that he was told so, though he knew it"
+    assert not [c for c in _lies(w, KING) if c.operands["gain"] == PQ.HIDES]
 
 
 def test_a_lie_is_not_told_to_nor_before_somebody_taken_to_have_seen_the_truth(monkeypatch):

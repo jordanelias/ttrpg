@@ -61,7 +61,7 @@ def _sat(monkeypatch, moved):
     monkeypatch.setattr(R, "_proceeding_ending", lambda resolution: ())          # the planted track is not the beats' sum, which the writing of a sitting rightly refuses
 
 
-@pytest.mark.parametrize("moved, dislike, told", [(1.0, 0.5, True), (0.0, 0.5, False), (-1.0, 0.5, False), (1.0, 3, False)])
+@pytest.mark.parametrize("moved, dislike, told", [(1.0, 0.5, True), (0.0, 0.5, False), (-1.0, 0.5, False), (1.0, 4, False)])
 def test_what_got_through_is_one_reason_among_theirs(monkeypatch, moved, dislike, told):
     """Nobody's answer is handed in: the one pressed chooses, having refused somebody they think ill of. Being brought round carries a coolness and not a dislike; a sitting that moved nobody is no reason at all."""
     _sat(monkeypatch, moved)

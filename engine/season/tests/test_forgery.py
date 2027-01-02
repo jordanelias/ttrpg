@@ -12,6 +12,7 @@ from ..harness import chronicle, probes as P
 from ..harness.act_render import Words
 from ..queries import world_q
 from ..data.matrix import WriteClass
+from ..data.rosters import ERRAND_SEP
 from .. import epistemic
 from ..loop import witness
 from ..seam.wrappers import sigma
@@ -244,16 +245,16 @@ def test_whoever_a_letter_names_is_told_denies_it_and_the_reader_looks_into_it(m
     (accusal,) = {c.operands["said"] for c in _offered(w, READER, "tell", subject=NAMED, to=NAMED) if c.operands["said"].predicate == "plot.laid"}
     assert accusal.touched == READER and not _offered(w, NAMED, "tell", subject=NAMED, to=READER), "control: nothing to deny until he is told"
     _says(w, READER, "tell", accusal, NAMED, "accuse")
-    (denial,) = {c.operands["said"] for c in _offered(w, NAMED, "tell", subject=NAMED, to=READER) if c.operands["said"].value is False}
-    assert (denial.subject, denial.predicate, denial.touched) == (NAMED, "plot.laid", READER)
+    (denial,) = {c.operands["said"] for c in _offered(w, NAMED, "tell", subject=NAMED, to=READER) if PQ.is_denial(c.operands["said"])}
+    assert denial.subject == NAMED and denial.value.split(ERRAND_SEP)[:3] == [NAMED, "plot.laid", READER]
     put = [Act(f"a_x{who}{to}", who, "tell", payload={"subject": NAMED, "to": to, "said": said}) for who, to, said in ((READER, NAMED, accusal), (NAMED, READER, denial), (READER, FORGER, accusal))]
     assert [PQ.puts_it_to_them(a) for a in put] == [True, True, False]
     d = P.SeasonDriver(w)
     out = d.resolve(mint_token(w, WriteClass.ACTS), put[:2])      # with no depth given, whatever is rolled for raises
     assert [e.kind for e in out if e.kind.startswith("news.")] == ["news.told", "news.told"], "neither is rolled for"
     assert all(sigma._rolled_as(w, a) is None for a in put[:2]) and sigma._rolled_as(w, put[2]) is not None, "nor thought to be; the same word to anybody else is"
-    say = lambda value: Words(w, chronicle.telling(), {}).claim(NAMED, "plot.laid", value, touched=READER)
-    assert say(False) == f"it is not true that {say(True)}"
+    words = Words(w, chronicle.telling(), {})
+    assert words.said(denial) == f"it is not so that {words.name(NAMED)} wronged {words.name(READER)}"
     monkeypatch.setattr(witness, "reads_as_lying", lambda *a: True)
     _says(w, NAMED, "tell", denial, READER, "disbelieved")
     assert not _offered(w, READER, "research", subject=paper), "he takes it for a lie, and doubts nothing"

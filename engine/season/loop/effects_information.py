@@ -23,8 +23,8 @@ from engine.substrate import composition
 from ..data.arrangements import ARRANGEMENTS, RITES, adjourns, kind_at, kinds_of
 from ..data.content import untried         # v19 SENTENCE: what the offence list gives a court
 from ..data.days import FIRST_DAY
-from ..data.instruments import ACCORD_FORM, LEASE_FORM, ALSO_KEY, INSTRUMENTS, PEACE_FORMS, PROMISES     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
-from ..data.rosters import SHOWN_KEY
+from ..data.instruments import ACCORD_FORM, LEASE_FORM, SETTLEMENT_FORM, ALSO_KEY, INSTRUMENTS, PEACE_FORMS, PROMISES, HOMAGE_FORM, HOMAGE_PREDICATE, homage_to     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
+from ..data.rosters import DEMAND_ID, SHOWN_KEY
 from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
 from ..data.rosters import is_stand_in
@@ -477,9 +477,19 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
         war, to = w.propositions[terms], next(iter(addressees_of(_addressed(_content_of(a, "dispensation")))), None)
         if not any(world_q.speaks_for(w, a.actor, x) and world_q.speaks_for(w, to, y) for x, y in ((war.subject, war.value), (war.value, war.subject))):
             return NO_CHANGE
-    if (form in PEACE_FORMS and not on_a_war) or (form in (ACCORD_FORM, LEASE_FORM) and (on_a_war or creed or terms.startswith(f"{PLOT_PREDICATE}:"))):      # ED-FA-0144: nor is a lease: to take one would be to join that house, or that plot
+    if form == SETTLEMENT_FORM and not any(d == terms and world_q.head(w, other) in addressees_of(_addressed(_content_of(a, "dispensation"))) for d, other, *_ in world_q.unsettled(w, w.persons[a.actor])):      # ED-FA-0127: a demand is settled between the two heads
         return NO_CHANGE
-    made = _mint_dispensation(w, a, None)
+    if (form in PEACE_FORMS and not on_a_war) or (form in (ACCORD_FORM, LEASE_FORM) and (on_a_war or creed or terms.startswith((f"{PLOT_PREDICATE}:", f"{HOMAGE_PREDICATE}:", DEMAND_ID)))):      # ED-FA-0144: nor is a lease: to take one would be to join that house, or that plot, or to take on another's oath; and a demand is ended by its settlement alone
+        return NO_CHANGE
+    sworn = None          # ED-FA-0144: homage on a house is done to whoever takes it, and is a tie between the two: nobody leaves their house, or joins one, by it
+    if form == HOMAGE_FORM and creed:
+        man = next(iter(addressees_of(_addressed(_content_of(a, "dispensation")))), None)
+        if man is None:
+            return NO_CHANGE
+        terms, creed = homage_to(a.actor, man), False
+        if terms not in w.propositions:
+            sworn = Proposition(terms, HOLDS_MOOD, a.actor, HOMAGE_PREDICATE, man, w.tick)
+    made = _mint_dispensation(w, a, None, {"terms": terms})
     # His word opens only where it is a word of his own to give: not a war (`at_war` reads a live commit as waging it, so offering terms on a war would join him to it), and not a
     # faction's creed, rostered or founded in play (`is_faction_proposition` -- a drafted paper enrols nobody; a member already holds his `commit`).
     if made is NO_CHANGE or _holds_commit(w, a.actor, terms) or on_a_war or creed:
@@ -487,9 +497,11 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     own = _commit_edge(w, a.actor, terms, a.id)
 
     def perform() -> None:
+        if sworn is not None:
+            w.propositions[terms] = sworn
         made.apply()
         w.add_tenure(own)
-    return Change((*made.subjects, Subject.edge(own)), perform)
+    return Change((*made.subjects, *((Subject.entity("propositions", terms),) if sworn is not None else ()), Subject.edge(own)), perform)
 
 
 @effect_for("conceal")
@@ -1225,7 +1237,7 @@ def _held_over(w: "World", a: "Act", party: str, sat: "Optional[Outcome]", by: s
     if was is not None:
         old = w.dates[was]
         called = tuple(dict.fromkeys(y for y in (*judging_set(w, old["venue"], party), a.actor, party, bringer_of(w, party)) if y is not None))      # this matter's own people, no other's
-        due = first_court_day(w, a.actor, earliest_sitting(w, a.actor, old["venue"], (w.tick, a.day or FIRST_DAY), called))
+        due = first_court_day(w, a.actor, earliest_sitting(w, a.actor, old["venue"], (w.tick, a.day or FIRST_DAY), called), old["venue"])
         did = H(w.world_seed, w.tick, a.actor, f"adjourn:{was}:{a.id}")
         # roster-exempt: MECHANISM -- a Date's own field names, the shape `_eff_convene` writes.
         new = {"id": did, "venue": old["venue"], "holder": old["holder"], "due_at": due[0], "due_day": due[1], "called": called, "list": (party,),
@@ -2328,8 +2340,10 @@ def _eff_declare(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     war, asked = VERB_TABLE[a.verb].emits
     aim, why = world_q.war_ground(w, w.persons[a.actor], own, target)
     if stage == world_q.WAR_ASK:      # v19 WAR AND PEACE: they say what they want of the other power, before everyone, and wait
-        did = f"demand:{a.id}"
+        did = f"{DEMAND_ID}{a.id}"
         demand, kept = _mint_utterance(w, a.actor, did, world_q.DEMAND_MOOD, own, why, aim)
+
+        demand = replace(demand, scope=target)      # and of whom
 
         def ask() -> None:
             w.propositions[did] = demand
@@ -2486,14 +2500,18 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
 
     # HIS WORD GIVEN AGAIN, TO A COVENANT DRAFTED SINCE HE LAST GAVE IT (`world_q.covenant_asks`; the older word is no answer to it): the new edge takes the older one's place in one
     # write, so he holds one live word and has broken none. [ASSUMPTION; medium; Jordan to correct; revert: `if older: return NO_CHANGE`.]
+    settled = world_q.settlement_answered(w, a.actor, prop_id)      # ED-FA-0127: a yes to the other head's settlement of a demand ends it for both, as a peace does a war
+
     def give() -> None:
         for t in (*older, *left, *laid):
             t.until = w.tick
         for t in (nt, *handed):
             w.add_tenure(t)
+        if settled is not None:
+            w.records[settled].stages = [*w.records[settled].stages, (w.tick, ACCEPTED_STAGE, prop_id, a.id)]
     return Change((*(Subject.edge(t, "commitment.made") for t in older), *(Subject.edge(t, "commitment.ended") for t in left),     # a house left is left in the open
                    *(Subject.edge(t, "rung.ceded") for t in handed), *(Subject.edge(t, TENURE_CLOSED) for t in laid),                   # the post is heard empty, the land handed over
-                   Subject.edge(nt, "commitment.made")), give)
+                   *((Subject.entity("records", settled, earns="peace.accepted", fields=("stages",)),) if settled is not None else ()), Subject.edge(nt, "commitment.made")), give)
 
 
 @effect_for("tie")

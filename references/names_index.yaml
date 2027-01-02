@@ -518,6 +518,7 @@ entries:
   event.conclusion.reached: {canonical: "conclusion reached", category: event_kind, enforce: warn}
   event.card.drawn: {canonical: "an event befell a place", category: event_kind, enforce: warn}
   event.card.spell: {canonical: "the year turned poor", category: event_kind, enforce: warn}
+  event.strife.confided: {canonical: "a strife was told in private", category: event_kind, enforce: warn}
   event.strife.told: {canonical: "a strife was made known", category: event_kind, enforce: warn}
   event.card.spread: {canonical: "an event befell a territory", category: event_kind, enforce: warn}
   event.condition.attached: {canonical: "condition attached to a sitting", category: event_kind, enforce: warn}
@@ -638,6 +639,8 @@ entries:
   event.vote.deny: {canonical: "voted to refuse leave", category: event_kind, enforce: warn}
   event.vote.for: {canonical: "voted for", category: event_kind, enforce: warn}
   event.vote.grant: {canonical: "voted to give leave", category: event_kind, enforce: warn}
+  event.sitting.put_off: {canonical: "sitting put off", category: event_kind, enforce: warn}
+  event.sitting.unkept: {canonical: "sitting not kept", category: event_kind, enforce: warn}
   event.vote.uncast: {canonical: "votes not cast", category: event_kind, enforce: warn}
   event.warrant.issued: {canonical: "warrant issued", category: event_kind, enforce: warn}
   event.warrant.ignored: {canonical: "warrant ignored", category: event_kind, enforce: warn}
@@ -658,6 +661,7 @@ entries:
   event.plot.laid: {canonical: "plot laid", category: event_kind, enforce: warn}
   event.plot.declined: {canonical: "plot declined", category: event_kind, enforce: warn}
   event.plot.refused: {canonical: "plot refused", category: event_kind, enforce: warn}
+  event.deed.cleared: {canonical: "deed cleared", category: event_kind, enforce: warn}
   event.deed.condemned: {canonical: "deed condemned", category: event_kind, enforce: warn}
   event.proposition.believed: {canonical: "claim believed", category: event_kind, enforce: warn}
   event.proposition.uttered: {canonical: "claim spoken", category: event_kind, enforce: warn}
@@ -675,6 +679,8 @@ entries:
   event.recruit.refused: {canonical: "recruiting refused", category: event_kind, enforce: warn}
   event.recruit.unauthorized: {canonical: "recruiting without authority", category: event_kind, enforce: warn}
   event.levy.shirked: {canonical: "levy shirked", category: event_kind, enforce: warn}
+  event.wrong.told: {canonical: "wrong told of", category: event_kind, enforce: warn}
+  event.warning.given: {canonical: "warning given", category: event_kind, enforce: warn}
   event.lie.called: {canonical: "lie called out", category: event_kind, enforce: warn}
   event.release.refused: {canonical: "release refused", category: event_kind, enforce: warn}
   event.remit.changed: {canonical: "office remit changed", category: event_kind, enforce: warn}

@@ -78,6 +78,8 @@ sentences:
   approach.deferred: "{who}'s meeting with {whom} was put off"
   approach.lapsed: "{who} waited to see {whom} and the chance passed"
   motion.lapsed: "{who} put a motion about {whom} and it came to nothing"
+  sitting.put_off: "the sitting {who} had called over {whom} was put off to another day"
+  sitting.unkept: "{who} did not hold the sitting they had called over {whom}"
   vote.uncast: "{who}'s motion about {whom} was counted, and some of their towns cast no vote"
   approach.refused: "{whom} would not see {who}"
   argument.held: "{who} argued with {whom} and neither gave way"
@@ -115,6 +117,7 @@ sentences:
   card.spell: "a season's weather settled on {whom}"
   card.spread: "the trouble spread to {whom}"
   strife.told: "word of a strife at {whom} went out to the realm"
+  strife.confided: "word of a strife at {whom} was told in private"
   carry.failed: "{who} failed to carry {whom} to its hearing"
   carry.refused: "{who} could not carry {whom} to a hearing"
   case.opened: "{who} opened a case against {whom}"
@@ -159,6 +162,8 @@ sentences:
   confession.partial: "{whom} admitted part of it to {who}"
   confession.withheld: "{whom} would not confess to {who}"
   confidence.broken: "{who} passed on what was told in confidence about {whom}"
+  wrong.told: "{who} told, when asked, of a wrong {whom} had done"
+  warning.given: "{who} warned somebody against {whom}"
   lie.called: "{who} was called a liar over what they said of {whom}"
   construal.impossible: "{who} found no other way to read {whom}"
   contest.undecided: "{who} and {whom} fought and neither won"
@@ -283,9 +288,10 @@ sentences:
   vote.deny: "{who} voted to refuse {whom} the leave asked"
   plot.declined: "{whom} would not join {who}'s plot"
   plot.joined: "{whom} joined {who} in a plot"
-  plot.laid: "{who} laid a plot touching {whom}"
+  plot.laid: "{who} laid a plot against {whom}"
   plot.refused: "{who} could not plot against {whom}"
   deed.condemned: "{who} declared before the people that what {whom} did was wrong"
+  deed.cleared: "{who} declared before the people that what was said of {whom} was not so"
   proposition.believed: "{who} was believed when they spoke about {whom}"
   proposition.uttered: "{who} proclaimed something about {whom}"
   pursuit.moved: "{whom} grew to care about other things"
@@ -404,10 +410,12 @@ sentences:
 stems:
   challenge.over: "the call to fight in {whom} was let lapse"      # v19 DUELS: a claim about the paper, no Event kind
   seen: "{value} was seen at it with {whom}"
+  paper.written: "{value} wrote a paper"      # ED-IN-0639: what the room holds of a private paper, no Event kind
   held_by: "{whom} is held by {value}"
   kept_well: "{value} kept {whom} well"                            # ED-FA-0158: the season's ordinary work
   kept_badly: "{value} kept {whom} badly: grain rotted and dues went astray"
   stores: "{whom} has {value} in store"
+  strength: "about {value} men would defend {whom}"
   need: "{whom} needs {value}"
   shortfall: "{whom} is short by {value}"
   levied: "{value} men were taken from {whom} for soldiers"
@@ -421,6 +429,9 @@ stems:
   order.held: "{whom} was kept: he held where he was sent"
   plea: "the petition about {whom} was answered: {value}"
   unless: "{whom} would be agreed to if its maker also promised {value}"
+  condemns: "what {whom} did to {value} was judged to be wrong"
+  clears: "{whom} did no wrong to {value}, by the word of the one who judged it"
+  not_so: "it is not so that {whom} wronged {value}"
   absent: "{whom} is not where they were expected"
   present_at: "{whom} is at {value}"
   body: "{whom} is hurt"
@@ -430,6 +441,8 @@ stems:
   tenure: "{whom} has a new standing"
   capability: "{whom} has {value}"                                # how much skill, and at what, in words
   bond: "{whom} has a bond with someone"
+  uneasy: "{value} was not easy when asked about {whom}"       # ED-FI-0061: a hint, as whoever asked thought it
+  misfit: "what {value} said about {whom} does not fit what they remember"
   self: "{whom} knows something of themselves"
   ought: "it ought to be that {value}"
   bested: "{whom} got the better of them"
@@ -437,11 +450,12 @@ stems:
 
 # The forms an order or an offer of terms takes (`instruments.yaml`), and the words for a challenge's terms (`rosters.yaml: challenge_terms`).
 forms:
-  homage: "took homage from {to} for {about}"
+  homage: "offered to take {about}"
   land_grant: "granted {to} land under {about}"
   march: "made {to} warden of a borderland under {about}"
   peace: "offered {to} peace over {about}"
   peace_letter: "wrote to {to} offering peace over {about}"
+  settlement: "offered {to} a settlement of {about}"
   accord: "offered {to} an accord on {about}"
   farm: "offered to farm out the revenues of {about} to {to}"
   charter: "granted {to} a charter under {about}"
@@ -458,11 +472,12 @@ stakes:
 
 # A paper of each such form by name (`act_render.Words.record`), `{about}` the matter it rests on.
 papers:
-  homage: "the call for homage for {about}"
+  homage: "the offer to take {about}"
   land_grant: "the grant of land under {about}"
   march: "the keeping of a borderland under {about}"
   peace: "the offer of peace over {about}"
   peace_letter: "the letter offering peace over {about}"
+  settlement: "the settlement of {about}"
   accord: "the accord on {about}"
   tithe: "the terms for the tithe of {about}"
   farm: "the grant of the right to collect the revenues of {about}"
@@ -544,6 +559,8 @@ occasions:
   tithe: "the land owed the church"
   tithe_refused: "a lord would not pay the church"
   suit: "a case of theirs was to be heard"
+  judged_falsely: "the Church had judged a deed, and they could say it was not so"
+  judgment_to_take_back: "they no longer believed what they had judged somebody for"
   deed_to_judge: "a wrong had been done by somebody in office, and the Church had not spoken of it"
   asked_back: "an offer of theirs would be taken with one more promise"
   terms_held: "terms had been put into their hand"
@@ -565,12 +582,15 @@ occasions:
   friend: "one they cared for had been taken, hurt or spoken against"
   field: "the war gave them somewhere to march"
   occupation: "their men stood in a place that was not yet theirs"
-  lead: "there was a wrong whose doer they did not know"
+  wanted: "there was a warrant out for them"
+  warrant_heard: "there was a warrant out for one of their own"
+  lead: "something had been done there, and they did not know by whom"
   fabric: "something beside them had fallen into disrepair"
   asked: "they had been asked"
   recall: "someone under them had defied them once too often"
   peace_offered: "peace had been offered"
   war_aim: "their house had a quarrel of a year with another power"
+  unsettled: "a demand still stood between their house and another"
   war_means: "the quarrel had come to the edge of war, and other ways of settling it had not been tried"
   war_appeal: "their demand had not been met, and the King could be asked"
   war_spent: "a war had gone on long enough to seek terms"
@@ -628,6 +648,7 @@ weights:
   demand.made: 70
   person.died: 85
   deed.condemned: 60
+  deed.cleared: 60
   throne.censured: 80
   field.won: 80
   field.lost: 80
@@ -650,6 +671,7 @@ weights:
   dearth.began: 50
   card.drawn: 50
   strife.told: 50
+  strife.confided: 30
   tenure.opened: 45
   tenure.closed: 45
   tenure.revoked: 46
@@ -695,6 +717,8 @@ unattributed:
   act.refused: "an attempt concerning {whom} was refused"
   approach.lapsed: "a wait to see {whom} came to nothing"
   motion.lapsed: "a motion about {whom} came to nothing"
+  sitting.put_off: "a sitting called over {whom} was put off to another day"
+  sitting.unkept: "a sitting was called over {whom}, and whoever called it did not hold it"
   vote.uncast: "a motion about {whom} was counted, and some towns cast no vote"
   approach.deferred: "{whom} was put off"
   appointment.resisted: "an appointment to {whom} was resisted"
@@ -874,6 +898,7 @@ choices:
   covenant@march: "offer {to} the keeping of a borderland under {whom}"
   covenant@peace: "offer {to} peace over {whom}"
   covenant@peace_letter: "write to {to} offering peace over {whom}"
+  covenant@settlement: "offer {to} a settlement of {whom}"
   covenant@accord: "offer {to} an accord on {whom}"
   covenant@tithe: "offer {to} terms for the tithe of {whom}"
   covenant@farm: "offer to farm out the revenues of {whom} to {to}"
@@ -914,6 +939,7 @@ choices:
   issue@march: "make {to} warden of a borderland under {whom}"
   issue@peace: "offer {to} peace over {whom}"
   issue@peace_letter: "write to {to} offering peace over {whom}"
+  issue@settlement: "settle {whom} with {to}"
   issue@accord: "settle an accord with {to} on {whom}"
   issue@tithe: "order {to} about the tithe of {whom}"
   issue@farm: "farm out the revenues of {whom} to {to}"
@@ -975,6 +1001,7 @@ choices:
   train@command: "practise giving orders with {whom}"
   transfer: "send goods to {whom}"
   transfer@kind: "send {how} to {whom}"
+  utter@clears: "declare before the people that what was said of {whom} was not so"
   utter@condemns: "declare before the people that it was wrong: {said}"
   utter: "speak out about {whom}"
   utter@said: "proclaim that {said}"
@@ -998,9 +1025,24 @@ page:
   left: "They have {met}, {talk} and {wrote} left to begin this season"
   offered: "{who} offers them {what}, for their pledge to {whom}"
   cares: "They care most now for {what}"
+  # going round a town and asking, and being asked
+  visit: "They could go round the town for a day and call on {what}"
+  visit.none: "There is nobody here they could call on now"
+  visit.set: "They will go round the town for a day, and first ask {who} about {whom}"
+  ask: "ask {who} about {whom}"
+  ask.above: "ask to see {who}, who stands above them, about {whom}"
+  press: "have it out with {who}, who would not speak of {whom}"
+  asked: "{who} asks them about {whom}"
+  silent: "say nothing of it"
   lapsed: "Nothing came of it when they went to {what}"
   kin: "of their family"                       # how whoever may be taken up after a death stood to the dead (`rosters.yaml: continuation_ties`; `anyone` stood in no such way)
   heir_title: "heir to what they held"
+  share_kin: "{whom} is of their family"       # what one shares with a strife (`trouble_q.in_common`), beside it on their page and in the Chronicle
+  share_friend: "{whom} is a friend of theirs"
+  share_sworn: "{whom} and they are bound by an oath"
+  share_wrong: "they hold a wrong against {whom}"
+  share_plea: "a plea of theirs to {whom} has had no answer"
+  share_town: "it is their own town"
   sworn: "sworn to them"
   friend: "a friend of theirs"
 
@@ -1040,6 +1082,10 @@ sitting:
   talk.rally.for: "They speak to {who} about {what}"
   talk.questioning.for: "They question {who}"                  # the matter is the one questioned
   talk.questioning.against: "{who} questions them"
+  # how it went, as it ends
+  most: "what told most was {who} from {ground}"
+  most.ill: "what told most was {who} from {ground}, and it told against them"
+  most.none: "nothing that was said moved anyone"
   matters.chosen: "They set out to have this talk"
   matters.self: "It is about them"
   matters.aim: "It touches what they are after"
