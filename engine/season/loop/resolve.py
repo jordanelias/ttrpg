@@ -58,7 +58,7 @@ from ..seam.wrappers.sigma import arranged_by, precedence_net, reads_as_lying, n
 from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..data.instruments import PROMISES, UNLESS_KEY
 from ..data.verbs import CONDEMNED_KIND, CONDEMNS_KEY, CLEARED_KIND, CLEARS_KEY
-from ..queries.person_q import (known_persons, LIE_CALLED, LIE_CALLED_BY, believes_otherwise, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, gives_away, unease, misfits, addressed_to, conviction_after_crisis, denial_sent, LIE_AGAINST_KEY,
+from ..queries.person_q import (known_persons, WARNED_AGAINST, WARNING_GIVEN, warns, LIE_CALLED, LIE_CALLED_BY, believes_otherwise, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, gives_away, unease, misfits, addressed_to, conviction_after_crisis, denial_sent, LIE_AGAINST_KEY,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries import world_q
@@ -1085,6 +1085,9 @@ def _fold(self, w: "World", token: Token, a: Act,
     kinds = tuple(k for k in kinds if k != WRONG_TOLD or _wrong_told(w, a))
     _caller = _lie_called_by(w, a) if LIE_CALLED in kinds else None
     kinds = tuple(k for k in kinds if k != LIE_CALLED or _caller is not None)
+    _against = (warns(w.persons[a.actor], a.payload.get("said"), a.payload.get("to")) or (None, None))[1] if WARNING_GIVEN in kinds else None      # ED-IN-0634: a warning against nobody known crosses nobody
+    kinds = tuple(k for k in kinds if k != WARNING_GIVEN or _against is not None)
+    kinds = tuple(k for k in kinds if k != WRONG_TOLD or _against is None or a.payload[GAVE_AWAY_KEY]["wrong"] != _against)      # one deed, held once: to warn of their plot is to tell of it
     kinds = (*kinds, IMPEACHMENT_FAILED) if _impeached else kinds
     kinds = tuple(k for k in kinds if k != PROPOSITION_BELIEVED or _heard(w, a))
     kinds = tuple(k for k in kinds if k != CONDEMNED_KIND or (a.payload or {}).get(CONDEMNS_KEY) is not None)      # ED-FA-0144: only a judgment on a deed is one
@@ -1116,6 +1119,8 @@ def _fold(self, w: "World", token: Token, a: Act,
         extra = tuple(o for r in riding for o in _obs_of.get(id(r), ()))
         if k == LIE_CALLED:
             extra = (*extra, Observation(a.actor, LIE_CALLED_BY, _caller))
+        elif k == WARNING_GIVEN:
+            extra = (*extra, Observation(a.actor, WARNED_AGAINST, _against))
         for e in ev((k,), list(a.changes) + riding):
             if extra or _ending:
                 e = replace(e, observed=tuple(e.observed) + extra, ending=_ending)
