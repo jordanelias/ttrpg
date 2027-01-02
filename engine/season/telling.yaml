@@ -414,6 +414,7 @@ stems:
   seen: "{value} was seen at it with {whom}"
   paper.written: "{value} wrote a paper"      # ED-IN-0639: what the room holds of a private paper, no Event kind
   held_by: "{whom} is held by {value}"
+  promised_post: "{whom} promised {value}"                         # ED-FA-0188: whom, and which post
   kept_well: "{value} kept {whom} well"                            # ED-FA-0158: the season's ordinary work
   kept_badly: "{value} kept {whom} badly: grain rotted and dues went astray"
   stores: "{whom} has {value} in store"
@@ -434,6 +435,7 @@ stems:
   plea: "the petition about {whom} was answered: {value}"
   unless: "{whom} would be agreed to if its maker also promised {value}"
   condemns: "what {whom} did to {value} was judged to be wrong"
+  lied_of: "{whom} was called a liar over what they said of {value}"
   clears: "{whom} did no wrong to {value}, by the word of the one who judged it"
   not_so: "it is not so that {whom} wronged {value}"
   absent: "{whom} is not where they were expected"
@@ -445,6 +447,7 @@ stems:
   tenure: "{whom} has a new standing"
   capability: "{whom} has {value}"                                # how much skill, and at what, in words
   bond: "{whom} has a bond with someone"
+  kin: "{value} is of {whom}'s family"                              # ED-IN-0655: whose kin somebody is, as a memory of one's own
   uneasy: "{value} was not easy when asked about {whom}"       # ED-FI-0061: a hint, as whoever asked thought it
   misfit: "{value}'s answer about {whom} does not fit what they remember"
   self: "{whom} knows something of themselves"
@@ -459,6 +462,7 @@ forms:
   peace_letter: "wrote to {to} offering peace over {about}"
   settlement: "offered {to} a settlement of {about}"
   accord: "offered {about}"
+  passage: "asked {to} for {about}"
   immunity: "freed {to} from the demands of {about}"
   tribute: "demanded tribute of {to} for {about}"
   wardship: "offered {to} a wardship under {about}"
@@ -476,6 +480,7 @@ papers:
   peace_letter: "the letter offering peace over {about}"
   settlement: "the settlement of {about}"
   accord: "the offer of {about}"
+  passage: "the letter asking {about}"
   tithe: "the terms for the tithe of {about}"
   immunity: "the grant of freedom from the demands of {about}"
   tribute: "the demand of tribute for {about}"
@@ -529,7 +534,10 @@ reasons:
   fit: "of who was fit for it"
   aim: "it served what they are after"
   house: "it served what their house is after"            # an aim of the house's and not their own (`choose.py::house_term`)
-  duty: "their office asked it of them"
+  duty: "it was theirs to do"
+  fear: "of what they feared from whoever asked it"
+  respect: "of the respect they had, or had not, for whoever asked it"
+  oath: "it went against another oath of theirs"         # told after "though": somebody sworn to two (`choose.py::between_oaths`)
 
 # What lay at the bottom of a feeling, where it was no plain liking (`decision/choose.py::felt_for`; `rosters.yaml: own_worth`).
 feelings:
@@ -539,6 +547,28 @@ feelings:
   friend: "it was for a friend"
   faith: "it was what they believed"
   harmed: "of what that one had done to them or theirs"
+  deeds: "of what they knew that one had done"
+  house: "of what that one had done for their house, or against it"
+  whom: "of whom it was to be done to"
+  trouble: "it was a trouble, and nothing bound them to take it"
+
+# What somebody feared to lose, where it was fear that spoke (`decision/choose.py::spoken_for`; `rosters.yaml: fear_and_respect`).
+fears:
+  post: "they feared for their post"
+  freedom: "they feared to be taken"
+  town: "they feared for their town"
+  hand: "they feared to be hurt"
+
+# What somebody owed whoever gave an order, and what was held in respect (`decision/choose.py::order_weighed`).
+owings:
+  oath: "they had sworn an oath to whoever asked it"
+  post: "they held their post under whoever asked it"
+  house: "their own house asked it"
+  land: "they lived on the land of whoever asked it"
+respects:
+  place: "of the place of whoever asked it"
+  deeds: "of what whoever asked it had shown they were"
+  manners: "of how whoever asked it bore themself"
 
 # The occasion an act answered, by its name (`rosters.yaml: occasion_answers`), each a clause after "because". Told only where no line above already says what led to it.
 occasions:
@@ -575,6 +605,7 @@ occasions:
   judgment_to_take_back: "they no longer believed what they had judged somebody for"
   deed_to_judge: "a wrong had been done by somebody in office, and the Church had not spoken of it"
   asked_back: "an offer of theirs would be taken with one more promise"
+  leave: "an army of theirs would have to cross that ruler's land"
   terms_held: "terms had been put into their hand"
   terms_to_hand: "the one they drew terms for was at hand"
   own_hunger: "their people were hungry"
@@ -913,6 +944,7 @@ choices:
   challenge@blood: "challenge {whom} to a duel, to first blood"
   commit: "pledge themselves to {whom}"
   comply: "carry out {whom}"
+  comply@grudged: "send word that {whom} must wait"
   conceal: "take a false name, on account of {whom}"
   confer: "give {whom} to {to}"
   conspire: "plot with {to} against {whom}"
@@ -925,6 +957,7 @@ choices:
   covenant@peace_letter: "write to {to} offering peace over {whom}"
   covenant@settlement: "offer {to} a settlement of {whom}"
   covenant@accord: "offer {to} an accord for {whom}"
+  covenant@passage: "ask {to} to let an army cross their land"
   covenant@tithe: "offer {to} terms for the tithe of {whom}"
   covenant@immunity: "offer to free {to} from the demands of {whom}"
   covenant@tribute: "ask tribute of {to} for {whom}"

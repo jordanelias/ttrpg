@@ -167,7 +167,6 @@ def test_war_utterance_without_a_waging_seat_is_not_a_declaration():
     assert len(_wars(w)) == 1 and _wars(w)[0].subject == HAFENMARK
 
 
-RESTORATION = "fac_restoration_movement"
 
 
 def _do(w, d, actor, verb, payload, aid):
@@ -186,21 +185,22 @@ def _beside(w, who, other):
 
 
 def test_non_member_commit_is_a_joining_asked_of_somebody_who_may_admit():
-    """v19 JOINING (B21.63's admission sentence deleted): the King's `commit` to the Restoration Movement naming nobody, or a rank-and-file member, is refused
+    """v19 JOINING (B21.63's admission sentence deleted): the King's `commit` to Varfell naming nobody, or a rank-and-file member, is refused
     (`commitment.refused`); naming an admitter who stands with him it lands, and his pledge to Valorsmark ends with it. CONTROL: a member's re-commit is unchanged."""
+    HOUSE = "fac_varfell"            # the Restoration is joined beside a house, and only by being brought in: `test_known_by_its_people.py`
     w = build_realm(0)
     d = SeasonDriver(w)
     king = next(p for p in w.persons if any(t.kind == "hold" and t.live and t.object == "off_king" for t in w.persons[p].tenures))
-    ours = world_q.members(w, RESTORATION)
-    admitter = next(p for p in ours if gate.may_admit(w, p, RESTORATION))
-    rank_and_file = next(p for p in ours if not gate.may_admit(w, p, RESTORATION))
+    ours = world_q.members(w, HOUSE)
+    admitter = next(p for p in ours if gate.may_admit(w, p, HOUSE))
+    rank_and_file = next(p for p in ours if not gate.may_admit(w, p, HOUSE))
     for t in w.persons[king].tenures:                   # he lays his crown down first: a post of another house asks for nothing
         if t.kind == "hold" and t.live and t.object in w.offices:
             t.until = w.tick
     _beside(w, king, admitter)
     _beside(w, rank_and_file, admitter)
     assert king not in ours and king in world_q.members(w, "fac_valorsmark"), "fixture"
-    assert _do(w, d, king, "commit", {"subject": RESTORATION, "to": rank_and_file}, "join_weak") == ["commitment.refused"]
-    assert "commitment.made" in _do(w, d, king, "commit", {"subject": RESTORATION, "to": admitter}, "join_ok")
-    assert king in world_q.members(w, RESTORATION) and king not in world_q.members(w, "fac_valorsmark")
-    assert _do(w, d, admitter, "commit", {"subject": RESTORATION}, "recommit") == ["commitment.refused"], "a second live word changes nothing"
+    assert _do(w, d, king, "commit", {"subject": HOUSE, "to": rank_and_file}, "join_weak") == ["commitment.refused"]
+    assert "commitment.made" in _do(w, d, king, "commit", {"subject": HOUSE, "to": admitter}, "join_ok")
+    assert king in world_q.members(w, HOUSE) and king not in world_q.members(w, "fac_valorsmark")
+    assert _do(w, d, admitter, "commit", {"subject": HOUSE}, "recommit") == ["commitment.refused"], "a second live word changes nothing"

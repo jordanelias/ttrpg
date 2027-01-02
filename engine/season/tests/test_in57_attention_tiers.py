@@ -430,7 +430,8 @@ def _doer_stamps(w):
             records = [ev[x] for x in dep[c.id] if x in ev]
             if c.source == "inferred" and len(records) > 1:
                 records = [e for e in records if e.kind != "finding.made"]
-            own = any((a := causing_act(w, e)) is not None and a.actor == p.id for e in records)
+            # ANOTHER'S WORD (`chain`), told or read in a paper the holder looked up, is the teller's and no deed of theirs, though their own search brought it.
+            own = not c.chain and any((a := causing_act(w, e)) is not None and a.actor == p.id for e in records)
             # NEWS (v19): what became of a letter of his own reaches its writer by word (`told_by`, no chain) and records his deed still
             by_word = any((a := causing_act(w, e)) is not None and a.actor == p.id and a.form in LETTERS for e in records)
             assert c.doer in (None, p.id), (p.id, c)

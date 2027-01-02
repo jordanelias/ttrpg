@@ -208,6 +208,9 @@ def _object(gid, raw, seats: dict, goal_ids: set) -> dict:
                 _refuse(Unspecified, gid, f"`engaging: {raw[form]!r}` is no affiliation",
                         "the name of a rostered affiliation")
             _through(gid, affiliation, raw[form])
+        elif form == "belonging":
+            if not _in(raw[form], FACTIONS):
+                _refuse(Unspecified, gid, f"`belonging: {raw[form]!r}` is no faction", "the name of a rostered faction")
         else:
             deeds = raw[form]
             if not isinstance(deeds, list) or not deeds:

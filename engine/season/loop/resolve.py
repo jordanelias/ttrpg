@@ -31,7 +31,7 @@ from ..data.rosters import (WRITTEN_TELLINGS, BED_VERBS, CUSTODY_REFUSED_BY_ROW,
 from types import SimpleNamespace
 from typing import Any, Optional
 from ..data.days import LATER, LETTERS, MET, NO, ROAD, SMALL, YES
-from ..data.rosters import seat_opens, FORM_KEY, GAVE_AWAY_KEY, HINT_KEY, MISFIT, UNEASY, PRESS, QUESTIONING_KEY, pressed
+from ..data.rosters import ERRAND_SEP, seat_opens, FORM_KEY, GAVE_AWAY_KEY, HINT_KEY, MISFIT, UNEASY, PRESS, QUESTIONING_KEY, pressed
 from ..data.instruments import PEACE_FORMS
 from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, HEARING_KEY, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
@@ -58,7 +58,7 @@ from ..seam.wrappers.sigma import arranged_by, precedence_net, reads_as_lying, n
 from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..data.instruments import PROMISES, UNLESS_KEY
 from ..data.verbs import CONDEMNED_KIND, CONDEMNS_KEY, CLEARED_KIND, CLEARS_KEY
-from ..queries.person_q import (known_persons, WARNED_AGAINST, WARNING_GIVEN, warns, LIE_CALLED, LIE_CALLED_BY, believes_otherwise, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, gives_away, unease, misfits, addressed_to, conviction_after_crisis, denial_sent, LIE_AGAINST_KEY,
+from ..queries.person_q import (known_persons, WARNED_AGAINST, WARNING_GIVEN, warns, LIE_CALLED, LIED_OF, CAPABILITY_CLAIM, believes_otherwise, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, gives_away, unease, misfits, addressed_to, conviction_after_crisis, denial_sent, LIE_AGAINST_KEY,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries import world_q
@@ -1120,7 +1120,8 @@ def _fold(self, w: "World", token: Token, a: Act,
         riding = [r for r in changed if not earners.get(id(r)) or k in earners[id(r)]]
         extra = tuple(o for r in riding for o in _obs_of.get(id(r), ()))
         if k == LIE_CALLED:
-            extra = (*extra, Observation(a.actor, LIE_CALLED_BY, _caller))
+            word = a.payload["said"]
+            extra = (*extra, Observation(a.actor, LIED_OF, ERRAND_SEP.join((_caller, word.predicate, getattr(word.pairing, "who", None) or word.subject, counterparty_of(a.verb, a.payload)))))
         elif k == WARNING_GIVEN:
             extra = (*extra, Observation(a.actor, WARNED_AGAINST, _against))
         for e in ev((k,), list(a.changes) + riding):
@@ -1132,7 +1133,8 @@ def _fold(self, w: "World", token: Token, a: Act,
                 e = replace(e, observed=(*e.observed, Observation(subject_of(a), CONDEMNS_KEY, a.payload[CONDEMNS_KEY])))
             if k == CLEARED_KIND:            # and its taking back, which, and who first told a story that was not so
                 liar = a.payload.get(LIE_AGAINST_KEY)
-                e = replace(e, observed=(*e.observed, Observation(subject_of(a), CLEARS_KEY, a.payload[CLEARS_KEY]), *((Observation(a.actor, LIE_CALLED, liar),) if liar else ())))
+                whose, kind = a.payload[CLEARS_KEY].split(ERRAND_SEP)[:2]
+                e = replace(e, observed=(*e.observed, Observation(subject_of(a), CLEARS_KEY, a.payload[CLEARS_KEY]), *((Observation(a.actor, LIE_CALLED, liar), Observation(liar, LIED_OF, ERRAND_SEP.join((a.actor, kind, whose, a.actor)))) if liar else ())))
             out.append(e)
     # IN-08 H3: THE SCAR, AFTER THE ACT'S EVENTS ARE FORMED, BY THE OUTCOME. `changed` is the
     # gate's own receipts for this act's writes, so it is empty on every path that is not a deed:
@@ -1234,6 +1236,8 @@ def _lie_called_by(w: "World", a: Act) -> Optional[str]:
     pay = a.payload if isinstance(a.payload, dict) else {}
     said, hearer = pay.get("said"), counterparty_of(a.verb, pay)
     if said is None or hearer not in w.persons or a.form in LETTERS:      # a letter is read where its writer is not: nobody calls it out to them
+        return None
+    if str(said.predicate).startswith(CAPABILITY_CLAIM) and said.subject != a.actor:      # how good somebody else is at a thing is an opinion: one may think otherwise, and nobody lies by it
         return None
     hand, lying = getattr(said.pairing, "who", None), a.verb in LIE_VERBS
     there = dict.fromkeys((hearer, *sorted(world_q.presence(w, a.at or world_q.place_of(w, hearer)))))      # where it is said: a visit's place, else where the hearer is
@@ -1972,7 +1976,7 @@ def _sees_them(self, w: "World", a: Act, call: FollowUp) -> tuple:
     if self._heard.get((who, a.day), 0) >= world_q.callers_heard(w, who):
         return False, False
     me = interior_of(w.persons[who], w.tick, w.fixtures.claim_decay())
-    if (said := answer(me, assemble(me, None, w.fixtures.get("view_k")), asking)) != YES:
+    if (said := answer(me, assemble(me, None, w.fixtures.get("view_k"), questions=tuple(world_q.questions_for(w, w.persons[who]))), asking)) != YES:
         return False, said == NO and self._for_birth is not None and self._for_birth(me, asking)
     self._heard[who, a.day] = self._heard.get((who, a.day), 0) + 1
     return True, False

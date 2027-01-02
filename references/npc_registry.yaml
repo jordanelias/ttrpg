@@ -30,7 +30,8 @@
 
 schema:
   required: [id, faction, role, status]
-  optional: [heritage, lifepath, ts, stats, convictions, affiliations, title, capabilities, resonant_style, manner, relations, kin, unaware, goals, beliefs]
+  optional: [heritage, lifepath, ts, stats, convictions, affiliations, title, capabilities, resonant_style, manner, relations, kin, promised_post, house_secret, unaware, goals, beliefs]
+  # `promised_post:` (ED-FA-0188) is a list of `{to: <registry case id>, post: <an `engine/season/offices.yaml` id>}`: whom this person had promised which post before the game opens (`cast.py::promised_posts_of`).
   # B04.12: `engine/season/data/cast.py` reads `required` + `optional` as the keys a row may carry THAT A READER TAKES BY NAME, and
   # REFUSES any other, except the keys it declares unread (`cast.UNREAD_KEYS`, the one list: authored prose and threadwork's tracks
   # that no engine code reads -- `first_name`, `last_name`, `age`, `birthplace`, `territory`, `notes`, `source`, `certainty`,
@@ -46,6 +47,8 @@ schema:
   # `stats:` (the ten attributes, v10 CR-20) reads through `cast.py::attributes_of`; legacy spellings resolve.
   # `manner:` (B10.58, A-108) is `{<axis>: <number>}`, a person's own stored offset on a manner axis, over `engine/season/rosters.yaml: manner_offset_axes`, each within
   # `+-Fixtures.manner_offset_bound`; read by `cast.py::manner_offset_of` into `Person.manner_offset`, which RAISES on any other axis or a value outside the bound. Ten rows author one (NPC-001, 002, 004, 008, 009, 011, 013, 052, 075, 080: BA1.02's drafted rows, the IS-A-11 draft's table (a) `manner:` column, `proposals/2026-11-12-subsystem-audit-suite/proposals/IS_A_11_cast_values_draft.md`), each marked [ASSUMPTION; Jordan to correct]; on the BA1 tree they took R-06.d's strict-top share from 255 to 249 of 498, and on this tree the one-half bar holds (R06.ch, seed 0, R-06.d's `--decisions`); silence is no key. Sign when they land: negative = the axis name's first pole (`descriptor_registry.yaml: axis_roster`).
+  # A SECRET (ED-IN-0655): `secret:` on a `kin:` entry, and `house_secret:` on a row whose house is hidden: `true`, or a list of the case ids who know it beside those it is about. What a town knows leaves it out,
+  # and each of those named is given it as their own memory (`boot/realm.py::write_common_knowledge`; `cast.py::kin_kept_secret`, `house_kept_secret`).
   # `relations:` (B10.62) is a list of `{to: <registry case id>, ground: <a `engine/season/rosters.yaml: relation_grounds` member>, valence: -1 or +1,
   # weight: <whole number 0-5>}`, read by `engine/season/data/cast.py::relations_of`, which RAISES on an unknown id, ground or valence and on a weight outside the
   # stance row's own bound. A relation is authored on the side that HOLDS it: a symmetric one is two rows, one on each person, and they need not agree. At build
@@ -123,11 +126,12 @@ characters:
     first_name: Maret
     last_name: Uln
     faction: Varfell
+    house_secret: [NPC-052]   # ED-IN-0655: she is his spy, and only the Duke knows whose she is
     role: Practitioner / Succession Fallback
     lifepath: 3-VA1  # this row's own text: notes "Vaynard's intelligence operative", Varfell -> 3-VA1 Intelligence Operative (maps to no capability key)
     status: canonical
     kin:  # INVENTED (ED-FA-0163) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
-      - {to: NPC-041, as: spouse}  # the two keep it from Duke Vaynard
+      - {to: NPC-041, as: spouse, secret: true}  # the two keep it from Duke Vaynard
     age: null  # [GAP]
     birthplace: Western fjords (near southern Einhir communities in Varfell territory)
     heritage: southern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
@@ -733,6 +737,8 @@ characters:
         - {conviction: family, weight: 0.02}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.05}
+    promised_post:  # the four-towns session, 2027-01-02: the capital's priesthood, empty when the game opens, promised to his agent at the King's court [ASSUMPTION; Jordan to correct]
+      - {to: NPC-034, post: off_priest_terr_T1}
     goals: ["Root out heresy wherever it is found", "Extend the Church's care to every territory"]  # PEO-1: canon/03_canonical_timeline.md:142; npc_behavior_v30 §2.2; [ASSUMPTION; Jordan to correct: wording]
     beliefs: ["Solmund's word is the only truth", "The people need the Church's protection", "Those who believe the old Einhir tales are deluded or deceived and compassion demands they be saved from themselves"]  # PEO-1: canon/03_canonical_timeline.md:142; npc_behavior_v30 §2.2; [ASSUMPTION; Jordan to correct: wording]
     resonant_style: Evidence  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]
@@ -1269,7 +1275,7 @@ characters:
     role: RM Visible Leadership (alongside Yrsa Vossen)
     status: canonical
     kin:  # INVENTED (ED-FA-0163) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
-      - {to: NPC-002, as: spouse}  # the two keep it from Duke Vaynard
+      - {to: NPC-002, as: spouse, secret: true}  # the two keep it from Duke Vaynard
     age: null  # [GAP]
     birthplace: null  # [GAP]
     heritage: central_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
@@ -2895,7 +2901,7 @@ characters:
       - {to: NPC-108, ground: service, valence: 1, weight: 1}
     kin:
       - {to: NPC-110, as: parent}
-      - {to: NPC-112, as: spouse}
+      - {to: NPC-112, as: spouse, secret: [NPC-115]}  # ED-IN-0655: nobody in his family knows; the midwife does
     goals:
       - "Live openly with his wife"
       - "Earn a name that is not his father's"
@@ -2937,7 +2943,7 @@ characters:
       - {to: NPC-114, ground: service, valence: -1, weight: 2}
     kin:
       - {to: NPC-109, as: parent}
-      - {to: NPC-111, as: spouse}
+      - {to: NPC-111, as: spouse, secret: [NPC-115]}  # ED-IN-0655
     goals:
       - "Keep a post no southerner has held before"
       - "Live openly with her husband"
