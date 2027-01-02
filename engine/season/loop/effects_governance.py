@@ -215,7 +215,7 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         return Change((Subject.edge(nt, "succession.claimed"),), lambda: w.add_tenure(nt))
     if not isinstance(seat, str):
         return NO_CHANGE
-    # ED-FA-0178: A SEAT WHOSE HOLDER OTHERS CHOOSE. Said before the day (no `MOTION_KEY`), this puts the actor's name among those who stand, and opens nothing. On the day it is the one chosen who takes the seat: the voices are written on the Date, which is what
+    # ED-FA-0182: A SEAT WHOSE HOLDER OTHERS CHOOSE. Said before the day (no `MOTION_KEY`), this puts the actor's name among those who stand, and opens nothing. On the day it is the one chosen who takes the seat: the voices are written on the Date, which is what
     # licenses the opening (`gate.may_claim`), and every post of that house they had is laid down in the same write.
     did = a.payload.get(world_q.MOTION_KEY)
     chosen = world_q.by_voices(w, a)
@@ -224,7 +224,7 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         if d is None or a.actor in d["standing"]:
             return NO_CHANGE
         return Change((Subject.entity("dates", d["id"], earns="succession.stood"),), lambda: d.update(standing=(*d["standing"], a.actor)))
-    winner, voices = world_q.the_choice(w, did) if chosen else (None, {})
+    winner, voices, reasons = world_q.the_choice(w, did) if chosen else (None, {}, {})
     if chosen and winner != a.actor:
         return NO_CHANGE
     # B21.16 (HAPPENINGS-B edit 3): ANY LISTED TITLE MAY CLAIM, and the claim is by the ones he holds (a title is a seat,
@@ -266,7 +266,7 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
 
     def perform() -> None:
         if chosen:
-            w.dates[did].update(chosen=a.actor, voices=voices, votes={x: "for" if v == a.actor else "against" for x, v in voices.items()})
+            w.dates[did].update(chosen=a.actor, voices=voices, reasons=reasons, votes={x: "for" if v == a.actor else "against" for x, v in voices.items()})
         for t in held:
             t.until = w.tick
         for nt in opened:

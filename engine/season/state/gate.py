@@ -30,7 +30,7 @@ from ..data.geography import area_of, town_lands
 from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
 from ..data.rosters import PLOT_PREDICATE
-from ..data.rosters import (is_stand_in, seat_admits, ADMIT_ACT, NAMES_ONLY, givers_of, choosers_of, PARISH, AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, SERVES, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES, territory_rung_id,
+from ..data.rosters import (is_stand_in, seat_admits, ADMIT_ACT, NAMES_A_POST, given_by, chosen_by, PARISH, AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, SERVES, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES, territory_rung_id,
     ESTATE_HEIR_ORDER, SEAT_HEIR_ORDER, SEASONS_OF_YEAR, REGENT_FOR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
@@ -982,10 +982,10 @@ def ban_reaches(w: "World", person: str, at: Optional[str]) -> bool:
 
 
 def electors(w: "World", seat: str) -> list:
-    """ED-FA-0178: WHO CHOOSES THE HOLDER OF `seat` NOW: everybody of name who sits in a post that does (`offices.yaml: holding`, `chosen_by`), whoever has sat longest first, and of equals the elder; `[]` where nobody does, or none is left."""
+    """ED-FA-0178: WHO CHOOSES THE HOLDER OF `seat` NOW: everybody of name who sits in a post that does (`offices.yaml: posts`, `given_by: {voices:}`), whoever has sat longest first, and of equals the elder; `[]` where nobody does, or none is left."""
     sat = {}
     for t in w.tenures:
-        if t.kind == "hold" and t.live and t.object in choosers_of(seat) and not is_stand_in(t.subject) and t.subject in w.persons:
+        if t.kind == "hold" and t.live and t.object in chosen_by(seat) and not is_stand_in(t.subject) and t.subject in w.persons:
             sat[t.subject] = min(t.since, sat.get(t.subject, t.since))
     return sorted(sat, key=lambda x: (sat[x], w.persons[x].born, x))
 
@@ -1003,7 +1003,7 @@ def may_claim(w: "World", actor: Optional[str], off: Office, titles,
     if actor is None or not (off.id in HEAD_SEATS or CLAIM in filled_by(off)):
         return False
     # ED-FA-0178: A SEAT OTHERS CHOOSE THE HOLDER OF IS OPENED BY NO CLAIM WHILE ONE OF THEM LIVES, but to the one they have chosen this season. `standing` asks who may stand for it.
-    if not standing and choosers_of(off.id) and electors(w, off.id) and not any(d.get("choosing") == off.id and d.get("chosen") == actor and d["due_at"] == w.tick for d in w.dates.values()):
+    if not standing and chosen_by(off.id) and electors(w, off.id) and not any(d.get("choosing") == off.id and d.get("chosen") == actor and d["due_at"] == w.tick for d in w.dates.values()):
         return False
     by_blood = off.conferral == "inheritance" and off.id not in SUCCESSIONS     # the King's list is a race (A-19)
     dead = last_dead_holder(w, off.id, besides) if w.estates and by_blood else None
@@ -1162,11 +1162,11 @@ def may_fill(w: "World", actor: Optional[str], via: Optional[str], off: Office, 
     # ED-SC-0107: A HOUSE'S POSTS ARE ITS OWN TO FILL WHILE SOMEBODY HEADS IT: the sovereign's officers act in every land, and the sovereign names no duke's. A house that serves theirs is theirs to fill.
     if (head := HEAD_SEAT.get(off.faction)) and w.offices[via].faction not in (off.faction, SERVES.get(off.faction)) and held_by_name(w, head, besides):
         return False
-    if (givers := givers_of(off.id)) is not None:      # ED-FA-0178: the post says who gives it, whoever's ground it stands on: no king names a cardinal, nor a lord a priest
+    if (givers := given_by(off.id)) is not None:      # ED-FA-0178: the post says who gives it, whoever's ground it stands on: no king names a cardinal, nor a lord a priest
         return via in givers
     if via == head:      # nor is any post of theirs out of its head's reach, wherever it stands
         return True
-    if is_parish(w.offices[via]) or via in NAMES_ONLY:      # ED-SE-0120: nor does a priest name a lord, though both posts stand on one town's land: the post grants nothing; nor a cardinal anybody but a priest
+    if is_parish(w.offices[via]) or via in NAMES_A_POST:      # ED-SE-0120: nor does a priest name a lord, though both posts stand on one town's land: the post grants nothing; nor a cardinal anybody but a priest
         return False
     return purview_reaches(w, w.offices[via], off.rung)
 

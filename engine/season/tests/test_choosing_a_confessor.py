@@ -3,7 +3,7 @@ import pytest
 
 from ..boot.realm import build_realm
 from ..data.matrix import WriteClass
-from ..data.rosters import choosers_of
+from ..data.rosters import chosen_by
 from ..state.gate import NotYours
 from ..loop.calendar import _choosings
 from ..loop.driver import SeasonDriver, mint_token
@@ -70,7 +70,8 @@ def test_only_the_confessor_names_a_cardinal_and_only_from_the_clergy():
     assert {"p_npc_094", LINDER, INQUISITOR, PRUDENCE} <= clergy and KING_MAN not in clergy
     held = {x: {w.offices[t.object].faction for t in w.seat_holds(x)} for x in clergy}
     assert all(f <= {"Church of Solmund"} for f in held.values()), held
-    assert q.may_hold(w, f"{q.NEWCOMER_PREFIX}{CARDINAL}", off) and not q.may_hold(w, f"{q.NEWCOMER_PREFIX}off_lord_terr_T7", off)
+    stranger = f"{q.NEWCOMER_PREFIX}{CARDINAL}"
+    assert q.demanded_person(w, Act("y", CONFESSOR, "confer", payload={"subject": CARDINAL, "to": stranger}, via=SEAT)) is None, "a stranger was sent for to be a cardinal"
     _end(w, CONFESSOR, SEAT)
     assert not any(G.may_fill(w, t.subject, t.object, off) for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices), "with no Confessor, somebody else named a cardinal"
 
@@ -85,6 +86,7 @@ def test_the_second_to_stand_is_chosen_where_the_cardinals_prefer_them():
     _fold(w, d, _keep_day(w, d, day)[1])
     assert _sits(w) == [INQUISITOR] and not _sits(w, "off_senior_inquisitor")
     assert day["voices"] == {JUSTICE: INQUISITOR, PRUDENCE: INQUISITOR, FORTITUDE: INQUISITOR, TEMPERANCE: LINDER}
+    assert day["reasons"][JUSTICE] == "feeling"
     against = lambda x: [r for r in w.persons[x].stance or [] if r[0] == INQUISITOR and r[1] < 0 and r[2] == w.fixtures.get("field_grudge_weight")]
     assert against(LINDER) and not against("p_npc_094"), "who stood and lost holds it against the winner, and nobody else does"
 
@@ -108,7 +110,7 @@ def test_no_claim_opens_the_seat_while_a_cardinal_lives_and_one_does_when_none_i
         w.write("x", mint_token(w, WriteClass.ACTS), None, record_kind="Tenure", fieldname="since", driver="Act", actor=LINDER,
                 change=G.Change((), lambda: w.add_tenure(Tenure("t_x", LINDER, SEAT, "hold", w.tick))))
     for x in COLLEGE:
-        for s in choosers_of(SEAT):
+        for s in chosen_by(SEAT):
             _end(w, x, s)
     assert G.may_claim(w, LINDER, w.offices[SEAT], titles)
 

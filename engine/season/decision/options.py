@@ -28,7 +28,7 @@ from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it
 from ..data.rosters import DEMAND_ID, PLOT_PREDICATE, seat_admits, seat_opens, HEAD_SEATS, faction_prop_id
 from ..data.rosters import PARISH, TITHE_PROP              # v19 PARISH: the tithe's question and whose head may ask it
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
-from ..data.rosters import NAMES_VOTE_KEY
+from ..data.rosters import CALLINGS, NAMES_VOTE_KEY, filled_from
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..data.rosters import OFFERED_ONCE
@@ -2705,7 +2705,7 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
         people = tuple(x for x in people if x in sitters)
         # v19 JOINING (C4): AND SOMEONE OF THE PLACE, weighed like any candidate: a liked person beats a stranger, a stranger beats a disliked one. Appointed like anyone once raised.
         # nobody is raised to a seat whose holder is nominated first (`state/gate.py::CONFIRMED_BASES`): the resolution names somebody there already
-        if subject is not None and (SEAT_ROW_BY_ID.get(subject) or {}).get("conferral") != "nominated":
+        if subject is not None and (SEAT_ROW_BY_ID.get(subject) or {}).get("conferral") != "nominated" and filled_from(subject) not in CALLINGS:      # ED-FA-0178: nor is a stranger sent for to a post filled from a calling
             newcomer, n = f"{NEWCOMER_PREFIX}{subject}", 1
             noes = declined_post(p, subject)
             while newcomer in noes or heard_dead(p, newcomer, (0, 0), fx) or any(c.predicate == HELD_BY_PREDICATE and c.value == newcomer and c.subject != subject for c in p.ledger):   # one raised there and since dead, or moved on, makes way

@@ -343,7 +343,7 @@ def _choosings(self, token: Token, day: int) -> tuple:
     for did, d in w.dates.items():
         if not d.get("choosing") or "voices" in d or d.get("closed") or (d["due_at"], due_day(d)) != (w.tick, day):
             continue
-        winner, _voices = world_q.the_choice(w, did)
+        winner = world_q.the_choice(w, did)[0]
         if winner is None or held_by_name(w, d["choosing"]):
             w.step, w.frozen = Step.RESOLVE, False      # as `_without_their_caller` closes a court nobody kept
             w.write("Date", token, lambda d=d: d.update(closed=True), record_kind="Date", fieldname="due_at", driver="Act", actor=d["caller"])

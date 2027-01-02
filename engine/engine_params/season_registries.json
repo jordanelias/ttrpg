@@ -4641,35 +4641,44 @@
           ]
         }
       },
-      "holding": [
-        {
-          "posts": [
-            "Confessor"
-          ],
+      "posts": {
+        "Confessor": {
           "from": "clergy",
-          "chosen_by": [
-            "Cardinal of Fortitude",
-            "Cardinal of Justice",
-            "Cardinal of Prudence",
-            "Cardinal of Temperance"
-          ]
+          "given_by": {
+            "voices": [
+              "Cardinal of Fortitude",
+              "Cardinal of Justice",
+              "Cardinal of Prudence",
+              "Cardinal of Temperance"
+            ]
+          }
         },
-        {
-          "posts": [
-            "Cardinal of Fortitude",
-            "Cardinal of Justice",
-            "Cardinal of Prudence",
-            "Cardinal of Temperance"
-          ],
+        "Cardinal of Fortitude": {
           "from": "clergy",
           "given_by": [
             "Confessor"
           ]
         },
-        {
-          "posts": [
-            "Parish Priest"
-          ],
+        "Cardinal of Justice": {
+          "from": "clergy",
+          "given_by": [
+            "Confessor"
+          ]
+        },
+        "Cardinal of Prudence": {
+          "from": "clergy",
+          "given_by": [
+            "Confessor"
+          ]
+        },
+        "Cardinal of Temperance": {
+          "from": "clergy",
+          "given_by": [
+            "Confessor"
+          ]
+        },
+        "Parish Priest": {
+          "from": "parish",
           "given_by": [
             "Confessor",
             "Cardinal of Fortitude",
@@ -4678,7 +4687,7 @@
             "Cardinal of Temperance"
           ]
         }
-      ],
+      },
       "post_kinds": {
         "town_lord": {
           "main": "management",
