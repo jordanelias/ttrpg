@@ -299,13 +299,18 @@ def verbs(w: World, site: Site, floors: dict[str, int]) -> set[str]:
     TRACE.query("verbs", "resolver")
     return {v for v, floor in floors.items() if site.condition >= floor}
 
-def hold_force(w: World, obj: str) -> Optional[Tenure]:
-    """S15 -- `hold` is 1 PER OBJECT. S54 item 20's lawful form rests on this cardinality. The one seat two may hold is a captive ruler's (`state/gate.py::may_keep`): it answers to whoever keeps it while
-    its own head is held, and to the head from the moment they are free."""
+def _sits_in(w: World, obj: str) -> list:
+    """The live `hold`s of `obj`. The one seat two may hold is a captive ruler's (`state/gate.py::may_keep`): it answers to whoever keeps it while its own head is held, and to the head from the moment they are free."""
     live = [t for t in edges_to(w, "hold", obj) if t.live]
     if len(live) == 2 and any(keeps_for(w, t) for t in live):
         held = held_ruler(w, obj) is not None
         live = [t for t in live if (t.term is not None) == held]
+    return live
+
+
+def hold_force(w: World, obj: str) -> Optional[Tenure]:
+    """S15 -- `hold` is 1 PER OBJECT. S54 item 20's lawful form rests on this cardinality."""
+    live = _sits_in(w, obj)
     if len(live) > 1:
         raise Forbidden(f"{len(live)} live `hold` Tenures on {obj}", "S15",
                         law="S15 -- `hold` cardinality is 1 PER OBJECT")
@@ -10799,7 +10804,8 @@ def head(w: World, prop: str) -> "str | None":
     seat = HEAD_SEAT.get(FACTION_BY_PROP.get(prop))
     if seat is None:
         return None
-    return getattr(hold_force(w, seat), "subject", None)
+    held = _sits_in(w, seat)
+    return held[-1].subject if held else None
 
 
 def _word_answers(w: World, t: Tenure, drawn: int, day: int = 0) -> bool:
