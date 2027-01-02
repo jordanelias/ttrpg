@@ -6810,8 +6810,7 @@
             "lied_of": 1,
             "watcher.seen": 1.5,
             "record.forged": 2,
-            "plot.laid": 2,
-            "plot.joined": 2
+            "plot.laid": 2
           },
           "scale": {
             "a_rank": 0.5,
@@ -10920,7 +10919,8 @@
             "lie.called",
             "confidence.broken",
             "wrong.told",
-            "warning.given"
+            "warning.given",
+            "watcher.seen"
           ]
         },
         "deed_touches": {
@@ -11225,7 +11225,7 @@
             },
             "watcher.seen": {
               "doer": "actor",
-              "touched": "of_subject",
+              "touched": "subject",
               "weigh": "none"
             },
             "conclusion.reached": {

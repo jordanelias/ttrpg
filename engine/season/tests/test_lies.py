@@ -15,6 +15,7 @@ from ..loop.driver import mint_token
 from ..queries import person_q as PQ, world_q
 from ..seam.wrappers import sigma
 from ..state.carriers import Act, Claim, Event, Said
+from . import test_cp_t09_conspire as plots
 from .test_cr27_lie import CELL, HOLDER as KNOWS, KNOWNOT as HEARS, T, _cands, _season, _world
 
 ALIVE = PQ.KNOWN_PERSON_CLAIM["predicate"]
@@ -298,6 +299,10 @@ def test_it_wears_off_only_by_honest_dealing_since_and_never_by_what_came_before
     assert PQ.shown_false(p, p.ledger[-2]) and PQ.relied_on(p, T) == pytest.approx(1 / 1.5), "a season in which they told what was not so is no honest one"
     for when in (7, 8):
         _claim(p, "R", "stores:grain", when, 5, when=when, chain=(T,))
+    _lied_of(p, T, 6, when=8, about="R")
+    _lied_of(p, T, 7, when=8, about="Hh", chain=("p_third",), as_of=(8, 7))
+    assert PQ.relied_on(p, T) == pytest.approx(1 / (1 + 0.25 + 2)), "a season they are caught in is no honest one"
+    del p.ledger[-2:]
     assert PQ.relied_on(p, T) == 1.0, "a year of honest dealing, and they are believed as before"
     _lied_of(p, T, 5, when=9)
     assert PQ.relied_on(p, T) == 0.5, "and a second lie costs what the first did"
@@ -317,13 +322,21 @@ def test_whoever_is_called_a_liar_by_somebody_less_dear_is_believed_and_a_known_
 
 
 def test_a_plot_counts_with_whoever_heard_of_it_or_was_its_mark_and_not_with_whoever_was_let_in_on_it():
-    people = P.tiny_world().persons
     for who, mark, chain, relied in ((HEARS, "p_mark", (), 1.0), (HEARS, "p_mark", (KNOWS,), 1 / 3), (KNOWS, KNOWS, (), 1 / 5)):
+        people = P.tiny_world().persons
         p = people[who]
         _claim(p, T, "plot.laid", True, 5 + len(chain), chain=chain, as_of=(0, 5), touched=mark)
         assert PQ.relied_on(p, T) == pytest.approx(relied), (mark, chain)
-    _claim(people[HEARS], HEARS, "plot.joined", True, 9, touched="p_mark")
-    assert PQ.relied_on(people[HEARS], T) == 1.0, "nor with a fellow plotter"
+    for touched in (None, "p_mark"):
+        _claim(people[KNOWS], "p_mark", PQ.FORGED_KIND, True, 7, touched=touched)
+    assert PQ.relied_on(people[KNOWS], "p_mark") == 1.0, "nor is what was done to somebody any fault of theirs"
+    w = plots._laid()
+    d, asked = next((d, out) for d, out in (plots._conspire(w, f"a_rec_{n}") for n in range(40)) if out[0].kind in ("plot.joined", "plot.declined"))
+    d.witness(mint_token(w, WriteClass.INTERIOR), asked)
+    let_in, hears = w.persons[plots.MAN], w.persons[plots.UNASKED]
+    for p in (let_in, hears):
+        _claim(p, plots.PLOTTER, "plot.laid", True, 9, chain=(HEARS,), as_of=(0, 9), touched=plots.TARGET)
+    assert PQ.relied_on(let_in, plots.PLOTTER) == 1.0 > PQ.relied_on(hears, plots.PLOTTER), "nor with somebody asked into it, who hears of it again"
 
 
 def test_a_lie_about_an_equal_is_little_and_one_about_the_king_is_grave(monkeypatch):

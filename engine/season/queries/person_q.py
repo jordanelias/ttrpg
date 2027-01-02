@@ -243,7 +243,10 @@ def held_longer(p: Person, cited, tick: int, over=frozenset(), house=frozenset()
                                                  or c.chain and (c.subject, c.chain[-1]) in sent and c.when >= sent[c.subject, c.chain[-1]].when}
 
     faulted = _filed(p.ledger).faults
-    dealt = {(c.teller, c.when): id(c) for c in p.ledger if c.chain and c.teller in faulted}      # and one thing a season from each whose fault they know: how they have dealt since (`relied_on`)
+    dealt: dict = {}                      # and one thing a season from each whose fault they know, a false one before a true: how they have dealt since (`relied_on`)
+    for c in p.ledger:
+        if c.chain and c.teller in faulted and ((c.teller, c.when) not in dealt or shown_false(p, c)):
+            dealt[c.teller, c.when] = id(c)
 
     def rank(c) -> int:
         if id(c) in served or c.predicate in WORD_FAULTS or c.chain and dealt.get((c.teller, c.when)) == id(c):
@@ -4524,7 +4527,7 @@ def stands_above(p: Person, high: str, low: str) -> tuple:
         return 0, False
     stations = [own_station(p) if x == p.id else named_station(p.ledger, x) for x in (high, low)]
     mine = {t.object for t in p.tenures if t.kind == "hold" and t.live}
-    heads = {HEAD_SEAT.get(f) for f in (SOVEREIGN_FACTION, *_houses_of(p, low))} | ({t.object for t in p.tenures if t.live and t.sworn} if low == p.id else set())
+    heads = {HEAD_SEAT.get(f) for f in (SOVEREIGN_FACTION, *_houses_of(p, low))}
     heads |= {c.touched for kind in DUTY_OATHS for c in _filed(p.ledger).cell(low, kind)}
     return max(0, stations[0] - stations[1]), high in heads or any(seat in mine if high == p.id else high in _sat(p, seat) for seat in heads if seat in SEAT_ROW_BY_ID)
 
@@ -4539,7 +4542,7 @@ def fault_weight(p: Person, act: str, about: Optional[str], by: str, kind: Optio
 
 def faults_known(p: Person, x: str, heard: bool = True) -> dict:
     """`{fault: (the claim `p` first knew it by, how much it weighs with them)}`: each thing `p` knows of `x` that makes their word worth less, once however often it is told, twice as grave where it was done to `p`.
-    Not one they had a part in, nor a plot the plotter let them in on, which is not being found out. Where `x` was called a liar, `p` takes the side of whichever of the two is the dearer to them, and the accuser's where neither is. What they were only told (`heard`) counts unless they saw a
+    Not a plot, where `x` has let them in on one, which is not being found out. Where `x` was called a liar, `p` takes the side of whichever of the two is the dearer to them, and the accuser's where neither is. What they were only told (`heard`) counts unless they saw a
     fault of its teller's for themself. Their own ledger and ties, and never `regard`, which reads this."""
     out: dict = {}
     filed = _filed(p.ledger)
@@ -4551,7 +4554,9 @@ def faults_known(p: Person, x: str, heard: bool = True) -> dict:
             accuser, kind, about, to = str(c.value).split(ERRAND_SEP)
             if accuser != p.id and stance_toward(p, accuser) + own_worth(p, accuser) < stance_toward(p, x) + own_worth(p, x):
                 continue
-        elif str(c.predicate).startswith("plot.") and not c.chain and about != p.id or any(d.predicate in WORD_FAULTS and d.touched == about for d in filed.deeds.get(p.id, ())):
+        elif about in (None, x):
+            continue                    # a claim about the one it was done to, or the thing it was done with
+        elif c.predicate == _PLOTTED and about != p.id and any(str(d.predicate).startswith("plot.") and not d.chain for d in filed.deeds.get(x, ())):
             continue
         key = c.predicate, c.value, about, c.seen_at[0]
         if key not in out:
@@ -4570,7 +4575,7 @@ def relied_on(p: Person, x: Optional[str]) -> float:
         if not known:
             return 1.0
         told = [c for c in p.ledger if c.chain and c.teller == x and c.chain[0] != p.id]
-        honest = sorted({c.when for c in told} - {c.when for c in told if shown_false(p, c)})
+        honest = sorted({c.when for c in told} - {c.when for c in told if shown_false(p, c)} - {when for when, _ in known})
         total, last = 0.0, None
         for when, weight in (*known, (math.inf, 0.0)):
             total = max(0.0, total - FAULT_SCALE["wear"] * sum(last is not None and last < s <= when for s in honest)) + weight

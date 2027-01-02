@@ -1545,6 +1545,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     continue
                 if o.predicate == LIED_OF and (pid == o.subject or saw_it_so(p, (getattr(self.act_of.get(e.id), "payload", None) or {}).get("said"))):
                     continue      # ED-FI-0062: nor does the one called a liar, or who saw for themself that it was so, hold it against them
+                if o.predicate == LIED_OF and o.subject == actor and not hand_seen:
+                    o = replace(o, subject=deposit_anchor(w, e, hand_seen))      # who went under another name is called a liar under it
                 if only is not None and o.subject not in only:
                     continue      # v9 IN-22: a read about a rung outside this governor's seat
                 # ⚠ AND A READ COMPUTED FROM THE LEDGER IS NEVER DEPOSITED INTO IT (see
@@ -1599,7 +1601,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     continue      # the ending (above) is this call's one claim on the cell
                 # v17 M.C: who struck him is paired with its own Event's wound by the day (`person_q._seen_index`), and one WITNESS now covers a stretch of days: two fights are two reads.
                 # And a thing read again on a later day is a second claim where it has changed, so what he holds is the last he saw and not the first.
-                key = (o.subject, o.predicate, e.day)
+                key = (o.subject, o.predicate, e.day, value if o.predicate == LIED_OF else None)      # and each lie called out in one day is its own
                 if key in seen_obs or (o.predicate != HAND_PREDICATE and last_read.get((pid, o.subject, o.predicate), UNKNOWN) == value):
                     continue
                 seen_obs.add(key)
