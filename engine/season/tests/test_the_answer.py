@@ -10,7 +10,8 @@ import pytest
 from ..data.days import LATER, NO, YES
 from ..data.matrix import Step, WriteClass
 from ..data.fixtures import DEFAULT_FIXTURES
-from ..data.rosters import APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, BIRTH_REFUSED, SEEN_PREDICATE, FOLD_INELIGIBLE
+from ..data.rosters import APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, BIRTH_REFUSED, SEEN_PREDICATE, FOLD_INELIGIBLE, PURSUITS
+from ..data.verbs import align
 from ..decision.choose import Request, answer_request, refused_for_birth, settle_requests
 from ..boot.realm import build_realm
 from ..data.days import WROTE
@@ -20,6 +21,8 @@ from ..loop import deliberate as DEL
 from ..loop.driver import SeasonDriver, mint_token
 from ..epistemic import Seen
 from ..queries import person_q as PQ, world_q
+from ..queries.person_q import projected_axes
+from ..state.ids import draw_factory
 from ..state.carriers import Act, Asked, Claim, Scene, Tenure, Underway
 from ..state.world import canonical, decode, encode
 
@@ -422,3 +425,18 @@ def test_a_letter_refused_for_somebodys_birth_says_so():
         holds = {pid: [(c.subject, c.touched) for c in p.ledger if c.predicate == BIRTH_REFUSED] for pid, p in w.persons.items()}
         holds = {pid: h for pid, h in holds.items() if h}
         assert king in holds and set(holds) - {king, to} and {x for h in holds.values() for x in h} == {(to, king), (king, king)}, holds
+
+
+def test_whoever_would_never_go_asking_questions_still_hears_one():
+    """To be asked is not to ask. Somebody whose whole bent is against it receives a stranger with a question; a grudge still shuts the door. CONTROL: what is done WITH them goes by their own bent."""
+    w = P.tiny_world()
+    fx, p, draw = w.fixtures.sweep("line_holds", 1.0), w.persons[B], draw_factory(0, lambda: 0)
+    bent = lambda verb: min(PURSUITS, key=lambda x: sum(v * align(verb, ax) for ax, v in projected_axes(replace(p, pursuits={x: 1.0})).items()))
+    p.pursuits, p.lines = {bent("interview"): 1.0}, ("interview",)
+    assert sum(v * align("interview", ax) for ax, v in projected_axes(p).items()) < 0
+    ask = Act("a_q", A, "interview", payload={"subject": B, "on": B}, day=1)
+    assert answer_request(p, None, ask, fx, draw) == YES
+    p.pursuits = {bent("tie"): 1.0}
+    assert answer_request(p, None, _tie(A, B), fx) == NO
+    p.stance.append((A, -1, 1))
+    assert answer_request(p, None, ask, fx, draw) == NO

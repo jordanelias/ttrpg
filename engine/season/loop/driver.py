@@ -540,6 +540,7 @@ class SeasonDriver:
         world_q.practice_index(w)       # built here, before the choosing: DELIBERATE owns nothing, and nothing inside its map may build it
         world_q.sat_through(w)          # likewise
         file_edges(w)                   # likewise
+        world_q.lend_common(w)          # likewise: what each town is taken to know, lent to whoever lives there now
         with w.reading():       # v19 PAGE: everybody is asked the same places, seats and ties, and nothing is written between
             return {p.id: questions_for(w, p, self._deliberated_at.get(p.id))
                     for p in w.persons.values()}

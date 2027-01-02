@@ -24,7 +24,7 @@ from ..state.gate import BENCH_BASIS, TENURE_CLOSED, Token
 from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_STEM, WORLD_ONLY_STEMS, binding_from_act
 from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
 from ..data.instruments import INSTRUMENTS
-from ..data.rosters import CASE_KIND, CHALLENGE_KIND, DEGREE_STEP, ENDING_VERDICT, FABRIC_NEWS, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
+from ..data.rosters import CASE_KIND, CHALLENGE_KIND, DEGREE_STEP, ENDING_VERDICT, FABRIC_NEWS, FACTION_BY_PROP, OPEN_LEADERS, known_by_its_people, FORM_KEY, GROUNDS_KEY, is_warrant
 from ..data.rosters import (ARMY_PASSED, HARM_GRADES, 
     ABSENT_PREDICATE, WRITTEN_TELLINGS, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
     KEPT_KINDS, capability_rows, BESIEGED_KINDS, PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, SEALED_PAPERS, WRITTEN_AS, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
@@ -54,15 +54,15 @@ from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, MOTION_LAPSED, SITTI
 # v12 B26.07 (the account's told deposit) reads `rec.subject_matter` off the RECORD store, through `newly_held`, beyond "this tick's log, presence cache, channel
 # predicates, the act store" -- the same Record-content read the content deposit already makes (position 15). A CONVENTION exceedance; the deposit still ends in `_deposit`.
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
-from ..epistemic import (CHANNEL_PREDICATES, STRIFE_REACH, _ended_entities, told_of, doer_known, taken_place, quarrel_heir, announced, town_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
+from ..epistemic import (CHANNEL_PREDICATES, STRIFE_REACH, _reach_of, kept_close, _ended_entities, told_of, doer_known, taken_place, quarrel_heir, announced, town_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, contest_mark, deed_touch, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import notice, notice_on
 from ..queries import cache, trouble_q, world_q
 from ..data.instruments import UNLESS_KEY
-from ..queries.person_q import present_persons
+from ..queries.person_q import JOINED_KIND, _names_a_house, present_persons
 from ..data.verbs import CONDEMNED_KIND, CLEARED_KIND, CLEARS_KEY, CONDEMNS_KEY
-from ..queries.person_q import TENURE_OPENED, is_offence, _filed, known_persons, FORGED_KIND, LIE_CALLED, distrusts, doubted, as_read, claim_words, paper_words, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance, oaths_kept, quarrels_kept, RELEASE_KIND, judgments_kept     # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import TENURE_OPENED, is_offence, _filed, known_persons, FORGED_KIND, LIE_CALLED, LIED_OF, saw_it_so, distrusts, doubted, as_read, claim_words, paper_words, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance, oaths_kept, quarrels_kept, RELEASE_KIND, judgments_kept     # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.containment import ancestry, edge_named
@@ -1223,6 +1223,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
 
     learned: dict = {}             # FORGERIES: {person: the papers this step taught them are forged, each with the Event}
 
+    close: dict = {}            # `{Event id: who may have it as news}`, for one about a secret post (`kept_close`); `None` for any other
+
     def _deposit(p, c, e, also=(), found=False) -> None:
         """THE ONE GATED DEPOSIT: `c` into `p`'s own ledger, emitting `claim.deposited` caused by the
         witnessed Event `e` (and by `also`, a found deposit's trail Event), traced and counted. Every
@@ -1232,12 +1234,27 @@ def witness(self, token: Token, events: list[Event]) -> int:
         nonlocal deposits
         if not found and w.hidden_places and world_q.withheld_from(w, p, c):
             return
+        if (c.predicate == JOINED_KIND and c.visibility == "own" and p.id != c.subject in w.persons and known_by_its_people(FACTION_BY_PROP.get(c.touched))
+                and c.chain in ((), (c.subject,)) and c.subject not in OPEN_LEADERS):
+            c = replace(c, visibility=(p.id, c.subject))      # ED-IN-0660: whoever saw somebody join such a body, or had it from them, holds it in confidence; hearsay binds nobody, nor word of its open leader
+        as_news = c.source == CHANNEL_CLAIM_SOURCE["reach"] and not c.chain and p.id not in owed.get(e.id, ())       # the talk of the town, and nothing they saw, were told or had by name
+        if as_news:
+            if e.id not in close:
+                close[e.id] = kept_close(w, e, self.act_of.get(e.id))
+            if close[e.id] is not None and p.id not in close[e.id]:
+                return          # ED-IN-0655: no news goes out of a secret post, by whatever road it came
         w.write("claim_ledger", token, lambda: p.ledger.append(c),
                 record_kind="Person", fieldname="claim_ledger", driver="Event",
                 emits="claim.deposited", subject=c.id, causes=[e.id, *also],
                 observed=notice_trail.get((p.id, e.id), ()))
         TRACE.claim(p.id, e.id, c.source)
         deposits += 1
+        # ED-IN-0655: PUBLIC WORD THAT SOMEBODY JOINED A HOUSE OR LEFT ONE CORRECTS WHAT THE TOWN IT IS HEARD IN HOLDS OF THEM, as it comes there and not as it happens; what one
+        # of them was told, read or saw does not, nor what they heard away from home.
+        if as_news and _names_a_house(c) and _reach_of(w, c.predicate) is not None:
+            town = w.rungs.get(world_q.settlement_at(w, (w.places_on(e) or {}).get(p.id) or world_q.place_of(w, p.id)))
+            if town is not None and any(x.subject == c.subject for x in town.known) and not any((x.subject, x.predicate, x.touched, x.when) == (c.subject, c.predicate, c.touched, c.when) for x in town.known):
+                w.write("known", token, lambda: town.known.append(replace(c, id=f"c_common_{town.id}_{e.id}_{c.subject}", holder="", doer=None)), record_kind="Rung", fieldname="known", driver="Event")
         if c.predicate == FORGED_KIND and c.subject in w.records:
             learned.setdefault(p.id, []).append((c.subject, e))
         # ORDERS `mend`: WHO SENT HIM LEARNS THE DEED AND, THE SITE NOT WHOLE, THAT IT IS STILL WORN: news of the mending alone would supersede what he knew (`world_q._fabric_claims_of`).
@@ -1406,8 +1423,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             # because it is the same tick. `questions_for(w, p, since=(tick, lap))` compares the
             # pair. Unstamped, every claim would read `lap = 0` and a later lap's deposit would
             # sort BEFORE the deliberation that should see it -- Q2 dead inside the season.
-            if e.kind == LIE_CALLED and did is not None and subj == did[0] and did[1] not in (None, pid) and (_word := (_act.payload or {}).get("said")) is not None and any(
-                    k.firsthand and (k.subject, k.predicate, k.value, k.touched) == (_word.subject, _word.predicate, _word.value, _word.touched) for k in p.ledger):
+            if e.kind == LIE_CALLED and did is not None and subj == did[0] and did[1] not in (None, pid) and saw_it_so(p, (_act.payload or {}).get("said")):
                 continue            # FORGERIES: who saw for themself that it was so makes nothing of its teller being called a liar
             if doer == pid and _act is not None and _act.verb in LIE_VERBS and e.kind.startswith("news."):      # LIES: a liar remembers whom they lied to
                 touched = counterparty_of(_act.verb, _act.payload)
@@ -1544,7 +1560,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # saw. `none` is still the control and deposits nothing.
         consulted = []      # LITERATURE: the writings they read where these are kept, without taking them
         reads_all = obs_mode == "total" or actor is None or pid == actor or e.kind in (APPROACH_LAPSED, CONDEMNED_KIND, CLEARED_KIND, world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED, world_q.MEN_LEVIED, ARMY_PASSED)      # ORDERS: and a town how many were taken; v17 M.D3: either of the two learns who was missing, and why; v19 PLEA: the town learns its lord's answer
-        reads = [o for o in e.observed if (o.subject == pid if o.predicate == LATE_STEM else reads_all)] if obs_mode != "none" else []      # v19 ROADS: why a road was long is told to whoever was late, an army's men as well as its commander
+        reads = [o for o in e.observed if (o.subject == pid if o.predicate == LATE_STEM else reads_all or o.predicate == LIED_OF)] if obs_mode != "none" else []      # v19 ROADS: why a road was long is told to whoever was late, an army's men as well as its commander
         if reads:
             seen_obs = seen_obs_by_pid.setdefault(pid, set())
             # B11.71: the reads this Event's row LOOKS AT (`observes:`), by stem -- `()` for every row that declares none.
@@ -1554,10 +1570,14 @@ def witness(self, token: Token, events: list[Event]) -> int:
             for o in reads:
                 if o.value is UNKNOWN or o.value is None:
                     continue
-                if pid != actor and e.kind in (CONDEMNED_KIND, CLEARED_KIND, world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED) and o.predicate not in (CONDEMNS_KEY, CLEARS_KEY, LIE_CALLED, world_q.PLEA_PREDICATE, world_q.PLEA_WHY, UNLESS_KEY) and obs_mode != "total":
+                if pid != actor and e.kind in (CONDEMNED_KIND, CLEARED_KIND, world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED) and o.predicate not in (CONDEMNS_KEY, CLEARS_KEY, LIE_CALLED, LIED_OF, world_q.PLEA_PREDICATE, world_q.PLEA_WHY, UNLESS_KEY) and obs_mode != "total":
                     continue      # v19 PLEA: of the answer's reads only the answer itself is his
                 if pid != actor and e.kind == world_q.MEN_LEVIED and o.predicate != world_q.LEVIED_STEM and obs_mode != "total":
                     continue
+                if o.predicate == LIED_OF and (pid == o.subject or saw_it_so(p, (getattr(self.act_of.get(e.id), "payload", None) or {}).get("said"))):
+                    continue      # ED-FI-0062: nor does the one called a liar, or who saw for themself that it was so, hold it against them
+                if o.predicate == LIED_OF and o.subject == actor and not hand_seen:
+                    o = replace(o, subject=deposit_anchor(w, e, hand_seen))      # who went under another name is called a liar under it
                 if only is not None and o.subject not in only:
                     continue      # v9 IN-22: a read about a rung outside this governor's seat
                 # ⚠ AND A READ COMPUTED FROM THE LEDGER IS NEVER DEPOSITED INTO IT (see
@@ -1614,7 +1634,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     continue      # the ending (above) is this call's one claim on the cell
                 # v17 M.C: who struck him is paired with its own Event's wound by the day (`person_q._seen_index`), and one WITNESS now covers a stretch of days: two fights are two reads.
                 # And a thing read again on a later day is a second claim where it has changed, so what he holds is the last he saw and not the first.
-                key = (o.subject, o.predicate, e.day)
+                key = (o.subject, o.predicate, e.day, value if o.predicate == LIED_OF else None)      # and each lie called out in one day is its own
                 if key in seen_obs or (o.predicate != HAND_PREDICATE and last_read.get((pid, o.subject, o.predicate), UNKNOWN) == value):
                     continue
                 seen_obs.add(key)

@@ -50,8 +50,9 @@ def test_the_king_is_drawn_to_mercy_and_not_to_the_march(realm):
 
 def test_an_aim_weighs_double_on_a_post_holder_and_not_on_another_house(realm):
     w, by = realm
-    leader = by["Yrsa Vossen"].id
+    leader = by["Aldric Hann"].id         # of the Restoration, the one the Confessor has heard belongs (ED-IN-0660)
     confessor, king, outsider = by["Arne Himlensendt"], by["Almud Almqvist"], by["Dalla Virke"]
+    assert _pull(w, confessor, "arrest", by["Yrsa Vossen"].id) == 0, "he hunts somebody he has never heard belongs"
     member = copy.copy(confessor)
     member.tenures = [t for t in confessor.tenures if t.kind != "hold"]
     assert _pull(w, confessor, "arrest", leader) == 2 * _pull(w, member, "arrest", leader) > 0
