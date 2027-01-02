@@ -538,6 +538,7 @@ feelings:
 occasions:
   ripe: "there was a question to put to a count"
   unvoiced: "a town of theirs had nobody to vote for it"
+  may_stand: "a seat stood empty that they might be chosen for"
   carried: "a motion had carried"
   vacancy: "the seat stood empty"
   writ: "an order lay on them"

@@ -12120,6 +12120,11 @@ def may_stand(w: World, pid: str, seat: Optional[str]) -> bool:
     return (any(d["choosing"] == seat and "chosen" not in d and pid not in d["standing"] for d in choosings(w)) and electable(w, pid, seat))
 
 
+def seats_to_stand_for(w: World, p: Person) -> tuple:
+    """THE SEATS `p` HAS HEARD EMPTY AND MAY SAY THEY WANT (`may_stand`): a hope and no right, so an occasion of its own beside `heirs_named`."""
+    return tuple(d["choosing"] for d in choosings(w) if vacant_named(p.ledger, d["choosing"]) and may_stand(w, p.id, d["choosing"]))
+
+
 def electable(w: World, pid: str, seat: str) -> bool:
     """COULD `pid` TAKE `seat` TODAY IF CHOSEN: what the write gate will ask of them (`gate.may_claim`), that they are one of those it is filled from, and that they are not barred."""
     return pid in w.persons and may_claim(w, pid, w.offices[seat], {t.object for t in w.seat_holds(pid)}, standing=True) and may_sit(w, pid) and may_hold(w, pid, w.offices[seat]) and not restrained(w, pid, BAN_KIND, at=w.offices[seat].rung)
@@ -13222,7 +13227,7 @@ def heirs_named(w: World, p: Person) -> tuple:
     titles = {t.object for t in p.tenures if t.kind == "hold" and t.live}
     if not titles and not w.estates:       # no title and nobody's heir: nothing to claim
         return ()
-    return tuple(s for s in dict.fromkeys((*claimable_seats(w, p.id, titles), *(d["choosing"] for d in choosings(w) if may_stand(w, p.id, d["choosing"])))) if vacant_named(p.ledger, s))
+    return tuple(s for s in claimable_seats(w, p.id, titles) if vacant_named(p.ledger, s))
 
 
 def leads_named(w: World, p: Person) -> tuple:
@@ -13900,7 +13905,7 @@ OCCASION_TERMS = (
     *ARMY_STATE_STEMS,      # what an army he commands has for an order to do (`army_needs`)
     "asked", "vacancy", "recall", "seat", "writ", "challenge", "warrant", "record", "place", "matter", "larder", "holding", "territory",
     "own_referent", "works", "crossed", "joinable", "war_target", "war_aim", "war_appeal", "war_means", "war_spent", "unsettled", "demanded", "homeward", "inherited", "standing", "stage", "wounded", "conclusion", "peace_offered", "flow_stake",
-    "grievance_creed", "war_field", "claim_creed", "tally", "heir",
+    "grievance_creed", "war_field", "claim_creed", "tally", "heir", "may_stand",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "settlement", "haven",
     "complaint", "governor", "supplanted", "petition_held", "petition_refused", "plea_about", "plea_ask", "pardon_at", "war_foe", "terms_held", "terms_to_hand", "field", "camp", "way_home", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
@@ -14707,6 +14712,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              # v14 B43.07 (c_succ BS-2; [ASSUMPTION; medium; Jordan to correct; revert: drop this term and the `heir` row of `occasion_answers`]), APPENDED LAST:
              # THE SEATS HE MAY CLAIM BY A TITLE HE HOLDS AND HAS HEARD EMPTY (`heirs_named`), as the class `World.class_of` gives each -- `succeed` forms on them already; the name is the occasion.
              ("heir", heirs_named(w, p)),
+             ("may_stand", seats_to_stand_for(w, p)),
              # v12 B25.05 (v14 D-21 (d) [ASSUMPTION; medium; Jordan to correct; revert: drop the term and its `occasion_answers` row]), APPENDED LAST: THE PETITIONS
              # ADDRESSED TO HIM THAT HE HOLDS AND HAS NOT ANSWERED (`pleas_held`), each as its Record -- the occasion
              # `petition_held`, which the acts its asks name and a written no answer (v19 PLEA). `()` for a man who holds no petition.

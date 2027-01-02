@@ -587,7 +587,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             if held is None:
                 held = _held_objects(p)
             # v19 SUCCESSION: OR A SEAT HIS QUESTION CARRIES AS `heir` (`world_q.heirs_named`: a house's officer, or a dead holder's kin, who has heard it empty).
-            heir = {i for i, name in q.occasions if name == "heir"}
+            heir = {i for i, name in q.occasions if name in ("heir", "may_stand")}
             refs = tuple(r for r in refs if r in heir or (any(t in held for t in SUCCESSIONS.get(r, ())) and vacant_named(p.ledger, r)))   # B21.16: any listed title
             # v19 (CRT-002): AND A DEAD PERSON'S LANDS AND PAPERS HE MAY TAKE (`world_q.estates_named`, the occasion `estate`), which no `Office` referent carries.
             refs += tuple(i for i, name in q.occasions if name == "estate" and i not in refs)

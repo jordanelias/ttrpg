@@ -12100,6 +12100,11 @@
               "motion"
             ]
           },
+          "may_stand": {
+            "answered_by": [
+              "succeed"
+            ]
+          },
           "unvoiced": {
             "answered_by": [
               "issue"
