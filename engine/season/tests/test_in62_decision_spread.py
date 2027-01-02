@@ -213,7 +213,7 @@ def test_in62_the_harness_top_is_the_real_choosers_top(monkeypatch):
     for i, name in enumerate(PURSUITS):
         p = _person(f"p_in62_c{i}", **{name: 1.0, PURSUITS[(i + 3) % len(PURSUITS)]: 0.5})
         seen.clear()
-        chooser(p, SimpleNamespace(question=SimpleNamespace(occasions=(), source="claim_landed")), SimpleNamespace(), lambda: 1)
+        chooser(p, SimpleNamespace(question=SimpleNamespace(occasions=(), source="claim_landed", demand_adds=())), SimpleNamespace(), lambda: 1)
         assert "ranked" in seen, "the chooser never ranked: the falsifier did not run"
         r = DS.attribute_top(p, cands, DEFAULT_FIXTURES, draw)
         assert r["top"] is seen["ranked"][0], (p.id, r["top"].verb, seen["ranked"][0].verb)

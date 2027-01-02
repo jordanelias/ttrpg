@@ -10056,7 +10056,7 @@
   "P28": {
    "id": "P28",
    "verdict": "PASS",
-   "detail": "PASS-BY-ABSENCE: `assemble` takes THE ASKER and builds from the asker's own ledger. There is no signature in the decision surface (18 functions) that takes one person and returns another's ledger. Absence is the refusal here, not a guard",
+   "detail": "PASS-BY-ABSENCE: `assemble` takes THE ASKER and builds from the asker's own ledger. There is no signature in the decision surface (19 functions) that takes one person and returns another's ledger. Absence is the refusal here, not a guard",
    "kind": null,
    "section": "S20",
    "title": "a ledger is unreadable by anyone else",
@@ -10540,7 +10540,7 @@
   "A5": {
    "id": "A5",
    "verdict": "PASS",
-   "detail": "PASS, AND THE CONTROL FIRED. Fixed point: condition 725 == 725 and the LOG CONTENT HASH matches (f69bc17f4551...) under a reversed act order, through the real fold and sum-then-clamp-once. THE CONTROL: the same five deltas summed UNCLAMPED as IEEE floats in the two orders give 0.30000000000000004 vs 0.3 -- DIFFERENT, and the same five summed as integers give 3 vs 3 -- IDENTICAL. So the divergence is IEEE NON-ASSOCIATIVITY and not an artefact of clamping (rev 3's control clamped per step, which is order-dependent in integers too AND is what S27.3 forbids). TWO SEPARATE PROPERTIES, and S32 says not to conflate them: THE CANONICAL SORT BUYS REPRODUCIBILITY (arm 1); FIXED POINT BUYS ORDER-INDEPENDENCE (arm 2). If fixed point were refused, the honest word would be CANONICALLY ORDERED, not order-independent, and every document would have to change the word. A one-ulp difference at a band floor is A VERB THAT EXISTS IN ONE ORDERING AND NOT ANOTHER (S12.1/S48)",
+   "detail": "PASS, AND THE CONTROL FIRED. Fixed point: condition 725 == 725 and the LOG CONTENT HASH matches (4dd20a4ac6b2...) under a reversed act order, through the real fold and sum-then-clamp-once. THE CONTROL: the same five deltas summed UNCLAMPED as IEEE floats in the two orders give 0.30000000000000004 vs 0.3 -- DIFFERENT, and the same five summed as integers give 3 vs 3 -- IDENTICAL. So the divergence is IEEE NON-ASSOCIATIVITY and not an artefact of clamping (rev 3's control clamped per step, which is order-dependent in integers too AND is what S27.3 forbids). TWO SEPARATE PROPERTIES, and S32 says not to conflate them: THE CANONICAL SORT BUYS REPRODUCIBILITY (arm 1); FIXED POINT BUYS ORDER-INDEPENDENCE (arm 2). If fixed point were refused, the honest word would be CANONICALLY ORDERED, not order-independent, and every document would have to change the word. A one-ulp difference at a band floor is A VERB THAT EXISTS IN ONE ORDERING AND NOT ANOTHER (S12.1/S48)",
    "kind": null,
    "section": "S32",
    "title": "the fold is order-independent, and the float control actually fires",
@@ -11846,7 +11846,7 @@
   }
  ],
  "_trace_counts": {
-  "QUERY": 233390,
+  "QUERY": 248163,
   "STEP": 8172,
   "BARRIER": 2444,
   "DECISION": 2114,

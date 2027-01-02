@@ -331,6 +331,7 @@ def test_whoever_is_asked_to_take_somebody_in_weighs_whose_they_are():
     duke = world_q.hold_force(w, "off_duke_varfell").subject
     assert house_standing(confessor, duke, w.fixtures) == -2
     assert house_standing(_told(confessor, [replace(word, id="c_cause", subject=duke)]), duke, w.fixtures) == -6, "a lord known to have joined the movement was weighed by his own seat alone"
+    first = next(p for p in sorted(w.persons) if p not in (nobody, confessor.id) and not w.persons[p].is_cohort and not w.seat_holds(p) and house_named(confessor.ledger, p) is None)      # on no bench
     give = lambda to: Candidate("confer", "off_cardinal_prudence", {"to": to})
 
     def given(*cands, met, confessor=confessor):
@@ -338,10 +339,10 @@ def test_whoever_is_asked_to_take_somebody_in_weighs_whose_they_are():
         offers.leans = lambda c: True
         packed = pack_scenes(confessor, offers, Allowance(met, wrote=5, day=1, last=90, end=90), w.fixtures, lambda *a: ":".join(map(str, a)))
         return [a.payload["to"] for sc in packed for a in sc.acts if a.verb == "confer"]
-    assert given(give("p_npc_041"), give("p_npc_004"), met=5) == ["p_npc_041"], "one he has reason enough to put first was barred for whose he is"
+    assert given(give("p_npc_041"), give(first), met=5) == ["p_npc_041"], "one he has reason enough to put first was barred for whose he is"
     sitting = lambda who: Candidate("argue", who, {"to": who})
-    assert given(sitting("p_npc_041"), give("p_npc_004"), give("p_npc_041"), met=1) == [], "an enemy was given the post for being in the room, before the one put first was asked"
-    assert given(sitting(nobody), give("p_npc_004"), give(nobody), met=1) == [nobody], "control: anybody else may be"
+    assert given(sitting("p_npc_041"), give(first), give("p_npc_041"), met=1) == [], "an enemy was given the post for being in the room, before the one put first was asked"
+    assert given(sitting(nobody), give(first), give(nobody), met=1) == [nobody], "control: anybody else may be"
     raised = f"{NEWCOMER_PREFIX}off_cardinal_prudence"      # nor does one in the room keep somebody from being sent for
     for who, liked, to in (("p_npc_041", 0, raised), (nobody, 0, raised), (nobody, 5, nobody)):      # unless they think enough of them to make up for the house (ED-FA-0158)
         here = _told(confessor, [Claim(f"c_here_{who}", confessor.id, "r_valoria", SEEN_PREDICATE, Seen(who=who), 2, "firsthand", 100, "own", 1)])

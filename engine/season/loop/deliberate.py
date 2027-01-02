@@ -45,7 +45,7 @@ from dataclasses import replace
 from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
-from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, FACTION_BY_PROP, HEAD_SEATS, JOURNEY_VERBS, LETTER_ANSWER_KEY, SEASONS_OF_YEAR
+from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, BIRTH_REFUSED, FACTION_BY_PROP, HEAD_SEATS, FOR_BIRTH_KEY, JOURNEY_VERBS, LETTER_ANSWER_KEY, SEASONS_OF_YEAR
 from ..data.days import DRAFT, LATER, LETTERS, MET, NO, REPLY, SITTING, SMALL, TALK, WORK, WROTE, YES, after_work_on, season_days, span, stretch_days, take_days, ROAD
 from ..data.verbs import DELIVERY_SOURCED, VERB_TABLE, act_key, opportunity_key, refusal_key, seems
 from ..decision import aggregate_questions
@@ -374,7 +374,8 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
     released_scenes = dict(sorted(released_scenes.items(), key=lambda kv: nth[kv[1].actor]))
     w._in_parallel_map = False
     _settle_approaches(self, released_scenes, spread, departs, deciders, promised, last,
-                       getattr(choose, "answer", None) or (lambda p, v, act: decision.answer_request(p, v, act, w.fixtures, draw_factory(w.world_seed, lambda: w.tick))))
+                       getattr(choose, "answer", None) or (lambda p, v, act: decision.answer_request(p, v, act, w.fixtures, draw_factory(w.world_seed, lambda: w.tick))),
+                       self._for_birth)
     _say_before_they_go(self, released_scenes, departs)
     TRACE.step("DELIBERATE", "leave")
     return released_scenes
@@ -440,7 +441,7 @@ def _say_before_they_go(self, scenes: dict, departs: set) -> None:
             a.day = day
 
 
-def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders: dict, promised: dict, last: int, answer: Callable) -> None:
+def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders: dict, promised: dict, last: int, answer: Callable, for_birth: Optional[Callable] = None) -> None:
     """v17 M.D3: EVERYONE HAS CHOSEN; NOW EACH PERSON SOMEBODY MEANS TO MEET SAYS WHETHER THEY WILL GIVE THE DAY, on the same frozen world, before anything is folded.
 
     The approaches are taken in the fold's own order (`_canonical_order`: the day first), which does not depend on the order people are stored in; two callers may want one day, so it
@@ -480,15 +481,19 @@ def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders:
         if said not in (YES, NO, LATER):
             raise InstrumentDefect(f"{who} was written to and the answer was {said!r}, which is none of {(YES, NO, LATER)}")
         if said != YES:
+            if said == NO and for_birth is not None and for_birth(deciders[who][0] if who in deciders else interior_of(self.w.persons[who], self.w.tick, self.w.fixtures.claim_decay()), asked):
+                a.payload[FOR_BIRTH_KEY] = True
             a.payload[LETTER_ANSWER_KEY] = said        # in place: the log knows a chosen act by this very dict (`harness/interactions.py`)
     if not approach:
         return
-    requests = []
+    requests, births = [], set()      # those whose no was for the asker's birth (ED-FA-0176)
     for a in _canonical_order(w, [lead for _sc, lead, _who in approach.values()]):
         sc, _lead, who = approach[a.id]
-        said = answer(*deciders[who], replace(deepcopy(a), verb=seems(a.verb)))          # a copy: another person's act is not a callback's to write on, and a lie comes as news
+        said = answer(*deciders[who], asked := replace(deepcopy(a), verb=seems(a.verb)))          # a copy: another person's act is not a callback's to write on, and a lie comes as news
         if said not in (YES, NO, LATER):
             raise InstrumentDefect(f"{who} was asked for a day and the answer was {said!r}, which is none of {(YES, NO, LATER)}")
+        if said == NO and for_birth is not None and for_birth(deciders[who][0], asked):
+            births.add((sc.id, who))
         if sc.visit and said == YES:
             continue                    # a visitor calls on them where they are, and neither's day is another's [ASSUMPTION; Jordan to correct]
         requests.append(decision.Request((sc.id, who) if sc.visit else sc.id, a.actor, who, spread[sc.id], said, w.persons[who].is_cohort, world_q.callers_heard(w, who)))
@@ -524,10 +529,10 @@ def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders:
         if r.scene not in scenes:       # one of those a visitor called on: theirs alone is put off, and the rest of the visit goes on
             sc = scenes[r.scene[0]]
             sc.noes[r.asked] = Asked(r.asked, said, when, len(r.days), world_q.gathered(w, world_q.place_of(w, r.asker)),
-                                     tuple(a for a in sc.acts if world_q.other_party(w, a.verb, a.payload) == r.asked) if said == LATER else ())
+                                     tuple(a for a in sc.acts if world_q.other_party(w, a.verb, a.payload) == r.asked) if said == LATER else (), (sc.id, r.asked) in births)
             continue
         sc = scenes[r.scene]
-        sc.asked = Asked(r.asked, said, when, len(r.days), world_q.gathered(w, world_q.place_of(w, r.asker)), tuple(sc.acts) if said == LATER else ())
+        sc.asked = Asked(r.asked, said, when, len(r.days), world_q.gathered(w, world_q.place_of(w, r.asker)), tuple(sc.acts) if said == LATER else (), (sc.id, r.asked) in births)
         if said == YES:
             sc.day = when[1]
         else:                               # nothing has happened but the asking, which took the day
@@ -559,7 +564,7 @@ def _closed_by_refusal(p: Person, refused: Optional[dict]) -> set:
     lifted = []
     for k, (subject, other, tick, day, first, held, *no) in (refused or {}).items():
         row = VERB_TABLE[k[0][0]]
-        ignore = (*(row.emits_on_refusal or ()), *APPROACH_KINDS, ABSENT_PREDICATE, *((x for ks in row.emits_by_degree.values() for x in ks) if row.presses else ()))      # FIELDWORK: that a matter was argued is no news of it
+        ignore = (*(row.emits_on_refusal or ()), *APPROACH_KINDS, BIRTH_REFUSED, ABSENT_PREDICATE, *((x for ks in row.emits_by_degree.values() for x in ks) if row.presses else ()))      # FIELDWORK: that a matter was argued is no news of it
         if (news_since(p, subject, tick, day, ignore=ignore, others_only=any(no))       # v19 REFUSALS: being turned away again is no news (`ignore`)
                 or (held and not any(no) and not in_custody(p.tenures))
                 or (other and news_since(p, other, tick, first, at_or_after=True, ignore=ignore, others_only=any(no)))):

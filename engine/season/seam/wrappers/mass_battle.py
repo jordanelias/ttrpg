@@ -858,10 +858,13 @@ def estimate(w: Any, act: Any, claimants: list, target: Optional[str]) -> Option
 def believed_estimate(w: Any, believer: Any, act: Any, claimants: list, bands: Any, target: Optional[str] = None) -> Optional[float]:
     """THIS PROVIDER'S CASE FOR `sigma.believed_chance` (B20.13; `U5b_MB_residue` §5): the believer's chance that the field `act` marches on lands in ANY of
     `bands`, the sum of `field_estimate(believed=)`'s shares over them -- the one resolver sampled on his own claims of the defenders (`believed_field`), no
-    closed form and no table. `None` for another's act, for a person who holds no claim of the defenders' strength ("cannot say": the chooser prices that as
+    closed form and no table. For bands of a battle alone: `None` for another's act, for a person who holds no claim of the defenders' strength ("cannot say": the chooser prices that as
     it priced it before, a prior and not a certainty), for a refusal, and for a band the field's ladder does not carry (`ESTIMATE_BANDS`: no figure here speaks
-    for `Invested` or `Declared`, so a row that writes in either is not priced by this figure -- `march`'s does, today). READ-ONLY: a private stream and no
+    for `Declared`). ASKED OF A WHOLE MARCH, one that may end in a siege (`Invested`, which the chooser's own question always names), the answer is `world_q.march_hope`, what the commander believes of the numbers in three grades
+    (ED-SE-0128): the field sampled takes minutes, and a siege is no band of it. READ-ONLY: a private stream and no
     season draw."""
+    if target is not None and believer.id == act.actor and rosters.INVESTED in bands:
+        return world_q.march_hope(w, believer, act.via, target) if claimants else rosters.roster_map("march_hope", "hope")["fewer"]      # nobody would set out through this seat: it is no better than a hopeless march
     if not claimants or target is None or believer.id != act.actor or not bands or any(b not in ESTIMATE_BANDS for b in bands):
         return None
     held = believed_field(w, believer, target)
