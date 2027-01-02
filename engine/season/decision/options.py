@@ -22,10 +22,10 @@ from ..data.content import gravity, untried
 from ..data.geography import town_lands
 from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
 from ..data.content import asks, order_kinds
-from ..data.verbs import AGAIN_KEY, CONDEMNS_KEY, DOCKET_PETITION, NO_DEFIANCE, NOTHING_TO_GIVE, PLEADER_KEY
+from ..data.verbs import AGAIN_KEY, CLEARS_KEY, CONDEMNS_KEY, DENIES_KEY, NOT_SO, DOCKET_PETITION, NO_DEFIANCE, NOTHING_TO_GIVE, PLEADER_KEY
 from ..data.rosters import AMOUNT_SHARE_KEY, BESIEGE, MARCH_POSTURE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
-from ..data.rosters import PLOT_PREDICATE, seat_admits, seat_opens, HEAD_SEATS, faction_prop_id
+from ..data.rosters import DEMAND_ID, PLOT_PREDICATE, seat_admits, seat_opens, HEAD_SEATS, faction_prop_id
 from ..data.rosters import PARISH, TITHE_PROP              # v19 PARISH: the tithe's question and whose head may ask it
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
 from ..data.rosters import NAMES_VOTE_KEY
@@ -75,7 +75,7 @@ from ..queries.person_q import (
     holds_dispute,                                                                                           # B28.05: the own-stance decline's second reading
 )
 from ..data.goals import org_faction         # B21d.05: a seat's faction (`_duty_exempt`), the one rule
-from ..state.carriers import Act, Candidate, Claim, Person, Question, Record, View, bedridden, confined, fade_of, in_custody
+from ..state.carriers import Said, Act, Candidate, Claim, Person, Question, Record, View, bedridden, confined, fade_of, in_custody
 from ..trace_log import TRACE
 
 # v9 IN-12 step 7: THE CLASS A HELD WRIT RIDES THE QUESTION AS -- the carrier's own type name, which is
@@ -1185,6 +1185,15 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             doer = key.split(ERRAND_SEP)[0]
             if cid in mine:
                 out.append(Candidate("utter", doer, {"subject": doer, "said": deed_told(p, mine[cid], fx, tick), "mood": "HOLDS", CITES_KEY: (cid,), CONDEMNS_KEY: key, **({AGAIN_KEY: True} if again else {})}))
+        # A LIE SHOWN FALSE: to say before the people, as the judgment was given, that it was not so, by the word they now believe, and who first told the story (`world_q.judgments_to_take_back`)
+        for row in (i.split(ERRAND_SEP) for i, name in q.occasions if name == "judgment_to_take_back_by"):
+            doer, key, (cid, teller) = row[0], ERRAND_SEP.join(row[:4]), row[4:]
+            if cid in mine:
+                out.append(Candidate("utter", doer, {"subject": doer, "said": cited_said(mine[cid]), "mood": "HOLDS", CITES_KEY: (cid,), CLEARS_KEY: key, **({LIE_AGAINST_KEY: teller} if teller else {})}))
+    for verb, judge, key in (i.split(ERRAND_SEP, 2) for i, name in q.occasions if name == "judged_falsely_by"):      # and, for the one judged or whoever saw it, to tell the judge so; the one who did it can only lie
+        if verb not in withheld and person_side_eligible(p, VERB_TABLE[verb]):
+            doer = key.split(ERRAND_SEP)[0]
+            out.append(Candidate(verb, doer, {"subject": doer, "to": judge, "said": Said(doer, NOT_SO, key, fx.get("confidence_default")), DENIES_KEY: key, **({LIE_GAIN_KEY: "hides", LIE_AGAINST_KEY: judge} if verb == "lie" else {})}))
     # ED-FA-0144, A YES ON A CONDITION: an offer of theirs that would be taken with one more promise may be sent once more, with it (`world_q.asked_back`)
     if not cohort_only and "covenant" not in withheld and person_side_eligible(p, VERB_TABLE["covenant"]):
         out.extend(Candidate("covenant", terms, {"subject": terms, "to": to, FORM_KEY: form, ALSO_KEY: kind, ANSWERS_KEY: rid, VIA: seat})
@@ -2435,7 +2444,7 @@ class _Offer:
     """What one person reads to decide whether there is a reason to draw up a form for `to` on `subject`, through the seat whose grant is `granted`."""
 
     def __init__(self, p: Person, granted: frozenset, foes: frozenset = frozenset()):
-        self.p, self.granted, self.foes = p, granted, foes      # `foes`: `(war, the other power)` of each war of a power they head (`world_q.war_foes`)
+        self.p, self.granted, self.foes = p, granted, foes      # `foes`: `(war, the other power)` of each war of a power they head (`world_q.war_foes`), and each demand between it and another (`world_q.unsettled`)
         self.__dict__.update(once_as_they_stand(p, ("offers", thought_to_hold, officers_named, holders_named), lambda: vars(_Standing(p))))      # one reading of themself by these readers, whatever the seat, the matter and the wars
 
 
@@ -2471,6 +2480,7 @@ FORM_REASONS = {
     "war_other_side": _war_other_side,
     "war_other_side_here": lambda o, s, to: _war_other_side(o, s, to) and to in present_persons(o.p.ledger, o.p.id),      # handed over at a meeting, or it stays with its maker
     "head_accepting": lambda o, s, to: to in o.heads and s not in o.wars and s not in FACTION_BY_PROP and not s.startswith((f"{PLOT_PREDICATE}:", f"{HOMAGE_PREDICATE}:")),       # on no war, no creed, no plot and nobody's homage (`_eff_covenant`)
+    "demand_between": lambda o, s, to: any(d == s and (to, foe) in o.leaders for d, foe in o.foes),      # ED-FA-0127: a demand between their house and another, to that house's head
     "to_lower_unsworn": _to_lower_unsworn,
     "holds_land": lambda o, s, to: any(x.startswith(territory_rung_id("")) for x in o.seats),
     "rules_a_place": lambda o, s, to: bool(o.seats),
@@ -2522,6 +2532,7 @@ def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None,
                          for a in addressees_of(s))
     return [{**b, FORM_KEY: f} for b in bags for f in drawn(b) if FORM_REASONS[INSTRUMENTS[f].offered_when](offer, b.get("subject"), b.get("to"))
             and (b.get("subject") != TITHE_PROP or INSTRUMENTS[f].offered_when == "church_on_land")      # v19 PARISH: the tithe's question is drawn up as a tithe and nothing else
+            and str(b.get("subject")).startswith(DEMAND_ID) == (INSTRUMENTS[f].offered_when == "demand_between")      # ED-FA-0127: over a demand, standing or settled, theirs or others', there is nothing to agree on but its settlement
             and (f, homage_to(p.id, b.get("to")) if f == HOMAGE_FORM and b.get("subject") in FACTION_BY_PROP else b.get("subject"), b.get("to")) not in (lately(b) if f in PEACE_FORMS else made)]
 
 

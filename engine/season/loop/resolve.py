@@ -57,8 +57,8 @@ from ..seam.wrappers.edge import site_net_sigma
 from ..seam.wrappers.sigma import arranged_by, precedence_net, reads_as_lying, noticed, topic_of
 from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..data.instruments import PROMISES, UNLESS_KEY
-from ..data.verbs import CONDEMNED_KIND, CONDEMNS_KEY
-from ..queries.person_q import (known_persons, WARNED_AGAINST, WARNING_GIVEN, warns, LIE_CALLED, LIE_CALLED_BY, believes_otherwise, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, gives_away, unease, misfits, addressed_to, conviction_after_crisis,
+from ..data.verbs import CONDEMNED_KIND, CONDEMNS_KEY, CLEARED_KIND, CLEARS_KEY
+from ..queries.person_q import (known_persons, WARNED_AGAINST, WARNING_GIVEN, warns, LIE_CALLED, LIE_CALLED_BY, believes_otherwise, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, gives_away, unease, misfits, addressed_to, conviction_after_crisis, denial_sent, LIE_AGAINST_KEY,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries import world_q
@@ -1086,13 +1086,14 @@ def _fold(self, w: "World", token: Token, a: Act,
     _caller = _lie_called_by(w, a) if LIE_CALLED in kinds else None
     kinds = tuple(k for k in kinds if k != LIE_CALLED or _caller is not None)
     _against = (warns(w.persons[a.actor], a.payload.get("said"), a.payload.get("to")) or (None, None))[1] if WARNING_GIVEN in kinds else None      # ED-IN-0634: a warning against nobody known crosses nobody
-    _given = (a.payload or {}).get(GAVE_AWAY_KEY) or {} if _against is not None else {}
-    if CONFIDENCE_BROKEN in kinds and _given.get("confidence") == _against or WRONG_TOLD in kinds and _given.get("wrong") == _against:      # one telling wrongs one person once
+    if CONFIDENCE_BROKEN in kinds and (a.payload.get(GAVE_AWAY_KEY) or {}).get("confidence") == _against:      # told them in confidence by whoever it is against: the breach of it is the wrong
         _against = None
     kinds = tuple(k for k in kinds if k != WARNING_GIVEN or _against is not None)
+    kinds = tuple(k for k in kinds if k != WRONG_TOLD or _against is None or a.payload[GAVE_AWAY_KEY]["wrong"] != _against)      # one deed, held once: to warn of their plot is to tell of it
     kinds = (*kinds, IMPEACHMENT_FAILED) if _impeached else kinds
     kinds = tuple(k for k in kinds if k != PROPOSITION_BELIEVED or _heard(w, a))
     kinds = tuple(k for k in kinds if k != CONDEMNED_KIND or (a.payload or {}).get(CONDEMNS_KEY) is not None)      # ED-FA-0144: only a judgment on a deed is one
+    kinds = tuple(k for k in kinds if k != CLEARED_KIND or (a.payload or {}).get(CLEARS_KEY) is not None)
     if _lost:                                  # B28.04: a lost draw that wrote is reported as a lost draw, whatever the flat `emits:` earned
         kinds = row.refusal_for(DRAW_CLAUSE)
     # Causes: the act and its occasion, both stamped by `_act_events` (IN-50).
@@ -1127,6 +1128,11 @@ def _fold(self, w: "World", token: Token, a: Act,
                 e = replace(e, observed=tuple(e.observed) + extra, ending=_ending)
             if _causes:
                 e = replace(e, causes=list(dict.fromkeys([*e.causes, *_causes])))
+            if k == CONDEMNED_KIND:          # ED-FA-0144: a judgment says which deed it is on
+                e = replace(e, observed=(*e.observed, Observation(subject_of(a), CONDEMNS_KEY, a.payload[CONDEMNS_KEY])))
+            if k == CLEARED_KIND:            # and its taking back, which, and who first told a story that was not so
+                liar = a.payload.get(LIE_AGAINST_KEY)
+                e = replace(e, observed=(*e.observed, Observation(subject_of(a), CLEARS_KEY, a.payload[CLEARS_KEY]), *((Observation(a.actor, LIE_CALLED, liar),) if liar else ())))
             out.append(e)
     # IN-08 H3: THE SCAR, AFTER THE ACT'S EVENTS ARE FORMED, BY THE OUTCOME. `changed` is the
     # gate's own receipts for this act's writes, so it is empty on every path that is not a deed:

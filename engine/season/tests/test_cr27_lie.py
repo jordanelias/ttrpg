@@ -235,11 +235,11 @@ def test_the_offer_is_gated_in_opening_set_and_not_in_resolvable_verbs():
 
 # ---- the row ------------------------------------------------------------------------------------
 
-def _less_own_kind(col):
-    """A column less `scruple.overridden` (B10.24), since `lie` may be a line of somebody's: the one kind of its own; and less `wrong.told` (FIELDWORK), and `warning.given` (ED-IN-0634), `tell`'s alone: a lie tells on nobody and warns nobody."""
+def _less_own_kind(col, own=("scruple.overridden", "wrong.told", "warning.given")):
+    """A column less `scruple.overridden` (B10.24), since `lie` may be a line of somebody's: the one kind of its own; and less `wrong.told` (FIELDWORK) and `warning.given` (ED-IN-0634), `tell`'s alone: a lie tells on nobody and warns nobody."""
     if isinstance(col, dict):
-        return {k: _less_own_kind(v) for k, v in col.items()}
-    return type(col)(k for k in col if k not in ("scruple.overridden", "wrong.told", "warning.given")) if isinstance(col, (tuple, list)) else col
+        return {k: _less_own_kind(v, own) for k, v in col.items()}
+    return type(col)(k for k in col if k not in own) if isinstance(col, (tuple, list)) else col
 
 
 def test_the_row_shares_tells_cell_and_kinds_and_mints_no_kind_of_its_own():
