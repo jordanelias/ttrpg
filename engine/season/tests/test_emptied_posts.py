@@ -9,7 +9,7 @@ from dataclasses import replace
 from types import SimpleNamespace
 
 from ..boot.realm import build_realm
-from ..data.days import WROTE
+from ..data.days import MET, ORDER, WROTE
 from ..decision import choose as CH
 from ..loop.deliberate import _settle_approaches
 from ..loop.census import _individuate
@@ -129,7 +129,7 @@ def test_two_refusals_of_one_day_are_told_apart():
     assert any(c.predicate == "confer.put_off" for c in p.ledger) and not declined_post(p, "off_riskbreaker_commander"), "not yet is no refusal"
 
 
-def test_somebody_sent_for_before_is_asked_before_anybody_new_is_sent_for():
+def test_somebody_sent_for_before_is_asked_before_anybody_new_is_sent_for(monkeypatch):
     w = _vacancy_world()
     p = w.persons["p_king"]
     p.ledger = [c for c in p.ledger if c.subject not in ("p_mid", "p_low")]
@@ -145,5 +145,47 @@ def test_somebody_sent_for_before_is_asked_before_anybody_new_is_sent_for():
     _individuate(w, "p_of_off_other", world_q.place_of(w, p.id), p.id)
     _hears(p, "p_of_off_other", "exists:Person", 0)
     assert asked() == ["p_of_off_other"]
+    price = lambda who: world_q.reach_query(w, p, {})("confer", {"subject": _OFFICE, "to": who}, "off_king")[:2]
+    assert price(f"p_of_{_OFFICE}") == (ORDER, 0) and price("p_of_off_other") == (MET, 1), "sending for somebody is a letter, and spends no meeting (ED-IN-0600)"
     p.stance = [("p_of_off_other", -3, 3)]
     assert asked() == [f"p_of_{_OFFICE}"], "one they dislike is passed over"
+    # somebody in the room is asked first, unless they are of another house and not liked enough to make up for it
+    _hears(p, "p_low", "exists:Person", 0)
+    monkeypatch.setattr(CH, "present_persons", lambda claims, actor: ("p_low",))
+    assert asked() == ["p_low"], "one of their own, in the room, was not asked first"
+    monkeypatch.setattr(CH, "house_standing", lambda p, to, fx, memo=None: CH.STRANGER_STANDING)
+    assert asked() == [f"p_of_{_OFFICE}"], "somebody of another house, in the room, kept anybody from being sent for"
+    p.stance = [*p.stance, ("p_low", 5, 5)]
+    assert asked() == ["p_low"], "somebody of another house whom they like well was not asked first"
+
+
+def test_whoever_comes_forward_is_good_at_a_part_of_the_post_and_whoever_sent_for_them_knows_about_how_good():
+    """ED-FA-0158's page: one or two of the skills the post asks for, mostly 1 to 3; the sender's own claim of each, now and then one off, and of a secret one nothing. CONTROL: at `None` they are drawn a life whatever the post."""
+    from engine.substrate.descriptors import capability
+
+    from ..data.rosters import post_skills
+    from ..queries.person_q import believed_capability
+    w = build_realm(0)
+    king, at = w.persons["p_npc_020"], "set_s_001"
+    for seat in ("off_lord_terr_T1", "off_spymaster", "off_royal_marshal"):
+        main, also = post_skills(seat)
+        got, off = [], 0
+        for n in range(60):
+            pid = f"p_of_{seat}#{n + 20}"
+            _individuate(w, pid, at, king.id)
+            skills = w.persons[pid].capability
+            got.append(skills)
+            assert 1 <= len(skills) <= 2 and set(skills) <= {main, *also}, (seat, skills)
+            for skill, rank in skills.items():
+                said = believed_capability(king, pid, skill)
+                assert (said is None) == capability(skill).secret and (said is None or said >= 1 and abs(said - rank) <= 1)
+                off += said is not None and said != rank
+        ranks = [r for s in got for r in s.values()]
+        assert sum(main in s for s in got) > 20 and {len(s) for s in got} == {1, 2} and set(ranks) == {1, 2, 3, 4} and 0 < ranks.count(4) < len(ranks) / 4
+        assert 0 < off < len(ranks) * 2 / 3
+    w.fixtures = w.fixtures.sweep("newcomer_skill", None)
+    lives = []
+    for n in range(40):
+        _individuate(w, f"p_of_off_royal_marshal#{n + 200}", at, king.id)
+        lives.append(w.persons[f"p_of_off_royal_marshal#{n + 200}"].capability)
+    assert any(set(s) - {"command", "management"} for s in lives)

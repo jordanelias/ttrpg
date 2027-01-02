@@ -17,15 +17,18 @@ from __future__ import annotations
 
 from typing import Optional
 
+from engine.substrate.descriptors import capability
+
 from ..data import cast
 from ..data.matrix import Step
 from ..state.gate import waits_on_claim
-from ..data.rosters import LIFEPATH_TEMPLATES, NEWCOMER_PREFIX, HEAD_SEAT, REGENT_FOR, STAND_IN_PREFIX, church_creed, is_stand_in
+from ..data.rosters import LIFEPATH_TEMPLATES, NEWCOMER_PREFIX, HEAD_SEAT, REGENT_FOR, STAND_IN_PREFIX, church_creed, is_stand_in, post_skills
 from ..data.geography import place_names
 from ..data.requires import KNOWN_PERSON_CLAIM
 from ..state.gate import CLAIM, CONFERRAL, filled_by, is_parish
 from ..state.ids import H, ROOT
 from ..queries import world_q
+from ..queries.person_q import CAPABILITY_CLAIM, skill_as_known
 from ..state.attribution import causing_act
 from ..state.carriers import Claim, Person, Rung, Tenure, generated_attributes, seed_pursuits
 from ..state.containment import RESIDE_KIND, ancestry, descendants
@@ -215,6 +218,27 @@ def acquaintance(w, who: str, other: str) -> Claim:
     return Claim(f"c_acq_{who}_{other}" + (f"_{w.tick}" if w.tick else ""), who, other, KNOWN_PERSON_CLAIM["predicate"], 1, w.tick, "firsthand", w.fixtures.get("confidence_default"), "own")
 
 
+def _skills_for(w, pid: str, seat) -> dict:
+    """WHAT SOMEBODY WHO COMES FORWARD FOR `seat` IS GOOD AT (ED-FA-0158): one or two of the skills the post asks for (`data/rosters.py::post_skills`), more often than not the one its work mostly turns on among them, each at a rank of 1 to
+    `Fixtures newcomer_skill`'s first figure, or one above it by its second. For a post that asks for nothing in particular, and at `None` (the control), what the life they have led taught them, one of those the written people have."""
+    draw, asked, arm = draw_factory(w.world_seed, lambda: 0), () if seat is None else post_skills(seat.id), w.fixtures.get("newcomer_skill")
+    if not asked or arm is None:
+        return cast.capability_of({"id": pid, "lifepath": draw(pid, "lifepath").pick(sorted(LIFEPATH_TEMPLATES))}, w.fixtures.get("pool_default"))
+    (main, also), (top, chance), d = asked, arm, draw(pid, "newcomer_skill")
+    first = main if not also or d.random() < 0.5 else d.pick(also)      # [JUSTIFIED: a coin: as often as not]
+    both = d.random() < 0.5 and [s for s in (main, *also) if s != first]      # [JUSTIFIED: a coin: as often as not]
+    return {skill: top + 1 if d.random() < chance else d.die(1, top) for skill in (first, *((d.pick(both),) if both else ()))}
+
+
+def _known_to(w, who, p) -> None:
+    """`who` HOLDS WHAT THEY TAKE `p` TO BE GOOD AT, as a housemate does as the world is made (`boot/realm.py::seed_skill_knowledge`, `Fixtures skill_known`): one claim a skill, which may be one off. A secret skill is not among them."""
+    known = w.fixtures.get("skill_known")
+    for skill, rank in sorted(p.capability.items()) if known is not None else ():
+        if not capability(skill).secret:
+            said = skill_as_known(draw_factory(w.world_seed, lambda: w.tick)(who.id, f"skill_known:{p.id}:{skill}").random(), rank, known[1])
+            who.ledger.append(Claim(H(w.world_seed, w.tick, who.id, f"skill_known:{p.id}:{skill}"), who.id, p.id, CAPABILITY_CLAIM + skill, said, w.tick, "firsthand", w.fixtures.get("confidence_default"), "own"))
+
+
 def _individuate(w, pid: str, at: str, raiser: Optional[str] = None) -> None:
     # `born`: a person minted now is `age_at_build` old NOW (v9 IN-34); the bare default would be
     # `-age_at_build`, i.e. that old at tick 0, and so older by every season the realm has run.
@@ -238,12 +262,12 @@ def _individuate(w, pid: str, at: str, raiser: Optional[str] = None) -> None:
     w.rungs[pid] = Rung(pid, "person")
     w.add_tenure(Tenure(f"t_{pid}_in", pid, at, "contain", w.tick))
     # ED-FA-0141: SOMEBODY WHO COMES FORWARD IS A WHOLE PERSON (a player may one day take them up, ED-WR-0137): they live there, hold the creed of the people they come from, lean as anyone nobody
-    # has written does, have led a life that taught them something, and know who rules them. No want is dealt them: a want of a person's own is written, never derived (`data/goals.py::wants_of_rows`).
+    # has written does, are good at something (`_skills_for`), and know who rules them. No want is dealt them: a want of a person's own is written, never derived (`data/goals.py::wants_of_rows`).
     if pid.startswith(NEWCOMER_PREFIX):
         w.add_tenure(Tenure(f"t_{pid}_home", pid, at, RESIDE_KIND, w.tick))
         p.pursuits = seed_pursuits(w.world_seed, pid, pid)
-        # the life they have led, one of those the written people have, and with it its skills
-        life = draw_factory(w.world_seed, lambda: 0)(pid, "lifepath").pick(sorted(LIFEPATH_TEMPLATES))
-        p.capability = cast.capability_of({"id": pid, "lifepath": life}, w.fixtures.get("pool_default"))
+        p.capability = _skills_for(w, pid, seat)
+        if raiser in w.persons:      # ED-FA-0158: whoever sent for them knows what they can do about as well as a housemate would
+            _known_to(w, w.persons[raiser], p)
         p.conviction = {} if crowd is None else dict(crowd.conviction)
         p.ledger.extend(world_q.rulers_known(w, pid, at))
