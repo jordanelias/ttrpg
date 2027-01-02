@@ -10900,8 +10900,8 @@ def matters_to_have_out(w: World, p: Person) -> dict:
     return {who: on for who, on in {**offered, **{x: on for x, (when, on) in calls.items() if on is not None and when[0] >= w.tick - 1}}.items() if who in known}
 
 
-#: What either may do about it, once it has been had out (`rosters.yaml: occasion_answers`, `had_it_out`), and the kinds of Event those acts leave.
-_ANSWERS_IT = frozenset(OCCASION_ANSWERS["had_it_out"]["answered_by"])
+#: What either may do about it, once it has been had out (`rosters.yaml: occasion_answers`), as they think no ill of the other or ill, and the kinds of Event those acts leave.
+_ANSWERS_IT = frozenset(v for name in ("parted_well", "parted_ill") for v in OCCASION_ANSWERS[name]["answered_by"])
 _ANSWERED_IT = frozenset(k for v in _ANSWERS_IT for k in VERB_TABLE[v].emits)
 
 
@@ -13943,7 +13943,7 @@ OCCASION_TERMS = (
     "spoken_of", "spoken_answer",                  # v19 STRAWS: the teller of talk against him (`talked_of`)
     "deed_to_judge", "deed_to_judge_by", "judged_falsely", "judged_falsely_by", "judgment_to_take_back", "judgment_to_take_back_by", "canvass", "might_promise", "asked_back", "asked_back_with",                                     # ED-FA-0144: the people a question of Parliament's is between, for one it is theirs to win or lose (`canvassing`)
     "last_straw",                                  # v19 STRAWS: a lord or town he already holds something against, after fresh word touching it (`strawed`)
-    "had_it_out",                                  # FIELDWORK: whom they have had a matter out with, and have yet to do something about (`had_it_out_with`)
+    "parted_well", "parted_ill",                   # FIELDWORK: whom they have had a matter out with, and have yet to do something about (`had_it_out_with`)
     "had_out", "ride_to",                          # FIELDWORK: who told them no (`matters_to_have_out`), and the town where somebody they would call on was last heard of (`worth_the_road`)
     "siege",                                       # a besieged town he may think of surrendering (`towns_to_yield`)
     "instructed", "dearth", "dearth_leave", "ruin", "ruin_preached",     # v19 TORN GROUND: `instructions_held`, `failed_towns` and the ways out
@@ -15007,7 +15007,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
                 out.append(Question(f"q:need:{name}:{p.id}", "need", (), p.id))
             out[0] = _stamped(out[0], (), w, named=tuple((next(x for x in row if ERRAND_SEP in x), name) for row in rows) + tuple((ERRAND_SEP.join(row), f"{name}_by") for row in rows))
     if out and (met := {x: e for x, e in had_it_out_with(w, p.id).items() if x in w.persons}):       # FIELDWORK: and whom they have had it out with, to do something about it
-        out[0] = _stamped(out[0], tuple(met), w, (), tuple((x, "had_it_out") for x in met))
+        out[0] = _stamped(out[0], tuple(met), w, (), tuple((x, "parted_ill" if regard(p, x, w.fixtures) < 0 else "parted_well") for x in met))
     if out and (told_no := matters_to_have_out(w, p)):       # FIELDWORK: and whom they have a no to have out with
         out[0] = _stamped(out[0], tuple(told_no), w, (), tuple((x, "had_out") for x in told_no), frozenset(told_no))
     if out and (yields := tuple(i for i, n in out[0].occasions if n == "siege")):      # ED-SE-0123: and how many reasons they have to yield each town shut in

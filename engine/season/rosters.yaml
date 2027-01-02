@@ -6005,9 +6005,10 @@ rosters:
     # FIELDWORK, TRAVELLING TO SOMEBODY: one who turned down an offer of theirs, or would not answer them, is called on again (`world_q.matters_to_have_out`); and whoever they have an occasion to call on and last heard of in
     # another town is ridden to, the less the longer the road (`world_q.worth_the_road`). At the common worth. [ASSUMPTION; Jordan to correct; revert: delete both rows and their terms]
     had_out:     {answered_by: [interview]}
-    # HAVE IT OUT, its third part (workplan v19 part 11; `world_q.had_it_out_with`): what each does about it once a matter has been had out, one thing each, whoever was pressed first: a friendship or a forgiveness, a challenge, a plot
-    # or a petition against them. Which, their feeling for the other decides, as of any such act. At the common worth. [ASSUMPTION; Jordan to correct; revert: delete the row and its term]
-    had_it_out:  {answered_by: [tie, forgive, challenge, conspire, petition]}
+    # HAVE IT OUT, its third part (workplan v19 part 11; `world_q.had_it_out_with`): what each does about it once a matter has been had out, one thing each, whoever was pressed first: a friendship or a forgiveness
+    # where they think no ill of the other, a challenge, a plot or a petition against them where they do. At the common worth. [ASSUMPTION; Jordan to correct; revert: delete the row and its term]
+    parted_well: {answered_by: [tie, forgive]}
+    parted_ill:  {answered_by: [challenge, conspire, petition]}
     ride_to:     {answered_by: [move]}
     # `siege`: a besieged town a seat of his may give up, hungry, after a season with no help or once neither it nor its common stores hold grain (`world_q.towns_to_yield`); `surrender` FORMS only on these, and it is worth its `steps` once for each reason there is (`world_q.reasons_to_yield`, ED-SE-0123).
     # [ASSUMPTION; medium; Jordan to correct; revert: delete the row and the `siege` term] Worth: `field`'s.

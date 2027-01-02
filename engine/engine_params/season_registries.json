@@ -11850,10 +11850,14 @@
               "interview"
             ]
           },
-          "had_it_out": {
+          "parted_well": {
             "answered_by": [
               "tie",
-              "forgive",
+              "forgive"
+            ]
+          },
+          "parted_ill": {
+            "answered_by": [
               "challenge",
               "conspire",
               "petition"

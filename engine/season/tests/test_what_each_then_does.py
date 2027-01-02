@@ -25,7 +25,7 @@ def _had_out():
 def _offered(w, pid):
     p = w.persons[pid]
     return {c.verb for q in world_q.questions_for(w, p) for c in opening_set(p, View(pid, [], w.fixtures.get("view_k")), q, w.fixtures)
-            if (hit := occasion_of(p, c, q, w.fixtures)) is not None and hit[1] == "had_it_out"}
+            if (hit := occasion_of(p, c, q, w.fixtures)) is not None and hit[1] in ("parted_well", "parted_ill")}
 
 
 def test_whoever_was_pressed_first_and_then_whoever_pressed_them_one_thing_each():
@@ -35,8 +35,12 @@ def test_whoever_was_pressed_first_and_then_whoever_pressed_them_one_thing_each(
     w, d, meeting = _had_out()
     assert had_it_out_with(w, OTHER) == {DUKE: meeting} and had_it_out_with(w, DUKE) == {}
     assert "tie" in _offered(w, OTHER) and not _offered(w, DUKE)
+    grudge = (DUKE, -1, 3)
+    w.persons[OTHER].stance.append(grudge)
+    assert "tie" not in _offered(w, OTHER), "nobody makes friends of somebody they think ill of for having had it out with them"
+    w.persons[OTHER].stance.remove(grudge)
     tie = Act("a_tie", OTHER, "tie", payload={"subject": DUKE, "to": DUKE}, day=3, scene="s_tie")
-    q = next(q for q in world_q.questions_for(w, w.persons[OTHER]) if (DUKE, "had_it_out") in q.occasions)
+    q = next(q for q in world_q.questions_for(w, w.persons[OTHER]) if (DUKE, "parted_well") in q.occasions)
     out = _fold(w, d, [tie], scenes={"s_tie": Scene("s_tie", OTHER, [tie], occasion=q, day=3)})
     assert had_it_out_with(w, OTHER) == {} and had_it_out_with(w, DUKE) == {OTHER: meeting}
     assert meeting in next(e for e in out if "a_tie" in e.causes).causes, "and it is told as one story"
