@@ -6357,7 +6357,9 @@
               "said"
             ],
             "account": [
-              "to"
+              "to",
+              "further",
+              "tongue"
             ],
             "army": [
               "unpaid_read"
@@ -6582,7 +6584,7 @@
         },
         "quarrel_gains": {
           "source": "ED-FA-0144 (three rulers, part C: being gained on)",
-          "note": "THE QUIET WAYS ONE HOUSE LOSES GROUND TO ANOTHER, each at the grade of the least harm: a judgment found against one of theirs, a motion carried against them, a sworn lord won away (`world_q.gains_known`, which says to whom each is laid). They build a quarrel, are never its last straw (`WAR_STRAW_GRADE`), and move no feeling, so they are not in `harm_grades`. One's own refused demand is none (ruled). [ASSUMPTION; Jordan to correct]",
+          "note": "THE QUIET WAYS ONE HOUSE LOSES GROUND TO ANOTHER, each at the grade of the least harm: a judgment found against one of theirs, a motion carried against them, a sworn lord won away (`world_q.gains_known`, which says to whom each is laid). They build a quarrel, are never its last straw (`world_q.last_straw`), and move no feeling, so they are not in `harm_grades`. One's own refused demand is none (ruled). [ASSUMPTION; Jordan to correct]",
           "values": {
             "matter.determined": 0.33,
             "motion.carried": 0.33,
@@ -6592,7 +6594,7 @@
         },
         "soft_means": {
           "source": "ED-FA-0144 (three rulers, where the ladder ends)",
-          "note": "THE MEANS SHORT OF WAR A HEAD MUST HAVE TRIED, two different ones, on a house before war on it is open to them (`world_q.means_tried`). A demand is the last of the soft means and war's own first step, so it is not one of them; nor is ordinary business between houses (word, a paper, a post). [ASSUMPTION; Jordan to correct: the list]",
+          "note": "THE MEANS SHORT OF WAR: two different ones not yet tried on a house weigh heavily against a war on it, and forbid none (`world_q.means_untried`, `choose.haste_term`; ED-FA-0174). A demand is the last of the soft means and war's own first step, so it is not one of them; nor is ordinary business between houses (word, a paper, a post). [ASSUMPTION; Jordan to correct: the list]",
           "values": {
             "petition": [
               "subject",
@@ -6632,6 +6634,7 @@
           ],
           "slights": [
             "bond.refused",
+            "birth.refused",
             "confidence.broken",
             "wrong.told",
             "warning.given"
@@ -6655,6 +6658,7 @@
             "commitment.ended": 0.33,
             "bond.refused": 0.33,
             "men.levied": 0.33,
+            "birth.refused": 0.33,
             "plot.laid": 1,
             "record.forged": 1,
             "lie.called": 0.33,
@@ -6845,7 +6849,8 @@
           "source": "Jordan's standing rule as the coordinator put it, 2027-01-01 (ED-IN-0634): whoever knows of a plot may tell of it, face to face or by letter, the one it is against above all.",
           "note": "THE DEED KINDS THAT ARE A WARNING TO WHOEVER THEY TOUCH (`Claim.touched`). Of somebody who did one, it is what a teller says first (`decision/options.py::_warning_first`), and the telling is weighed by who is threatened against who threatens (`decision/choose.py::_toward_arm`). [ASSUMPTION; medium; Jordan to correct; revert: `values: []`.]",
           "values": [
-            "plot.laid"
+            "plot.laid",
+            "warning.given"
           ]
         },
         "referent_classes": {
@@ -7250,6 +7255,21 @@
             "withdraw"
           ]
         },
+        "march_hope": {
+          "source": "ED-SE-0128 (the coordinating session, 2027-01-01): what a march is worth is scaled by what its commander believes of the men it would meet (`queries/world_q.py::march_hope`). [ASSUMPTION; Jordan to correct: every number here]",
+          "at": {
+            "many": 1.5,
+            "even": 1
+          },
+          "hope": {
+            "many": 0.95,
+            "even": 0.5,
+            "fewer": 0.05
+          },
+          "wary": {
+            "more": 1.25
+          }
+        },
         "march_postures": {
           "source": "CP-T04-06 (B10-12; AM-C-11 REPAIR). How a `march` meets an opposing side: `storm` fights the field; `besiege` shuts the town in and waits.",
           "note": "THE POSTURE A `march` DECLARES, A PAYLOAD KEY (`posture`) ON `confer`'s `term` PRECEDENT, NOT A `requires_operands` MEMBER: the closed operand vocabulary stays closed. Read by `seam/wrappers/mass_battle.py::resolve`, which answers an opposed `besiege` as `Invested` (no battle, `field_degree_bands`) and an unopposed one as `Unopposed`, as a storm would; `storm` is the default for an act that declares none. `loop/effects_combat.py::_siege` shuts the town in where the army outnumbers the men on the walls (no ratio above that), and writes only the commander's siege (`Person.under_way`): no wall is worn. While it stands the town gets nothing from outside and eats its store; the besiegers eat from their march's treasury and go home where it cannot feed them; a holder who has seen a season pass with no help may surrender; a relief by the holder that wins breaks it. [ASSUMPTION; medium; Jordan to correct; revert: drop `besiege`, and a march is a storm.]",
@@ -7648,7 +7668,8 @@
             "motion_lapsed": "motion.lapsed",
             "vote_uncast": "vote.uncast",
             "sitting_put_off": "sitting.put_off",
-            "sitting_unkept": "sitting.unkept"
+            "sitting_unkept": "sitting.unkept",
+            "birth_refused": "birth.refused"
           }
         },
         "logged_kinds": {
@@ -8713,6 +8734,13 @@
             "sickness",
             "tear",
             "outside"
+          ]
+        },
+        "tongues": {
+          "source": "LITERATURE (ED-IN-0657): `proposals/2027-01-02-literature/01_what_people_read.md` \u00a71 and \u00a73; approved by the coordinating session, 2027-01-02. [ASSUMPTION; Jordan to correct]",
+          "note": "THE TONGUES A WRITING MAY BE IN THAT NOT EVERYBODY READS. A writing that names none is in the common speech and is read by whoever holds it, as every paper was. Who reads these is `Person.tongues` (`npcs.yaml: tongues`). Whoever does not learns what the writing is about and nothing it says (`person_q.as_read`). The Church's tongue waits on Jordan, and who cannot read even the common speech on the first writing it would matter to.",
+          "values": [
+            "old_einhir"
           ]
         },
         "political_axes": {
@@ -10758,12 +10786,13 @@
             "lie.called",
             "confidence.broken",
             "wrong.told",
-            "warning.given"
+            "warning.given",
+            "birth.refused"
           ]
         },
         "deed_touches": {
           "source": "v19 OWN DEED (card; `proposals/2026-12-27-content-master/05_proposal.md` \u00a72; ED-WR-0121): a deed belongs to whoever did it and is judged by whom it was done to.",
-          "note": "BY EVENT KIND: WHO DID IT (`doer`) AND WHOM IT TOUCHED (`touched`), as roles `epistemic._role` reads off the act (`actor`, `to`, `subject`, `of_subject`, `unseated`, `accused`, `town`, `places` (several), `house`, `promised`, `lord`, `war_target`, `yielder`, `other_party`, `bound`). WITNESS stamps `Claim.touched` with them: the claim about the doer names whom he touched, and the claim about the touched one is nobody's deed of his (`patient: false` for a kind both share, or whose claim is its own doer's). `by` limits a row to one verb, where several emit the kind. `weigh`: `harm` the injury rule (the onlooker's tie to the one touched turns the reading, and he himself is his own full ally), `kindness` one term added (what the onlooker feels for him), `none` recorded and not weighed. `wrong: false`: nothing was attempted against the one touched (he was yielded to, forgiven, nursed), so it grounds no dispute. A KINDNESS IS WRITTEN BY HAND, BEGINNING WITH A POST GIVEN: no kind already weighed by its victim is one. `duty.declined` and every failed work that touches no one have no row. [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]",
+          "note": "BY EVENT KIND: WHO DID IT (`doer`) AND WHOM IT TOUCHED (`touched`), as roles `epistemic._role` reads off the act (`actor`, `to`, `subject`, `of_subject`, `unseated`, `accused`, `asked`, `town`, `places` (several), `house`, `promised`, `lord`, `war_target`, `yielder`, `other_party`, `bound`). WITNESS stamps `Claim.touched` with them: the claim about the doer names whom he touched, and the claim about the touched one is nobody's deed of his (`patient: false` for a kind both share, or whose claim is its own doer's). `by` limits a row to one verb, where several emit the kind. `weigh`: `harm` the injury rule (the onlooker's tie to the one touched turns the reading, and he himself is his own full ally), `kindness` one term added (what the onlooker feels for him), `none` recorded and not weighed. `wrong: false`: nothing was attempted against the one touched (he was yielded to, forgiven, nursed), so it grounds no dispute. A KINDNESS IS WRITTEN BY HAND, BEGINNING WITH A POST GIVEN: no kind already weighed by its victim is one. `duty.declined` and every failed work that touches no one have no row. [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]",
           "values": [
             "travel.set_out",
             "travel.ordered",
@@ -10775,6 +10804,7 @@
             "tenure.revoked",
             "bond.formed",
             "bond.refused",
+            "birth.refused",
             "commitment.ended",
             "tenure.closed",
             "war.declared",
@@ -11038,6 +11068,11 @@
             },
             "bond.refused": {
               "doer": "to",
+              "touched": "actor",
+              "weigh": "harm"
+            },
+            "birth.refused": {
+              "doer": "asked",
               "touched": "actor",
               "weigh": "harm"
             },
@@ -11879,6 +11914,30 @@
             ],
             "steps": 6
           },
+          "relief": {
+            "answered_by": [
+              "march"
+            ],
+            "steps": 6
+          },
+          "rising": {
+            "answered_by": [
+              "march"
+            ],
+            "steps": 6
+          },
+          "foreign_hold": {
+            "answered_by": [
+              "march"
+            ],
+            "steps": 6
+          },
+          "ungoverned": {
+            "answered_by": [
+              "march"
+            ],
+            "steps": 6
+          },
           "occupation": {
             "answered_by": [
               "seize_place"
@@ -11963,6 +12022,17 @@
               "covenant"
             ]
           },
+          "demand_refused": {
+            "answered_by": [
+              "petition",
+              "motion",
+              "open_case",
+              "requisition",
+              "recruit",
+              "revoke"
+            ],
+            "steps": 0
+          },
           "demanded": {
             "answered_by": [
               "surrender"
@@ -12044,6 +12114,21 @@
               "kin"
             ],
             "steps": 6
+          },
+          "given_away": {
+            "answered_by": [
+              "tell"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ],
+            "to_named": [
+              "tell"
+            ],
+            "warns": true
           },
           "warrant_heard": {
             "answered_by": [
@@ -12146,6 +12231,9 @@
               "friend",
               "sworn",
               "bound"
+            ],
+            "to_named": [
+              "tell"
             ],
             "warns": true
           },
@@ -20156,7 +20244,7 @@
         {
           "verb": "revoke",
           "weighs_gap": true,
-          "weighs_gap_note": "ED-FA-0141: to empty a post and know of nobody to put there weighs against it (`decision/choose.py::_somebody_for`, `Fixtures.gap_cost_steps`); a weight and never a bar, whoever holds the post. And nobody does it for the pleasure of it: the doer's nature may speak against it and never for it.",
+          "weighs_gap_note": "ED-FA-0141: to take a post from anybody weighs against it, for the enemy it makes and the officer it loses, more where the doer named the holder this year and more where they know of nobody to put there (`decision/choose.py::score_terms`, `Fixtures.gap_cost_steps`); a weight and never a bar, whoever holds the post. And nobody does it for the pleasure of it: the doer's nature may speak against it and never for it.",
           "public": false,
           "stratum": "binding_decision",
           "eligibility": [
@@ -22767,11 +22855,29 @@
         },
         {
           "kind": "Person",
-          "field": "undecided",
+          "field": "passes_for",
           "steps": [],
           "class": "\u2014",
           "social": "n/a",
-          "by": "ED-FA-0144: the quarrels of the realm (`rosters.yaml: political_axes`) the person has taken no side in, seated at world build from their `npcs.yaml` row's `undecided:` (`boot/realm.py::_authored_undecided`) and written NOWHERE in play, as `lines` is. Empty where unauthored. Read by `person_q.cause_against`.",
+          "by": "ED-FA-0175: the descent the person passes for where it is not their own, seated at world build from their `npcs.yaml` row's `passes_for:` (`boot/realm.py`) and written NOWHERE in play yet. `null` for nearly everybody. Read where others see who they are (`epistemic.py`).",
+          "emits": "\u2014"
+        },
+        {
+          "kind": "Person",
+          "field": "sides",
+          "steps": [],
+          "class": "\u2014",
+          "social": "n/a",
+          "by": "ED-FA-0144, ED-FA-0175: the side the person takes themself in the quarrels of the realm (`rosters.yaml: political_axes`), or null where they have decided on none, seated at world build from their `npcs.yaml` row's `sides:` (`boot/realm.py::_authored_sides`) and written NOWHERE in play, as `lines` is. Empty where they take their house's. Read by `person_q.side_on`.",
+          "emits": "\u2014"
+        },
+        {
+          "kind": "Person",
+          "field": "tongues",
+          "steps": [],
+          "class": "\u2014",
+          "social": "n/a",
+          "by": "LITERATURE (ED-IN-0657): the tongues beside the common speech that the person reads (`rosters.yaml: tongues`), seated at world build from their `npcs.yaml` row's `tongues:` (`boot/realm.py::_authored_tongues`) and written NOWHERE in play, as `lines` is. Empty where unauthored. Read by `person_q.as_read`.",
           "emits": "\u2014"
         },
         {
@@ -23443,6 +23549,7 @@
           "status": "canonical",
           "age": null,
           "birthplace": "Southernmost",
+          "heritage": "southern_einhir",
           "territory": "T15 (Southernmost)",
           "ts": "75\u201380",
           "coherence": 9,
@@ -23555,6 +23662,7 @@
           ],
           "age": null,
           "birthplace": "Western fjords (near southern Einhir communities in Varfell territory)",
+          "heritage": "southern_einhir",
           "territory": null,
           "ts": "~50",
           "coherence": null,
@@ -23667,6 +23775,7 @@
           "status": "canonical",
           "age": null,
           "birthplace": null,
+          "heritage": "southern_einhir",
           "territory": null,
           "ts": 25,
           "coherence": null,
@@ -23775,6 +23884,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "northern_einhir",
           "territory": null,
           "ts": 15,
           "coherence": null,
@@ -23901,6 +24011,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "southern_einhir",
           "territory": null,
           "ts": 35,
           "coherence": null,
@@ -24016,6 +24127,7 @@
           ],
           "age": null,
           "birthplace": "Halvardshelm",
+          "heritage": "northern_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -24135,6 +24247,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "northern_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -24240,6 +24353,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -24349,6 +24463,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -24457,6 +24572,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -24777,6 +24893,7 @@
           "status": "canonical",
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -25020,6 +25137,7 @@
           "title": "Confessor",
           "age": null,
           "birthplace": null,
+          "heritage": "northern_einhir",
           "territory": "T9 (Himmelenger)",
           "ts": null,
           "coherence": null,
@@ -25122,6 +25240,7 @@
           "status": "canonical",
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": null,
           "ts": 0,
           "coherence": null,
@@ -25243,6 +25362,7 @@
           "title": "Prince",
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -25347,6 +25467,7 @@
           "status": "canonical",
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": "T1 (Valorsplatz)",
           "ts": null,
           "coherence": null,
@@ -25470,6 +25591,7 @@
           "status": "canonical",
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -25583,6 +25705,7 @@
           "title": "Father",
           "age": null,
           "birthplace": null,
+          "heritage": "northern_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -25697,6 +25820,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -25809,6 +25933,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -25921,6 +26046,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -26026,6 +26152,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "northern_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -26134,6 +26261,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -26236,6 +26364,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "northern_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -26339,6 +26468,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -26448,6 +26578,7 @@
           "status": "canonical",
           "age": null,
           "birthplace": null,
+          "heritage": "northern_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -26692,6 +26823,7 @@
           "last_name": "Ehrenwall",
           "faction": "L\u00f6wenritter",
           "role": "Grandmaster",
+          "heritage": "central_einhir",
           "status": "canonical",
           "stats": {
             "will": 5,
@@ -26798,6 +26930,7 @@
           "last_name": "Heljason",
           "faction": "Hafenmark (Inner Council)",
           "role": "Legal Advisor to Baralta",
+          "heritage": "northern_einhir",
           "status": "canonical",
           "kin": [
             {
@@ -26908,6 +27041,7 @@
           "last_name": "Geirson",
           "faction": "Hafenmark (Inner Council)",
           "role": "Military Commander",
+          "heritage": "northern_einhir",
           "status": "canonical",
           "kin": [
             {
@@ -27017,6 +27151,7 @@
           "last_name": "Holdar",
           "faction": "Varfell (Jarl Council)",
           "role": "Senior Jarl of the Western Highlands",
+          "heritage": "northern_einhir",
           "status": "canonical",
           "kin": [
             {
@@ -27116,6 +27251,7 @@
           "last_name": "Stenskald",
           "faction": "Varfell (Jarl Council)",
           "role": "Skald-Chief",
+          "heritage": "northern_einhir",
           "status": "canonical",
           "kin": [
             {
@@ -27215,6 +27351,7 @@
           "last_name": null,
           "faction": "Independent (Southernmost Wardens)",
           "role": "Second Senior Warden",
+          "heritage": "southern_einhir",
           "status": "canonical",
           "stats": {
             "focus": 5
@@ -27310,6 +27447,7 @@
           "last_name": "Haldorsen",
           "faction": "L\u00f6wenritter (Riskbreakers)",
           "role": "Riskbreaker (doctrine-following \u2014 foil to Torsvald)",
+          "heritage": "northern_einhir",
           "lifepath": "3-LO3",
           "status": "proposed",
           "kin": [
@@ -27415,6 +27553,7 @@
           "last_name": "Falkenrath",
           "faction": "Hafenmark (Inner Council)",
           "role": "Commune Representative (Banneret)",
+          "heritage": "northern_einhir",
           "status": "proposed",
           "kin": [
             {
@@ -27510,6 +27649,7 @@
           "last_name": "Torberg",
           "faction": "Varfell (Jarl Council)",
           "role": "Military Jarl",
+          "heritage": "northern_einhir",
           "status": "proposed",
           "kin": [
             {
@@ -27608,6 +27748,7 @@
           "last_name": "Kronvald",
           "faction": "Crown",
           "role": "Governor of Ehrenfeld (T14)",
+          "heritage": "northern_einhir",
           "status": "proposed",
           "kin": [
             {
@@ -27705,6 +27846,7 @@
           "last_name": "Kessler",
           "faction": "Guilds",
           "role": "Zunftmeisterin (Guildmaster Council)",
+          "heritage": "northern_einhir",
           "status": "proposed",
           "kin": [
             {
@@ -27810,6 +27952,7 @@
           "last_name": "Grindvold",
           "faction": "Guilds",
           "role": "Guild Advocate (legal representative at Crown court)",
+          "heritage": "southern_einhir",
           "status": "proposed",
           "kin": [
             {
@@ -27910,6 +28053,7 @@
           "last_name": "Bergvall",
           "faction": "Guilds",
           "role": "Guild Surveyor (mapping maritime Forgetting boundary)",
+          "heritage": "northern_einhir",
           "status": "proposed",
           "kin": [
             {
@@ -28008,6 +28152,7 @@
           "last_name": "Askeland",
           "faction": "Restoration Movement",
           "role": "Buditel (hedge school teacher)",
+          "heritage": "northern_einhir",
           "status": "proposed",
           "kin": [
             {
@@ -28106,6 +28251,7 @@
           "last_name": "Vedel",
           "faction": "Restoration Movement",
           "role": "Copyist (hand-copies suppressed Einhir cultural texts)",
+          "heritage": "central_einhir",
           "lifepath": "3-CF4",
           "status": "proposed",
           "stats": {
@@ -28200,6 +28346,7 @@
           "last_name": "Palaiologina",
           "faction": "Altonia",
           "role": "Katepano (frontier governor)",
+          "heritage": "altonian",
           "status": "proposed",
           "stats": {
             "acuity": 4,
@@ -28294,6 +28441,7 @@
           "last_name": "Doukas",
           "faction": "Altonia",
           "role": "Kommerkiarios (trade prefect at Schoenland interface)",
+          "heritage": "altonian",
           "status": "proposed",
           "stats": {
             "acuity": 4,

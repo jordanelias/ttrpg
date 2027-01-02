@@ -654,6 +654,7 @@ class Question:
     sworn: tuple = field(default=(), metadata={"unhashed": True})      # v19 ROLLS: `((Proposition id, predicate), ...)` of its referents, what each word would be given to
     peaces: tuple = field(default=(), metadata={"unhashed": True})      # v19 WAR AND PEACE: of each peace offered to the head of a side, what it would cost them and what going on does (`world_q.peace_terms`)
     settles: tuple = field(default=(), metadata={"unhashed": True})      # `((demand, seasons stood), ...)`: each standing demand of their own (`world_q.unsettled`), what an agreement on it gives up
+    demand_adds: tuple = field(default=(), metadata={"unhashed": True})      # `((verb, id, steps), ...)`: what a demand refused adds to acts against the other house, and to yielding (`world_q.presses`)
     hearings: tuple = ()     # HEAR/2: `((man, seat id, paper id), ...)`, each man before his bench, a seat of his that may hear him and the paper his matter rests on; never hashed
 
     def referents_for(self, cls: Optional[str]) -> tuple:
@@ -733,6 +734,7 @@ class Asked(NamedTuple):
     days: int = 1
     at: Optional[str] = None
     acts: tuple = ()
+    for_birth: bool = False      # ED-FA-0176: the no was for the asker's birth (`decision/choose.py::refused_for_birth`)
 
 
 @dataclass
@@ -1165,8 +1167,13 @@ class Person:
     # `ED-IN-0606` D: WHAT THIS PERSON WILL NOT DO, the verbs of their `npcs.yaml` row's `lines:`. Filled ONCE at world build (`boot/realm.py::_authored_lines`) and written nowhere in
     # play (`write_matrix.yaml`'s row has no step); empty for most. Read by `decision/choose.py::strike_scruples` and shown on the player's sheet.
     lines: tuple = ()
-    # THE QUARRELS OF THE REALM THEY HAVE NOT TAKEN A SIDE IN (`rosters.yaml: political_axes`), whatever their house's: their `npcs.yaml` row's `undecided:`, filled at world build as `lines` is. Read by `person_q.cause_against`.
-    undecided: tuple = ()
+    # THE SIDE THEY TAKE THEMSELF IN THE REALM'S QUARRELS (`rosters.yaml: political_axes`), whatever their house's: `{quarrel: side}`, `None` where they have not decided. Their `npcs.yaml` row's `sides:`, filled at
+    # world build as `lines` is; empty for most, who take their house's. Read by `person_q.side_on`.
+    sides: Mapping = field(default_factory=dict)
+    # THE DESCENT THEY PASS FOR, where it is not their own (`heritage`): their `npcs.yaml` row's `passes_for:`, filled at world build; `None` for nearly everybody. What others see of their birth is this (`epistemic._term_marks`).
+    passes_for: Optional[str] = None
+    # LITERATURE (ED-IN-0657): the tongues beside the common speech that they read (`rosters.yaml: tongues`), their `npcs.yaml` row's `tongues:`, filled at world build as `lines` is. Read by `person_q.as_read`.
+    tongues: tuple = ()
     # v17 M.D8, M.D1: what he is in the middle of (`Underway`), across the season's end: long work, written by `loop/effects_shared.py::set_under_way` (`queries/world_q.py::at_work` reads whether it still holds
     # him), or a journey, written by the act that begins it and by `loop/calendar.py::arrivals`, which ends it.
     under_way: Optional[Underway] = None
@@ -1244,7 +1251,7 @@ class PersonInterior:
     claim_decay: int = 0
     remembered: Mapping = field(default_factory=lambda: MappingProxyType({}))     # `Person.remembered`, read-only (`kept_opinion`)
     lines: tuple = ()     # `Person.lines`
-    undecided: tuple = ()     # `Person.undecided`
+    sides: Mapping = field(default_factory=lambda: MappingProxyType({}))     # `Person.sides`
 
     @property
     def is_cohort(self) -> bool:
@@ -1265,7 +1272,7 @@ def interior_of(p: Person, tick: int, claim_decay: int) -> PersonInterior:
         p.id, p.name, frozen(p.capability), frozen(p.pursuits), frozen(p.conviction), frozen(p.scar),
         frozen(p.attributes), frozen(p.manner_offset),
         p.body, p.thread_sensitivity, tuple(p.stance), tuple(p.tenures), tuple(p.ledger),
-        p.weight, p.heritage, tick, claim_decay, frozen(p.remembered), p.lines, p.undecided)
+        p.weight, p.heritage, tick, claim_decay, frozen(p.remembered), p.lines, frozen(p.sides))
 
 
 def fade_of(p) -> tuple:
