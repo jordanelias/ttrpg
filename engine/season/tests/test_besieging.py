@@ -387,4 +387,53 @@ def test_an_army_at_drill_leaves_it_to_relieve_a_town_of_its_own():
     army["units"][0]["drilled"] = w.tick
     w.discard_caches()
     assert world_q.army_at_drill(w, king)
-    assert goes(CROWN_TOWN) and not goes(HAF_TOWN) and world_q.fields_in_reach(w, king) == (CROWN_TOWN,)
+    assert goes(CROWN_TOWN) and not goes(HAF_TOWN) and world_q.march_reasons(w, king) == {CROWN_TOWN: "relief"}
+
+
+def test_a_commander_marches_by_what_they_believe_of_the_enemys_numbers(monkeypatch):
+    """ED-SE-0128, game-state. With no word a commander supposes what is usual in a town of that size and a quarter more; told a number they go by it, true or not, and it drifts back as the word ages. Half as many men again or more leaves
+    nearly all of the reasons for a march, about even half of them, fewer hardly any; what speaks against it is untouched. A relief is not weighed so."""
+    from ..decision import choose as C
+    from ..queries.person_q import STRENGTH_CLAIM
+    w, d = _world()
+    king = w.persons[KING]
+    men = world_q.host_men(w, world_q.marching_host(w, KING, DUKE_SEAT), CROWN)
+    hope = lambda: world_q.march_hope(w, king, DUKE_SEAT, HAF_TOWN)
+    supposed = world_q.believed_defenders(w, king, HAF_TOWN)
+    for p in world_q.townsfolk(w, HAF_TOWN):
+        w.persons[p].weight = 30
+    assert world_q.believed_defenders(w, king, HAF_TOWN) == supposed > 0, "nobody supposes the number that is there"
+    sure = w.fixtures.get("confidence_default")
+
+    def told(n, when=None):
+        king.ledger[:] = [c for c in king.ledger if c.predicate != STRENGTH_CLAIM]
+        king.ledger.append(Claim("c_n", KING, HAF_TOWN, STRENGTH_CLAIM, n, w.tick if when is None else when, "told", sure, "own"))
+    got = []
+    for n in (men // 3, men - 1, 3 * men):
+        told(n)
+        got.append(hope())
+    assert got == [0.95, 0.5, 0.05]
+    told(3 * men, when=w.tick - 1000)
+    assert world_q.believed_defenders(w, king, HAF_TOWN) == supposed, "word too old to go by"
+
+    march = next(O.Candidate(v, HAF_TOWN, {}) for v in ("march",))
+    memo = lambda: C.deliberation_memo(king, w.fixtures)
+    at = lambda share: C.score_terms(king, march, w.fixtures, memo(), (lambda _act, _bands: share))
+    monkeypatch.setattr(C, "stance_term", lambda *_a: 8.0)
+    monkeypatch.setattr(C, "fit_term", lambda *_a: -3.0)
+    whole, little = at(1.0), at(0.05)
+    assert all(b == (a * 0.05 if a > 0 else a) for a, b in zip(whole, little)) and whole[1] == 8.0 and little[2] == -3.0, (whole, little)
+
+    w.rungs[w.offices[DUCHESS_SEAT].rung].stores["grain"] = 100000
+    assert "siege.pressed" in _besiege(w, d, DUCHESS, DUCHESS_SEAT, CROWN_TOWN)
+    assert world_q.march_hope(w, king, DUKE_SEAT, CROWN_TOWN) is None
+    with monkeypatch.context() as m:      # the Duchess stands in a town of his that she won and has not kept: who is there is her army, whose number nobody has told him
+        m.setattr(world_q, "relief_of", lambda *_a: None)
+        m.setattr(world_q, "field_defender", lambda *_a: HAFENMARK)
+        assert world_q.march_hope(w, king, DUKE_SEAT, CROWN_TOWN) is None
+    from ..seam.wrappers.sigma import believed_chance
+    told(men // 3)
+    ask = lambda: believed_chance(w, king, _march(KING, DUKE_SEAT, HAF_TOWN), ("Won", "Invested"))
+    assert ask() == 0.95
+    monkeypatch.setattr("engine.season.loop.sides.may_march", lambda *_a: False)
+    assert ask() == 0.05, "through a seat with no men to send, a march is a hopeless one"

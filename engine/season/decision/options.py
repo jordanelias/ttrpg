@@ -28,7 +28,7 @@ from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it
 from ..data.rosters import DEMAND_ID, seat_admits, seat_opens, HEAD_SEATS, faction_prop_id
 from ..data.rosters import PARISH, TITHE_PROP              # v19 PARISH: the tithe's question and whose head may ask it
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
-from ..data.rosters import NAMES_VOTE_KEY
+from ..data.rosters import NAMES_VOTE_KEY, UNKNOWN_HAND
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..data.rosters import OFFERED_ONCE
@@ -42,7 +42,7 @@ from ..data.requires import (
     NEED_PREDICATE, SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
-    STAND_IN_MOVES, is_stand_in, COHORT_PREFIX, AUTHORITY_BY_FACTION, CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, WORD_KEY, WRITTEN_TELLINGS, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT, NEWCOMER_PREFIX, PERSON_DEMANDED, FACTION_BY_PROP, require_member, CUSTODY_VERBS,
+    STAND_IN_MOVES, known_by_its_people, is_stand_in, COHORT_PREFIX, AUTHORITY_BY_FACTION, CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, WORD_KEY, WRITTEN_TELLINGS, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT, NEWCOMER_PREFIX, PERSON_DEMANDED, FACTION_BY_PROP, require_member, CUSTODY_VERBS,
 )
 from ..data.verbs import (
     PARTY_CLASS, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, PAPER_SOURCED, PAPER_KINDS, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, OFFER_NEEDS_BY_VERB, LIE_VERBS, MATTER_CLASS,
@@ -59,12 +59,12 @@ from ..gaps import Forbidden, Unspecified
 # import `decision/`); re-bound here by name, as `opening_set` and `standing_of` call them and the tests reach them as `options.<name>`.
 from ..queries.person_q import HAND_PREDICATE, addressees_of, grievance_fade   # B51.08: the one fade tuple (`grievance_fade`); B28.02: the one reader of a document's addressee key (the delivery occasion)
 from ..state.containment import lives_in      # reads the person's own edges; `person_q` may not import `state/containment` (AX-2)
-from ..queries.person_q import paper_word, stores_said
+from ..queries.person_q import claim_words, stores_said
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     believed_capability,
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, posted_claims, belief_contradicts, channel_remove,
-    warnings_for, _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, deed_told, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, words_worth_forging, SeatHolders, believed_gone, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
+    warnings_for, _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, deed_told, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, heard_to_belong, words_worth_forging, SeatHolders, believed_gone, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lies_worth_telling, LIE_AGAINST_KEY, LIE_GAIN_KEY, listed_wrong, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     APPOINTMENT_LOST, declined_post,
@@ -827,6 +827,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             # The formation half of `REVOCATION_RULES`, never widening it: rank is not containment and holdings are not read, so the fold still refuses what this
             # over-includes. An unrostered (founded) subject is not narrowed. No World; it NARROWS and widens nothing.
             if "remit:revoke" in row.eligibility:
+                if thought_to_hold(p, subject) is None:      # ED-FA-0141: a dismissal is of a person: nobody is dismissed by one who has not heard who they are
+                    continue
                 o_row, mine = SEAT_ROW_BY_ID.get(subject), _held_objects(p)
                 basis, lo = (o_row or {}).get("revocation"), seat_rank(subject)
 
@@ -967,7 +969,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         # the one they think best of first: a name is not a rank
                         shown_to = tuple(sorted((h for h in officers.intersection(hearers) if h not in (None, p.id) and h not in gone), key=lambda h: (-regard(p, h, fx), h)))
                     # FORGERIES: in a hand they know, and never shown to somebody whose own hand it is. A letter they have read says whose it is, whoever gave it them
-                    signed = {word.chain[-1] for c in p.ledger if c.subject == subject and (word := paper_word(c)) is not None and word.chain}
+                    signed = {word.chain[-1] for c in p.ledger if c.subject == subject for word in claim_words(c)} - {UNKNOWN_HAND}
                     hands = (signed or {getattr(c.value, "who", None) for c in p.ledger if c.subject == subject and c.predicate == SEEN_PREDICATE}) - {None, p.id}
                     other = next((h for h in shown_to if h != against and h not in hands), None) if hands else None
                     if other is None:
@@ -1045,7 +1047,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     # v17 OFFER/6: A TELLING PREFERS WHAT HE DOES NOT BELIEVE HIS HEARER ALREADY SAW (a belief, which may be wrong). A row that addresses nobody chooses as before.
                     hearer = ops.get("to") if _hears_by_presence(row) else None
                     ranges = SAID_KEY in CHOICE_SOURCED.get(verb, ())      # all of the row that what he says turns on
-                    plain, key = (entity, None, ranges), (entity, hearer, ranges)
+                    plain, key = (entity, hearer if (entity, hearer) in words else None, ranges), (entity, hearer, ranges)      # words meant for one hearer are chosen for them alone
                     if key not in said_of_entity and verb in LIE_VERBS:
                         # LIES: a row in `lie_verbs` says what is false, and only where it serves him (`lies_worth_telling`): with nothing to gain by it no Candidate is formed
                         gains = lies_worth_telling(p, entity, hearer, fx, _known_about(p, hearer), feels, tick=tick, weigh=weigh) if hearer is not None else ()
@@ -2761,7 +2763,8 @@ def _admitters(p: Person, prop: str) -> tuple:
         # who they believe holds it; where they have no such belief, who their claims name
         found = tuple(dict.fromkeys(h for s in seats for h in ((believed_holder(p, s),) if believed_holder(p, s) is not None else named[s])))
     else:
-        found = tuple(x for x in known_persons(p.ledger, p.id) if faction_named(p.ledger, x, named) == prop)
+        belongs = heard_to_belong(p.ledger, prop) if known_by_its_people(name) else ()      # a post they are known for does not hide that they belong (ED-IN-0659)
+        found = tuple(x for x in known_persons(p.ledger, p.id) if x in belongs or faction_named(p.ledger, x, named) == prop)
     return tuple(x for x in found if x != p.id)        # asked face to face where they stand together, by letter where not
 
 

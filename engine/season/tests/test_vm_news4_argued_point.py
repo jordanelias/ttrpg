@@ -8,6 +8,7 @@ from ..data.matrix import WriteClass
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.witness import TOLD_KINDS, _told_items
+from ..data.rosters import DEGREE_STEP, ENDING_VERDICT
 from ..state.carriers import Act, Claim, Proposition
 
 
@@ -33,13 +34,13 @@ def test_a_wish_argued_stays_a_wish_and_a_war_argued_says_war():
     assert _passed("argument.won", mood="WAR", predicate="", value="fac_b") == [("Hh", "war", "fac_b")], "a war is declared with no predicate: its mood is the point"
 
 
-def test_a_held_a_lost_and_an_unmoving_argument_pass_nothing():
-    for kind in ("argument.held", "argument.lost", "argument.moot"):
+def test_a_held_and_a_lost_argument_pass_nothing():
+    for kind in ("argument.held", "argument.lost"):
         assert _passed(kind) == [], kind
 
 
-def test_at_a_rally_the_point_is_left_with_exactly_the_hearers_it_moved():
-    """Each man of a crowd is graded on his own draw, so a rally won on the whole leaves some unmoved and one lost on the whole can still carry some. Through the fold and WITNESS."""
+def test_at_a_rally_the_point_is_left_with_exactly_the_hearers_it_won():
+    """Each man of a crowd is graded on his own draw, so a rally won on the whole leaves some unconvinced and one lost on the whole can still carry some. Through the fold and WITNESS."""
     seen = set()
     for seed in range(40):
         w = P.tiny_world()
@@ -56,7 +57,7 @@ def test_at_a_rally_the_point_is_left_with_exactly_the_hearers_it_moved():
         graded = [e for e in out if e.kind in ("argument.won", "argument.lost")]
         if not graded:
             continue
-        moved = {c.subject for c in graded[0].changes}
+        moved = {line[1] for line in graded[0].ending if line[0] == ENDING_VERDICT and DEGREE_STEP[line[2]] > 0}
         for pid in ("p_mid", "p_other", "c_folk"):
             holds = sum(c.source == "told_by" and c.predicate == "condition:granary" for c in w.persons[pid].ledger)
             assert holds == int(pid in moved), (seed, graded[0].kind, pid, sorted(moved))

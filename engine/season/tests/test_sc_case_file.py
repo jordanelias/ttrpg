@@ -206,7 +206,7 @@ def _rule(w, d, judge, seat, accused):
 
 
 @pytest.mark.parametrize("opener,seat,accused,row,judge,judge_seat", [
-    (KING, "off_king", BARALTA, "legal_trial", KING, "off_king"),
+    (KING, "off_king", BARALTA, "legal_trial", "p_npc_008", "off_justice_crown"),      # ED-SC-0110: the justice he named, never himself
     (CONFESSOR, "off_confessor", VAYNARD, "excommunication_deliberation", "p_npc_004", None),
 ])
 def test_a_case_opened_by_the_act_alone_names_its_court_and_is_ruled_on(opener, seat, accused, row, judge, judge_seat):

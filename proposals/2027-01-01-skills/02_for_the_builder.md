@@ -202,7 +202,7 @@ On `claude/big-four-cast` (its owner's to apply): `management` for Brask 4, Birg
 
 - A lesson lifts a pupil by one, to 3 at most, and only under somebody of higher rank.
 - By doing the work: a rank for twice as many good results in a year as the rank being reached, never fewer than eight, and one such rise a year. So it can also be learned alone, slowly. (Built at two a rank: at one, as first written, the realm gained ranks as fast as before.) A season's ordinary work will count as one result.
-- A word in passing (`tell`, `lie`, `speak`) is no practice, or whoever talks most would argue best. A verdict given is practice whichever way the matter went.
+- A word in passing (`tell`, `lie`, `speak`) is no practice, or whoever talks most would argue best. A verdict given is practice whichever way the matter went. Not being moved by an argument is practice in `rebut` for somebody who has some of it, and never the first step.
 - Practice's passing bonus (`practice_cap`, 2 dice) stays.
 - Target: after 20 seasons at most one named person in eight holds 5 or more in any one skill.
 
