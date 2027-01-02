@@ -20,6 +20,7 @@ from ..queries import states_q, trouble_q, world_q
 from ..state.carriers import subject_of
 from ..state.ledgers import present_confidence
 from . import chronicle as CH
+from . import matters
 from .act_render import Words
 from .known import beside
 from .record_page import page, played
@@ -110,7 +111,7 @@ def _acts(w, words: Words) -> tuple:
     cards, size = {c.id: c.text for c in tensions.deck()}, words.t.weights
     rows = {}
     for k, (a, events) in items.items():
-        e = max(events, key=lambda e: size.get(e.kind, 0))
+        e = max(events, key=lambda e: (e.kind in matters.FIRST, e.kind not in matters.ASIDE, size.get(e.kind, 0)))
         if e.kind == "card.drawn" and e.observed:
             text = f"At {words.name(e.observed[0].subject)}, {cards.get(str(e.observed[0].predicate).partition(':')[2], 'something befell the place')}"
         elif e.kind in (trouble_q.STRIFE_TOLD, trouble_q.STRIFE_CONFIDED):
@@ -135,7 +136,8 @@ def _acts(w, words: Words) -> tuple:
                    "place": words.where(a.actor, events[0].emitted_at) if a is not None else words.place(CH._about_of(e) or ""), "why": list(dict.fromkeys(why)), "aim": aim,
                    "led": [u for u in dict.fromkeys(item_of.get(c, c) for c in led) if u in items and u != k],
                    "changed": [[words.name(c.subject), _field(c, x.emitted_at, words.tenures), *_from_to(c)] for x in events for c in x.changes],
-                   "know": len(know[k]), "size": max(size.get(x.kind, 0) for x in events), "kinds": sorted({x.kind for x in events} & set(JUDGED))}
+                   "know": len(know[k]), "size": max(size.get(x.kind, 0) for x in events), "kinds": sorted({x.kind for x in events} & set(JUDGED)),
+                   "told": matters.facts(words, a, {x.kind for x in events}) if a is not None else []}
     return rows, item_of
 
 
@@ -212,7 +214,7 @@ def record(w, names: Optional[dict] = None) -> dict:
             "counts": {"events": len(w.log), "acts": sum(a["who"] is not None for a in acts.values())},
             "figures": {k: {**f._asdict(), "lines": {n: v[0] / v[1] if isinstance(v, tuple) else v for n, v in f.lines.items()}} for k, f in FIGURES.items()},
             "courses": courses, "crossings": crossings(w, moved), "creeds": {k: _num(v) for k, v in states_q.realm_creed_shares(w).items()},
-            "trouble_kinds": {k: {"deck": r.deck, "card": r.card, "line": r.line} for k, r in TROUBLE_KINDS.items()}, "troubles": troubles, "acts": acts, "aims": _aims(w, words),
+            "trouble_kinds": {k: {"deck": r.deck, "card": r.card, "line": r.line} for k, r in TROUBLE_KINDS.items()}, "troubles": troubles, "matters": matters.matters(words, item_of, {k: a["season"] for k, a in acts.items()}), "acts": acts, "aims": _aims(w, words),
             "judges": {a.id: (world_q.seat_faction(w, a.via) if a.via else world_q.faction_holding(w, a.actor)) or "" for a in w.acts if a.id in acts and acts[a.id]["kinds"]},
             "places": {r: {"kind": g.kind, "above": above[r]} for r, g in w.rungs.items()}, "people": people, "names": {x: words.name(x) for x in sorted(map(str, shown))}}
 

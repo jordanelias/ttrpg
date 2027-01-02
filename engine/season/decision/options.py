@@ -28,7 +28,7 @@ from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it
 from ..data.rosters import DEMAND_ID, seat_admits, seat_opens, HEAD_SEATS, faction_prop_id
 from ..data.rosters import PARISH, TITHE_PROP              # v19 PARISH: the tithe's question and whose head may ask it
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
-from ..data.rosters import NAMES_VOTE_KEY
+from ..data.rosters import NAMES_VOTE_KEY, UNKNOWN_HAND
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..data.rosters import OFFERED_ONCE
@@ -59,7 +59,7 @@ from ..gaps import Forbidden, Unspecified
 # import `decision/`); re-bound here by name, as `opening_set` and `standing_of` call them and the tests reach them as `options.<name>`.
 from ..queries.person_q import HAND_PREDICATE, addressees_of, grievance_fade   # B51.08: the one fade tuple (`grievance_fade`); B28.02: the one reader of a document's addressee key (the delivery occasion)
 from ..state.containment import lives_in      # reads the person's own edges; `person_q` may not import `state/containment` (AX-2)
-from ..queries.person_q import paper_word, stores_said
+from ..queries.person_q import claim_words, stores_said
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     believed_capability,
@@ -969,7 +969,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         # the one they think best of first: a name is not a rank
                         shown_to = tuple(sorted((h for h in officers.intersection(hearers) if h not in (None, p.id) and h not in gone), key=lambda h: (-regard(p, h, fx), h)))
                     # FORGERIES: in a hand they know, and never shown to somebody whose own hand it is. A letter they have read says whose it is, whoever gave it them
-                    signed = {word.chain[-1] for c in p.ledger if c.subject == subject and (word := paper_word(c)) is not None and word.chain}
+                    signed = {word.chain[-1] for c in p.ledger if c.subject == subject for word in claim_words(c)} - {UNKNOWN_HAND}
                     hands = (signed or {getattr(c.value, "who", None) for c in p.ledger if c.subject == subject and c.predicate == SEEN_PREDICATE}) - {None, p.id}
                     other = next((h for h in shown_to if h != against and h not in hands), None) if hands else None
                     if other is None:
@@ -1047,7 +1047,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     # v17 OFFER/6: A TELLING PREFERS WHAT HE DOES NOT BELIEVE HIS HEARER ALREADY SAW (a belief, which may be wrong). A row that addresses nobody chooses as before.
                     hearer = ops.get("to") if _hears_by_presence(row) else None
                     ranges = SAID_KEY in CHOICE_SOURCED.get(verb, ())      # all of the row that what he says turns on
-                    plain, key = (entity, None, ranges), (entity, hearer, ranges)
+                    plain, key = (entity, hearer if (entity, hearer) in words else None, ranges), (entity, hearer, ranges)      # words meant for one hearer are chosen for them alone
                     if key not in said_of_entity and verb in LIE_VERBS:
                         # LIES: a row in `lie_verbs` says what is false, and only where it serves him (`lies_worth_telling`): with nothing to gain by it no Candidate is formed
                         gains = lies_worth_telling(p, entity, hearer, fx, _known_about(p, hearer), feels, tick=tick, weigh=weigh) if hearer is not None else ()

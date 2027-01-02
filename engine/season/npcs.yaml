@@ -13,6 +13,7 @@
 #   lines        the acts they will not do (`verb_table.yaml` verbs), from a belief or goal their `references/npc_registry.yaml` row already states; a line holds about nine times in ten (`ED-IN-0606` D). Hand-authored, as `age_years` is; most people have none
 #   sides        the side they take themself in a quarrel of the realm (`rosters.yaml: political_axes`), `null` where they have not decided: from an approved page or a belief their registry row states. Absent: they take their house's, if it has one
 #   passes_for   the descent they are taken for, where it is not the one their registry row's `heritage:` gives. Most people have none
+#   tongues      the tongues beside the common speech that they read (`rosters.yaml: tongues`). Most people have none
 #   home         the building they are seated in  (`engine/season/venues.yaml`, canonical settlement)
 #   concerns     whom or what the first want is about: a case id, or a rung id
 #   stance       `for` or `against` that person or place
@@ -27,6 +28,7 @@ npcs:
   name: Carin Vedel
   age_years: 29   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Copyist
   institution: Einhir
+  tongues: [old_einhir]   # [ASSUMPTION; Jordan to correct]
   home: b_s_026_workshop
   concerns: NPC-004
   stance: against
@@ -34,6 +36,7 @@ npcs:
   name: Uwe Askeland
   age_years: 53   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Buditel
   institution: Einhir
+  tongues: [old_einhir]   # [ASSUMPTION; Jordan to correct]
   home: b_s_026_workshop
   concerns: NPC-038
   stance: against
@@ -186,6 +189,7 @@ npcs:
   name: Magnus Vaynard
   age_years: 61   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Duke
   institution: null
+  tongues: [old_einhir]   # [ASSUMPTION; Jordan to correct]
   home: b_s_031_jarls_hall   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_003_inn`, R04.c2d B37.16] the seat's ground (the ducal or royal residence) PLC-3: the court is dropped at Sigurdshelm, so the ducal residence is the jarls' hall
   concerns: NPC-020
   stance: against
@@ -212,6 +216,7 @@ npcs:
   name: Lenneth Almqvist
   age_years: 54   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Queen
   institution: null
+  tongues: [old_einhir]   # [ASSUMPTION; Jordan to correct]
   home: b_s_001_court   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_004_inn`, R04.c2d B37.16] the seat's ground (the ducal or royal residence)
   concerns: NPC-003
   stance: for
@@ -562,6 +567,7 @@ npcs:
   name: Halldora Ness
   age_years: 48
   institution: "Varfell"
+  tongues: [old_einhir]   # [ASSUMPTION; Jordan to correct]
   home: b_s_031_collection
   concerns: NPC-109
   stance: against
@@ -573,6 +579,7 @@ npcs:
   age_years: 64
   institution: null
   lines: [forge, fight]
+  tongues: [old_einhir]   # [ASSUMPTION; Jordan to correct]
   home: b_s_031_townhouse
   concerns: NPC-052
   stance: against
@@ -615,6 +622,7 @@ npcs:
   age_years: 60
   institution: "Church"
   lines: [raze]
+  tongues: [old_einhir]   # [ASSUMPTION; Jordan to correct]
   home: b_s_031_cathedral
   concerns: NPC-052
   stance: against

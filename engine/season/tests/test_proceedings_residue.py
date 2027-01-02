@@ -189,10 +189,10 @@ def test_no_case_is_opened_on_its_actor():
 
 
 def test_no_argument_refused_at_degree_success():
-    """B27.10 (PRES §7): an argument that reached a band and changed nothing because there was nothing to change is `argument.moot`, not `argument.refused`. PLANTED, not a realm arm: the hearer stands exactly where
+    """B27.10 (PRES §7), ED-FA-0181: an argument that reached a band and changed nobody's cares is won or lost all the same, and not `argument.refused`. PLANTED, not a realm arm: the hearer stands exactly where
     the arguer does (the same pursuits), so the write declines at every band that writes -- a won argument has nobody to move (Success, Overwhelming) and a lost one has nobody to back toward (Failure) -- over 40
-    act ids on fresh `_argue_world`s through the real fold and social contest seam. Every band the draw reaches is read: Success/Overwhelming/Failure leave `argument.moot` alone at that degree, Partial `argument.held`,
-    and no Event is `argument.refused` at any degree; the seed-0 realm reads 0 refused at Success before this item, so a realm arm could not observe the failure (§0.1 pt 2). `checked` counts the moot Events seen."""
+    act ids on fresh `_argue_world`s through the real fold and social contest seam. Every band the draw reaches is read: Success/Overwhelming leave `argument.won` alone at that degree, Failure `argument.lost`, Partial `argument.held`,
+    and no Event is `argument.refused` at any degree; the seed-0 realm reads 0 refused at Success before this item, so a realm arm could not observe the failure (§0.1 pt 2). `checked` counts those seen."""
     checked, bands = 0, set()
     for i in range(40):
         w, d, pid, _ = _argue_world()
@@ -202,7 +202,7 @@ def test_no_argument_refused_at_degree_success():
         assert len(band) == 1, [(e.kind, e.degree) for e in out]
         band = band.pop()
         assert "argument.refused" not in kinds, (band, kinds)
-        assert kinds == (["argument.held"] if band == "Partial" else ["argument.moot"]), (band, kinds)
+        assert kinds == {"Partial": ["argument.held"], "Failure": ["argument.lost"]}.get(band, ["argument.won"]), (band, kinds)
         bands.add(band)
         checked += band != "Partial"
     assert checked >= 5 and bands & {"Success", "Overwhelming"} and "Failure" in bands, (checked, bands)

@@ -54,7 +54,7 @@ from ..data.verbs import (
     LIE_VERBS, counterparty_of, leans_as, PLEADER_KEY, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
-from ..data.rosters import ERRAND_SEP, RELIEF_ACTS, SHOWN_KEY, held_by_right, one_bench
+from ..data.rosters import ERRAND_SEP, RELIEF_ACTS, SHOWN_KEY, UNKNOWN_HAND, held_by_right, one_bench
 from ..data.rosters import FORM_KEY, HARM_GRADES
 from ..gaps import Forbidden, Unspecified
 from ..data.matrix import Step
@@ -752,13 +752,13 @@ def peace_term(c: Candidate, fx: "Fixtures", q: Optional[Question]) -> float:
 
 
 def settling_term(c: Candidate, fx: "Fixtures", q: Optional[Question]) -> float:
-    """ED-FA-0127: WHAT IT COSTS WHOEVER MADE A DEMAND TO SETTLE IT (`covenant`, `commit`) OR LET IT DROP (`release`), on stance's ladder: what they asked for, a town's worth (`theirs_worth`) as at a peace, less a step for each
+    """ED-FA-0127: WHAT IT COSTS WHOEVER MADE A DEMAND TO SETTLE IT (`covenant`, `commit`) OR LET IT DROP (`release`), on stance's ladder: what they asked for (`world_q.ASKED_WORTH`), less a step for each
     season it has stood unmet. Never above `0.0`, and no bar. Who was asked gives up nothing by it but what they promise. [ASSUMPTION; Jordan to correct]"""
-    stood = dict(q.settles).get(c.subject) if q is not None and c.verb in ("covenant", "commit", "release") else None
-    if stood is None:
+    worth = dict(q.settles).get(c.subject) if q is not None and c.verb in ("covenant", "commit", "release") else None
+    if worth is None:
         return 0.0
     g, share = stance_scalers(fx)
-    return (1.0 + g) * share * VALENCE_STEP * min(0.0, stood - THEIRS_WORTH["town"])
+    return (1.0 + g) * share * VALENCE_STEP * min(0.0, -worth)
 
 
 def haste_term(p: Person, c: Candidate, fx: "Fixtures", q: Optional[Question]) -> float:
@@ -1338,6 +1338,13 @@ def refused_for_birth(p: Person, act: Act, fx: "Fixtures", draw=None) -> bool:
     return heritage_regard(p, act.actor, fx) < 0 and answer_request(p, None, act, _birth_aside(fx), draw) == YES
 
 
+def lets_in(p: Person, rider: str, fx: "Fixtures") -> str:
+    """FIELDWORK, TRAVELLING TO SOMEBODY: WHAT `p` SAYS TO ONE WHO HAS RIDDEN FROM ANOTHER TOWN TO SPEAK TO THEM: `NO` where they think ill of `rider` by a whole step of regard, as they would give their word no credit (`distrusts`), else `YES`, if only
+    to hear what it is. A passing coolness does not shut the door on somebody who has come days for it, nor does whether `p` likes asking questions, which `answer_request` weighs of anybody's call. What they then say is another matter
+    (`what_they_answer`). [ASSUMPTION; Jordan to correct: one step]"""
+    return NO if regard(p, rider, fx) <= MEMBER_BAND else YES
+
+
 def _answer_arrest(p: Person, act: Act, fx: "Fixtures") -> str:
     """v19 ARREST: WHAT `p` SAYS TO AN OFFICER COME TO TAKE THEM: `YES` goes with them, `NO` resists. It is the ranking of obeying: resisting only where they would rather defy the warrant
     than obey it, with their regard for the officer and for whoever issued it on the side of going; and where more stand with the officer than with them, only against an issuer they
@@ -1389,7 +1396,7 @@ def patience_for(p: Person, asker: str, fx: "Fixtures") -> int:
 def named_in(said: Any) -> tuple:
     """WHAT AN ANSWER NAMES BESIDE WHAT WAS ASKED ABOUT, in the order heard: whose hand it was, who or what it touched, what it was said to be, and whom the speaker had it from."""
     hand = getattr(said.pairing, "who", None)
-    return tuple(dict.fromkeys(x for x in (hand, said.touched, said.value, *reversed(said.chain)) if isinstance(x, str) and x != said.subject))
+    return tuple(dict.fromkeys(x for x in (hand, said.touched, said.value, *reversed(said.chain)) if isinstance(x, str) and x not in (said.subject, UNKNOWN_HAND)))
 
 
 def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick: Optional[Callable] = None, landed: Optional[float] = None) -> Any:
