@@ -13,7 +13,7 @@ from ..decision.options import _warning_first, opening_set
 from ..decision.questions import assemble
 from ..epistemic import Seen
 from ..queries import world_q
-from ..queries.person_q import WARNING_GIVEN, Said, dispute_grounds, regard, to_warn
+from ..queries.person_q import WARNING_GIVEN, Said, dispute_grounds, regard, to_warn, warns
 from ..state.carriers import Act, Claim, Question, Tenure, interior_of
 from ..data.matrix import WriteClass
 from ..loop.driver import SeasonDriver, mint_token
@@ -23,7 +23,7 @@ from .test_travel import FAR, HOME, NEAR, STAYS, WHO
 
 OTHER = "p_mid"
 
-(LAID,) = WARNING_KINDS
+(LAID,) = WARNING_KINDS - {WARNING_GIVEN}
 WARNING = Said(STAYS, LAID, True, 100, (), None, WHO)
 
 
@@ -138,3 +138,16 @@ def test_whoever_is_known_to_have_warned_somebody_is_held_to_it_by_whoever_laid_
         assert WARNING_GIVEN not in after(said, to)[1], (said, to)
     confided = after(WARNING, WHO, (STAYS, DUKE))[1]      # told them in confidence by the plotter: the breach of it is the wrong, and the warning is not a second where it was heard
     assert ("confidence.broken" in confided) is (band == "Success") is (WARNING_GIVEN not in confided), confided
+
+
+def test_a_friend_of_whoever_was_crossed_may_tell_them_who_gave_them_away():
+    """Word that somebody warned another against one they think better of than of the warner is a reason to tell that one, and saying it is a warning. CONTROL: thinking better of the warner, there is none."""
+    w = _world(news=False, **{STAYS: HOME, WHO: HOME, OTHER: HOME})
+    me = w.persons[DUKE]
+    me.ledger.append(Claim("c_gave", DUKE, OTHER, WARNING_GIVEN, True, 0, "firsthand", 100, "own", 3, doer=OTHER, touched=STAYS))
+    card = lambda: world_q._card_given_away(w, me, {"ties": world_q._ties(w, me), "writs": (), "asking": (), "owed": ()})
+    me.stance = [(STAYS, 2.0, 1.0)]
+    ((_tie, ids, _classed, _since, hearers),) = card()
+    assert (ids, hearers) == ((OTHER,), (STAYS,)) and warns(me, Said(OTHER, WARNING_GIVEN, True, 100, (), None, STAYS), STAYS) == (STAYS, OTHER)
+    me.stance = [(OTHER, 2.0, 1.0)]
+    assert card() == []

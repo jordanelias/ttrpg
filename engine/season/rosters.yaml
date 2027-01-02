@@ -826,7 +826,7 @@ rosters:
     note: >-
       THE DEED KINDS THAT ARE A WARNING TO WHOEVER THEY TOUCH (`Claim.touched`). Of somebody who did one, it is what a teller says first (`decision/options.py::_warning_first`), and the telling is weighed by who is threatened against who threatens
       (`decision/choose.py::_toward_arm`). [ASSUMPTION; medium; Jordan to correct; revert: `values: []`.]
-    values: [plot.laid]
+    values: [plot.laid, warning.given]      # and that somebody warned another against them: so a friend of whoever was crossed may tell them who did it
 
   referent_classes:
     source: "v9 IN-53 (H-207 'VACANCY AS NEED', DECISION 2026-10-13 D1)"
@@ -6117,6 +6117,7 @@ rosters:
     two_oaths:       {answered_by: [release, tell, speak], tie: [sworn]}
     # a warrant out for them, which they have had word of (`world_q._card_wanted`): going elsewhere answers it, at `field`'s worth. And one out for somebody of theirs: telling them
     wanted:          {answered_by: [move], tie: [kin], steps: 6}
+    given_away:      {answered_by: [tell], tie: [kin, friend, sworn, bound], to_named: [tell], warns: true}      # whoever warned somebody is told of to the one they crossed [ASSUMPTION; Jordan to correct]
     warrant_heard:   {answered_by: [tell], tie: [kin, friend, sworn, bound], to_named: [tell], warns: true}      # said to anybody else it warns nobody
     ordered_against: {answered_by: [comply, "evade / defy", construe, tell], tie: [kin, friend, sworn]}
     secret_of_ours:  {answered_by: [tell, interview, petition, open_case, lie], tie: [kin, friend, sworn]}

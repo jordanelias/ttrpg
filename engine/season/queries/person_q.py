@@ -4685,7 +4685,7 @@ def warnings_for(p: Person, about: Optional[str], hearer: str, tick: int, fx) ->
 
 def to_warn(p: Person, plotter: str) -> tuple:
     """WHO IS TO BE WARNED OF `plotter`'s plot, off `p`'s own ledger: each person they hold it is against, and whoever they think heads that one's house and could stop it; never the plotter, nor `p`."""
-    against = tuple(dict.fromkeys(c.touched for c in p.ledger if c.subject == plotter and c.predicate in WARNING_KINDS and c.touched is not None))
+    against = tuple(dict.fromkeys(c.touched for c in p.ledger if c.subject == plotter and c.predicate in WARNING_KINDS and c.predicate != WARNING_GIVEN and c.touched is not None))
     heads = (thought_to_hold(p, seat) for x in against if (seat := HEAD_SEAT.get(faction_named(p.ledger, x))) is not None)
     return tuple(x for x in dict.fromkeys((*against, *heads)) if x not in (None, plotter, p.id))
 

@@ -13163,6 +13163,15 @@ def _card_warrant_heard(w, p, k):
     return [(_nearest(k["ties"], aim), (aim,), (), since, (aim,)) for aim, since in heard.items() if regard(p, aim, w.fixtures) > 0]
 
 
+def _card_given_away(w, p, k):
+    """WORD THAT SOMEBODY WARNED ANOTHER AGAINST one he thinks better of than of whoever did it: that one may be told who gave them away."""
+    heard: dict = {}            # (who warned, whom they crossed) -> when he last had word of it
+    for c, crossed in live_warnings(p, w.tick, w.fixtures):
+        if c.predicate == WARNING_GIVEN and crossed != p.id:
+            heard[c.subject, crossed] = max((c.when, c.lap), heard.get((c.subject, crossed), (c.when, c.lap)))
+    return [(_nearest(k["ties"], crossed), (by,), (), since, (crossed,)) for (by, crossed), since in heard.items() if regard(p, crossed, w.fixtures) > regard(p, by, w.fixtures)]
+
+
 def _card_wanted(w, p, k):
     """A WARRANT OUT FOR `p` THEMSELVES, that they have had word of while still at large: they may go to where they believe one of their own is, or home, out of this town;
     and where there is no such place, to the last other town they had word of [ASSUMPTION; medium; Jordan to correct: having nobody elsewhere keeps no one waiting to be taken]. Theirs is the nearest tie there is."""
@@ -13613,7 +13622,7 @@ def _card_done_in_your_name(w, p, k):
 
 
 #: One reader for each private card, in the order that breaks a tie of ties. A card with no `occasion_answers` row is not asked.
-_PRIVATE_CARDS = (("two_oaths", _card_two_oaths), ("wanted", _card_wanted), ("ordered_against", _card_ordered_against), ("warrant_heard", _card_warrant_heard), ("secret_of_ours", _card_secret_of_ours),
+_PRIVATE_CARDS = (("two_oaths", _card_two_oaths), ("wanted", _card_wanted), ("ordered_against", _card_ordered_against), ("warrant_heard", _card_warrant_heard), ("given_away", _card_given_away), ("secret_of_ours", _card_secret_of_ours),
                   ("kin_held", _card_kin_held), ("friend", _card_friend), ("two_offers", _card_two_offers), ("plot_asked", _card_plot_asked),
                   ("plot_heard", _card_plot_heard), ("word_due", _card_word_due), ("last_order", _card_last_order))
 #: And one for each office card, asked first: at the same tie what only the post brings is told, being the narrower of the two (a leader's follower's hidden deed is `done_in_your_name` before `secret_of_ours`).

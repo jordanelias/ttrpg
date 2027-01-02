@@ -226,9 +226,9 @@ lanes:
         behaviour: >-
           a lord who has forgotten who sits where still orders the commander he knows of, who drills because he was told and is then asked nothing more; five reasons nobody is told; a refusal gives no reason to drill; a town's lord orders who lives there and the crown does not; the Empire is feared where its passes open
       - batch: warning somebody of a plot or a warrant (`ED-IN-0634`, 2027-01-01)
-        added: 6
+        added: 7
         behaviour: >-
-          of somebody who laid a plot the plot is said first, and where there is none to tell what would have been said is said; the warning is the more wanted the better they think of the one threatened and the worse of who threatens; one who hears of a warrant for them may go where their own are or else to the last other town they had word of, and a warning is answered by the warning alone; whoever is known to have warned somebody is held to it by whoever laid the plot
+          of somebody who laid a plot the plot is said first, and where there is none to tell what would have been said is said; the warning is the more wanted the better they think of the one threatened and the worse of who threatens; one who hears of a warrant for them may go where their own are or else to the last other town they had word of, and a warning is answered by the warning alone; whoever is known to have warned somebody is held to it by whoever laid the plot, and a friend of the plotter may tell them who it was
       - batch: the seat in words (`ED-IN-0634`, 2027-01-01)
         added: 16
         behaviour: >-

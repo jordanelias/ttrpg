@@ -572,6 +572,7 @@ occasions:
   field: "the war gave them somewhere to march"
   occupation: "their men stood in a place that was not yet theirs"
   wanted: "there was a warrant out for them"
+  given_away: "somebody had given away one of their own"
   warrant_heard: "there was a warrant out for one of their own"
   lead: "something had been done there, and they did not know by whom"
   fabric: "something beside them had fallen into disrepair"

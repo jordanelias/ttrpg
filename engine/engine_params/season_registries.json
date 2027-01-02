@@ -6958,7 +6958,8 @@
           "source": "Jordan's standing rule as the coordinator put it, 2027-01-01 (ED-IN-0634): whoever knows of a plot may tell of it, face to face or by letter, the one it is against above all.",
           "note": "THE DEED KINDS THAT ARE A WARNING TO WHOEVER THEY TOUCH (`Claim.touched`). Of somebody who did one, it is what a teller says first (`decision/options.py::_warning_first`), and the telling is weighed by who is threatened against who threatens (`decision/choose.py::_toward_arm`). [ASSUMPTION; medium; Jordan to correct; revert: `values: []`.]",
           "values": [
-            "plot.laid"
+            "plot.laid",
+            "warning.given"
           ]
         },
         "referent_classes": {
@@ -12088,6 +12089,21 @@
               "kin"
             ],
             "steps": 6
+          },
+          "given_away": {
+            "answered_by": [
+              "tell"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ],
+            "to_named": [
+              "tell"
+            ],
+            "warns": true
           },
           "warrant_heard": {
             "answered_by": [
