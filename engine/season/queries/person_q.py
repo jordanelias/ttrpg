@@ -4498,7 +4498,7 @@ def believes_otherwise(p: Person, said, hand: Optional[str], fx, tick: int) -> b
 
 
 def words_worth_forging(p: Person, against: str, reader: str, fx, knows: Callable, feels: Callable, *, tick: int = 0) -> tuple:
-    """WHAT A FORGED PAPER WOULD SAY OF `against` TO TURN `reader` FROM THEM, each a `Said`, the first the best (ED-FA-0160): a wrong of the forger's own put on them
+    """WHAT A FORGED PAPER WOULD SAY OF `against` TO TURN `reader` FROM THEM, each a `Said`, the first the best (ED-FA-0160): a wrong of the forger's own put on them, where the reader has raised it
     (`lies_worth_telling`), then, where the two are of one house, a promise to that house broken, then a secret bargain against the reader himself. Of `p`'s own ledger; it need
     never have happened. Nothing he has forged before of the same person: no second letter of the same bargain, nor of a promise broken to the same house. `knows` is `lies_worth_telling`'s. [ASSUMPTION; Jordan to correct: these, and their order; NOT BUILT: a debt, a claim to land or birth, a troop's place]"""
     at = max((c.seen_at for c in p.ledger), default=(tick, 0))
@@ -4561,10 +4561,32 @@ def shown_false(p: Person, said, hand: Optional[str] = None) -> bool:
     return bool(did - {None}) and doer not in did
 
 
+def is_offence(c) -> bool:
+    """Does the claim or `Said` `c` say that a wrong the law knows (`offences.yaml`) was done?"""
+    return is_deed(c) and any(c.predicate in o.events for o in offences())
+
+
+def asked_to_account(p: Person, c: Claim, hearer: str) -> bool:
+    """DOES `p` BELIEVE `hearer` KNOWS THAT HIS OWN WRONG `c` WAS DONE, AND NOT BY WHOM: they have told him of it, by the paper, the plot, or whatever or whoever it was done to, and named nobody (`loop/witness.py` keeps what one is told of a wrong
+    of one's own, though one knew it); and he has told them no lie since, so each hearer is answered once. His own ledger (AX-2). [ASSUMPTION; Jordan to correct: that what they have told him is what he goes by; what they know and have not said, he
+    does not guess]"""
+    told = [k for k in p.ledger if k.chain and k.teller == hearer and k.predicate == c.predicate and is_deed(k)]
+    if not told:
+        return False
+    things = {k.subject for k in p.ledger if k.firsthand and k.doer == p.id and k.predicate == c.predicate and k.seen_at == c.seen_at} | ({c.subject} if c.predicate in PAIRED_KINDS else set())
+    raised = [k for k in told if k.subject in things]
+    seen = _filed(p.ledger).seen
+    if not raised or any(k.subject == p.id or k.predicate in PAIRED_KINDS and deed_doer(k, seen) is not None for k in raised):
+        return False
+    last = max((k.when, k.lap) for k in raised)
+    return not any(k.doer == p.id and k.touched == hearer and str(k.predicate).startswith("news.") and (k.when, k.lap) >= last for k in p.ledger)
+
+
 def lies_worth_telling(p: Person, subject: str, hearer: Optional[str], fx, knows: Callable, feels: Callable, *, tick: int = 0, weigh=None) -> tuple:
     """WHAT `p` GAINS BY SAYING FALSELY OF `subject` TO `hearer`: `((Said, gain, against), ...)`, `()` where a lie would serve nothing, and then none is offered (LIES). His own ledger and Tenures.
 
-      * A DEED PUT ON ANOTHER: a wrong (`offences.yaml`) he did, or saw a third person do, told as done by somebody he thinks ill of: `hides` his own, else `harms`. The gravest, his own first.
+      * A DEED PUT ON ANOTHER: a wrong (`offences.yaml`) he did, or saw a third person do, told as done by somebody he thinks ill of: `hides` his own, else `harms`. The gravest, his own first. His own only to somebody he believes knows
+        that it was done and not by whom (`asked_to_account`), and once: told to anybody else it would only make the thing known.
       * A DEATH: somebody he thinks ill of who holds an office is said to be dead to one of their own people who stands below them (`harms`: who obeys a dead lord?). It is soon found out, so
         he says it of nobody who is about where he is, and not once he has spoken of them this season.
       * A STORE: what he keeps in a place of his own, said to be less than it is to somebody of a higher office than his (`delays` what they would ask of it).
@@ -4588,6 +4610,8 @@ def lies_worth_telling(p: Person, subject: str, hearer: Optional[str], fx, knows
             continue
         rank = next((n for n, o in enumerate(offences()) if c.predicate in o.events), None)
         if rank is None or c.predicate in PERSON_SUBJECT_KINDS or knows(c):
+            continue
+        if (deed_doer(c, filed.seen) if c.predicate in PAIRED_KINDS else c.subject) == p.id and not asked_to_account(p, c, hearer):
             continue
         if c.predicate in PAIRED_KINDS:
             sight = paired_sighting(c, filed.seen) if c.subject == subject else None

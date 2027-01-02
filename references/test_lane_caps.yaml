@@ -45,6 +45,10 @@ lanes:
         added: 1
         behaviour: >-
           two heads settle a demand between them by an agreement both keep, or whoever made it lets it drop, and the wrongs before it build no quarrel after
+      - batch: a lie that hides is told to who has raised it (LIES, 2027-01-01)
+        added: 2
+        behaviour: >-
+          a wrong of one's own is put on somebody else only to whoever has told one of it and named nobody, once to each; what one is told of a wrong of one's own is kept
       - batch: FORGERIES (workplan v19 part 4, 2027-01-01)
         added: 10
         behaviour: >-
@@ -301,6 +305,14 @@ lanes:
         added: 4
         behaviour: >-
           what is done alone with a paper waits until the long reading of it ends, in the same stretch or a later one; what is done with another paper is still done beside the reading
+      - batch: every ruler knows who heads each other house (ED-FA-0144)
+        added: 1
+        behaviour: >-
+          whoever heads a house starts out knowing who heads each other one, so what they feel about a rival counts when they weigh an act against that house
+      - batch: what one shares with a strife, shown (`ED-WR-0138`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          a player's page says what its reader has in common with a strife they have heard of, by what they themselves know and no more; the record says who else took a part in a trouble, and what they share with it
   engine:
     base: 1017
     warrants: []
