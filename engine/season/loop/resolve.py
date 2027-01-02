@@ -1961,7 +1961,7 @@ def _sees_them(self, w: "World", a: Act, call: FollowUp) -> bool:
     """FIELDWORK: WHETHER SOMEBODY ABOVE WHOEVER IS GOING ROUND THE TOWN (`a`) SEES THEM THERE AND THEN: they have room for another caller that day, and say yes, as to anyone who comes to them."""
     who, asking = call.who, Act(f"door:{a.id}:{call.who}", a.actor, KIND_VERB[ASKED_KIND], payload={"subject": call.who, TOPIC_OPERAND: call.on}, day=a.day, form=SMALL)
     answer = self._answer or (lambda p, v, x: answer_request(p, v, x, w.fixtures, draw_factory(w.world_seed, lambda: w.tick)))
-    if self._heard.get((who, a.day), 0) >= world_q.callers_heard(w, who) or answer(me := interior_of(w.persons[who], w.tick, w.fixtures.claim_decay()), assemble(me, None, w.fixtures.get("view_k")), asking) != YES:
+    if self._heard.get((who, a.day), 0) >= world_q.callers_heard(w, who) or answer(me := interior_of(w.persons[who], w.tick, w.fixtures.claim_decay()), assemble(me, None, w.fixtures.get("view_k"), questions=tuple(world_q.questions_for(w, w.persons[who]))), asking) != YES:
         return False
     self._heard[who, a.day] = self._heard.get((who, a.day), 0) + 1
     return True

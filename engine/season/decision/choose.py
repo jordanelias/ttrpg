@@ -67,7 +67,7 @@ from ..queries.person_q import (telling_costs, whose_hand, wrong_known, faith_in
     SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, opening_kinds, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, answers_had, sent_after, giver_named, giver_seen, gives_warning, warns,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     declined_post, grievance_against, known_persons, officers_named, order_read, present_persons, tied_to,                                             # ED-FA-0141: whom there is to put in a post
     DEED_TOUCHES, DONE_FOR_SELF, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
-    content_said, offer_weighed, promise_cost, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
+    content_said, offer_weighed, promise_cost, beset, own_by, own_worth, how_dear, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, REFUSING_ANSWERS, WRIT_ANSWERED_KINDS,       # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
 from ..data.states import state_line
@@ -1208,18 +1208,25 @@ def settle_answers(ranked: list) -> list:
     return out
 
 
+#: The key the terms of a paper somebody is bringing ride on, beside the act as the one asked hears of it (`loop/deliberate.py::_settle_approaches`): the act itself names the paper alone.
+BRINGS_KEY = "brings_terms_on"
+
+
 def at_stake(p: Person, v: Optional[View], act: Act, fx: "Fixtures") -> tuple:
     """WHAT THE MATTER SOMEBODY COMES TO `p` ABOUT IS WORTH TO `p`, `(what it is, how much)`, the most of what follows, or `(None, 0.0)` where it is nothing to them:
-      * something already on their own mind that such an act answers (`Question.occasions`, `occasion_of`): a demand between their house and another that terms would settle, a peace, a post, at the worth it has when they choose for themselves;
-      * of a question or a word, somebody or something of their own that it is about (`own_worth`: kin, home, a charge, a friend).
-    Of their own mind and ties. What is not said weighs nothing: only what `act` names is asked about. What they think of it once they have heard it is another matter. [ASSUMPTION; Jordan to correct]"""
-    d = act.payload if isinstance(act.payload, dict) else {}
-    named = Candidate(act.verb, d.get("subject"), {k: x for k, x in d.items() if k != "subject"})
-    found = [(hit[0], occasion_worth(fx, hit[2])) for q in (v.questions if v is not None else ()) if (hit := occasion_of(p, named, q, fx)) is not None and hit[0] not in (p.id, act.actor)]
-    if act.verb == KIND_VERB[ASKED_KIND] or "said" in CHOICE_SOURCED.get(act.verb, ()):
+      * something already on their own mind that such an act answers (`Question.occasions`, `occasion_of`): a demand between their house and another that terms would settle, a peace, a plot they have heard of, at the worth of the occasion when they choose
+        for themselves. What settling would COST whoever made a demand (`settling_term`) is left out: to hear terms gives up nothing, and it is weighed when they answer them;
+      * of a question or a word, somebody or something of their own that it is about, by how dear it is to them (`how_dear`: kin, home, a charge, a friend).
+    Of their own mind and ties. Only what the visit is about is heard at the door, and never the word itself (`said`): what they think of that is another matter. [ASSUMPTION; Jordan to correct]"""
+    d = {k: x for k, x in act.payload.items() if k != SAID_KEY} if isinstance(act.payload, dict) else {}
+    question = act.verb == KIND_VERB[ASKED_KIND]
+    verb, about = (min(TERMS_DRAFTED), d[BRINGS_KEY]) if BRINGS_KEY in d else (act.verb, d.get(TOPIC_OPERAND) if question else d.get("subject"))
+    named, theirs = Candidate(verb, about, {k: x for k, x in d.items() if k != "subject"}), (p.id, act.actor)
+    found = [(hit[0], occasion_worth(fx, hit[2])) for q in (v.questions if v is not None else ()) if (hit := occasion_of(p, named, q, fx)) is not None and hit[0] not in theirs]
+    if (question or "said" in CHOICE_SOURCED.get(act.verb, ())) and isinstance(about, str) and about not in theirs and own_by(p, about)[1]:
         g, share = stance_scalers(fx)
-        found += [(x, (1.0 + g) * share * own_worth(p, x)) for x in (d.get("subject"), d.get(TOPIC_OPERAND)) if isinstance(x, str) and x not in (p.id, act.actor)]
-    return max(found, key=lambda f: f[1], default=(None, 0.0))
+        found.append((about, (1.0 + g) * share * how_dear(p, about)))
+    return max((f for f in found if f[1] > 0.0), key=lambda f: f[1], default=(None, 0.0))
 
 
 def answer_request(p: Person, v: View, act: Act, fx: "Fixtures", draw=None) -> str:
