@@ -454,6 +454,7 @@ entries:
   event.argument.refused: {canonical: "argument refused", category: event_kind, enforce: warn}
   event.argument.won: {canonical: "argument won", category: event_kind, enforce: warn}
   event.army.arrived: {canonical: "army arrived", category: event_kind, enforce: warn}
+  event.army.passed: {canonical: "army passed", category: event_kind, enforce: warn}
   event.army.assigned: {canonical: "troops assigned", category: event_kind, enforce: warn}
   event.army.disbanded: {canonical: "unit disbanded", category: event_kind, enforce: warn}
   event.army.discharged: {canonical: "troops discharged", category: event_kind, enforce: warn}

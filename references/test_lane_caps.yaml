@@ -45,6 +45,10 @@ lanes:
         added: 1
         behaviour: >-
           whoever comes forward for an emptied post is good at one or two of the skills it asks for, and whoever sent for them knows about how good, except of a secret skill
+      - batch: v19 soldiers seen on the road (`ED-SE-0129`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          those in a town between the ends of an army's road see it go by on the day it gets there, who led it and about how many; nobody off the road does, and once a town
       - batch: the cardinals name parish priests (`ED-FA-0141`, the PARISH card, 2027-01-01)
         added: 1
         behaviour: >-
