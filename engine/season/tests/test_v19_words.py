@@ -205,7 +205,7 @@ def _plot(asked):
             who = "p_npc_008"
             _hears(w, MAN, who)
             # the word as it reaches a third by telling: `tell` picks which of the teller's claims travels, so the told copy is planted
-            w.persons[who].ledger.append(Claim("c_told_plot", who, PLOTTER, "plot.declined", True, w.tick, "told", 80, "own", chain=(MAN,)))
+            w.persons[who].ledger.append(Claim("c_told_plot", who, PLOTTER, "plot.laid", True, w.tick, "told", 80, "own", chain=(MAN,), touched=MARK))
         _hears(w, who, PLOTTER)
         _hears(w, who, MARK)      # somebody to tell
         stranger = next(x for x, p in sorted(w.persons.items()) if not any(c.predicate.startswith("plot.") for c in p.ledger) and x != MARK)
@@ -285,9 +285,13 @@ def test_a_private_card_is_not_called_by_what_does_not_make_it(writ_at_success):
     w.persons[who].ledger += [Claim("c_told", who, "p_low", "news.told", True, 0, "firsthand", 100, "own", 1, doer=who),
                               Claim("c_other_deed", who, "p_king", "record.forged", True, 0, "firsthand", 100, "own", 2)]
     assert "secret_of_ours" not in _told(w, who)[0]
-    # C12: a man who only heard of a plot was not told whom it is aimed at
+    # C12: the card of one who only heard of a plot rests on the plotter, whoever it is aimed at; and one who heard no more than that somebody declined it knows nobody to warn, and can only ask
     w, who, _s, _cut = _plot(False)()
     assert Q.private_card(w, w.persons[who], (), (), ())[:2] == ("plot_heard", (PLOTTER,))
+    p = w.persons[who]
+    p.ledger[:] = [c if c.id != "c_told_plot" else Claim("c_told_plot", who, PLOTTER, "plot.declined", True, w.tick, "told", 80, "own", chain=(MAN,)) for c in p.ledger]
+    names, q = _told(w, who)
+    assert names == {"plot_heard"} and {c.verb for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if (h := occasion_of(p, c, q, w.fixtures)) and h[1] == "plot_heard"} == {"interview"}
     # C09: a paper no drafting verb made speaks for nobody
     w, who, _a, _cut = _two_offers()
     for act in [a for a in w.acts if a.id.startswith("made_rec_offer")]:

@@ -85,7 +85,6 @@ sentences:
   birth.refused: "{whom} turned {who} away for their birth"
   argument.held: "{who} argued with {whom} and neither gave way"
   argument.lost: "{who} lost an argument with {whom}"
-  argument.moot: "{who} argued a point with {whom} that no longer mattered"
   argument.refused: "{whom} would not argue with {who}"
   argument.won: "{who} won an argument with {whom}"
   army.arrived: "{who} brought an army to {whom}"
@@ -277,17 +276,18 @@ sentences:
   person.individuated: "{whom} stepped out of the crowd as a person in their own right"
   petition.carried: "{who} carried {whom} to be heard"
   petition.filed: "{who} petitioned {to} about {whom}"
-  petition.ignored: "{who}'s petition about {whom} was set aside"
+  petition.ignored: "{who} left a petition unanswered"
   petition.refused: "{who} could not petition about {whom}"
   place.surrendered: "{who} surrendered {whom}"
   motion.carried: "{who} counted the votes on {whom}, and the motion carried"
-  throne.censured: "most of the lords in Parliament voted to unseat the King, and he keeps the throne for now"
+  heir.named: "Parliament has named {whom} to follow {who}"
+  throne.censured: "most of the lords in Parliament voted against the King, and he keeps the throne"
   motion.failed: "a motion {who} counted failed, and {whom} is named in it"
   motion.refused: "{who} could not bring a motion about {whom}"
   vote.for: "{who} voted for the motion about {whom}"
   vote.against: "{who} voted against the motion about {whom}"
-  vote.grant: "{who} voted to give {whom} the leave asked"
-  vote.deny: "{who} voted to refuse {whom} the leave asked"
+  vote.grant: "{who} voted to grant what was asked of Parliament about {whom}"
+  vote.deny: "{who} voted to refuse what was asked of Parliament about {whom}"
   plot.declined: "{whom} would not join {who}'s plot"
   plot.joined: "{whom} joined {who} in a plot"
   plot.laid: "{who} laid a plot against {whom}"
@@ -424,6 +424,7 @@ stems:
   levied: "{value} men were taken from {whom} for soldiers"
   lacks: "{whom} has no {value}"
   card: "at {whom}, {value}"                                       # the card's own text
+  quarrel: "{value}"                                               # an old quarrel, in the words of whoever tells it so (`deck/quarrels.yaml`)
   strife: "word came of a strife at {whom}"                        # said whole by `states.yaml: troubles`, `says` (`act_render.Words.strife`)
   war: "{whom} is at war with {value}"
   at: "{whom} is at {value}"
@@ -486,12 +487,16 @@ papers:
 
 # What one power demanded of another, by why (`queries/world_q.py::DEMAND_REASONS`).
 demands:
+  held: "demanded that {whom} let {what} go"
   taken: "demanded that {whom} give back {what}, which had been taken from them"
-  wrong: "demanded that {whom} answer for the wrongs of {what}"
   claim: "demanded {what} of {whom}, claiming it as theirs"
-  people: "demanded {what} of {whom}, for their own people there"
-  grain: "demanded {what} of {whom}, for its grain"
-  redress: "demanded {what} of {whom}, in redress for the harm done to them"
+  people: "demanded {what} of {whom}, for what was done to their own people there"
+  killing: "demanded that {whom} answer for a killing by {what}"
+  wrong: "demanded that {whom} answer for the wrongs of {what}"
+  redress: "demanded that {whom} make good the harm done to {what}"
+  "redress:tenure.revoked": "demanded that {whom} make good the post taken from {what}"
+  "redress:requisition.taken": "demanded that {whom} make good what was taken from {what}"
+  "redress:commitment.ended": "demanded that {whom} make good the oath broken with {what}"
 
 # The quarrel a march was made in (`world_q.march_quarrel`), by what the war was declared for.
 quarrels:
@@ -499,8 +504,9 @@ quarrels:
   wrong: "in the war with {whom} over the wrongs of {what}"
   claim: "in the war with {whom} for {what}, which they claim as theirs"
   people: "in the war with {whom} for {what}, where their own people live"
-  grain: "in the war with {whom} for {what} and its grain"
   redress: "in the war with {whom} for {what}, in redress for the harm done to them"
+  held: "in the war with {whom}, who will not free {what}"
+  killing: "in the war with {whom} over a killing"
   over: "in the war with {whom} over {what}"
   war: "in the war with {whom}"
   theirs: "in the war {whom} had declared on them"
@@ -603,6 +609,7 @@ occasions:
   supplanted: "another held the seat that had been theirs"
   spoken_of: "they had heard they were spoken against"
   spoken_answer: "they had an answer for the one who said it"
+  old_quarrel: "there was an old quarrel between them"
   canvass: "that one would have a vote in Parliament"
   last_straw: "it was one thing too many on top of what they already held"
   breach: "what had been granted them was broken"
@@ -628,6 +635,8 @@ occasions:
   war_appeal: "their demand had not been met, and the King could be asked"
   war_spent: "a war had gone on long enough to seek terms"
   demanded: "a town of theirs had been demanded"
+  redress_owed: "another house had asked them to put a wrong right"
+  post_owed: "another house had asked them for a post in place of the one they took"
   homeward: "there was peace, and their soldiers stood in the other's land"
   fallen: "a town of theirs had been taken"
   taker: "that one had wronged them by it"
@@ -636,6 +645,8 @@ occasions:
   report: "someone was waiting for word of it"
   drill: "their men were not yet trained, and a power they feared was near"
   siege: "a town of theirs was shut in and hungry"
+  had_out: "that one had told them no, and they meant to have it out"
+  ride_to: "somebody there was worth the road"
   two_oaths: "two they were sworn to had become enemies"
   ordered_against: "they were ordered to take one of their own"
   secret_of_ours: "they had learned something hidden about one of their own"
@@ -683,6 +694,7 @@ weights:
   deed.condemned: 60
   deed.cleared: 60
   throne.censured: 80
+  heir.named: 80
   field.won: 80
   field.lost: 80
   place.surrendered: 75
@@ -710,6 +722,9 @@ weights:
   tenure.closed: 45
   tenure.revoked: 46
   commitment.ended: 46
+  matter.dismissed: 40
+  motion.carried: 60
+  motion.failed: 40
   matter.determined: 45
   person.captured: 45
   person.taken: 45
@@ -985,6 +1000,7 @@ choices:
   marshal: "lay down standing orders for {whom}"
   migrate: "go to live at {whom}"
   motion: "put a motion about {whom}"
+  motion@seat: "ask Parliament to name who will follow them in {whom}"      # ED-FA-0186
   move: "go to {whom}"
   oblige: "ask to enter service under {whom}"
   open_case: "open a case against {whom}"
@@ -1037,6 +1053,10 @@ choices:
 
 # THE PLAYER'S PAGE: how a chance and a doubt are put, which are never shown as a number, and what became of a choice ({what} is the choice's phrase).
 page:
+  motion_account: "{who} called {whom} to account before Parliament"          # ED-FA-0185: a member's own wrong, which empties no seat
+  motion_heir: "{who} asked Parliament to name {whom} to follow them"      # ED-FA-0186
+  motion_own: "{who} moved that {whom} be unseated"
+  motion_for: "{who} moved, for {what}, that {whom} be unseated"
   likely: "likely to go well"
   even: "it could go either way"
   unlikely: "a long shot"
@@ -1075,6 +1095,63 @@ page:
   share_town: "it is their own town"
   sworn: "sworn to them"
   friend: "a friend of theirs"
+
+# A COUNT, A CASE AND AN APPOINTMENT, WITH THEIR NAMES (`harness/matters.py`): for a reader who may know everything, never the player's page.
+matters:
+  unseat: "taking {post} from {whom}"                   # what a motion asks, as it stands in the lines below
+  name_heir: "naming {who} to follow {whom}"            # ED-FA-0186
+  account: "calling {whom} to account"                  # ED-FA-0185
+  leave: "leave for {who} over {what}"
+  called: "{who} moved that {whom} be unseated from {post}"
+  called_leave: "{who} asked Parliament for leave over {what}"
+  carried: "the motion of {who} on {question} carried, {tally}"
+  failed: "the motion of {who} on {question} failed, {tally}"
+  failed_few: "the motion of {who} on {question} failed, {tally}, too few having voted"
+  censured: "the motion of {who} on {question} had most of the votes, {tally}, and the King keeps the throne for now"
+  tally: "{for_} for and {against} against"
+  plot_laid: "{who} and {to} laid a plot to take {post} from {whom}"
+  plot_joined: "{to} joined {who}'s plot to take {post} from {whom}"
+  title_post: "the attempt to take {post} from {whom}"
+  title_case: "the case of {whom}{charged}"
+  opened: "{who} opened a case against {whom}{charged}"
+  charged: ", charged with {charge}"
+  alleged: ", on the word that {charge}"
+  judged: "{who} gave judgment on {whom}{charged}: {sentence}"
+  thrown_out: "{who} threw out the case against {whom}{charged}"
+  undecided: "{who} could not decide the case against {whom}{charged}"
+  detain: "held by {by}"
+  ban: "banished by {by}"
+  oblige: "bound to serve {by}"
+  amends: "to make amends"
+  warrant: "to be taken into custody"
+  no_sentence: "no sentence is on record"
+  appointed: "{who} gave {post} to {to}"
+  appointed_self: "{who} took {post} for themselves"
+  appointed_tie: "{who} gave {post} to {to}, {tie}"
+  arrested: "{who} arrested {whom} on {by}'s warrant"
+  killed: "{who} killed {whom}"
+  condemned: "{who} declared before the people that it was wrong: {said}"
+  petitioned: "{who} petitioned {to}, saying that {said}"
+  by_kin: "who is of their family"
+  by_friend: "a friend of theirs"
+  by_sworn: "who is sworn to them"
+  tie_kin: "family"
+  tie_sworn_seat: "a seat they were sworn to"
+  tie_friend: "friend"
+  tie_sworn: "holds a seat they were sworn to"
+  tie_faction: "their faction"
+  ties_lost: "dead since, and the world no longer keeps their ties"
+  offence_forgery: "forgery"
+  offence_destroying_record: "destroying a paper"
+  offence_damaging_building: "damaging a building"
+  offence_laying_waste: "laying waste"
+  offence_killing: "killing"
+  offence_wounding: "wounding"
+  offence_unlawful_holding: "holding somebody unlawfully"
+  offence_defying_order: "defying an order"
+  offence_resisting_arrest: "resisting arrest"
+  offence_conspiracy: "conspiracy"
+  offence_false_identity: "taking a false name"
 
 # A SITTING (a court, a council, a bargaining, an argument between two), AS WHOEVER SPEAKS IN IT READS IT (`play_surface.Pages.sitting`): what may be said, a phrase after "they may", one a move (`rosters.yaml: proceeding_moves`; `move@relation` first where
 # there is one); what an argument rests on, one a ground (`grounds`); what is in issue, one a rung (`issue_rungs`). {ground} is the ground's phrase, {item} the thing shown, {frame} what the hearers care for.

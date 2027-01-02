@@ -2,6 +2,8 @@
 It is shown and not weighed: an offer to act on what is shared was built, counted and dropped (ED-WR-0138). `SHARES` is what `trouble_q.in_common` is to find in this world."""
 from __future__ import annotations
 
+import pytest
+
 from ..boot.realm import build_realm
 from ..harness import play_surface as PS
 from ..harness import whole_view as V
@@ -11,6 +13,7 @@ from ..loop.driver import SeasonDriver
 from ..queries import trouble_q as Q
 from ..queries import world_q as W
 from ..state.carriers import OBEYED_WRIT, Act, Claim, Tenure
+from ._no_old_quarrels import no_old_quarrels  # noqa: F401
 from .test_v19_plea import PLEADERS, _plead, _run
 
 #: Two towns with lords of two houses, each of whom has left a plea unanswered: the strifes, by the lord asked.
@@ -57,6 +60,7 @@ def _shared(w, who, t):
     """What `who` shares with the strife of the one plea `t`."""
     return {what for what, _ in Q.in_common(w, w.persons[who], t.place, t.sides, _sits(w))}
 
+@pytest.mark.usefixtures("no_old_quarrels")
 def test_two_strifes_planted_by_hand_and_what_each_person_shares_with_them():
     """game-state. Two unanswered pleas are two strifes; of those who have heard of one, these and no others share a town, a tie, a wrong or a waiting plea with it. One of the lord's house, the friend's kinswoman
     and a stranger have heard and share nothing; a friend of the lord who has not heard is not among them."""

@@ -129,6 +129,11 @@ class Tenure:
         return self.until is not None and self.term is not None and self.until >= self.term.matures_at
 
     @property
+    def kept(self) -> bool:
+        """A seat held IN THE PLACE of its own holder while they are in custody (`state/gate.py::may_keep`): opened with its term already come, so it ends as soon as nothing keeps it (`loop/matter.py`)."""
+        return self.kind == "hold" and self.term is not None and self.term.matures_at <= self.since
+
+    @property
     def imposed(self) -> bool:
         """A determination imposed this edge (an `oblige` sentence); it is not an oath the holder swore."""
         return isinstance(self.payload, dict) and DETERMINED_BY in self.payload
@@ -650,7 +655,7 @@ class Question:
     straws: tuple = ()       # v19 STRAWS: `((id, straw claim id, older wrong claim or plea id), ...)`, what tipped him and what it was piled on, read by the telling; never hashed
     sworn: tuple = field(default=(), metadata={"unhashed": True})      # v19 ROLLS: `((Proposition id, predicate), ...)` of its referents, what each word would be given to
     peaces: tuple = field(default=(), metadata={"unhashed": True})      # v19 WAR AND PEACE: of each peace offered to the head of a side, what it would cost them and what going on does (`world_q.peace_terms`)
-    settles: tuple = field(default=(), metadata={"unhashed": True})      # `((demand, seasons stood), ...)`: each standing demand of their own (`world_q.unsettled`), what an agreement on it gives up
+    settles: tuple = field(default=(), metadata={"unhashed": True})      # `((demand, steps of feeling), ...)`: of each standing demand of their own (`world_q.unsettled`), what an agreement on it gives up: what it asked for (`world_q.ASKED_WORTH`), less the seasons it has stood
     demand_adds: tuple = field(default=(), metadata={"unhashed": True})      # `((verb, id, steps), ...)`: what a demand refused adds to acts against the other house, and to yielding (`world_q.presses`)
     hearings: tuple = ()     # HEAR/2: `((man, seat id, paper id), ...)`, each man before his bench, a seat of his that may hear him and the paper his matter rests on; never hashed
 
@@ -1170,6 +1175,8 @@ class Person:
     sides: Mapping = field(default_factory=dict)
     # THE DESCENT THEY PASS FOR, where it is not their own (`heritage`): their `npcs.yaml` row's `passes_for:`, filled at world build; `None` for nearly everybody. What others see of their birth is this (`epistemic._term_marks`).
     passes_for: Optional[str] = None
+    # LITERATURE (ED-IN-0657): the tongues beside the common speech that they read (`rosters.yaml: tongues`), their `npcs.yaml` row's `tongues:`, filled at world build as `lines` is. Read by `person_q.as_read`.
+    tongues: tuple = ()
     # v17 M.D8, M.D1: what he is in the middle of (`Underway`), across the season's end: long work, written by `loop/effects_shared.py::set_under_way` (`queries/world_q.py::at_work` reads whether it still holds
     # him), or a journey, written by the act that begins it and by `loop/calendar.py::arrivals`, which ends it.
     under_way: Optional[Underway] = None

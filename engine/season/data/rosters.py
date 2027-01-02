@@ -874,6 +874,13 @@ if CASE_KIND not in RECORD_KIND_KEYS:
 # (`loop/effects_information.py::_eff_create_record`) and its holder's told deposit (`loop/witness.py`). Refused at import if the roster stops carrying it.
 ACCOUNT_KIND = "account"
 ACCOUNT_SAID_KEY = "said"
+#: LITERATURE (ED-IN-0653): the optional key a longer writing says its other things under, and the writer of a paper nobody signed: no person, so nobody writes to them, accuses them or seeks them out.
+ACCOUNT_FURTHER_KEY = "further"
+ACCOUNT_TONGUE_KEY = "tongue"
+UNKNOWN_HAND = "hand:unknown"
+if not {ACCOUNT_FURTHER_KEY, ACCOUNT_TONGUE_KEY} <= set(RECORD_KIND_OPTIONAL.get(ACCOUNT_KIND, ())):
+    raise Unspecified(f"`record_kinds.optional.{ACCOUNT_KIND}` lacks {ACCOUNT_FURTHER_KEY!r} or {ACCOUNT_TONGUE_KEY!r}", "rosters.yaml -- record_kinds.optional",
+                      needs=f"`{ACCOUNT_KIND}: [{ACCOUNT_FURTHER_KEY}, {ACCOUNT_TONGUE_KEY}]`", law="ED-IN-0653 -- a writing may say several things, in a tongue not everybody reads (`person_q.paper_words`, `as_read`)")
 if ACCOUNT_SAID_KEY not in RECORD_KIND_KEYS.get(ACCOUNT_KIND, ()):
     raise Unspecified(f"`rosters.yaml: record_kinds` has no {ACCOUNT_KIND!r} carrying {ACCOUNT_SAID_KEY!r}", "rosters.yaml -- record_kinds",
                       needs=f"an `{ACCOUNT_KIND}: [terms, {ACCOUNT_SAID_KEY}]` row, or `create_record`'s account branch retired",
@@ -1881,6 +1888,9 @@ for _people, _power in PEOPLE_OF.items():
 RELIEF_ACTS = roster("relief_acts")                # ED-IN-0606: the acts of war that can save a place
 UNSENT_HARMS = frozenset(roster_list("harm_grades", "unsent"))      # and those no word is sent of to the head of the house (`epistemic._heads_hurt`)
 ENDING_KINDS = frozenset(roster_list("harm_grades", "ends"))        # the harms that end the one they are done to, and with it every tie to them
+HARM_ASKS = {k: ask for ask, kinds in roster_map("harm_grades", "asks").items() for k in kinds}      # ED-FA-0144: what a demand over each kind asks: whoever did it, or that it be made good
+if not set(HARM_ASKS) <= set(HARM_GRADES) or set(HARM_ASKS.values()) - {"back", "doer", "good"}:
+    raise Unspecified("`harm_grades.asks` names a kind `values` does not grade, or an ask that is none of `back`, `doer` and `good`", "rosters.yaml -- harm_grades", needs="graded kinds under `back`, `doer` and `good`", law="ED-FA-0144 -- a demand is read off the wrong")
 SLIGHT_KINDS = frozenset(roster_list("harm_grades", "slights"))      # the harms that cool liking and build no quarrel between two houses
 DEMAND_ID = "demand:"          # a demand's id begins with it (`loop/effects_information.py::_eff_declare`)
 PLOT_PREDICATE = "plot"        # a plot's predicate and its id begin with it (`state/gate.py::is_plot`, `queries/world_q.py::plot_id`)
@@ -2608,6 +2618,10 @@ if QUESTIONED_ABOUT not in PERSON_PREDICATES:
                       needs=f"{QUESTIONED_ABOUT!r} among the members", law="B26.01 -- the deposit's predicate is the roster's, as every claim's vocabulary is")
 
 
+#: FIELDWORK: the occasions that are cause to ride to somebody in another town (`world_q.worth_the_road`), each a row of `occasion_answers` that a call on them answers.
+WORTH_A_RIDE = roster("worth_a_ride")
+
+
 def pressed(payload) -> bool:
     """WHETHER AN ACT'S PAYLOAD CARRIES `questioning: press` -- the one reader of the key, for the `approach` source, the regard cost and the questioned man's own read."""
     return isinstance(payload, dict) and payload.get(QUESTIONING_KEY) == PRESS
@@ -2668,6 +2682,9 @@ THREAD_OPERATIONS = roster("thread_operations")
 # `04_CODE_ARCHITECTURE.md` §B.7/§E.1; r2 `05_LEDGER_AND_BUILD.md` RULED (c)) -- read
 # `_load_offices`'s docstring for the refusal shape.
 TITLE_DOMAINS = dict(_OFFICES_DOC["titles"]["domains"])
+RULERS_GROUND = roster("rulers_ground")      # ED-SC-0110
+for _r in RULERS_GROUND:
+    require_member(_r, RUNG_KINDS, "rulers_ground", "rung_kinds", "ED-SC-0110 -- a ruler is known by the ground their title governs")
 
 # ⚠ THE OFFICE'S THREE CANON AXES -- `H-99`, and they are BOUND AT IMPORT for the reason the
 # comment above gives: an unbound roster is the one whose absence goes unnoticed. Jordan asked
@@ -2689,6 +2706,7 @@ FACTION_BY_PROP = {faction_prop_id(f): f for f in FACTIONS}
 #: `{faction name: office id}` -- the seat whose live holder heads the faction (`faction_q.head`; CR-86). A faction
 #: absent here has no head seat authored and `head` answers `None` for it.
 HEAD_SEAT = roster_map("factions", "head_seat")
+CARDS_DEALT = roster_map("card_families", "dealt")      # ED-FA-0171: how many cards of a family the world's making deals, where it is not one
 for _hf, _hs in HEAD_SEAT.items():
     require_member(_hf, FACTIONS, f"`factions.head_seat` names {_hf!r}, which is not a faction",
                    "rosters.yaml -- factions", law="CR-86 -- a head seat belongs to a faction the roster names",
@@ -2836,6 +2854,14 @@ for _name in OPENLY_LED_BY:
     require_member(_name, FACTIONS, f"`factions.openly_led_by` names {_name!r}, which is not a faction", "rosters.yaml -- factions",
                    law="a house somebody leads openly is a faction the roster names", needs="key it by a `token_class: faction` name")
 CAUSE_FACTIONS = frozenset(f for f, t in ROLE_TEMPLATE_OF.items() if t in roster("cause_templates"))
+
+
+def known_by_its_people(faction) -> bool:
+    """IS `faction` (a name) A CAUSE WITH NO HEAD'S SEAT, so that nobody knows of it but through somebody they have heard belongs: no post tells of it, and it has no roll (ED-IN-0659).
+    [ASSUMPTION; Jordan to correct]"""
+    return faction in CAUSE_FACTIONS and faction not in HEAD_SEAT
+
+
 #: v19 JOINING: what a tie is worth against an offer (`rosters.yaml: theirs_worth`).
 THEIRS_WORTH = roster_map("theirs_worth", "worth")
 if set(THEIRS_WORTH) != roster("theirs_worth"):
@@ -3450,10 +3476,11 @@ WRITTEN_TELLINGS = frozenset(OCCASION_ANSWERS["asked"]["answered_by"])
 #: v19 STRAWS: the one list of straws, `{Event kind: how a claim of it touches a lord or town}` (`queries/world_q.py::strawed`, which holds it to the Event kinds).
 STRAWS = {k: frozenset(v) for k, v in roster_map("straws", "kinds").items()}
 #: v14 B49.02: `{verb: frozenset(occasion names)}` for each verb EVERY row answering it narrows (`narrows: true`): the verb forms only on ids his question carries
-#: under one of those names (`decision/options.py::opening_set`). A verb one of whose rows does not narrow is absent: that row's ids are not the narrowed ones, so the verb stays as formed.
-OCCASION_NARROWS = {v: frozenset(o for o, r in OCCASION_ANSWERS.items() if v in r["answered_by"])
+#: under one of those names (`decision/options.py::opening_set`). A verb one of whose rows does not narrow is absent: that row's ids are not the narrowed ones, so the verb stays as formed. A row that
+#: names its id in another slot than the subject says nothing of what the verb may be formed on, and is not read.
+OCCASION_NARROWS = {v: frozenset(o for o, r in OCCASION_ANSWERS.items() if v in r["answered_by"] and r["slot"] == "subject")
                     for v in {v for r in OCCASION_ANSWERS.values() if r["narrows"] for v in r["answered_by"]}
-                    if all(r["narrows"] for r in OCCASION_ANSWERS.values() if v in r["answered_by"])}
+                    if all(r["narrows"] for r in OCCASION_ANSWERS.values() if v in r["answered_by"] and r["slot"] == "subject")}
 #: (Jordan, 2026-12-24) `{verb: frozenset(occasion names)}` for each verb EVERY row answering it gates for the common people (`cohorts_only: true`): a cohort
 #: (`Person.is_cohort`) forms it only on a question that names one of those (`decision/options.py::_opening_set`); a named person forms it as before.
 OCCASION_COHORT_NARROWS = {v: frozenset(o for o, r in OCCASION_ANSWERS.items() if v in r["answered_by"])

@@ -193,7 +193,7 @@ def test_the_day_counts_a_question_without_its_mover_and_only_those_who_heard_an
     for x in (HOLDAR, HELJASON, "p_npc_074", "p_npc_081", "p_npc_082"):
         _wronged(w, x, KING)
     d, did = _moves(w, HOLDAR, KING)
-    _failed_once(w, KING)      # the first count against a king carries nothing
+    _failed_once(w, KING)      # so nothing but his heading no house keeps the King on the throne (ED-FA-0185)
     q = w.dates[did]
     assert (q["due_at"], q["due_day"]) == Q.next_sitting((0, 1)) and set(Q.members_of(w)) | {KING} == set(q["called"])
     _held(w, HOLDAR, "p_npc_083")
@@ -207,7 +207,7 @@ def test_the_day_counts_a_question_without_its_mover_and_only_those_who_heard_an
     chair = next(a for a in (w.acts.get(c) for c in counted.causes) if a is not None).actor
     assert chair in Q.members_of(w) and chair not in (KING, HOLDAR), "the King is a party, so a member presides"
     ayes = sum(w.dates[did]["cast"][x] for x, s in votes.items() if s == "for")
-    assert (counted.kind == "motion.carried") == (ayes * 2 > sum(w.dates[did]["cast"].values()))
+    assert counted.kind == ("throne.censured" if ayes * 2 > sum(w.dates[did]["cast"].values()) else "motion.failed")
 
 
 def test_nobody_is_counted_who_has_not_heard():
