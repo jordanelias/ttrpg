@@ -52,7 +52,7 @@ from .test_in12_seize import DUKE as SEIZER, _world as _seize_world
 from .test_in53_vacancy_need import _formed, _know
 from .test_cp_t05_02_self_plea import _docketed_party
 from .test_sc01_fired_slot import _sitting
-from .test_u7_remit import DUKE, OUTSIDER, _fold, _open, _world as _remit_world
+from .test_u7_remit import _judge_no_ruler, DUKE, OUTSIDER, _fold, _open, _world as _remit_world
 from .test_works_founding import ABSENT, PRESENT, _world
 
 # The seeds of the gate's reading. The base's admitted `interview`s of a present person other than the actor, read at the fold at B25.02's
@@ -71,9 +71,10 @@ def _sighting(w, pid, who, cid="c_saw"):
     w.persons[pid].ledger.append(Claim(cid, pid, who, SEEN_PREDICATE, Seen(stratum="speech", who=who), 0, "firsthand", 100, "own", 0))
 
 
-def _subjects(who, seen=()):
-    """The subjects PRESENT is offered `interview` on, when he knows `who` and has seen `seen`,."""
+def _subjects(who, seen=(), dear=()):
+    """The subjects PRESENT is offered `interview` on, when he knows `who` and has seen `seen`. `dear`: whoever is dear to him, so news of them comes before news of his own ground (ED-IN-0654)."""
     w, _ = _world()
+    w.persons[PRESENT].stance = [(x, 1, 5) for x in dear]
     _know(w, PRESENT, *who)
     for i, x in enumerate(seen):
         _sighting(w, PRESENT, x, f"c_saw{i}")
@@ -84,7 +85,7 @@ def test_interview_forms_only_on_a_present_person():
     assert _subjects((ABSENT,), seen=(ABSENT,))[1] == {ABSENT}, "seen, he is offered no interview: the refusal below cannot see a removal"
     assert _subjects((ABSENT,))[1] == set()                 # known, placed nowhere with him: no interview
     assert _subjects((OTHER,), seen=(OTHER,))[1] == {OTHER}   # his own sighting places OTHER with him: the one he is offered
-    w, every = _subjects((OTHER, ABSENT, "S", "Hh"), seen=(OTHER,))   # a rung or a Record he knows of is never an interviewee
+    w, every = _subjects((OTHER, ABSENT, "S", "Hh"), seen=(OTHER,), dear=(OTHER,))   # a rung or a Record he knows of is never an interviewee
     assert every == {OTHER} and PRESENT not in every and every <= set(w.persons)
     assert any(r not in w.persons for q in world_q.questions_for(w, w.persons[PRESENT]) for r in q.referents), "no non-person question: nothing was excluded"
 
@@ -124,6 +125,7 @@ def _summoned_world():
     witnessed, so the Duke holds the firing's claim, sits on the bench (`judging_set`) and saw the docketing; and the King, outside the duchy and on
     no bench, handed the Duke's claims of the docketing and of the firing (a witness of both, off the bench)."""
     w, d = _remit_world()
+    _judge_no_ruler(w)
     did = _sitting(w, d)
     out = _fold(w, d, _open("oc"))
     w.log.extend(out)
@@ -184,6 +186,9 @@ def _interviews_at_fold(monkeypatch, seed):
             docket[a.id] = (a.verb, bool(s) and bool(world_q.docketed(w, s)))
         if (a.verb in QUALIFIED or a.verb in BARE_AND_HELD) and a.id not in docs:
             kinds = VERBS.RECORD_SUBKINDS_BY_VERB.get(a.verb)
+            if kinds:       # v19 PLEA: a cell of `a|b` forms on the first and the fold admits either (`evade / defy`: a lord's written no to a petition)
+                cell = row.requires_typed.requirement
+                kinds = {k for c in getattr(cell, "clauses", (cell,)) if isinstance(c, VERBS.Existence) and c.of == "subject" for k in c.kind.split("|")}
             docs[a.id] = (a.verb, bool(kinds) and s in w.records and w.records[s].kind not in kinds, bool(out[0]))
         return out
 

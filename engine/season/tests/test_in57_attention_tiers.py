@@ -300,6 +300,9 @@ def _doer_stamps(w):
             records = [ev[x] for x in dep[c.id] if x in ev]
             if c.source == "inferred" and len(records) > 1:
                 records = [e for e in records if e.kind != "finding.made"]
+            # LITERATURE: what a paper says is its writer's word (`chain`), and reading it is not doing it, though the finding that caused the claim is the reader's act.
+            if c.chain and c.source == "told_by":
+                records = [e for e in records if e.kind != "finding.made"]
             own = any((a := causing_act(w, e)) is not None and a.actor == p.id for e in records)
             # NEWS (v19): what became of a letter of his own reaches its writer by word (`told_by`, no chain) and records his deed still
             by_word = any((a := causing_act(w, e)) is not None and a.actor == p.id and a.form in LETTERS for e in records)

@@ -50,7 +50,7 @@ from ..queries.inputs import (ACCEPTED_STAGE, ADJOURNED_STAGE, ANSWERED_STAGE, D
                               is_dismissed, is_failed)
 from ..seam.ladder import degree_of
 from ..seam.wrappers.sigma import _rank_gap_of, _witnesses_of
-from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, serious_wrong, held_cites, listed_wrong, PAIRED_KINDS, PERSON_SUBJECT_KINDS, lossy_copy, peace_letters, posted_claims
+from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, cares_at_issue, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, serious_wrong, held_cites, listed_wrong, PAIRED_KINDS, PERSON_SUBJECT_KINDS, lossy_copy, peace_letters, posted_claims
 from ..queries.world_q import admitted_to, faction_props, headed_houses, members      # v19 JOINING: the one reading of a joining, asked again where the act names its admitter
 from ..queries.world_q import names_town
 from ..queries.world_q import (asker_of, works_under_way,
@@ -1417,9 +1417,8 @@ def _eff_argue(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
     G4 -- WHAT IT NAMES: THE PERSON MOVED, read as his `pursuits` alone; it earns every kind the band declares
     (`argument.won` or `argument.lost`, and `pursuit.moved`), because the only change the band makes IS the
-    moved pursuit. An argument that moves nothing (the mover already where the other stands, no pursuit held,
-    or `pursuit_shift` or, at Failure, `argue_backstep` 0) is `NO_CHANGE` -> `argument.moot` at its write
-    (F9): an Event over an unmoved mind would be a deed that did not happen.
+    moved pursuit. An argument that moves no care (it bears on none, `person_q.cares_at_issue`; the mover already stands where the other does) is `NO_CHANGE`, and is won or lost all the same
+    (`rosters.yaml: write_optional`): what was argued is still passed on.
 
     B24p.20 -- UNDER A `hearers` CLOSE (an address to a crowd, the rally) THE EFFECT RUNS ONCE PER VERDICT, AT THAT HEARER'S OWN BAND: each man of the
     cohort who heard is moved by what his own draw read, and none the sitting did not carry; a hearer whose own draw read `Failure` moves the ARGUER
@@ -1520,14 +1519,13 @@ def _argued(w: "World", hearer, arguer, degree, topic, pending: "Optional[dict]"
     is the arguer's loss, and he is the one who moves (B27.07): `argued_pursuits(arguer, hearer, abs(step) * argue_backstep, gain)`, the
     same rule with the two persons exchanged, sized by `Fixtures.argue_backstep` (`H-695`). `Partial` (step 0) moves nobody: the position
     held. `pending` is the pursuits already moved earlier in THIS act, keyed by person id (a `hearers` close: see `_eff_argue`); a mover
-    found there moves on from where the earlier verdict left him, never from his stored map. `topic` is passed on and read by nobody:
-    `[ASSUMPTION: which pursuits a topic bears on is B27.05's edit; this item delivers the operand it needs]`."""
+    found there moves on from where the earlier verdict left him, never from his stored map. Only the pursuits `topic` bears on move (`person_q.cares_at_issue`)."""
     step = DEGREE_STEP.get(degree, 0)
     if step == 0:
         return None, None
     mover, toward, steps = (hearer, arguer, step) if step > 0 else (arguer, hearer, abs(step) * w.fixtures.get("argue_backstep"))
     start = replace(mover, pursuits=pending[mover.id]) if pending and mover.id in pending else mover   # a copy to read from; the person returned is the stored one
-    return mover, argued_pursuits(start, toward, steps, w.fixtures.get("pursuit_shift"))
+    return mover, argued_pursuits(start, toward, steps, w.fixtures.get("pursuit_shift"), cares_at_issue(topic, w.fixtures))
 
 
 def _disposal(w: "World", a: "Act", party: str, seat: str, kind: str,
@@ -2354,7 +2352,7 @@ def _eff_declare(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     if pid in w.propositions:
         return NO_CHANGE
     prop, held = _mint_utterance(w, a.actor, pid, WAR_MOOD, own, "", target)
-    prop = replace(prop, scope=aim)      # what the war is for
+    prop = replace(prop, scope=world_q.war_scope(w, own, target, aim))      # what the war is for
     edge = _commit_edge(w, a.actor, pid, a.id)
 
     def perform() -> None:
