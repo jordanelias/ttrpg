@@ -357,6 +357,10 @@ lanes:
         added: 2
         behaviour: >-
           a player's page says what its reader has in common with a strife they have heard of, by what they themselves know and no more; the record says who else took a part in a trouble, and what they share with it
+      - batch: an argument moves its own matter (ED-FA-0181)
+        added: 1
+        behaviour: >-
+          an argument over an aim or a creed moves the cares those serve and no others; over a fact, an oath or a bargain it is won or lost and moves none
   engine:
     base: 1017
     warrants: []
