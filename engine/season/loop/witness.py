@@ -1238,7 +1238,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 observed=notice_trail.get((p.id, e.id), ()))
         TRACE.claim(p.id, e.id, c.source)
         deposits += 1
-        # ED-IN-0655: PUBLIC WORD THAT SOMEBODY LEFT A HOUSE (or joined one, were that ever announced) CORRECTS WHAT THE TOWN IT IS HEARD IN HOLDS OF THEM, as it comes there and not as it happens; what one
+        # ED-IN-0655: PUBLIC WORD THAT SOMEBODY JOINED A HOUSE OR LEFT ONE CORRECTS WHAT THE TOWN IT IS HEARD IN HOLDS OF THEM, as it comes there and not as it happens; what one
         # of them was told, read or saw does not, nor what they heard away from home.
         if as_news and _names_a_house(c) and _reach_of(w, c.predicate) is not None:
             town = w.rungs.get(world_q.settlement_at(w, (w.places_on(e) or {}).get(p.id) or world_q.place_of(w, p.id)))

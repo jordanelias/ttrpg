@@ -6588,6 +6588,7 @@
             "town.refused": "realm",
             "riot.made": "realm",
             "riot.put_down": "realm",
+            "commitment.made": "realm",
             "site.built": "settlement",
             "duty.lapsed": "settlement",
             "from_strife": "settlement",

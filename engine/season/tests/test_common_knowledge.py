@@ -3,8 +3,8 @@ import pytest
 
 from ..boot.realm import build_realm
 from ..data.matrix import WriteClass
-from ..epistemic import kept_close, told_of
-from ..data.rosters import SECRET_SEATS
+from ..epistemic import announced, joins_openly, kept_close, told_of
+from ..data.rosters import FACTION_BY_PROP, SECRET_SEATS
 from ..harness import chronicle as CH
 from ..harness.act_render import Words
 from ..harness.known import who_they_are
@@ -171,3 +171,24 @@ def test_public_word_that_somebody_left_their_house_corrects_the_towns_it_comes_
     assert {t for t, cs in books.items() if cs} == heard & set(books) != set()
     assert all(len(cs) <= 1 for cs in books.values())
     assert not any(house_named(r.known, x) for r in w.rungs.values())
+
+
+@pytest.mark.parametrize("house, hidden", [("fac_guilds", False), ("fac_restoration_movement", True)])
+def test_joining_a_house_is_public_unless_the_house_is_hidden(house, hidden):
+    """Somebody leaves their house for another. Every town the news comes to has them of the new one. CONTROL: the hidden house, whose new member no town's talk names; they are only known to have left.
+    And a word given to an aim is nobody's news."""
+    w = build_realm(1)
+    d, w.tick = SeasonDriver(w), 1
+    x, host = "p_npc_083", world_q.members(w, house)[0]
+    old = next(t.object for t in w.persons[x].tenures if t.kind == "commit" and t.live and t.object in FACTION_BY_PROP)
+    out = _done(w, d, Act("a_join", x, "commit", payload={"subject": house, "to": host}))
+    assert any(t.kind == "commit" and t.live and t.object == house for t in w.persons[x].tenures) and JOINED_KIND in {e.kind for e in out}
+    told = {p.id for p in w.persons.values() if any(c.subject == x and c.predicate == JOINED_KIND and c.touched == house and c.when == 1 and c.source == "told_by" and not c.chain for c in p.ledger)}
+    books = {house_named(r.known, x) for r in w.rungs.values() if any(c.subject == x for c in r.known)}
+    assert old != house and books
+    if hidden:
+        assert not told and house not in books
+    else:
+        assert len(told) > 40 and books == {house}
+    aim = next(e for e in _done(w, d, Act("a_aim", x, "commit", payload={"subject": "prop_npc_002"})) if e.kind == JOINED_KIND)
+    assert not joins_openly(w, aim) and not announced(w, aim)

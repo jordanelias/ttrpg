@@ -480,6 +480,7 @@ rosters:
       town.refused: realm
       riot.made: realm
       riot.put_down: realm
+      commitment.made: realm     # ED-IN-0655: a house JOINED openly, as one left is; any other word given is no news (`epistemic.py::joins_openly`)
       site.built: settlement     # SITES: a new building is town news, measured from where it stands (`town_news`), however far off its builder was
       duty.lapsed: settlement    # S-R01.motion.04: the matured oblige term's close carried `tenure.closed`'s reach (realm, by `from_stratum`) before it changed kind; the town's since ED-IN-0637
       # v14 B51.12 (R-23 part 3; J-4, J-5): A STRIFE OPENER IS KNOWN IN THE SETTLEMENT WHERE IT HAPPENED. `from_strife` carries the kinds of `strife_kinds.opens` (`compliance.withheld`, `site.damaged`

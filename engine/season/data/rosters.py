@@ -2805,6 +2805,14 @@ OPENLY_LED_BY = roster_map("factions", "openly_led_by")
 for _name in OPENLY_LED_BY:
     require_member(_name, FACTIONS, f"`factions.openly_led_by` names {_name!r}, which is not a faction", "rosters.yaml -- factions",
                    law="a house somebody leads openly is a faction the roster names", needs="key it by a `token_class: faction` name")
+
+
+def hidden_house(prop) -> bool:
+    """ED-IN-0655: IS THE FACTION `prop` (its Proposition's id) ONE WHOSE PEOPLE KEEP IT HIDDEN? It is where the roster says who leads it openly (`OPENLY_LED_BY`): they are known for its own, and nobody else. THE ONE MARK:
+    no town's common knowledge holds its other people (`boot/realm.py::write_common_knowledge`), and nobody's joining it is announced (`epistemic.py::joins_openly`)."""
+    return FACTION_BY_PROP.get(prop) in OPENLY_LED_BY
+
+
 CAUSE_FACTIONS = frozenset(f for f, t in ROLE_TEMPLATE_OF.items() if t in roster("cause_templates"))
 #: v19 JOINING: what a tie is worth against an offer (`rosters.yaml: theirs_worth`).
 THEIRS_WORTH = roster_map("theirs_worth", "worth")

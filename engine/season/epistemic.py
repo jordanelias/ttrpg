@@ -43,7 +43,7 @@ from typing import Optional
 
 
 from .data.matrix import MATRIX
-from .data.rosters import ARMY_PASSED, HARM_GRADES, SECRET_SEATS, SHOWN_KEY, UNSENT_HARMS, GAVE_AWAY_KEY, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
+from .data.rosters import ARMY_PASSED, HARM_GRADES, SECRET_SEATS, hidden_house, SHOWN_KEY, UNSENT_HARMS, GAVE_AWAY_KEY, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
 from .state.gate import TENURE_CLOSED
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
@@ -60,7 +60,7 @@ from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .state.gate import TENURE_CLOSED
 from .queries import cache, trouble_q, world_q
-from .queries.person_q import LIE_CALLED_BY, WARNED_AGAINST
+from .queries.person_q import JOINED_KIND, LIE_CALLED_BY, WARNED_AGAINST
 from .queries.person_q import DEED_TOUCHES, DUEL_FOUGHT, GIVEN_UP_KINDS, RELEASE_KIND, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts, claims_by_id, DUTY_OATHS, addressees_of, denial_sent   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
 from .state.carriers import OBEYED_WRIT, Event, Person, subject_of
 from .state.world import World, register_snapshot_type
@@ -849,6 +849,8 @@ def _ch_reach(w: "World", e, pid) -> bool:
         return False
     if _for_parliament(w, e):
         reach = world_q.REALM_KIND
+    if e.kind == JOINED_KIND and not joins_openly(w, e):       # ED-IN-0655
+        return False
     if (aims := aims_given_up(w, e)):           # ED-IN-0635: no news of the realm
         if not _told_of_aim(w, pid, aims):
             return False
@@ -1168,6 +1170,12 @@ def realm_news(kind: str) -> bool:
     return EVENT_REACH.get(kind) == world_q.REALM_KIND
 
 
+def joins_openly(w: "World", e: "Event") -> bool:
+    """ED-IN-0655: IS `e` SOMEBODY'S OPEN JOINING OF A HOUSE? Of a house that is not hidden (`hidden_house`); a word given to an aim, a belief, a war or a paper is none."""
+    edges = [t for c in e.changes if c.subject and (t := edge_named(w, c.subject)) is not None and t.kind == "commit" and is_faction_proposition(t.object)]
+    return e.kind == JOINED_KIND and any(not hidden_house(t.object) for t in edges)
+
+
 def aims_given_up(w: "World", e: "Event") -> tuple:
     """ED-IN-0635: `((who, the Proposition), ...)` WHERE ALL THAT `e` ENDED IS SOMEBODY'S OWN AIM OR BELIEF, else `()`. An aim is a Proposition of what ought to be, or is, that is no faction's and on no paper of theirs: leaving a
     faction, an oath, a seat, a war and a word given on terms all end in the open. Such an ending is known to them, to whoever was there, and to whoever near had been told of the aim by them (`_ch_reach`)."""
@@ -1203,8 +1211,8 @@ def _told_of_aim(w: "World", pid: str, aims: tuple) -> bool:
 
 
 def announced(w: "World", e: "Event") -> bool:
-    """IS `e` ITSELF ANNOUNCED TO THE REALM: of a kind that is (`realm_news`), and not the giving up of an aim of one's own (`aims_given_up`)."""
-    return _for_parliament(w, e) or realm_news(e.kind) and not aims_given_up(w, e)
+    """IS `e` ITSELF ANNOUNCED TO THE REALM: of a kind that is (`realm_news`), and neither the giving up of an aim of one's own (`aims_given_up`) nor any word given but to an open house (`joins_openly`)."""
+    return _for_parliament(w, e) or realm_news(e.kind) and not aims_given_up(w, e) and (e.kind != JOINED_KIND or joins_openly(w, e))
 
 
 def _for_parliament(w: "World", e: "Event") -> bool:
