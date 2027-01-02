@@ -58,7 +58,7 @@ def test_army_state_reads_the_cohorts_the_seat_may_levy():
     duke, unseated = world_q.army_state(w, rid, DUKE), world_q.army_state(w, rid, UNSEATED)
     assert {c for c, _t, _n in duke["raise"]} and not unseated["raise"], "the seat decides which cohorts he may levy, not the faction he belongs to"
     assert duke["muster_room"] is True and unseated["muster_room"] is False and duke["surplus"] is False
-    assert duke["raise"] == MM.menu(w, DUKE).raise_, "the menu reads the same state"
+    assert world_q.army_state(w, rid, DUKE, raising=True)["raise"] == MM.menu(w, DUKE).raise_, "the menu reads the same state, less the men he leaves in his towns (ED-SE-0130)"
     for who, state in ((DUKE, duke), (UNSEATED, unseated)):       # the grammar's stem answers the same state, `room`'s shape (`<stem>:<actor>`)
         assert world_q.WorldReader(w, who).read(rid, f"muster_room:{who}") is state["muster_room"]
         assert world_q.WorldReader(w, who).read(rid, f"surplus:{who}") is state["surplus"]

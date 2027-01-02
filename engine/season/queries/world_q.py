@@ -4842,8 +4842,8 @@ def lands_in_danger(w: World, p: Person) -> frozenset:
 
 def kept_on_the_walls(w: World, person: str, faction: str) -> tuple:
     """ED-SE-0130: THE MEN `person` LEAVES IN THEIR TOWNS WHEN THEY RAISE AN ARMY FOR `faction`, as one more army that already has them (`other_army_records`' shape, `()` for none), so no man of it is raised twice. NO TOWN IS LEFT WITH
-    NOBODY BECAUSE ITS LORD RAISED AN ARMY IN IT. ITS GUARD STAYS ON ITS WALLS: a body sworn to a post, and not of the town's own people, gives no more than its share in peace (`FOOTING_SHARE`), war or no war; where the guard left and the
-    men there who are not theirs to raise are fewer than are to be kept (`men_kept`), the largest bodies of the townspeople give fewer. Only who lives there and stands there free holds it. Nothing is kept by a lord at war who has neither
+    NOBODY BECAUSE ITS LORD RAISED AN ARMY IN IT. ITS GUARD STAYS ON ITS WALLS: a body sworn to a post gives no more than its share in peace (`FOOTING_SHARE`), war or no war; where the guard left and the
+    men there who are not theirs to raise are fewer than are to be kept (`men_kept`), the largest of the other bodies give fewer. Only who lives there and stands there free holds it. Nothing is kept by a lord at war who has neither
     an army yet nor men anywhere else, unless the town's land is in danger. Read wherever men are raised, and by what offers it; never where they are sent home."""
     army, enrolled, homes, in_danger = _module_of_role(ARMY_ORDER), enrolled_men(w), residence_of(w), lands_in_danger(w, w.persons[person])
     free = {c: free_men(w, c, enrolled) for c in homes if c in w.persons and w.persons[c].is_cohort}
@@ -4859,7 +4859,7 @@ def kept_on_the_walls(w: World, person: str, faction: str) -> tuple:
         if his.isdisjoint(there) or (desperate and enclosing_territory(w, t) not in in_danger and not any(free[c] > army.UNIT_ROUT_FLOOR for c in his.difference(there))):
             continue
         for c in his.intersection(there):
-            if not is_townspeople(w, c):
+            if any(x.kind == "oblige" and x.live for x in w.persons[c].tenures):
                 cap = army.under_arms_cap(w.persons[c].weight)
                 off[c] = min(free[c], cap - int(cap * army.FOOTING_SHARE["peace"]))
         keep = men_kept(w, t, in_danger) - sum(off.get(c, 0) if c in his else free[c] for c in there)
