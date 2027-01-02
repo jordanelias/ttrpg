@@ -30,6 +30,7 @@ string. Enforced BY PATH over this directory (`04 §E.1`).
 from __future__ import annotations
 
 import functools
+import math
 
 from bisect import bisect_right
 from dataclasses import replace
@@ -917,18 +918,20 @@ def order_weighed(p: Person, paper: str, sent_by: str, fx: "Fixtures", memo: dic
         theirs = {what for seat, what in over if seat in seats}
         held = respect(p, who)
         house = max((regard(p, faction_prop_id(f), fx) for f in officers_named(p, _houses(p)).get(who, ())), default=0.0)
-        owed = max(THEIRS_WORTH["sworn_lord"] if any(t.live and t.sworn and t.object in seats for t in p.tenures) else 0.0,
-                   max(0.0, min(OWED_FOR["house"], house)), OWED_FOR["post"] if "post" in theirs else 0.0, OWED_FOR["land"] if "freedom" in theirs else 0.0)
+        owings = {"oath": THEIRS_WORTH["sworn_lord"] if any(t.live and t.sworn and t.object in seats for t in p.tenures) else 0.0, "post": OWED_FOR["post"] if "post" in theirs else 0.0,
+                  "house": max(0.0, min(OWED_FOR["house"], house)), "land": OWED_FOR["land"] if "freedom" in theirs else 0.0}
+        owed = max(owings.values())
         place = held.place if max(map(place_due, seats), default=0.0) > own_place(p) else 0.0
         dread = fear(p, who, fx, over)
         memo["order", paper] = {"deed": 0.0 - done_against(p, paper, who, fx, memo) / _in_steps(1.0, fx), "trouble": 0.0 - FEELING_WORTH["trouble"], "liking": max(-most, min(most, regard(p, who, fx))), "owed": owed if owed >= place else 0.0,
-                                "respect": held.shown + held.manner + (place if place > owed else 0.0), "fear": dread.worth, "of": dread.of}
+                                "respect": held.shown + held.manner + (place if place > owed else 0.0), "fear": dread.worth,
+                                "why": {"fear": dread.of, "duty": max(owings, key=owings.get), "respect": "place" if place > owed and place >= abs(held.shown + held.manner) else "deeds" if abs(held.shown) >= abs(held.manner) else "manners"}}
     return memo["order", paper]
 
 
 def _against(weighed: dict) -> float:
     """What an order weighs with somebody before fear is counted: below 0, they are against it."""
-    return ltr_sum(v for reason, v in weighed.items() if reason not in ("fear", "of"))
+    return ltr_sum(v for reason, v in weighed.items() if reason not in ("fear", "why"))
 
 
 def order_terms(c: Candidate, weighed: dict, fx: "Fixtures", admitted: float, occasion: float) -> tuple:
@@ -1814,14 +1817,35 @@ def reasons_for(p: Person, c: "Candidate", terms: tuple, q: Optional[Question], 
     return out
 
 
+def _behind(p: Person, c: "Candidate", weighed: dict, fx: "Fixtures", memo: dict) -> str:
+    """WHAT LAY BEHIND THE FEELING THAT SPOKE IN AN ANSWER TO AN ORDER: `whom`, those it was to be done to; `trouble`, that it was a trouble and nothing more; else of the giver, what they had done to `p` and theirs (`harmed`), that they
+    are `p`'s own (`own_by`), what `p` knows they did (`deeds`) or did for or against `p`'s house (`house`); and `""` for a liking or a dislike with nothing known behind it."""
+    side = -1.0 if c.verb in REFUSING_ANSWERS else 1.0
+    spoke_up = {name: abs(weighed[name]) if put_off(c.operands) else side * weighed[name] for name in ("deed", "trouble", "liking")}
+    first = max(spoke_up, key=spoke_up.get)
+    if first != "liking":
+        return {"deed": "whom", "trouble": "trouble"}[first]
+    who = stance_referent(p, c, fx, memo)
+    parts = regard_parts(p, who, fx)
+    way = math.copysign(1.0, weighed["liking"])
+    reasons = {"": way * parts.stored, "deeds": way * (parts.judged + parts.told + parts.sentenced + parts.dues + parts.heritage), "harmed": way * parts.harmed, "house": way * parts.cause}
+    if own := own_by(p, who)[0]:
+        reasons[own] = way * parts.own
+    return max(sorted(reasons, reverse=True), key=reasons.get)
+
+
 def spoken_for(p: Person, c: "Candidate", terms: tuple, q: Optional[Question], fx: "Fixtures", memo: Optional[dict] = None) -> list:
     """WHAT SPOKE FOR `c`, each term of `spoke` by its own name where it has one (`pursuit:justice`, `stance:harmed`, `occasion:vacancy`, `house`): the labels `Act.decided` is
     stamped with, and the hint a player is shown beside a choice (`harness/play_surface.py::Pages`). `terms` is `c`'s own `score_terms` tuple on the question `q`."""
     memo = {} if memo is None else memo
     if q is not None and _orders(p, c):      # ED-FA-0172: that it was an order goes without saying for either answer; what moved them is said first
-        said = spoke(tuple(0.0 if name == "occasion" else v for name, v in zip(TERM_NAMES, terms)))
         weighed = order_weighed(p, c.subject, c.operands[ISSUER_SEAT_KEY], fx, memo, q.over)
-        return [f"fear:{weighed['of']}" if name == "fear" else name for name in said] + ["occasion:" + hit[1] for hit in (occasion_of(p, c, q, fx, memo),) if hit]
+        said = {name: v for name, v in zip(TERM_NAMES, terms) if name != "occasion"}
+        behind = _behind(p, c, weighed, fx, memo)
+        if not behind and any(v > ATTRIBUTION_EPS for name, v in said.items() if name != "stance"):      # a liking with nothing behind it is the last thing named
+            said["stance"] = 0.0
+        why = {**weighed["why"], "stance": behind}
+        return [f"{name}:{why[name]}" if why.get(name) else name for name in spoke(tuple(said.get(name, 0.0) for name in TERM_NAMES))] + ["occasion:" + hit[1] for hit in (occasion_of(p, c, q, fx, memo),) if hit]
     said = spoke(terms)
     if "pursuit" in said and (name := cared_for(p, c, fx)):
         said[said.index("pursuit")] = f"pursuit:{name}"

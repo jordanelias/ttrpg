@@ -555,7 +555,7 @@ class Words:
 
     def because(self, labels) -> list:
         """What spoke for an act, one clause a label (`decision/choose.py::spoken_for`; `Act.decided`, split)."""
-        by_name = {"occasion": self.t.occasions, "pursuit": self.t.pursuits, "stance": self.t.feelings, "fear": self.t.fears}
+        by_name = {"occasion": self.t.occasions, "pursuit": self.t.pursuits, "stance": self.t.feelings, "fear": self.t.fears, "duty": self.t.owings, "respect": self.t.respects}
         parts = [(label.partition(":")[0], label.partition(":")[2]) for label in labels if label]
         return [by_name[term][name] if name else self.t.reasons[term] for term, name in parts]
 

@@ -82,7 +82,7 @@ def _answers(w, p, weighed):
     q.ledger = [*q.ledger, Claim("c_order", q.id, order, "order.given", True, max(c.when for c in q.ledger), "firsthand", 100, "own")]
     asked = Question("q:order", "need", (order,), order, occasions=((order, "writ"),))
     memo = CH.deliberation_memo(q, w.fixtures)
-    memo["order", order] = {"deed": 0.0, "trouble": 0.0, "liking": 0.0, "owed": 0.0, "respect": 0.0, "fear": 0.0, "of": "post", **weighed}
+    memo["order", order] = {"deed": 0.0, "trouble": 0.0, "liking": 0.0, "owed": 0.0, "respect": 0.0, "fear": 0.0, "why": {"fear": "post", "duty": "oath", "respect": "deeds"}, **weighed}
     cands = [Candidate(v, order, {ISSUER_SEAT_KEY: DUKE_SEAT}) for v in sorted(CH.ANSWER_VERBS)]
     score = lambda c: CH.score_total(CH.score_terms(q, c, w.fixtures, memo, None, asked))
     name = lambda c: "refuses" if c.verb in person_q.REFUSING_ANSWERS else "puts it off" if c.operands.get(PUT_OFF) == GRUDGED else "does it"
@@ -100,6 +100,25 @@ def _answers(w, p, weighed):
 def test_three_lords_alike_but_for_the_feeling_get_different_answers(realm, weighed, first, last):
     """The same order from a lord who is liked, respected, feared, or none of these; then from one both hated and feared."""
     assert _answers(realm, _officer(realm)[1], weighed) == (first, last)
+
+
+def test_the_record_names_what_lay_behind_an_answer(realm):
+    """A liking with nothing known behind it is named only where nothing else spoke: what was owed, feared or respected is said first; and a liking that rests on a deed says so."""
+    w, order = realm, "rec:order"
+    duke, p = _officer(w)
+    q = _with(p, Claim("c_order", p.id, order, "order.given", True, max(c.when for c in p.ledger), "firsthand", 100, "own"))
+    asked = Question("q:order", "need", (order,), order, occasions=((order, "writ"),))
+    yes = Candidate(CH.OBEYING, order, {ISSUER_SEAT_KEY: DUKE_SEAT})
+
+    def reasons(**weighed):
+        memo = CH.deliberation_memo(q, w.fixtures)
+        memo["order", order] = {"deed": 0.0, "trouble": 0.0, "liking": 0.0, "owed": 0.0, "respect": 0.0, "fear": 0.0, "why": {"fear": "post", "duty": "oath", "respect": "deeds"}, **weighed}
+        return CH.spoken_for(q, yes, CH.score_terms(q, yes, w.fixtures, memo, None, asked), asked, w.fixtures, memo)
+    assert reasons(liking=5.0) == ["stance:house", "occasion:writ"]                                           # what the Duke has done for their house
+    q.stance = [(duke, 3, 3)]
+    assert reasons(liking=5.0) == ["stance", "occasion:writ"]                                                 # an old liking, and nothing behind it
+    assert reasons(liking=5.0, owed=3.0) == ["duty:oath", "occasion:writ"]
+    assert reasons(liking=5.0, fear=1.0) == ["fear:post", "occasion:writ"]
 
 
 def test_an_order_not_yet_answered_is_not_forgotten(realm):

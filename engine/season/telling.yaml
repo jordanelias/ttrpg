@@ -522,6 +522,10 @@ feelings:
   friend: "it was for a friend"
   faith: "it was what they believed"
   harmed: "of what that one had done to them or theirs"
+  deeds: "of what they knew that one had done"
+  house: "of what that one had done for their house, or against it"
+  whom: "of whom it was to be done to"
+  trouble: "it was a trouble, and nothing bound them to take it"
 
 # What somebody feared to lose, where it was fear that spoke (`decision/choose.py::spoken_for`; `rosters.yaml: fear_and_respect`).
 fears:
@@ -529,6 +533,17 @@ fears:
   freedom: "they feared to be taken"
   town: "they feared for their town"
   hand: "they feared to be hurt"
+
+# What somebody owed whoever gave an order, and what was held in respect (`decision/choose.py::order_weighed`).
+owings:
+  oath: "they had sworn an oath to whoever asked it"
+  post: "they held their post under whoever asked it"
+  house: "their own house asked it"
+  land: "they lived on the land of whoever asked it"
+respects:
+  place: "of the place of whoever asked it"
+  deeds: "of what whoever asked it had shown they were"
+  manners: "of how whoever asked it bore themself"
 
 # The occasion an act answered, by its name (`rosters.yaml: occasion_answers`), each a clause after "because". Told only where no line above already says what led to it.
 occasions:
