@@ -143,6 +143,29 @@ parish:
     tithe: {id: church_tithe, predicate: "is owed a tithe of the land", value: true}
     torn:  {id: church_torn, predicate: "reads the torn ground as a judgment", value: true}
 
+# WHAT A POST OWES EACH SEASON (ED-IN-0645, ED-IN-0647), by the post's name in `seats:`: merit is duty done, by somebody in particular to somebody in particular (`loop/duties.py` reads each off what has happened).
+#   pleas:     each answered by the end of the season after it came.           posts:     not to let one of theirs to give stand empty a whole season and fill none.
+#   prisoners: nobody held a whole season unheard.                             worship:   speaking on the faith to the people of their own town.
+#   drill:     a season's drill for soldiers they command.                     pay:       the house's soldiers paid.
+# How a lord keeps the town is judged apart (`loop/keeping.py`), and so is an order obeyed or refused. A post with no row owes nothing anybody could judge. [ASSUMPTION; Jordan to correct: every row]
+posts:
+  King:                   {owes: [pleas, posts, prisoners, pay]}
+  Duke:                   {owes: [pleas, posts, prisoners, pay]}
+  Duchess:                {owes: [pleas, posts, prisoners, pay]}
+  Confessor:              {owes: [pleas, posts, prisoners, pay]}
+  Lord:                   {owes: [pleas, prisoners, drill]}
+  Parish Priest:          {owes: [worship]}
+  Cardinal of Fortitude:  {owes: [pleas, prisoners]}
+  Cardinal of Justice:    {owes: [pleas, prisoners]}
+  Cardinal of Prudence:   {owes: [pleas, prisoners]}
+  Cardinal of Temperance: {owes: [pleas, prisoners]}
+  Royal Marshal:          {owes: [pleas, drill]}
+  Lord Treasurer:         {owes: [pleas]}
+  Lord Steward:           {owes: [pleas]}
+  Grand Master:           {owes: [drill]}
+  Military Commander:     {owes: [drill]}
+  Military Jarl:          {owes: [drill]}
+
 # WHAT EACH POST ASKS FOR (ED-FA-0158; Jordan's "aptitudes for different aspects of their post", ED-FA-0143): the skill its work mostly turns on (`main`) and those it also calls for (`also`), by the post's
 # name (a seat's `post:`). Whoever fills a post weighs what they believe a candidate can do at it, half from `main` and half from the mean of `also` (`decision/choose.py::fit_term`), and a newcomer is good at
 # a part or two of the post they stand behind (`loop/census.py`). `unasked` names the posts that ask for nothing in particular: birth fills them, or their work is no skill of this list (the Warden's).

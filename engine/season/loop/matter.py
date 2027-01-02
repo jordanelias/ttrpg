@@ -42,6 +42,7 @@ from .effects_combat import body_observed
 from ..state.carriers import Event, Record, Tenure, is_clock_stage, subject_of
 from ..state.gate import PERSON_DIED, held_ruler, keeps_for, TENURE_CLOSED, Change, Token, death_subjects, seat_faction
 from ..state.ids import H, ROOT, draw_factory
+from .duties import duty_news
 from .keeping import keeping, news as keeping_news, share as kept_share
 from .money import PER_MILLE, money
 from ..trace_log import TRACE
@@ -1642,6 +1643,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     w._emitted_by_write.clear()
     emitted.extend(unpaid)
     emitted.extend(keeping_news(w, kept))
+    emitted.extend(duty_news(w))      # ED-IN-0647: what each post owed last season, done or left undone
     # -- HUNGER AND DEARTH BEGIN AND END (v17 HARDSHIP/1): read off the larders as this barrier leaves them; logged, not witnessed.
     _hardship_crossings(w)
     TRACE.step("MATTER", "leave")

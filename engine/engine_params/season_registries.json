@@ -5251,6 +5251,107 @@
           }
         }
       },
+      "posts": {
+        "King": {
+          "owes": [
+            "pleas",
+            "posts",
+            "prisoners",
+            "pay"
+          ]
+        },
+        "Duke": {
+          "owes": [
+            "pleas",
+            "posts",
+            "prisoners",
+            "pay"
+          ]
+        },
+        "Duchess": {
+          "owes": [
+            "pleas",
+            "posts",
+            "prisoners",
+            "pay"
+          ]
+        },
+        "Confessor": {
+          "owes": [
+            "pleas",
+            "posts",
+            "prisoners",
+            "pay"
+          ]
+        },
+        "Lord": {
+          "owes": [
+            "pleas",
+            "prisoners",
+            "drill"
+          ]
+        },
+        "Parish Priest": {
+          "owes": [
+            "worship"
+          ]
+        },
+        "Cardinal of Fortitude": {
+          "owes": [
+            "pleas",
+            "prisoners"
+          ]
+        },
+        "Cardinal of Justice": {
+          "owes": [
+            "pleas",
+            "prisoners"
+          ]
+        },
+        "Cardinal of Prudence": {
+          "owes": [
+            "pleas",
+            "prisoners"
+          ]
+        },
+        "Cardinal of Temperance": {
+          "owes": [
+            "pleas",
+            "prisoners"
+          ]
+        },
+        "Royal Marshal": {
+          "owes": [
+            "pleas",
+            "drill"
+          ]
+        },
+        "Lord Treasurer": {
+          "owes": [
+            "pleas"
+          ]
+        },
+        "Lord Steward": {
+          "owes": [
+            "pleas"
+          ]
+        },
+        "Grand Master": {
+          "owes": [
+            "drill"
+          ]
+        },
+        "Military Commander": {
+          "owes": [
+            "drill"
+          ]
+        },
+        "Military Jarl": {
+          "owes": [
+            "drill"
+          ]
+        }
+      },
       "post_kinds": {
         "town_lord": {
           "main": "management",
@@ -8690,6 +8791,8 @@
             "army_unpaid": "army.unpaid",
             "kept_well": "town.kept_well",
             "kept_badly": "town.kept_badly",
+            "duty_kept": "duty.kept",
+            "duty_neglected": "duty.neglected",
             "army_passed": "army.passed"
           }
         },

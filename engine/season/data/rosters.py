@@ -203,6 +203,10 @@ def _refuse_unlike_seats(rows: list, known: list) -> None:
                             law="X0 -- a fragment's seat row is an offices.yaml seat row")
 
 
+#: What a post may owe each season (`owes:`): each is read by the function of its name in `loop/duties.py::DUTIES`.
+DUTY_NAMES = ("pleas", "posts", "prisoners", "worship", "drill", "pay")
+
+
 def _load_offices() -> dict:
     """`engine/season/offices.yaml`, parsed once at import -- world-gen content: the governance
     ladder's titles and the authored seats (`seats:`, and `foreign_seats:` for a foreign faction). Not a `rosters.yaml` row, so it does not go through `_load_rosters`'s
@@ -257,6 +261,11 @@ def _load_offices() -> dict:
     if bad or amiss:
         raise Unspecified(f"offices.yaml `post_kinds:` is wrong at the kinds {bad} and the posts {amiss}", "offices.yaml -- post_kinds",
                           needs="`{main: <skill>, also: [<other skills>], posts: [...]}` for each kind, and each seat's post in one kind or in `unasked`, once", law="ED-FA-0158 -- whoever fills a post weighs what it asks for")
+    # WHAT A POST OWES (ED-IN-0647): each row a post some seat has, and each duty one that is read.
+    bad = sorted(str(post) for post, rule in (doc.get("posts") or {}).items() if post not in {s.get("post") for s in doc["seats"] if isinstance(s, dict)}
+                 or not isinstance(rule, dict) or set(rule) != {"owes"} or not rule["owes"] or not set(rule["owes"]) <= set(DUTY_NAMES))
+    if bad:
+        raise Unspecified(f"offices.yaml `posts:` is wrong at {bad}", "offices.yaml -- posts", needs=f"`{{owes: [one or more of {DUTY_NAMES}]}}`, for a post some seat has", law="ED-IN-0647 -- what a post owes is read off this table and nowhere else")
     # A SEAT ROW MAY NAME THE ONE LEVEL AN ACT THROUGH IT BRINGS (B05.20, U1-D, D-U1-01a): `modifier: <a level> | null`, copied onto
     # `Office.modifier` by the realm builder and read by `seam/wrappers/sigma.py`'s `office` source alone. Absent or `null` is none.
     # A value that is no `sigma_leverage.LEVEL_SIGMA` name is refused here, naming the row: a typo would otherwise be a seat
@@ -532,6 +541,15 @@ FOREIGN_SEATS = tuple(_OFFICES_DOC.get("foreign_seats") or ())
 SEAT_ROW_BY_ID = {s["id"]: s for s in (*OFFICES_SEATS, *FOREIGN_SEATS) if isinstance(s, dict) and "id" in s}
 #: ED-IN-0655: the posts nobody is told of (`offices.yaml`, `secret: true`).
 SECRET_SEATS = frozenset(s for s, row in SEAT_ROW_BY_ID.items() if row.get("secret") is True)
+#: seat id -> what is said of its post, where anything is (`offices.yaml: posts`).
+_POST_RULE = {sid: _OFFICES_DOC["posts"].get(row.get("post")) or {} for sid, row in SEAT_ROW_BY_ID.items()}
+
+
+def owes(seat: Optional[str]) -> tuple:
+    """WHAT THE POST OF `seat` OWES EACH SEASON (`offices.yaml: posts`, `owes:`), each a key of `loop/duties.py::DUTIES`."""
+    return tuple(_POST_RULE.get(seat, {}).get("owes", ()))
+
+
 _POST_SKILLS = {post: (row["main"], tuple(row["also"])) for row in _OFFICES_DOC["post_kinds"].values() for post in row["posts"]}
 #: seat id -> the title whose holder it is regent for (`offices.yaml: regent_for`, v19 SUCCESSION): while that holder is a child, a claim through this seat is a regency.
 REGENT_FOR = {sid: row["regent_for"] for sid, row in SEAT_ROW_BY_ID.items() if "regent_for" in row}
@@ -1144,7 +1162,7 @@ def check_logged_kinds(mapping: dict) -> dict:
     logged_kinds`): the keys are a closed set (the ones `loop/matter.py` reads) and
     each value a `<noun>.<verb>` kind, or the load refuses naming the row. A function, so a test can plant
     a drifted mapping."""
-    wanted = frozenset(("standing_crossed", "hunger_began", "hunger_ended", "dearth_began", "dearth_ended", "army_unpaid", "kept_well", "kept_badly", "army_passed"))
+    wanted = frozenset(("standing_crossed", "hunger_began", "hunger_ended", "dearth_began", "dearth_ended", "army_unpaid", "kept_well", "kept_badly", "army_passed", "duty_kept", "duty_neglected"))
     bad = sorted(k for k, v in mapping.items() if not is_event_kind(v))
     if set(mapping) != wanted or bad:
         raise SystemExit(
@@ -1162,6 +1180,10 @@ ARMY_UNPAID = LOGGED_KINDS["army_unpaid"]
 KEPT_WELL, KEPT_BADLY = LOGGED_KINDS["kept_well"], LOGGED_KINDS["kept_badly"]      # ED-FA-0158
 ARMY_PASSED = LOGGED_KINDS["army_passed"]      # v19 A TOWN CAN FALL
 KEPT_KINDS = frozenset({KEPT_WELL, KEPT_BADLY})
+DUTY_KEPT, DUTY_NEGLECTED = LOGGED_KINDS["duty_kept"], LOGGED_KINDS["duty_neglected"]      # ED-IN-0647 (`loop/duties.py`)
+DUTY_KINDS = frozenset({DUTY_KEPT, DUTY_NEGLECTED})
+#: the stem of the claim each leaves (`loop/duties.py`) -> the kind it came by
+DUTY_STEMS = {kind.replace(".", "_"): kind for kind in (DUTY_KEPT, DUTY_NEGLECTED)}
 RUNG_KINDS = roster("rung_kinds", ordered=True)
 # v12 B24a.01 (CR-58): THE RUNG KINDS WHOSE CESSION OR REQUISITION NEEDS A COUNCIL'S COUNT (`rosters.yaml: consent_acts`), read by the one stem
 # `consent` (`queries/world_q.py::consented`). Refused at import for a kind that is no `rung_kinds` member: it would gate nothing, forever.
