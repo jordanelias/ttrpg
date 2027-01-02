@@ -10,7 +10,7 @@ from ..state import gate
 from ..state.carriers import Act, Tenure
 from .test_cp_t02_06_continuations import _kill
 
-CONFESSOR, CONFESSOR_SEAT, INQUISITOR_SEAT, HEIR = "p_npc_021", "off_confessor", "off_senior_inquisitor", "p_npc_013"
+CONFESSOR, CONFESSOR_SEAT, INQUISITOR_SEAT, HEIR = "p_npc_021", "off_confessor", "off_senior_inquisitor", "p_npc_010"      # the heir sits on no bench
 
 
 def _confer(w, x):

@@ -2171,10 +2171,14 @@ DEFAULT_FIXTURES = Fixtures(
     # hostile lean (`person_q.word_against`), for a row that `weighs_lean` (`commit`, `issue`, `covenant`). `0` is the CONTROL. [ASSUMPTION; Jordan to correct]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1265 -- site: Fixtures lean_cost_step, graded `assumption`; no document gives a value, swept 0 (control) / 0.1 (SHIPPED) / 0.2]
     lean_cost_step=0.1,               # `H-1265`, swept 0 (control) / 0.1 (SHIPPED) / 0.2
-    # ED-FA-0141 (the coordinator, 2027-01-01). HOW MUCH IT WEIGHS AGAINST EMPTYING A POST TO KNOW OF NOBODY TO PUT THERE, in steps of stance, for a row that `weighs_gap` (`revoke`): at 1, a
-    # mild dislike no longer empties one and a settled enmity still does. `0` is the CONTROL. [ASSUMPTION; Jordan to correct]
+    # ED-FA-0141 (the coordinator, 2027-01-01). WHAT IT WEIGHS TO TAKE A POST FROM SOMEBODY, in steps of stance, for a row that `weighs_gap` (`revoke`): once always, once more where they named the holder themselves within the
+    # year, and once more where they know of nobody to put there: at 1, a mild dislike no longer empties one and a settled enmity still does. `0` is the CONTROL. [ASSUMPTION; Jordan to correct]
     # [JUSTIFIED: engine/season/hole_register.yaml H-2440 -- site: Fixtures gap_cost_steps, graded `assumption`; no document gives a value, swept 0 (control) / 0.5 / 1 (SHIPPED)]
     gap_cost_steps=1.0,               # `H-2440`, swept 0 (control) / 0.5 / 1 (SHIPPED)
+    # ED-FA-0141 (the coordinator, 2027-01-01). WHAT EACH POST SOMEBODY ALREADY HAS WEIGHS AGAINST NAMING THEM TO ANOTHER, in steps of stance: once for the first, twice for the second and so on, those held
+    # by right aside (`data/rosters.py::held_by_right`), so a third needs there to be hardly anybody else. `0` is the CONTROL. [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2444 -- site: Fixtures posts_held_steps, graded `assumption`; no document gives a value, swept 0 (control) / 0.5 / 1 (SHIPPED)]
+    posts_held_steps=1.0,             # `H-2444`, swept 0 (control) / 0.5 / 1 (SHIPPED)
     # B28.04 (S1-D §1, "Exact edits" 3; OBS §2 member 23's fixture). HOW MUCH A FULL DOCKET WEIGHS AGAINST A PETITION, in obstacle: the term `backlog` is `backlog_step x` the count of matters already before the room the petition
     # is carried to (`world_q.venue_backlog`; `sigma.py::_backlog_term`, read for a row `rosters.yaml: petition_carried` names), so a crowded court is harder to get a hearing at. `0` is the CONTROL (the term reads
     # nothing and is not listed); `0.5`, the middle of the sweep, is SHIPPED (CLAUDE.md §0.2: nothing ships inert). [ASSUMPTION; medium; Jordan to correct; revert: `0`.]

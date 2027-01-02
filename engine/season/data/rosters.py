@@ -2676,6 +2676,17 @@ for _hf, _hs in HEAD_SEAT.items():
                    needs="a seat id from `offices.yaml: seats`")
 
 
+def one_bench(a: str, b: str) -> bool:
+    """DO TWO POSTS JUDGE TOGETHER: two seats of one place that each grant `determine`. Nobody is named to a second seat on one bench. A founded post has no row and sits on none."""
+    rows = [SEAT_ROW_BY_ID.get(x) or {} for x in (a, b)]
+    return a != b and all("determine" in (r.get("remit_acts") or ()) for r in rows) and rows[0].get("rung") == rows[1].get("rung")
+
+
+def held_by_right(seat: str) -> bool:
+    """IS `seat` NOBODY'S TO GIVE: a house's own head, or one that is inherited."""
+    return seat in HEAD_SEATS or (SEAT_ROW_BY_ID.get(seat) or {}).get("conferral") == "inheritance"
+
+
 def seat_rank(seat: str) -> int:
     """A SEAT'S RANK: the index in the ordered `rung_kinds` roster of its `offices.yaml` row's `rung:` kind (`person` 0 .. `realm`), the reading
     `seam/wrappers/sigma.py::_rung_rank` makes World-side, here off the static row so a person-side reader holds no World. 0 for a seat with no

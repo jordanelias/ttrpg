@@ -10062,15 +10062,28 @@ rows:
     source:    "workplan v19, ORDERS"
   - id:        H-2440
     tier:      1
-    hole:      "HOW MUCH IT WEIGHS AGAINST EMPTYING A POST TO KNOW OF NOBODY TO PUT THERE. `Fixtures.gap_cost_steps`, in steps of stance, off an act whose verb row `weighs_gap` (`revoke`). No document gives a value."
+    hole:      "WHAT IT WEIGHS TO TAKE A POST FROM SOMEBODY: once always, once more where they named the holder themselves this year, once more where they know of nobody to put there. `Fixtures.gap_cost_steps`, in steps of stance, off an act whose verb row `weighs_gap` (`revoke`). No document gives a value."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.gap_cost_steps` the one home"
     grade:     "assumption"
     default:   "1 -- SHIPPED [ASSUMPTION; Jordan to correct; revert: 0]: one step, so a mild dislike no longer empties a post and a settled enmity still does"
-    site:      "Fixtures gap_cost_steps, read by `decision/choose.py::score_terms` where `_somebody_for` finds nobody; at 0 nothing is weighed"
+    site:      "Fixtures gap_cost_steps, read by `decision/choose.py::score_terms`; at 0 nothing is weighed"
     sweep:     [0, 0.5, 1]
     unblocks:  "a dismissal that counts what it costs (ED-FA-0141)"
     cite:      "`engine/season/tests/test_emptied_posts.py` holds 0 against the shipped value."
+    source:    "ED-FA-0141; the coordinating session, 2027-01-01"
+
+  - id:        H-2444
+    tier:      1
+    hole:      "WHAT EACH POST SOMEBODY ALREADY HAS WEIGHS AGAINST NAMING THEM TO ANOTHER. `Fixtures.posts_held_steps`, in steps of stance: once for the first, twice for the second and so on, those held by right aside. No document gives a value."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.posts_held_steps` the one home"
+    grade:     "assumption"
+    default:   "1 -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "Fixtures posts_held_steps, read by `decision/choose.py::fit_term`"
+    sweep:     [0, 0.5, 1]
+    unblocks:  "posts spread among more people (ED-FA-0141)"
+    cite:      "`engine/season/tests/test_emptied_posts.py`"
     source:    "ED-FA-0141; the coordinating session, 2027-01-01"
 
   - id:        H-2431

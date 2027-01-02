@@ -74,30 +74,26 @@ def test_a_conferrer_whose_ledger_names_a_seat_vacant_attempts_confer():
     assert checked == len(DRAW_SEEDS)
 
 
-def _confer_rank(w, pid, seat):
-    """The 0-based rank of `confer` on `seat` among the candidates the person's first question opens, by `score_total`; `None` where none is formed."""
+def _confer_worth(w, pid, seat):
+    """The best score of `confer` on `seat` among the candidates the person's first question opens, by `score_total`; `None` where none is formed."""
     from ..decision import choose as CH, options as O
     from ..decision.questions import assemble
     p = w.persons[pid]
     q = next(q for q in world_q.questions_for(w, p) if (seat, "Office") in q.classes)      # the question that carries the seat, not whichever comes first
     cands = O.opening_set(p, assemble(p, q, w.fixtures.get("view_k")), q, w.fixtures)
     memo = CH.deliberation_memo(p, w.fixtures)
-    ranked = sorted(((CH.score_total(CH.score_terms(p, c, w.fixtures, memo, None, q)), c.verb, c.subject) for c in cands), reverse=True)
-    at = [i for i, (_, verb, subject) in enumerate(ranked) if verb == "confer" and subject == seat]
-    return at[0] if at else None
+    return max((CH.score_total(CH.score_terms(p, c, w.fixtures, memo, None, q)) for c in cands if c.verb == "confer" and c.subject == seat), default=None)
 
 
 def test_wt1_control_at_zero_steps_the_vacancy_does_not_lift_confer():
-    """WT-1's control, re-read by RANK (R08.in/1). It was a draw: a `CONTROL_SEED` at which the king attempts no `confer` at 0.0 and does at 8.0. That draw is gone, because the slate
-    repair thins his slate (`oblige` forms only on a faction's seats), so under every one of 40 draws he attempts `confer` at 0.0 too. The premise it observed, that the occasion
-    term and nothing else lifts `confer` on a seat he heard empty, is read where a draw cannot hide it: his rank for it at 0.0 and at 8.0 (`_arrest_rank`'s method, WT-4)."""
-    ranks = {}
+    """WT-1's control, read by WORTH: the occasion term and nothing else lifts `confer` on a seat he heard empty. By rank it would show nothing: with nobody he has cause to dismiss
+    (ED-FA-0141), naming somebody to the empty seat stands first at 0.0 too."""
+    worth = {}
     for steps in (0.0, STEPS):
         w, _ = _heard_world()
-        w.fixtures = w.fixtures.sweep("occasion_steps", steps).sweep("gap_cost_steps", 0.0)      # a dismissal at its old price stands above it at 0.0
-        ranks[steps] = _confer_rank(w, KING, SEAT)
-    assert ranks[STEPS] == 0, ranks
-    assert ranks[0.0] is not None and ranks[0.0] > ranks[STEPS], ranks
+        w.fixtures = w.fixtures.sweep("occasion_steps", steps)
+        worth[steps] = _confer_worth(w, KING, SEAT)
+    assert None not in worth.values() and worth[STEPS] > worth[0.0], worth
 
 
 def test_wt1_control_a_seat_vacant_in_the_world_his_ledger_does_not_name_carries_no_occasion():
