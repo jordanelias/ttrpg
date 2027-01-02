@@ -11987,6 +11987,24 @@
             ],
             "steps": 6
           },
+          "relief": {
+            "answered_by": [
+              "march"
+            ],
+            "steps": 6
+          },
+          "rising": {
+            "answered_by": [
+              "march"
+            ],
+            "steps": 6
+          },
+          "foreign_hold": {
+            "answered_by": [
+              "march"
+            ],
+            "steps": 6
+          },
           "occupation": {
             "answered_by": [
               "seize_place"

@@ -565,6 +565,15 @@ class Words:
         parts = [(label.partition(":")[0], label.partition(":")[2]) for label in labels if label]
         return [by_name[term][name] if name else self.t.reasons[term] for term, name in parts]
 
+    def quarrel(self, act, when: int) -> str:
+        """Whom a march was against and over what (`world_q.war_told`), said after why it was made: a house is at war with somebody and for something."""
+        own = world_q.seat_faction(self.w, act.via)
+        war = world_q.war_told(self.w, own, subject_of(act), when)
+        if war is None:
+            return ""
+        foe = self.name(war.value if war.subject == own else war.subject)
+        return self.t.page["quarrel.over" if war.scope else "quarrel"].format(who=foe, what=self.name(war.scope) if war.scope else "")
+
     def foe(self, act, event) -> str:
         """Who was fought, off what the battle wrote: an army of another faction, else a person of another faction who was hurt and is not sworn to the seat that marched;
         `""` where neither shows, and where the marcher's side cannot be told. A battle's changes hold the marchers as well as those they met."""

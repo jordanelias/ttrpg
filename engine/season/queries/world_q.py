@@ -7780,6 +7780,13 @@ def speaks_for(w: World, pid: Optional[str], faction: Optional[str]) -> bool:
     return head(w, faction) == pid if FACTION_BY_PROP.get(faction) in HEAD_SEAT else pid in w.persons and may_wage(w, pid, faction)
 
 
+def war_told(w: World, own: Optional[str], place: str, when: int) -> Optional[Proposition]:
+    """THE WAR A MARCH OF `own`'S ON `place` IN THE SEASON `when` WAS PART OF: the newest declared by then between it and who held the place, or, where it was their own, between it and anybody; or `None`."""
+    wars = [x for x in w.propositions.values() if x.mood == WAR_MOOD and own in (x.subject, x.value) and x.when <= when]
+    foes = held_then(w, place, when) if place in w.rungs else frozenset()
+    return next((x for x in reversed(wars) if {x.subject, x.value} - {own} & set(foes)), wars[-1] if wars else None)
+
+
 def _still_theirs(w: World, aim: Optional[str], target: str) -> bool:
     """Is what `aim` names still to be had of `target`: a place it holds, or one of its people, living and free?"""
     p = w.persons.get(aim)      # first: a person is a rung too, and is not of whatever ground they stand on
@@ -10033,30 +10040,32 @@ def _reliefs(w: World, p: Person, mine: set) -> set:
     return {march_place(w, t) for b, shut in sieges_known(w, p) for t in shut if holder_faction_of(w, t) in mine - {seat_faction(w, b.under_way.act.via)}}
 
 
-def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:
-    """THE PLACES `p` MAY MARCH ON (B22.29; [ASSUMPTION; medium; Jordan to correct; revert: `march` declares `Rung` again and drop the term in `questions_for`]), sorted by id: the
-    war's target set (`war_fields`, which names enemy towns his ledger never did, and stays the one owner of them) and the Rungs `field_occasions` offers him on an occasion of
-    `rosters.yaml: march_occasions` (B23.12: `war`, `claim`, `grievance`, A-74). Stamped by `questions_for` as `Field`, occasion-only, so `places_named`' own `Rung` stamp
-    never reaches `march`. `()` for a man who holds no seat granting `MUSTER_ACT` and is party to no war."""
+def march_reasons(w: World, p: Person, named: Optional[frozenset] = None) -> dict:
+    """`{place: why}`: THE PLACES `p` MAY MARCH ON (B22.29; [ASSUMPTION; medium; Jordan to correct]), each for a reason in the world, by its occasion's name: `relief`, a town of their side they know is shut in (ED-WR-0124); `rising`, one they have heard will not
+    answer them; `field`, the enemy's in a war their side is in (`war_fields`, which names enemy towns their ledger never did, and `field_occasions`); `foreign_hold`, ground a power from outside holds that they claim, or whose holder they bear a grudge.
+    Nothing else: land nobody holds, where their men stand already, is theirs to take and there is nothing to march for (ED-IN-0640: nobody does a thing for the sake of it). Stamped by `questions_for` as `Field`, occasion-only, so `places_named`' own `Rung` stamp
+    never reaches `march`. Empty for who holds no seat granting `MUSTER_ACT` and is party to no war."""
     ready = [at_drill(w, f, host) for f, host in _hosts(w, p) if may_march(w, f, host)]
     if not ready:
-        return ()                                  # WAR/4
-    if all(ready):      # an army at drill leaves it for one thing: a town of its own side shut in (ED-SE-0124)
-        return tuple(sorted(_reliefs(w, p, {seat_faction(w, v) for v in _muster_seats(w, p)})))
-    out = set(war_fields(w, p)) | set(uncontrolled_in_purview(w, p))
-    out.update(field_occasions(w, p, named))
+        return {}                                  # WAR/4
     mine = {seat_faction(w, v) for v in _muster_seats(w, p)}
-    # A RELIEF: a town of their side that is shut in is a place they may march on, once `sieges_known` (ED-WR-0124) [ASSUMPTION; Jordan to correct]
-    out |= _reliefs(w, p, mine)
-    out.update(town for town, _asks, _when in shut_heard(w, p) if shut_to(w, town, seat_faction(w, _muster_seats(w, p)[0]) if _muster_seats(w, p) else None))      # v19 RISING: a town they have HEARD will not answer them
-    out = {march_place(w, r) for r in out}
-    if held_by_his_town(w, p):
-        out = _reliefs(w, p, mine)
-    elif held_by_his_siege(w, p):
+    shut_in = dict.fromkeys(_reliefs(w, p, mine), "relief")      # [ASSUMPTION; Jordan to correct]
+    if all(ready) or held_by_his_town(w, p):      # an army at drill leaves it for one thing: a town of its own side shut in (ED-SE-0124)
+        return shut_in
+    if held_by_his_siege(w, p):
         # v19 SIEGES: A SIEGE HOLDS HIM until he gives it up for a reason he could state: of the places he might march on, only a town of his own side that is shut in. The storm of the walls before him is the occasion `camp`, offered at no more than a march's own worth: who can wait often does.
         own = subject_of(p.under_way.act)
-        out = _reliefs(w, p, mine) - {own, *towns_shut_by(w, own)}
-    return tuple(sorted(out))
+        return {r: why for r, why in shut_in.items() if r not in {own, *towns_shut_by(w, own)}}
+    out = {march_place(w, r): "field" for r in war_fields(w, p)}
+    out |= {r: "field" if why == "war" else "foreign_hold" for r, why in field_occasions(w, p, named).items() if r not in out}
+    seats = _muster_seats(w, p)
+    out |= {march_place(w, town): "rising" for town, _asks, _when in shut_heard(w, p) if shut_to(w, town, seat_faction(w, seats[0]) if seats else None)}      # v19 RISING: a town they have HEARD will not answer them
+    return out | shut_in
+
+
+def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:
+    """The places of `march_reasons`, sorted by id."""
+    return tuple(sorted(march_reasons(w, p, named)))
 
 
 def fronts_known(w: World, p: Person) -> tuple:
@@ -10169,7 +10178,7 @@ def field_occasions(w: World, p: Person, named: Optional[frozenset] = None) -> d
     """`{rung: occasion}` -- THE PLACES `places_named` READS FROM `p`'S OWN LEDGER THAT HE MAY MARCH ON, AND ON WHICH OCCASION (B23.12; B22.29's war arm, generalised):
     for each, a live seat of his granting `MUSTER_ACT` gets a `field_defender` (someone defends the ground against that seat), and the first member of `rosters.yaml:
     march_occasions`, in its order, whose reader (`MARCH_OCCASION_READERS`) holds against that defender names the occasion. A place nobody defends against him is not
-    here (`uncontrolled_in_purview` and `war_fields` reach their own). `{}` for a man who holds no such seat.
+    here (`war_fields` reaches its own). `{}` for a man who holds no such seat.
     BETWEEN POWERS OF THE REALM ONLY A WAR IS AN OCCASION (v19 WAR AND PEACE, WAR-106): war is the last resort, and no lord begins one with his own soldiers over a claim or a quarrel. The other
     two are for ground held by a power from outside, on whom no war is declared. [ASSUMPTION; Jordan to correct]"""
     seats = _muster_seats(w, p)
@@ -13862,6 +13871,8 @@ def private_card(w: World, p: Person, writs: tuple, asking: tuple, owed: tuple) 
 # v14 B48.01: THE NAME OF EACH TERM OF `questions_for`'s SPLICE, in the order the splice reads them for a person (the `added` terms, then the classed `held` terms; only membership is read): the
 # fourteen producers B48.02's step 0 considered (the rostered ones are the rows of `rosters.yaml: rosters.occasion_answers`) -- `vacancy`, `recall`, `writ`, `challenge`, `warrant`, `matter`, `works`, `crossed`, `holding`, `war_field`, `war_target`,
 # `grievance_creed`, `claim_creed`, `detainee` -- and every other term by its producer's noun in the singular. `Question.occasions` carries these.
+#: why a place may be marched on (`march_reasons`), each an occasion of its own
+MARCH_REASONS = ("field", "relief", "rising", "foreign_hold")
 OCCASION_TERMS = (
     *ARMY_STATE_STEMS,      # what an army he commands has for an order to do (`army_needs`)
     "asked", "vacancy", "recall", "seat", "writ", "challenge", "warrant", "record", "place", "matter", "larder", "holding", "territory",
@@ -13869,7 +13880,7 @@ OCCASION_TERMS = (
     "grievance_creed", "war_field", "claim_creed", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "settlement", "haven",
-    "complaint", "governor", "supplanted", "petition_held", "petition_refused", "plea_about", "plea_ask", "pardon_at", "war_foe", "untried", "terms_held", "terms_to_hand", "field", "camp", "way_home", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
+    "complaint", "governor", "supplanted", "petition_held", "petition_refused", "plea_about", "plea_ask", "pardon_at", "war_foe", "untried", "terms_held", "terms_to_hand", *MARCH_REASONS, "camp", "way_home", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
     "paper", "damning", "warranted", "consulted", "site", "here",   # v12 B26.09-B26.15: the classed terms the material and physical verbs added (each name its producer's noun)
     "carried", "ripe",
     "lead",                                        # v12 B26.18: a deed whose doer he does not know, named only (`leads_named`)
@@ -14773,7 +14784,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     held_terms.append(("haven", () if sitting else tuple((r, HAVEN_CLASS) for r in havens_among(w, p, added, known))))
     # B22.29 (`14_VERBS_PHYSICAL_B` B1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `march`'s `referent_class` to `Rung`]): AND THE PLACES HE MAY MARCH ON (`fields_in_reach`), as `Field`, which `march`
     # alone declares and `places_named`' `Rung` stamp no longer reaches. Empty for a man who has heard of no war his faction is in, and then the output is byte-identical.
-    held_terms.append(("field", tuple((r, FIELD_CLASS) for r in fields_in_reach(w, p, told))))
+    marches = march_reasons(w, p, told)
+    held_terms += [(why, tuple((r, FIELD_CLASS) for r in sorted(marches) if marches[r] == why)) for why in MARCH_REASONS]
     held_terms.append(("way_home", tuple((r, FIELD_CLASS) for r in way_home(w, p) if not army_at_drill(w, p))))      # v19 A TOWN CAN FALL: out of a won town he will not keep; no occasion answers it, so it weighs as a march and no more
     held_terms.append(("camp", ((march_place(w, subject_of(p.under_way.act)), FIELD_CLASS),) if sitting and p.under_way.begun[0] < w.tick else ()))        # v19 A TOWN CAN FALL: the walls he has sat before since an earlier season, to storm them; as `way_home`, it has no row in `occasion_answers`
     held_terms.append(("homeward", tuple((r, FIELD_CLASS) for r in homeward(w, p) if not army_at_drill(w, p))))      # v19 WAR AND PEACE

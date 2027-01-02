@@ -208,6 +208,10 @@ def test_a_town_taken_by_force_is_no_war_by_itself(monkeypatch):
     w = _seized()
     assert _declare(w, DUCHESS, HAF, CROWN) == ["declare.refused"] and Q.quarrels(w, w.persons[DUCHESS])[0] == ()
     _go_to_war(w, DUCHESS, HAF, CROWN)
+    war, town = _wars(w)[0], next(r for r in sorted(w.rungs) if Q.holder_faction_of(w, r) == CROWN and w.rungs[r].kind == "settlement")
+    told = CH.Words(w, CH.telling(), {})
+    march = Act("a_march", DUCHESS, "march", payload={"subject": town}, via=SEATS[HAF])
+    assert told.quarrel(march, w.tick) == f" with {told.name(CROWN)}, over {told.name(war.scope)}" and told.quarrel(march, war.when - 1) == "", "an army's reason does not say whose quarrel it is"
     (war,) = _wars(w)
     with monkeypatch.context() as m:
         m.setattr(Q, "_taken_from", lambda w_, o, t: "set_s_001")

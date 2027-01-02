@@ -1175,8 +1175,7 @@ def _front_claim(n, pid, place, doer, tick):
 
 def test_a_seat_holder_is_offered_the_uncontrolled_territory_his_faction_stands_in(monkeypatch):
     """B21b.06, CP-T09-04 (d), IN-30's EXIT: the King dead, the territories nobody holds (`terr_T1` among them) are a standing occasion for a holder of a seat
-    that may `seize` (`uncontrolled_in_purview`), stamped on the question he answers as a `Rung`; `march` -- which forms on a stamped `Rung` -- is formed on
-    its town `set_s_001` (one march target to a place) for the spymaster `p_npc_033` (his faction stands there). CONTROL, one change (the term out): no pair is stamped and no `march` forms on it.
+    that may `seize` (`uncontrolled_in_purview`), stamped on the question he answers as a `Rung`, its town `set_s_001`, for the spymaster `p_npc_033` (his faction stands there). No `march` forms on it: his men are there already, and there is nothing to march for (ED-IN-0640). CONTROL, one change (the term out): no pair is stamped.
     THE PLAN'S `seize` DOES NOT FORM from this stamp: `seize` declares no `referent_class` and forms only on a subject a held warrant names
     (`rosters.yaml: warrant_sourced`); `issue` is `Proposition`-classed and forms on no `Rung`."""
     w = _manned(build_realm(0))
@@ -1191,9 +1190,9 @@ def test_a_seat_holder_is_offered_the_uncontrolled_territory_his_faction_stands_
         cands = opening_set(p, View(p.id, [], w.fixtures.get("view_k"), q), q, w.fixtures)
         return ("set_s_001", "Rung") in q.classes, {c.verb for c in cands if c.subject == "set_s_001"}
     stamped, verbs = formed()
-    assert stamped and "march" in verbs, (stamped, verbs)
+    assert stamped and "march" not in verbs, (stamped, verbs)
     monkeypatch.setattr(world_q, "uncontrolled_in_purview", lambda w_, p_: ())
-    assert formed() == (False, set())
+    assert not formed()[0]
 
 
 def test_in13_exit_vi_control_a_seat_holder_committed_to_another_faction_takes_nothing():

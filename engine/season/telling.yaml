@@ -579,7 +579,10 @@ occasions:
   last_straw: "it was one thing too many on top of what they already held"
   breach: "what had been granted them was broken"
   friend: "one they cared for had been taken, hurt or spoken against"
-  field: "the war gave them somewhere to march"
+  field: "their house was at war"
+  relief: "a town of theirs was shut in by an enemy"
+  rising: "a town of theirs had risen and would not answer them"
+  foreign_hold: "a power from outside held the place"
   occupation: "their men stood in a place that was not yet theirs"
   wanted: "there was a warrant out for them"
   warrant_heard: "there was a warrant out for one of their own"
@@ -1027,6 +1030,8 @@ page:
   left: "They have {met}, {talk} and {wrote} left to begin this season"
   offered: "{who} offers them {what}, for their pledge to {whom}"
   cares: "They care most now for {what}"
+  quarrel: " with {who}"                      # whom a march in a war was against, and over what (said after the reason `field`)
+  quarrel.over: " with {who}, over {what}"
   # going round a town and asking, and being asked
   visit: "They could go round the town for a day and call on {what}"
   visit.none: "There is nobody here they could call on now"

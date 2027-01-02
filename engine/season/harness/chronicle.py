@@ -1105,7 +1105,7 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
             term, _, name = label.partition(":")
             if term == "occasion":
                 if not led:                         # said only where no line above has said what led to it
-                    said.append(t.occasions[name])
+                    said.append(t.occasions[name] + (words.quarrel(a, head[k].emitted_at) if name == "field" else ""))
             elif term == "pursuit" and name:
                 said.append(t.pursuits[name])
             elif term == "stance" and name:
