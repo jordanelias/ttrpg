@@ -19,7 +19,9 @@ import pytest
 from engine.season import decision
 from engine.season.boot.realm import build_realm
 from engine.season.data.fixtures import DEFAULT_FIXTURES, REALM_FIXTURES
+from engine.season.harness import play_surface
 from engine.season.harness.play_surface import serve, surface_trace
+from engine.season.state.carriers import Claim
 
 SEED, SEASONS, SEAT_COUNT = 0, 1, 3
 STRETCHES = 2                  # of the shipped 5 (`Fixtures season_laps`): the second round of choosing answers what the first did, and every line of the pipe is crossed in both
@@ -120,12 +122,16 @@ def test_the_others_have_chosen_before_the_seats_reply_is_read(monkeypatch):
     assert sorted(at_read) == sorted(persons), "somebody had not chosen when the reply was read"
 
 
-def test_a_row_done_or_turned_away_this_season_is_marked_spent():
-    """v19 REFUSALS: after a first stretch in which the seat takes every row, the next page marks rows it has already done or been turned away from; the first marks none. In world 2: in world 0 no
-    row the king was refused comes back to him (ED-IN-0655 moved it)."""
-    seed = 2
-    w = build_realm(seed)
+def test_a_row_done_or_turned_away_this_season_is_marked_spent(monkeypatch):
+    """v19 REFUSALS: after a first stretch in which the seat takes every row, the next page marks rows it has already done or been turned away from; the first marks none."""
+    w = build_realm(SEED)
     seat = next(t.subject for t in w.tenures if t.object == "off_king" and t.kind == "hold")      # the one with most to be refused
+
+    def misled(*a, **k):      # who has heard that a post of his own, which is held, stands empty: naming somebody to it is refused
+        world = build_realm(*a, **k)
+        world.persons[seat].ledger.append(Claim("c_misled", seat, "off_spymaster", "tenure.closed", True, 0, "firsthand", 100, "own", lap=1))
+        return world
+    monkeypatch.setattr(play_surface, "build_realm", misled)
     pages: list = []
 
     class Takes:
@@ -142,11 +148,11 @@ def test_a_row_done_or_turned_away_this_season_is_marked_spent():
                 return json.dumps({"ask": None}) + "\n"
             pages.append(msg)
             rows = msg["offer"]["rows"]
-            sure = [i for i, r in enumerate(rows) if (r["candidate"]["verb"], r["candidate"]["subject"]) == ("revoke", "off_duchess_hafenmark")]      # first: no king may strip a duchy
+            sure = [i for i, r in enumerate(rows) if (r["candidate"]["verb"], r["candidate"]["subject"]) == ("confer", "off_spymaster")]      # first: the post is held
             return "" if len(pages) > 1 else json.dumps({"pick": [*sure, *(i for i in range(len(rows)) if i not in sure)], "halt": True}) + "\n"
 
     out = io.StringIO()
-    serve(seed, SEASONS, (seat,), Takes(out), out)
+    serve(SEED, SEASONS, (seat,), Takes(out), out)
     assert pages[0]["spent"] == [] and pages[1]["spent"], "nothing was done or turned away in the first stretch"
     assert set(pages[1]["spent"]) <= set(range(len(pages[1]["offer"]["rows"])))
     assert pages[1]["refused"] and {i for i, _ in pages[1]["refused"]} <= set(pages[1]["spent"]), "no row he was refused says what was short"

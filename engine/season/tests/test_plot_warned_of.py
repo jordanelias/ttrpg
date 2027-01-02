@@ -8,7 +8,7 @@ import pytest
 
 from ..data.rosters import WARNING_KINDS
 from ..data.verbs import align_kind
-from ..decision.choose import Candidate, _toward_arm
+from ..decision.choose import Candidate, _toward_arm, occasion_of
 from ..decision.options import _warning_first, opening_set
 from ..decision.questions import assemble
 from ..epistemic import Seen
@@ -161,3 +161,15 @@ def test_a_friend_of_whoever_was_crossed_may_tell_them_who_gave_them_away():
     assert gave == [worth(OTHER, STAYS, Said(OTHER, LAID, True, 100, (), None, STAYS), **likes) for likes in ({}, {STAYS: 2}, {OTHER: 2})] and gave[1] > gave[0] > gave[2]
     # and it is a warning to the one crossed alone
     assert warns(me, told, WHO) is None and not person_q.warnings_for(me, OTHER, WHO, w.tick, w.fixtures) and person_q.warnings_for(me, OTHER, STAYS, w.tick, w.fixtures)
+
+
+def test_word_of_a_plot_is_a_reason_to_tell_whom_it_is_for_and_nobody_else():
+    """Who hears of a plot is moved to tell the one it is against, or whoever could stop it. Said to anybody else it is ordinary talk, weighed by the rest: so a confidence is not broken for the sake of talking."""
+    w = _knowing()
+    me = w.persons[DUKE]
+    hearers = to_warn(me, STAYS)
+    q = Question("q", "need", (STAYS,), None, occasions=((STAYS, "plot_heard"),), told_to=((("plot_heard", STAYS), hearers),))
+    say = lambda to: occasion_of(me, Candidate("tell", STAYS, {"subject": STAYS, "to": to, "said": WARNING}), q, w.fixtures)
+    assert WHO in hearers and OTHER not in hearers
+    assert say(WHO)[1] == "plot_heard" and (say(OTHER) is None or say(OTHER)[1] != "plot_heard")
+
