@@ -31,11 +31,11 @@ from ..data.rosters import (WRITTEN_TELLINGS, BED_VERBS, CUSTODY_REFUSED_BY_ROW,
 from types import SimpleNamespace
 from typing import Any, Optional
 from ..data.days import LATER, LETTERS, MET, ROAD, SMALL, YES
-from ..data.rosters import FORM_KEY, PRESS, QUESTIONING_KEY, pressed
+from ..data.rosters import seat_opens, FORM_KEY, GAVE_AWAY_KEY, HINT_KEY, MISFIT, UNEASY, PRESS, QUESTIONING_KEY, pressed
 from ..data.instruments import PEACE_FORMS
 from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, HEARING_KEY, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
-from ..data.verbs import (VERB_CAPABILITY, CHOSEN_ANSWERS, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
+from ..data.verbs import (CHOSEN_ANSWERS, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
                           PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, LIE_VERBS, counterparty_of, _OPENERS_FROM_EFFECTS, leans_as, social_roll_verbs, NOTHING_TO_GIVE)
 from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
 from ..state.carriers import in_custody, interior_of
@@ -54,11 +54,11 @@ from ..data.affiliations import engagement
 from .effects_combat import GROWN_KINDS, MARK_ROLE, _stopped, raised_capability, rose_lately
 from ..seam.wrappers.pool import faculty, pool_pair
 from ..seam.wrappers.edge import site_net_sigma
-from ..seam.wrappers.sigma import arranged_by, precedence_net, reads_as_lying, topic_of
+from ..seam.wrappers.sigma import arranged_by, precedence_net, reads_as_lying, noticed, topic_of
 from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..data.instruments import PROMISES, UNLESS_KEY
 from ..data.verbs import CONDEMNED_KIND, CONDEMNS_KEY
-from ..queries.person_q import (known_persons, LIE_CALLED, LIE_CALLED_BY, believes_otherwise, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, addressed_to, conviction_after_crisis,
+from ..queries.person_q import (known_persons, LIE_CALLED, LIE_CALLED_BY, believes_otherwise, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, gives_away, unease, misfits, addressed_to, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries import world_q
@@ -363,7 +363,7 @@ def _eligible(self, w: "World", a: Act, row: "VerbRow") -> bool:
             # grant carries the act, and is not in custody", so a detained holder exercises no remit here either -- `seat_hold`
             # alone admitted a hand-built `issue` / `confer` / `revoke` through a detained man's seat. A computed act of his
             # already carries `via=None` (`decision/options.py::seat_of`), so this refuses nothing computed play forms.
-            if _seat_grants(w, a.actor, a.via, arg):
+            if _seat_grants(w, a.actor, a.via, arg) and seat_opens(a.via, arg, a.verb):
                 return True
         elif kind == "hold":
             # ⚠ THE ARGUMENT IS COMPARED, as it is person-side: admitting anyone holding ANY
@@ -648,6 +648,8 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
 
 # `G6` (`H-197`): declared on `tell`'s told bands; kept only when `_confidence_broken` says so.
 CONFIDENCE_BROKEN = "confidence.broken"
+#: FIELDWORK: declared beside it; kept only where a question was answered with whose wrong it was (`_wrong_told`).
+WRONG_TOLD = "wrong.told"
 # B27.29 (H-672, B24.44 step 3): declared on `speak`'s Failure band beside `matter.turned`; kept only when `_impeachment_failed` says so.
 IMPEACHMENT_FAILED = "impeachment.failed"
 # S-R04.c3.03 (H-954 (1)): `utter`'s `proposition.believed` says the room took the word; with nobody in the room there is none to take it. Declared on the Overwhelming and Success bands, kept only by `_heard`.
@@ -1077,7 +1079,10 @@ def _fold(self, w: "World", token: Token, a: Act,
     # conditional-emission column, and `04 §A.3` says of one more column "A seventh column has no such
     # argument available"; `tell` writes nothing, so no effect runs to earn the kind through `earned`.
     # The fold's own kinds are the declared column `rosters.yaml: fold_kinds` (`act.ineligible`, `act.refused`).
+    if WRONG_TOLD in kinds and a.actor in w.persons and a.payload.get("said") is not None and (given := gives_away(w.persons[a.actor], a.payload.get("to"), a.payload["said"])):
+        a.payload[GAVE_AWAY_KEY] = given
     kinds = tuple(k for k in kinds if k != CONFIDENCE_BROKEN or _confidence_broken(w, a, row))
+    kinds = tuple(k for k in kinds if k != WRONG_TOLD or _wrong_told(w, a))
     _caller = _lie_called_by(w, a) if LIE_CALLED in kinds else None
     kinds = tuple(k for k in kinds if k != LIE_CALLED or _caller is not None)
     kinds = (*kinds, IMPEACHMENT_FAILED) if _impeached else kinds
@@ -1222,6 +1227,13 @@ def _lie_called_by(w: "World", a: Act) -> Optional[str]:
     return next((x for x in there if x != a.actor and believes_otherwise(w.persons[x], said, hand, w.fixtures, w.tick) and reads_as_lying(w, x, a, lying)), None)
 
 
+def _wrong_told(w: "World", a: Act) -> bool:
+    """FIELDWORK: DID THIS ACT ANSWER A QUESTION BY SAYING WHOSE WRONG SOMETHING WAS, somebody else's than the teller's? Gossip nobody asked for is not held against anyone here [ASSUMPTION; Jordan to correct]; a confidence
+    passed on is, asked or unasked (`_confidence_broken`)."""
+    asked = w.acts.get(a.prompt) if a.prompt is not None else None
+    return asked is not None and asked.verb == KIND_VERB[ASKED_KIND] and asked.actor == a.payload.get("to") and a.payload.get(GAVE_AWAY_KEY, {}).get("wrong") not in (None, a.actor)
+
+
 def _confidence_broken(w: "World", a: Act, row: "VerbRow") -> bool:
     """`G6`: DOES THIS ACT TELL A CONFIDED CLAIM TO SOMEBODY OUTSIDE ITS CIRCLE?
 
@@ -1256,7 +1268,7 @@ def _confidence_broken(w: "World", a: Act, row: "VerbRow") -> bool:
     p = w.persons.get(a.actor)
     if said is None or hearer is None or p is None:
         return False
-    return confided_outside(p.ledger, said, hearer)
+    return confided_outside(p.ledger, said, hearer) is not None
 
 
 def _most_violated(p, verb: str, broken: tuple, violated: tuple) -> str:
@@ -1280,28 +1292,30 @@ def _most_upheld(p, verb: str, healable: tuple) -> str:
 
 
 def _learns_by_doing(w: "World", token: Token, a: Act, degree) -> None:
-    """A RANK COMES OF THE WORK (ED-FA-0158): an act in a skill done well (`world_q.done_well`) raises its doer's rank in it by one, where the good results `practice` credits them in that
+    """A RANK COMES OF THE WORK (ED-FA-0158): an act that was practice in a skill for somebody (`world_q.practised`) raises their rank in it by one, where the good results `practice` credits them in that
     skill (the closed year's) and this one are as many as the rank being reached (`Fixtures rise_by_use` for each), or, where lessons would serve, as the first rank
     past them (to learn alone is slow), and nothing has raised them within the year (`rose_lately`).
     Written by the act, through the gate, and told to nobody, as a scar is."""
-    key, each, p = VERB_CAPABILITY.get(a.verb), w.fixtures.get("rise_by_use"), w.persons.get(a.actor)
-    if not key or not each or p is None or p.is_cohort or not world_q.done_well(a.verb, degree) or (a.payload or {}).get("quiet"):
-        return
-    reached = ((p.capability or {}).get(key) or 0) + 1
-    if len(world_q.practice_index(w).get((p.id, key), ())) + 1 < max(reached, w.fixtures.get("lesson_ceiling") + 1) * each or rose_lately(w, p.id):
-        return
-    raised = raised_capability(p, key)
-    if raised is None:
-        return
+    each = w.fixtures.get("rise_by_use")
+    for who, key in world_q.practised(a, degree) if each else ():
+        p = w.persons.get(who)
+        if p is None or p.is_cohort:
+            continue
+        reached = ((p.capability or {}).get(key) or 0) + 1
+        if len(world_q.practice_index(w).get((p.id, key), ())) + 1 < max(reached, w.fixtures.get("lesson_ceiling") + 1) * each or rose_lately(w, p.id):
+            continue
+        raised = raised_capability(p, key)
+        if raised is None:
+            continue
 
-    def perform() -> None:
-        p.capability = raised
-    got = w.write("capability", token, None, record_kind="Person", fieldname="capability", driver="Act", actor=a.actor, via=a.via,
-                  change=Change((Subject.entity("persons", p.id, fields=("capability",), earns=GROWN_KINDS),), perform))
-    kind, = GROWN_KINDS
-    ev = Event(id=H(w.world_seed, w.tick, a.actor, f"{kind}:use:{a.id}"), kind=kind, changes=[r for _s, r in got], causes=[a.id], emitted_at=w.tick)
-    w.log.append(ev)
-    TRACE.event(ev.id, ev.kind, ev.causes)
+        def perform(p=p, raised=raised) -> None:
+            p.capability = raised
+        got = w.write("capability", token, None, record_kind="Person", fieldname="capability", driver="Act", actor=a.actor, via=a.via,
+                      change=Change((Subject.entity("persons", p.id, fields=("capability",), earns=GROWN_KINDS),), perform))
+        kind, = GROWN_KINDS
+        ev = Event(id=H(w.world_seed, w.tick, p.id, f"{kind}:use:{a.id}"), kind=kind, changes=[r for _s, r in got], causes=[a.id], emitted_at=w.tick)
+        w.log.append(ev)
+        TRACE.event(ev.id, ev.kind, ev.causes)
 
 
 def _scar_witnesses(w: "World", token: Token, a: Act, events: list, tally: set) -> None:
@@ -1774,6 +1788,12 @@ def _replies(self, w: "World", token: Token, a: Act, landed: Optional[float] = N
     me = interior_of(w.persons[who], w.tick, w.fixtures.claim_decay())
     hand = self._reply
     said = what_they_answer(me, a.actor, topic, w.fixtures, draw_factory(w.world_seed, lambda: w.tick), pick=None if hand is None else lambda options: hand(me, deepcopy(a), options), landed=landed)
+    if said != WILL_NOT_SAY and a.actor in w.persons:        # ED-FI-0061: what whoever asked notices of it; a refusal is plain to see
+        word, false = (None, False) if isinstance(said, str) else (said.operands["said"], VERB_TABLE[said.verb].false_word)
+        listening = tuple(x for x in sorted(world_q.presence(w, place_of(w, who))) if x in w.persons and x not in (who, a.actor) and not w.persons[x].is_cohort)
+        there = (UNEASY, "attunement", unease(me, a.actor, topic, word, false, w.fixtures, w.tick, listening)), (MISFIT, "reason", float(misfits(w.persons[a.actor], topic, who, word)))
+        if got := tuple(hint for hint, attribute, much in there if noticed(w, a.actor, f"{hint}:{who}:{topic}", attribute, much)):
+            a.payload[HINT_KEY] = got
     if isinstance(said, str):
         return _act_events(self, w, a, (ASKED_ANSWERS[said],))
     reply = Act(H(w.world_seed, w.tick, who, f"answers:{a.id}"), who, said.verb, payload=payload_of(said), day=a.day, form=SMALL, prompt=a.id, at=place_of(w, who))
@@ -1783,7 +1803,7 @@ def _replies(self, w: "World", token: Token, a: Act, landed: Optional[float] = N
 
 
 def _press(self, w: "World", token: Token, a: Act, lead: Act, sc: Any) -> list:
-    """FIELDWORK (ED-FI-0060; HAVE IT OUT): `a` WAS REFUSED, AND THE ONE WHO ASKED HAS IT OUT WITH THEM: the sitting `arrangements.yaml: pressing`, a played person making
+    """FIELDWORK (ED-FI-0060; HAVE IT OUT): `a` WAS REFUSED, OR ITS ANSWER GAVE A HINT, AND THE ONE WHO ASKED HAS IT OUT WITH THEM: the sitting `arrangements.yaml: pressing`, a played person making
     their own moves (`_host`). Nothing is decided by it: the one pressed chooses again what to answer, and how far it brought them round is one reason among theirs. `[]` where no such sitting can be
     held. Once in a visit, once in a season on one matter with one person, and whoever was pressed is asked nothing more that day (`_follow_ups`)."""
     who, on = a.payload["subject"], a.payload.get(TOPIC_OPERAND) or a.payload["subject"]
@@ -1829,8 +1849,8 @@ def _follow_ups(self, w: "World", token: Token, a: Act, done: list, sc: Any = No
         named.setdefault(on)
         named.update(dict.fromkeys(x for x in (() if said is None else named_in(said))
                                    if x != a.actor and (x in known or x in said.chain or w.class_of(x) is not None)))       # somebody who has died unheard of is asked about like anybody
-        if heard == ASKED_ANSWERS[WILL_NOT_SAY] and not pressed(q.payload) and (PRESS, who, on) not in self._realised.get(a.actor, ()):
-            refused[FollowUp(who, on, True)] = q
+        if (heard == ASKED_ANSWERS[WILL_NOT_SAY] or q.payload.get(HINT_KEY)) and not pressed(q.payload) and (PRESS, who, on) not in self._realised.get(a.actor, ()):
+            refused[FollowUp(who, on, True, hints=q.payload.get(HINT_KEY, ()))] = q
         if events[0].kind == ASKED_KIND:
             met.setdefault(who)
             worn[who] = worn.get(who, 0) + (2 if heard == ASKED_ANSWERS[WILL_NOT_SAY] else 1)
@@ -2397,6 +2417,8 @@ def resolve(self, token: Token, acts: list[Act],
             # left. SEQUENCE, NOT SIMULTANEITY -- and NO ACT NEEDS TO KNOW ANOTHER EXISTED.
             _chosen = a.verb in CHOSEN_ANSWERS and not put_off(a.payload)         # ED-IN-0614: chosen is done; handed, as an offer's yes or no is
             produced = self._fold(w, token, a, Resolution(_HANDED_BAND, {}) if _carried or _chosen else _debated(self, w, a) or _sitting(self, w, a))
+        if self._host is not None and self._host.ended is not None:
+            self._host.ended(a, produced)
         # ⚠ `W-E`: THE TWO PATHS SHARE THE BOOKKEEPING BELOW (§8): duplicating those three loops
         # inside the contest branch would be a second copy of a rule that gets to disagree with
         # the first.
@@ -2444,7 +2466,7 @@ def resolve(self, token: Token, acts: list[Act],
             out.extend(_follow_ups(self, w, token, sc.acts[0], done, sc, may_press))
         elif may_press and sc.actor in w.persons and not held_in_place(w, sc.actor) and sc.actor not in getattr(self._host, "persons", ()):        # a player presses by their own choice
             me = interior_of(w.persons[sc.actor], w.tick, w.fixtures.claim_decay())
-            q = next((q for q, got in done if got[-1].kind == ASKED_ANSWERS[WILL_NOT_SAY] and (PRESS, q.payload["subject"], q.payload.get(TOPIC_OPERAND) or q.payload["subject"]) not in self._realised.get(sc.actor, ())
+            q = next((q for q, got in done if (got[-1].kind == ASKED_ANSWERS[WILL_NOT_SAY] or q.payload.get(HINT_KEY)) and (PRESS, q.payload["subject"], q.payload.get(TOPIC_OPERAND) or q.payload["subject"]) not in self._realised.get(sc.actor, ())
                       and presses(me, q.payload["subject"], q.payload.get(TOPIC_OPERAND) or q.payload["subject"], sc.occasion, w.fixtures)), None)
             out.extend(_press(self, w, token, q, sc.acts[0], sc) if q is not None else ())
 
@@ -2521,10 +2543,11 @@ def resolve(self, token: Token, acts: list[Act],
 def _put_off(self, w: "World", token: Token, a: Act, sc) -> list:
     """v17 M.D3: THE MEETING `a` ASKED FOR IS NOT HELD TODAY. On a no, `approach.refused` and nothing else; on another day, `approach.deferred`, and the meeting is written down
     (`World.booked`) with all that was to be done in it, for `loop/calendar.py::fall_due` to take up: copies, since the asking's own act is marked as no meeting held. The act itself is not folded.
+    The day is moved past a sitting either of them has called since it was agreed (`world_q.clear_of_sittings`).
     Where one of them has died or left before the day of asking, `approach.lapsed`, and it is no one's no."""
     missing = missing_from(w, a.actor, sc.asked.who, sc.asked.at)       # what was done on an earlier day may have parted them: then nobody was asked, and nothing was said
     if sc.asked.said == LATER and not missing:
-        season, day = sc.asked.when
+        season, day = world_q.clear_of_sittings(w, a.actor, sc.asked.who, sc.asked.when, sc.asked.days)
         w.write("booked", token, lambda: w.booked.append({"act": a.id, "asker": a.actor, "asked": sc.asked.who, "season": season, "day": day,
                                                           "days": sc.asked.days, "at": sc.asked.at, "acts": [replace(x) for x in sc.asked.acts],
                                                           "occasion": sc.occasion, "forgone": sc.forgone}),

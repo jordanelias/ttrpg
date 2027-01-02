@@ -129,6 +129,11 @@ class Tenure:
         return self.until is not None and self.term is not None and self.until >= self.term.matures_at
 
     @property
+    def kept(self) -> bool:
+        """A seat held IN THE PLACE of its own holder while they are in custody (`state/gate.py::may_keep`): opened with its term already come, so it ends as soon as nothing keeps it (`loop/matter.py`)."""
+        return self.kind == "hold" and self.term is not None and self.term.matures_at <= self.since
+
+    @property
     def imposed(self) -> bool:
         """A determination imposed this edge (an `oblige` sentence); it is not an oath the holder swore."""
         return isinstance(self.payload, dict) and DETERMINED_BY in self.payload

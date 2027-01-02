@@ -40,7 +40,7 @@ from ..state.containment import ancestry, descendants, edges_all, edges_to, file
 from ..seam.wrappers.combat import party_end
 from .effects_combat import body_observed
 from ..state.carriers import Event, Record, Tenure, is_clock_stage, subject_of
-from ..state.gate import PERSON_DIED, TENURE_CLOSED, Change, Token, death_subjects, seat_faction
+from ..state.gate import PERSON_DIED, held_ruler, keeps_for, TENURE_CLOSED, Change, Token, death_subjects, seat_faction
 from ..state.ids import H, ROOT, draw_factory
 from .keeping import keeping, news as keeping_news, share as kept_share
 from .money import PER_MILLE, money
@@ -515,7 +515,7 @@ def dock_petitions(w: "World", token: Token) -> None:
     (`state/gate.py::sits_over`, the write gate's own test), is not himself the matter and is not in custody (a detained holder's seats are suspended, `state/gate.py::_seat_grants`)
     has it docketed, one per seat per season: one gate write of the docket item `carry` writes (`_docket_item`, the petition named under `DOCKET_PETITION`), `matter.docketed` its Event,
     `causes[]` the Event that first named the petition Record, its making (AX-5), its anchor the petition. The complaint is the petition's, read from the Record (matter), never from a
-    judge's ledger; the Event reaches the realm (`witness_channels.event_reach`), so the judge's ledger holds it and `world_q.docket_question` asks him to speak and determine.
+    judge's ledger; the Event is served on the judge by name (`epistemic.py::_served`), so the judge's ledger holds it and `world_q.docket_question` asks him to speak and determine.
     Only the petition is remembered, so a second petition about a man docketed and since cleared is docketed in its turn, unless the matter is barred from reopening as `carry` and `open_case`
     bar it (`world_q.reopening_barred`, their `fresh` conjunct: dismissed or lapsed within `docket_lapse`): one admission rule for the three routes.
     v19 PARLIAMENT: a petition about a rung that needs Parliament's leave is docketed nowhere; the leave is asked by a `motion` and counted on the sitting day.
@@ -1084,7 +1084,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # `tenure.closed`. [ASSUMPTION; medium; Jordan to correct; revert: `emits="tenure.closed"` for every edge here,
     # `duty.lapsed` struck from `write_matrix.yaml`'s (Tenure, until) `emits:` and from `strife_kinds.lists.never`.]
     for t in sorted((t for t in w.tenures if t.live and t.term is not None
-                     and t.term.matures_at <= w.tick),
+                     and t.term.matures_at <= w.tick and not (keeps_for(w, t) is not None and held_ruler(w, t.object) is not None and not world_q.held_in_place(w, t.subject))),      # a captive's rule is kept for them until they are free, or whoever keeps it is taken too
                     key=lambda t: (t.id, t.subject, t.object)):
         w.write("until", token,
                 lambda t=t: setattr(t, "until", w.tick),

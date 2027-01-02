@@ -160,7 +160,7 @@ BARE_AND_HELD = ("found", "build", "research", "seize")
 
 def _interviews_at_fold(monkeypatch, seed):
     """`({(kind, admitted): n}, {(verb, docketed): n}, {(verb, wrong kind, admitted): n})` over one realm season at `seed`, read as the fold reads each act. The first: the
-    `interview` acts, `kind` `self`, `non-person`, `present` (an other person where the actor is, `place_of`, the `with` stem's own owner) or `absent`. The second
+    `interview` acts, `kind` `self`, `non-person`, `present` (an other person where the actor is, `place_of`, the `with` stem's own owner, or where they went in the same town to call on them, `Act.at`, ED-IN-0630) or `absent`. The second
     (B25.03): the `speak` and `open_case` acts, `docketed` whether the subject is on the docket when the fold reads it (`world_q.docketed`, the one
     owner): an undocketed `speak` is the `exists:DocketItem=0` refusal, a docketed `open_case` the `write` clause's (`_eff_open_case`'s `docketed`
     decline). The third (B25.15): the acts of a `QUALIFIED` or `BARE_AND_HELD` verb, `wrong` whether the subject is a Record of a kind the row's class does not name
@@ -175,7 +175,7 @@ def _interviews_at_fold(monkeypatch, seed):
         s = a.payload.get("subject") if isinstance(a.payload, dict) else None
         if a.verb == "interview" and a.id not in seen:
             kind = ("self" if s == a.actor else "non-person" if s not in people or (s not in w.persons and s in believed_gone(w.persons[a.actor], w.fixtures))
-                    else "present" if world_q.place_of(w, s) == world_q.place_of(w, a.actor) else "absent")        # one who has died since he was sought (v17 M.C: days pass) is a person, and absent, unless the asker already held him dead
+                    else "present" if world_q.place_of(w, s) in {world_q.place_of(w, a.actor), a.at} - {None} else "absent")        # one who has died since he was sought (v17 M.C: days pass) is a person, and absent, unless the asker already held him dead
             seen[a.id] = (kind, bool(out[0]))
         if a.verb in ("speak", "open_case") and a.id not in docket:
             docket[a.id] = (a.verb, bool(s) and bool(world_q.docketed(w, s)))

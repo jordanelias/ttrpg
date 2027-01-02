@@ -30,8 +30,8 @@ from ..data.geography import area_of, town_lands
 from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
 from ..data.rosters import PLOT_PREDICATE
-from ..data.rosters import (is_stand_in, ADMIT_ACT, PARISH, AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES, territory_rung_id,
-    ESTATE_HEIR_ORDER, SEASONS_OF_YEAR, REGENT_FOR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
+from ..data.rosters import (is_stand_in, seat_admits, ADMIT_ACT, PARISH, AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES, territory_rung_id,
+    ESTATE_HEIR_ORDER, SEAT_HEIR_ORDER, SEASONS_OF_YEAR, REGENT_FOR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 from .carriers import Office, Receipt, Tenure, in_custody
@@ -388,6 +388,8 @@ def _seat_grants(w: "World", actor: Optional[str], via: Optional[str], act: str)
     t = seat_hold(w, actor, via)
     if t is None or act not in t.granted_acts:
         return False
+    if (ruler := keeps_for(w, t)) is not None and ruler in w.persons and not in_custody(w.persons[ruler].tenures):      # whoever they ruled for is free, and rules again
+        return False
     holder = w.persons.get(actor)
     return holder is None or not in_custody(holder.tenures)
 
@@ -665,7 +667,8 @@ REVOCATION_RULES = {"rung_above_same_faction": lambda w, actor, seat, off: seate
                     # conjunct alone, because a seizer holds no seat above a seized territory.
                     "holder_of_rung": lambda w, actor, seat, off: in_holdings(w, actor, off.rung),
                     # v19 PARLIAMENT: a post of the realm is emptied by a count (`tenure_write_basis`'s `motion` clause) and stripped by no seat.
-                    COUNTED_BASIS: lambda w, actor, seat, off: False}
+                    COUNTED_BASIS: lambda w, actor, seat, off: False,
+                    "head_of_the_house": lambda w, actor, seat, off: seat.id == HEAD_SEAT.get(off.faction)}      # the head of the post's own house, wherever the post stands
 # v11 CR-37 (B21c.05) step 4: THE REVOCATION BASES WHOSE `revoke` NEEDS A CARRIED MOTION -- admitted only where the revoking actor holds a
 # live `resolution` naming the seat and its current holder, made by a determination through a seat other than `via`
 # (`queries/world_q.py::confirming_resolutions`, CR-36's reader, asked by `_req_revoke` and again by `_eff_revoke`). The gate reads Tenures
@@ -864,16 +867,15 @@ def claim_titles(w: "World", seat: str) -> tuple:
     return tuple(o for o, x in w.offices.items() if x.faction == off.faction and o != seat)
 
 
-def quarrel_heir_of(w: "World", dead: str, against: str, seats: tuple) -> Optional[str]:
-    """AFTERMATH (v19): THE ONE PERSON WHO TAKES UP `dead`'s QUARREL, read while the edges still stand: kin in `estate_heir_order` (`heir_of`'s ranking), else whoever holds a title that may claim one of
-    `seats`, ties by id; never `against`. [ASSUMPTION; medium; Jordan to correct: one heir, not every claimant.]"""
+def _next_in_line(w: "World", who: str, barred, seats: tuple, by_blood: bool = True) -> Optional[str]:
+    """WHO STANDS NEXT AFTER `who`, never one of `barred`: kin in `estate_heir_order` (`heir_of`'s ranking) where it goes `by_blood`, else whoever holds a title that may claim one of `seats`, ties by id."""
     rank = {role: i for i, role in enumerate(ESTATE_HEIR_ORDER)}
     titles = {title for seat in seats for title in claim_titles(w, seat)}
     fit = []
     for p in w.persons.values():
-        if p.id in (dead, against) or p.is_cohort or is_stand_in(p.id):      # ED-FA-0126: a stand-in takes up nobody's quarrel
+        if p.id == who or p.id in barred or p.is_cohort or is_stand_in(p.id):      # ED-FA-0126: a stand-in takes up nobody's quarrel
             continue
-        kin = [rank[t.payload] for t in p.tenures if t.kind == "kin" and t.object == dead and t.live and t.payload in rank]
+        kin = [rank[t.payload] for t in p.tenures if by_blood and t.kind == "kin" and t.object == who and t.live and t.payload in rank]
         if kin:
             fit.append((0, min(kin), p.id))
         elif any(t.kind == "hold" and t.live and t.object in titles for t in p.tenures):
@@ -881,8 +883,37 @@ def quarrel_heir_of(w: "World", dead: str, against: str, seats: tuple) -> Option
     return min(fit)[2] if fit else None
 
 
-def heir_of(w: "World", dead: str, obj: str) -> Optional[str]:
-    """WHO INHERITS `obj` FROM `dead` (B37p.03, CP-T10-07, AM-F-02): the first living person, by `rosters.yaml: estate_heir_order`, among those who
+def quarrel_heir_of(w: "World", dead: str, against: str, seats: tuple) -> Optional[str]:
+    """AFTERMATH (v19): THE ONE PERSON WHO TAKES UP `dead`'s QUARREL, read while the edges still stand (`_next_in_line`); never `against`. [ASSUMPTION; medium; Jordan to correct: one heir, not every claimant.]"""
+    return _next_in_line(w, dead, (against,), seats)
+
+
+def held_ruler(w: "World", seat: str) -> Optional[str]:
+    """THE HEAD OF A HOUSE WHO SITS IN `seat` AND IS IN CUSTODY, or `None`. Custody suspends and does not vacate (B21.11): the post stays theirs."""
+    if seat not in HEAD_SEATS:
+        return None
+    return next((t.subject for t in edges_to(w, "hold", seat) if t.live and not t.kept and t.subject in w.persons and in_custody(w.persons[t.subject].tenures)), None)
+
+
+def keeps_for(w: "World", t: Tenure) -> Optional[str]:
+    """WHOSE RULE THE `hold` `t` KEEPS WHILE THEY ARE HELD (`Tenure.kept`), or `None` for a hold that keeps nobody's."""
+    if not t.kept:
+        return None
+    return next((o.subject for o in edges_to(w, "hold", t.object) if o is not t and o.live and o.subject != t.subject), None)
+
+
+def may_keep(w: "World", actor: Optional[str], seat: str, besides: Optional[Tenure] = None) -> bool:
+    """MAY `actor` RULE IN THE PLACE OF THE HEAD OF A HOUSE WHO IS HELD (`held_ruler`)? Whoever stands next in the house and is at liberty, of age and not barred (`_next_in_line`), and only while nobody does yet.
+    [ASSUMPTION; Jordan to correct: who stands next is who would take up their quarrel if they died, kin aside where the post is elected]"""
+    who = held_ruler(w, seat)
+    if who is None or any(t is not besides and t.live and t.subject != who for t in edges_to(w, "hold", seat)):
+        return False
+    unfit = {p.id for p in w.persons.values() if in_custody(p.tenures) or ban_reaches(w, p.id, w.offices[seat].rung) or under_regency(w, p.id)}
+    return actor is not None and actor == _next_in_line(w, who, unfit, (seat,), by_blood=w.offices[seat].conferral != "elected")
+
+
+def heir_of(w: "World", dead: str, obj: str, order: tuple = ESTATE_HEIR_ORDER) -> Optional[str]:
+    """WHO INHERITS `obj` FROM `dead` (B37p.03, CP-T10-07, AM-F-02): the first living person, by `order` (`rosters.yaml: estate_heir_order`, or `seat_heir_order` for a seat), among those who
     OWN a `kin` edge naming `dead` that closed AT HIS DEATH (`World.remove_person`'s cascade, the tick `World.estates` records); ties by id.
     `None` where `obj` is not in his estate or no such person lives. It reads HEIR-OWNED edges only: the dead man's own left with him, and an edge
     its owner `release`d before the death closed earlier, so he forfeits (AM-F-01, one-sided). The order is read off the edge's payload, what the
@@ -890,7 +921,7 @@ def heir_of(w: "World", dead: str, obj: str) -> Optional[str]:
     entry = w.estates.get(dead)
     if entry is None or obj not in entry["objects"]:
         return None
-    rank = {role: i for i, role in enumerate(ESTATE_HEIR_ORDER)}
+    rank = {role: i for i, role in enumerate(order)}
     kin = sorted((rank[t.payload], p.id) for p in w.persons.values() for t in p.tenures
                  if t.kind == "kin" and t.object == dead and t.until == entry["tick"] and t.payload in rank)
     return kin[0][1] if kin else None
@@ -984,16 +1015,19 @@ def may_claim(w: "World", actor: Optional[str], off: Office, titles,
               besides: Optional[Tenure] = None) -> bool:
     """THE CLAIM, AS ONE PREDICATE (v10 IN-61, RS-27): may `actor` take `off`?
 
-    `off` is opened by the claim (`FILLED_BY`) or is a faction's head seat. FAMILY FIRST, where `successions` authors no list (the King's is a race, A-19): where
-    its last holder died and left a living kin heir (`heir_of`), that heir alone, with or without a title. Otherwise one of `claim_titles(off)` is among `titles` -- the seats the CALLER says the actor
+    `off` is opened by the claim (`FILLED_BY`) or is a faction's head seat. FAMILY FIRST for a seat that descends by blood (`conferral: inheritance`, ED-FA-0162),
+    where `successions` authors no list (the King's is a race, A-19): where its last holder died and left a living kin heir (`heir_of`, `seat_heir_order`), that heir alone, with or without a title. Otherwise one of `claim_titles(off)` is among `titles` -- the seats the CALLER says the actor
     holds the title by. Never a child with a living regent, never somebody who has held it and lost or laid it down, and `off` has no live `hold` but
     `besides`. Two readers, `may_fill`'s shape: `_req_succeed` asks it BEFORE the write with the actor's live seat-holds and `besides=None`; the gate asks
     it AFTER the write -- which closed the title in the same act -- with `released` and `besides` the opened edge itself. ⚠ "First valid claim wins" is
     the vacancy conjunct: the first claim opens the seat, and every later one meets a live `hold`."""
     if actor is None or not (off.id in HEAD_SEATS or CLAIM in filled_by(off)):
         return False
-    dead = last_dead_holder(w, off.id, besides) if w.estates and off.id not in SUCCESSIONS else None     # the King's list is a race (A-19)
-    kin = heir_of(w, dead, off.id) if dead is not None else None
+    if held_ruler(w, off.id) is not None:
+        return may_keep(w, actor, off.id, besides)
+    by_blood = off.conferral == "inheritance" and off.id not in SUCCESSIONS     # the King's list is a race (A-19)
+    dead = last_dead_holder(w, off.id, besides) if w.estates and by_blood else None
+    kin = heir_of(w, dead, off.id, SEAT_HEIR_ORDER) if dead is not None else None
     if kin is not None and not (under_regency(w, kin) or _gave_up(w, kin, off.id) or ban_reaches(w, kin, off.rung)):     # a kin heir who cannot claim shuts nobody out
         if actor != kin:
             return False
@@ -1001,8 +1035,13 @@ def may_claim(w: "World", actor: Optional[str], off: Office, titles,
         return False
     if under_regency(w, actor) or _gave_up(w, actor, off.id):
         return False
-    return not any(t is not besides and t.kind == "hold" and t.object == off.id and t.live
+    return not any(t is not besides and t.kind == "hold" and t.object == off.id and t.live and not t.kept      # whoever kept it for somebody who has died bars nobody
                    for t in w.tenures)
+
+
+def titles_held(w: "World", actor: str) -> set:
+    """THE SEATS `actor` MAY CLAIM BY: those they hold as their own, and none they keep for another (`Tenure.kept`)."""
+    return {t.object for t in w.seat_holds(actor) if not t.kept}
 
 
 def held_by_name(w: "World", seat: str, besides: Optional[Tenure] = None) -> bool:
@@ -1146,7 +1185,7 @@ def may_fill(w: "World", actor: Optional[str], via: Optional[str], off: Office) 
             return False
     if is_parish(off):
         return heads_parish(w, via, off)      # v19 PARISH: a priest is the Church's man; no lord whose ground holds the parish names him
-    if is_parish(w.offices[via]):      # ED-SE-0120: nor does a priest name a lord, though both posts stand on one town's land: the post grants nothing
+    if is_parish(w.offices[via]) or via in PARISH["named_by"]:      # ED-SE-0120: nor does a priest name a lord, though both posts stand on one town's land: the post grants nothing; nor a cardinal anybody but a priest
         return False
     return purview_reaches(w, w.offices[via], off.rung)
 
@@ -1157,9 +1196,9 @@ def is_parish(off: Office) -> bool:
 
 
 def heads_parish(w: "World", via: str, off: Office) -> bool:
-    """v19 PARISH: THE CHURCH'S HEAD, AND ONLY HE, FILLS THE CHURCH'S PRIEST POSTS, WHEREVER THEY STAND. His seat's ground is the one territory, so purview alone would leave every
-    other parish with no man who may fill it; and a king or duke whose ground holds a parish does not name its priest."""
-    return is_parish(off) and via == HEAD_SEAT.get(off.faction)
+    """v19 PARISH: THE CHURCH'S HEAD AND THE CARDINALS (`parish.named_by`) FILL THE CHURCH'S PRIEST POSTS, WHEREVER THEY STAND. Their seats' ground is the one territory, so purview alone would leave
+    every other parish with nobody who may fill it; and a king or duke whose ground holds a parish does not name its priest."""
+    return is_parish(off) and (via == HEAD_SEAT.get(off.faction) or via in PARISH["named_by"])
 
 
 def may_renew(w: "World", actor: Optional[str], via: Optional[str], off: Office) -> bool:
@@ -1564,7 +1603,7 @@ def may_admit(w: "World", person: Optional[str], faction: Optional[str]) -> bool
         return True
     # Which seats of the faction ADMIT is the AUTHORED row's (`offices.yaml`'s `remit_acts`), never the `Office` attribute (position `13e`:
     # a grant is read off the holder's own `Tenure.granted_acts`, below, and nothing else reads the live field).
-    admitting = [oid for oid in w.offices if seat_faction(w, oid) == faction and ADMIT_ACT in (SEAT_ROW_BY_ID.get(oid) or {}).get("remit_acts", ())]
+    admitting = [oid for oid in w.offices if seat_faction(w, oid) == faction and seat_admits(oid)]
     if not _committed_to(w, person, faction):
         return False
     if head is None and not admitting:
@@ -2135,7 +2174,7 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     # B21.60: A SEAT IS HELD BY AN INDIVIDUAL -- `may_sit` of the subject of the opened seat-`hold`, on both openings (`claim`'s subject
     # is the actor, `conferral`'s the conferee). An existing edge's payload re-grant (`establish`'s re-stamp) opens no seat-hold: unchanged.
     if opened and owner == actor and may_sit(w, t.subject) and may_claim(
-            w, actor, seat, set(released) | {s.object for s in w.seat_holds(actor) if t.term is not None or not passes_a_seat(w.offices[s.object])},
+            w, actor, seat, set(released) | {s.object for s in w.seat_holds(actor) if not s.kept and (t.term is not None or not passes_a_seat(w.offices[s.object]))},
             besides=t):
         return CLAIM
     # B21.69 (`IS-B3-FA-07`, A-105): A REDUCTION OF A SITTING HOLDER'S GRANT IS A PARTIAL REVOCATION. A re-stamp of a live seat-`hold` that is
@@ -2528,7 +2567,7 @@ def death_subjects(w: "World", who: str, earns, fields: Optional[tuple] = None) 
     own = (earns,) if isinstance(earns, str) else tuple(earns or ())
     person = Subject.entity("persons", who, earns=tuple(dict.fromkeys(own + (PERSON_DIED,))),
                             fields=fields)
-    return (person,) + tuple(Subject.seat(t) for t in w.seat_holds(who))
+    return (person,) + tuple(Subject.seat(t) for t in w.seat_holds(who) if not t.kept)      # a seat they kept for another falls empty for nobody
 
 
 def own_kinds(declared) -> tuple:

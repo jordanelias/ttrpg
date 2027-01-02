@@ -30,11 +30,11 @@ from .. import manifest
 from ..data.verbs import VerbRow
 from ..manifest.registry import OPPOSED_BY_HOLDER
 from ..queries.world_q import (
-    at_drill, field_defender, hold_force, is_field_kind, march_origin, marching, marching_host, may_march, held_in_place, place_of,
+    at_drill, field_defender, hold_force, is_field_kind, march_origin, marching, marching_host, may_march, held_in_place, place_of, relief_of,
 )
 from .predicates import office_named_by
 from ..state.carriers import Act
-from ..state.gate import seat_faction
+from ..state.gate import may_keep, seat_faction
 from ..state.world import World
 from ..trace_log import TRACE
 
@@ -137,8 +137,8 @@ def sides_of(w: World, a: Act, target: Optional[str],
         # kept, as the readings above and the defenders' `mustered` (B22.35) leave him out.
         claimants = [p for p in claimants if not held_in_place(w, p)]
         # WAR/4: A MARCH NEEDS MEN. A host of people of name alone is nobody: the row's empty-army refusal answers it
-        # `ED-IN-0627`: nor does an army at drill set out this season (one already on its road is `host`, above)
-        if not may_march(w, faction, claimants) or at_drill(w, faction, claimants):
+        # `ED-IN-0627`: nor does an army at drill set out this season (one already on its road is `host`, above), unless to relieve a town of its own side (ED-SE-0124)
+        if not may_march(w, faction, claimants) or (at_drill(w, faction, claimants) and relief_of(w, faction, target) is None):
             claimants = []
         # THE STAKE IS DERIVED AT THE DESTINATION, NEVER DECLARED (#453 §9.6 code edit (i), H-151's
         # reverted fix restored): `holder == mine` -- a relocation (or, if an enemy march follows, a
@@ -169,6 +169,6 @@ def sides_of(w: World, a: Act, target: Optional[str],
     seat = seat_named_by(w, a, prize)
     if seat is not None:
         held = hold_force(w, seat)
-        target = held.subject if held is not None else None
+        target = held.subject if held is not None and not may_keep(w, a.actor, seat) else None      # nor does a captive ruler stand against whoever would keep their rule for them
     return ([a.actor] + ([target] if target and target != a.actor else []), target,
             place_of(w, a.actor))

@@ -48,6 +48,9 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
+from engine.dice_engine.sigma_leverage import LEVEL_SIGMA
+
+
 from ..queries.inputs import SIDES   # the stdlib-only record leaf: it imports nothing, so `data/` takes no cycle from it
 from . import files
 from .rosters import (
@@ -84,8 +87,10 @@ _IMPASSE = "impasse"          # the disposal table's band for a sitting that rea
 # identical shape `state/carriers.py::Rung._DECLARED` is exempted for. Not the game's vocabulary.
 _ARRANGEMENT_KEYS = frozenset({
     "id", "rite", "turns", "authority", "reason_lean", "admits", "close", "bench_basis", "floor", "appeal_to", "disposes", "quorum", "standard", "ballots",
-    "disposes_to", "admits_petition",
+    "disposes_to", "admits_petition", "questions", "settings",
 })
+#: ED-FA-0158: the settings of a sitting a row may set for its own kind (`Fixtures` of the same names hold for every other): how much an answer to a point gains by being one, how hard it is to press somebody, what it costs them to be rattled, and what it costs to leave a point unanswered.
+_ROW_SETTINGS = ("answer_level", "press_ob", "rattle_gain", "contempt_step")
 # roster-exempt: MECHANISM, same reason as the block above -- the values of the row's own `disposes_to:` key (B27.11): who a verdict is FOR, where not the seat that heard it. Absent reads as the seat exercised.
 _DISPOSES_TO_VALUES = frozenset({"petition"})
 _RITE_KEYS = frozenset({"id", "genre", "live", "bears", "reply", "silence", "issues", "concede", "moves", "faults", "disclosed"})
@@ -421,6 +426,11 @@ def _load_arrangement(row: dict, rites: dict | None = None, disposal: dict | Non
     ballots = row.get("ballots", 1)
     if not isinstance(ballots, int) or isinstance(ballots, bool) or ballots < 1:
         raise SystemExit(f"arrangements.yaml: {name!r} has `ballots: {ballots!r}`, not a whole number of 1 or more (how many times the bench may be asked and fail before the matter is dismissed).")
+    questions, settings = row.get("questions"), dict(row.get("settings") or {})
+    if questions is not None:
+        _refuse_not_in(name, "questions", questions, SIDES, "the side that questions")
+    if not set(settings) <= set(_ROW_SETTINGS) or settings.get("answer_level", "minor") not in LEVEL_SIGMA or any(not is_number(v) or v < 0 for k, v in settings.items() if k != "answer_level"):
+        raise SystemExit(f"arrangements.yaml: {name!r} has `settings: {settings}`; a row sets {list(_ROW_SETTINGS)} and no other, a level of {list(LEVEL_SIGMA)} and numbers of at least 0.")
     # B27.11 (PRES §8 part 1, SC_C item 4; A-38): WHOM A VERDICT SERVES -- `petition` where the one served is the seat the docketed petition names, the beneficiary, and the `oblige` a determination opens
     # has THAT seat as its object (`loop/effects_information.py::_eff_determine`); absent (`None`) is the seat exercised, as before. No seeded row carries it. A restraint (`detain`, `ban`) keeps the bench's seat
     # whatever the key says (custody and the ban are the court's to end).
@@ -439,7 +449,7 @@ def _load_arrangement(row: dict, rites: dict | None = None, disposal: dict | Non
         "admits": tuple(admits), "close": close, "bench_basis": bench_basis,
         "floor": floor_form, "floor_basis": floor_basis, "appeal_to": appeal_to,
         "disposes": disposes, "disposes_by_band": by_band,
-        "quorum": quorum, "standard": standard, "ballots": ballots, "disposes_to": disposes_to,
+        "quorum": quorum, "standard": standard, "ballots": ballots, "questions": questions, "settings": settings, "disposes_to": disposes_to,
         "admits_petition": admits_petition,
     }
 

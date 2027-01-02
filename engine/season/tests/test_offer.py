@@ -100,6 +100,7 @@ def test_a_cohort_forms_none_of_the_individual_rows():
     P.plant_cohort(w, "p_town", "S")                     # `sabotage` asks the actor at the site's own rung, `S`
     for pid in (A, "p_high", "p_folk", "p_town"):
         _equipped(pid, w)
+        w.persons[pid].capability = {"argue": 1}         # ED-FA-0168: each has something to teach
     at_hearth = {v: (A, "p_folk") for v in _INDIVIDUAL_ROWS}
     at_hearth["sabotage"] = ("p_high", "p_town")
     admitted_cast = {v for v, (cast, _) in at_hearth.items() if _admitted(w, cast, v)[0]}

@@ -23,7 +23,7 @@ from engine.substrate import composition
 from ..data.arrangements import ARRANGEMENTS, RITES, adjourns, kind_at, kinds_of
 from ..data.content import untried         # v19 SENTENCE: what the offence list gives a court
 from ..data.days import FIRST_DAY
-from ..data.instruments import ACCORD_FORM, LEASE_FORM, ALSO_KEY, INSTRUMENTS, PEACE_FORMS, PROMISES     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
+from ..data.instruments import ACCORD_FORM, LEASE_FORM, ALSO_KEY, INSTRUMENTS, PEACE_FORMS, PROMISES, HOMAGE_FORM, HOMAGE_PREDICATE, homage_to     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import SHOWN_KEY
 from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
@@ -33,7 +33,7 @@ from ..data.rosters import AMENDS_KEY, WARRANT_MARK, factions_compatible, factio
 from ..data.rosters import is_faction_proposition
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR
 from ..data.rosters import church_creed, church_faction, old_faith      # v19 HOLY PLACES: a sermon
-from ..queries.person_q import conviction_stand
+from ..queries.person_q import conviction_stand, sent_after
 from ..queries.world_q import flock, home_settlement, shrine_open
 from ..data.rosters import AUTHORITY_BY_FACTION, HEAD_SEAT      # v19 COURT NAMED: whose court a seat opens a case in
 from ..data.matrix import matrix_row
@@ -427,7 +427,7 @@ def _mint_dispensation(w: "World", a: "Act", force, marks: dict | None = None) -
 
 def _officer_for(w: "World", judge: str, seat: str, wanted: str, town: Optional[str]) -> Optional[str]:
     """WHO A BENCH'S OWN WARRANT IS ADDRESSED TO: one the judge's seat commands who can make the arrest there, at liberty and holding a seat that may arrest in that town (`warrant_reaches`); never
-    the judge, the wanted person or the sovereign. One already in the town is preferred, then the nearest by road. `None`: nobody, and the warrant names nobody."""
+    the judge, the wanted person or the sovereign. One the judge remembers sending after the same person already comes first (`person_q.sent_after`), then one in the town, then the nearest by road. `None`: nobody, and the warrant names nobody."""
     def can(x):
         return any(t.kind == "hold" and t.live and t.object in w.offices and WARRANT_ACT in t.granted_acts and (town is None or warrant_reaches(w, t.object, town))
                    for t in w.persons[x].tenures)
@@ -435,11 +435,12 @@ def _officer_for(w: "World", judge: str, seat: str, wanted: str, town: Optional[
     sovereign = None if seated is None else hold_force(w, seated)
     barred = {judge, wanted, None if sovereign is None else sovereign.subject}
     able = [x for x in w.persons if x not in barred and can(x) and not held_in_place(w, x) and commands(w, judge, seat, x)]
+    sent = {x for who, men in (sent_after(w.persons[judge], w.tick) if judge in w.persons else ()) if who == wanted for x in men}
 
     def how_far(x):
         here = ground_of(w, x)
         days = road_days(w, here, town) if here is not None and town is not None else None
-        return (settlement_at(w, here) != town, days is None, days or 0, x)
+        return (x not in sent, settlement_at(w, here) != town, days is None, days or 0, x)
     return min(able, key=how_far, default=None)
 
 
@@ -477,9 +478,17 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
         war, to = w.propositions[terms], next(iter(addressees_of(_addressed(_content_of(a, "dispensation")))), None)
         if not any(world_q.speaks_for(w, a.actor, x) and world_q.speaks_for(w, to, y) for x, y in ((war.subject, war.value), (war.value, war.subject))):
             return NO_CHANGE
-    if (form in PEACE_FORMS and not on_a_war) or (form in (ACCORD_FORM, LEASE_FORM) and (on_a_war or creed or terms.startswith(f"{PLOT_PREDICATE}:"))):      # ED-FA-0144: nor is a lease: to take one would be to join that house, or that plot
+    if (form in PEACE_FORMS and not on_a_war) or (form in (ACCORD_FORM, LEASE_FORM) and (on_a_war or creed or terms.startswith((f"{PLOT_PREDICATE}:", f"{HOMAGE_PREDICATE}:")))):      # ED-FA-0144: nor is a lease: to take one would be to join that house, or that plot, or to take on another's oath
         return NO_CHANGE
-    made = _mint_dispensation(w, a, None)
+    sworn = None          # ED-FA-0144: homage on a house is done to whoever takes it, and is a tie between the two: nobody leaves their house, or joins one, by it
+    if form == HOMAGE_FORM and creed:
+        man = next(iter(addressees_of(_addressed(_content_of(a, "dispensation")))), None)
+        if man is None:
+            return NO_CHANGE
+        terms, creed = homage_to(a.actor, man), False
+        if terms not in w.propositions:
+            sworn = Proposition(terms, HOLDS_MOOD, a.actor, HOMAGE_PREDICATE, man, w.tick)
+    made = _mint_dispensation(w, a, None, {"terms": terms})
     # His word opens only where it is a word of his own to give: not a war (`at_war` reads a live commit as waging it, so offering terms on a war would join him to it), and not a
     # faction's creed, rostered or founded in play (`is_faction_proposition` -- a drafted paper enrols nobody; a member already holds his `commit`).
     if made is NO_CHANGE or _holds_commit(w, a.actor, terms) or on_a_war or creed:
@@ -487,9 +496,11 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     own = _commit_edge(w, a.actor, terms, a.id)
 
     def perform() -> None:
+        if sworn is not None:
+            w.propositions[terms] = sworn
         made.apply()
         w.add_tenure(own)
-    return Change((*made.subjects, Subject.edge(own)), perform)
+    return Change((*made.subjects, *((Subject.entity("propositions", terms),) if sworn is not None else ()), Subject.edge(own)), perform)
 
 
 @effect_for("conceal")
@@ -1225,7 +1236,7 @@ def _held_over(w: "World", a: "Act", party: str, sat: "Optional[Outcome]", by: s
     if was is not None:
         old = w.dates[was]
         called = tuple(dict.fromkeys(y for y in (*judging_set(w, old["venue"], party), a.actor, party, bringer_of(w, party)) if y is not None))      # this matter's own people, no other's
-        due = first_court_day(w, a.actor, earliest_sitting(w, a.actor, old["venue"], (w.tick, a.day or FIRST_DAY), called))
+        due = first_court_day(w, a.actor, earliest_sitting(w, a.actor, old["venue"], (w.tick, a.day or FIRST_DAY), called), old["venue"])
         did = H(w.world_seed, w.tick, a.actor, f"adjourn:{was}:{a.id}")
         # roster-exempt: MECHANISM -- a Date's own field names, the shape `_eff_convene` writes.
         new = {"id": did, "venue": old["venue"], "holder": old["holder"], "due_at": due[0], "due_day": due[1], "called": called, "list": (party,),
