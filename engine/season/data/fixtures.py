@@ -2171,8 +2171,8 @@ DEFAULT_FIXTURES = Fixtures(
     # hostile lean (`person_q.word_against`), for a row that `weighs_lean` (`commit`, `issue`, `covenant`). `0` is the CONTROL. [ASSUMPTION; Jordan to correct]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1265 -- site: Fixtures lean_cost_step, graded `assumption`; no document gives a value, swept 0 (control) / 0.1 (SHIPPED) / 0.2]
     lean_cost_step=0.1,               # `H-1265`, swept 0 (control) / 0.1 (SHIPPED) / 0.2
-    # ED-FA-0141 (the coordinator, 2027-01-01). WHAT IT WEIGHS TO TAKE A POST FROM SOMEBODY, in steps of stance, for a row that `weighs_gap` (`revoke`): once always, once more where they named the holder themselves within the
-    # year, and once more where they know of nobody to put there: at 1, a mild dislike no longer empties one and a settled enmity still does. `0` is the CONTROL. [ASSUMPTION; Jordan to correct]
+    # ED-FA-0141 (the coordinator, 2027-01-01). WHAT IT WEIGHS TO TAKE A POST FROM SOMEBODY, in steps of stance, for a row that `weighs_gap` (`revoke`): as often as the harm done is grave (`harm_grades`: 2), for the enemy it makes; what the
+    # holder is believed good for at it; once more where they named them themselves within the year, and once more where they know of nobody to put there: at 1, a mild dislike no longer empties one and a settled enmity still does. `0` is the CONTROL. [ASSUMPTION; Jordan to correct]
     # [JUSTIFIED: engine/season/hole_register.yaml H-2440 -- site: Fixtures gap_cost_steps, graded `assumption`; no document gives a value, swept 0 (control) / 0.5 / 1 (SHIPPED)]
     gap_cost_steps=1.0,               # `H-2440`, swept 0 (control) / 0.5 / 1 (SHIPPED)
     # ED-FA-0141 (the coordinator, 2027-01-01). WHAT EACH POST SOMEBODY ALREADY HAS WEIGHS AGAINST NAMING THEM TO ANOTHER, in steps of stance: once for the first, twice for the second and so on, those held

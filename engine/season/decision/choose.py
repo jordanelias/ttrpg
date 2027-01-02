@@ -54,7 +54,7 @@ from ..data.verbs import (
 )
 from ..data.instruments import PEACE_LETTER
 from ..data.rosters import ERRAND_SEP, RELIEF_ACTS, SHOWN_KEY, held_by_right, one_bench
-from ..data.rosters import FORM_KEY
+from ..data.rosters import FORM_KEY, HARM_GRADES
 from ..gaps import Forbidden, Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
@@ -247,7 +247,9 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
     # (`holders_named`, newest first; over-inclusive by its docstring [ASSUMPTION; medium; Jordan to correct; revert: the seat id's own regard]); a seat his ledger
     # names no other holder of reads the seat id, as before.
     if row.referent_class == "Office" and subject == own:
-        subject = next((h for h in _holders_of(p, subject, memo) if h != p.id), subject)
+        # a dismissal is of whoever they think sits there: news of an appointment names who made it beside who was named
+        held = (thought_to_hold(p, subject),) if row.weighs_gap else _holders_of(p, subject, memo)
+        subject = next((h for h in held if h not in (None, p.id)), subject)
     # ED-IN-0606: a crowd rises against whoever it believes holds the town, not the town, which is its home; where it has not heard who does, against nobody it can name.
     if row.referent_class == "Restive" and subject == own:
         lord = _sender_of(p, own, fx, memo)            # and where it has heard he is dead, or that the town changed hands, not against him
@@ -1008,10 +1010,13 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
             stance -= (1.0 + g) * share * VALENCE_STEP * against
     if row is not None and row.weighs_gap:      # nobody empties a post for the pleasure of it: one's nature may hold one back, and only a reason against the holder, or a prompt, moves one to it
         pursuit = min(0.0, pursuit)
-        # ED-FA-0141: to take a post from anybody weighs against it; more where they named whoever holds it themselves this year, and where they have nobody for it
-        # Asked to by a petition, a wrong they believe of the holder answers the first two.
-        asked = "plea" in (c.operands or {}) and (who := thought_to_hold(p, c.subject)) is not None and listed_wrong(p.ledger, who) is not None
-        stance -= _steps(fx) * fx.get("gap_cost_steps") * ((0 if asked else 1 + named_lately(p, c.subject)) + (not _somebody_for(p, c.subject, fx, memo)))
+        # ED-FA-0141: to take a post from anybody makes an enemy of them, as grave as the harm done them, and loses whatever they are worth at it; it weighs more where they named the holder themselves this year, and where they
+        # have nobody for it. Asked to by a petition, a wrong they believe of the holder answers the harm and the naming.
+        who = thought_to_hold(p, c.subject)
+        asked = "plea" in (c.operands or {}) and who is not None and listed_wrong(p.ledger, who) is not None
+        harm = max(HARM_GRADES.get(k, 0) for k in row.emits_at("Success"))
+        against = (0 if asked else harm + named_lately(p, c.subject)) + (not _somebody_for(p, c.subject, fx, memo))
+        stance -= fx.get("gap_cost_steps") * (_steps(fx) * against + (able_at(p, who, c.subject) if who is not None else 0.0))
     fit = fit_term(p, c, fx, memo)
     aim = aim_term(p, c, fx, memo, ask, q)
     duty = duty_term(p, c, fx, memo, ask, q)

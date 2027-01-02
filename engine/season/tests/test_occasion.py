@@ -75,14 +75,15 @@ def test_a_conferrer_whose_ledger_names_a_seat_vacant_attempts_confer():
 
 
 def _confer_worth(w, pid, seat):
-    """The best score of `confer` on `seat` among the candidates the person's first question opens, by `score_total`; `None` where none is formed."""
+    """`(the best score of `confer` on `seat`, the best of any)` among the candidates the person's first question opens, by `score_total`; `None` for the first where none is formed."""
     from ..decision import choose as CH, options as O
     from ..decision.questions import assemble
     p = w.persons[pid]
     q = next(q for q in world_q.questions_for(w, p) if (seat, "Office") in q.classes)      # the question that carries the seat, not whichever comes first
     cands = O.opening_set(p, assemble(p, q, w.fixtures.get("view_k")), q, w.fixtures)
     memo = CH.deliberation_memo(p, w.fixtures)
-    return max((CH.score_total(CH.score_terms(p, c, w.fixtures, memo, None, q)) for c in cands if c.verb == "confer" and c.subject == seat), default=None)
+    scored = [(CH.score_total(CH.score_terms(p, c, w.fixtures, memo, None, q)), c) for c in cands]
+    return max((x for x, c in scored if c.verb == "confer" and c.subject == seat), default=None), max(x for x, _c in scored)
 
 
 def test_wt1_control_at_zero_steps_the_vacancy_does_not_lift_confer():
@@ -93,7 +94,8 @@ def test_wt1_control_at_zero_steps_the_vacancy_does_not_lift_confer():
         w, _ = _heard_world()
         w.fixtures = w.fixtures.sweep("occasion_steps", steps)
         worth[steps] = _confer_worth(w, KING, SEAT)
-    assert None not in worth.values() and worth[STEPS] > worth[0.0], worth
+    assert None not in (worth[0.0][0], worth[STEPS][0]) and worth[STEPS][0] > worth[0.0][0], worth
+    assert worth[STEPS][0] == worth[STEPS][1], ("the occasion does not put it first", worth)
 
 
 def test_wt1_control_a_seat_vacant_in_the_world_his_ledger_does_not_name_carries_no_occasion():
