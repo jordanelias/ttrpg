@@ -10884,7 +10884,8 @@ def _calls_answered(w: World) -> dict:
             again = mine.get(who, (None, None))[1] is not None
             mine[who] = (e.emitted_at, a.day or 0), None if e.kind != ASKED_NO or again else a.payload.get(TOPIC_OPERAND) or who
         return out
-    return w.cache_at_barrier(f"calls_answered:{len(w.log)}", build)
+    key = f"calls_answered:{len(w.log)}"
+    return kept if (kept := w.barrier_cache_get(key)) is not None else build() if w._in_parallel_map else w.cache_at_barrier(key, build)
 
 
 def matters_to_have_out(w: World, p: Person) -> dict:

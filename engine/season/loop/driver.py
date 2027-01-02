@@ -420,7 +420,7 @@ class SeasonDriver:
             q, calls = found
             sc = Scene(H(w.world_seed, w.tick, p.id, f"scene:rode:{a.id}"), p.id, [], occasion=q, day=self.day, days=1, visit=True)
             for who, on in calls.items():
-                x = Act(H(w.world_seed, w.tick, p.id, f"calls_on:{a.id}:{who}"), p.id, KIND_VERB[ASKED_KIND], payload={"subject": who, TOPIC_OPERAND: on}, day=self.day, form=MET, scene=sc.id)
+                x = Act(H(w.world_seed, w.tick, p.id, f"calls_on:{a.id}:{who}"), p.id, KIND_VERB[ASKED_KIND], payload={"subject": who, TOPIC_OPERAND: on}, day=self.day, form=MET, scene=sc.id, prompt=a.id)      # it was chosen when they chose to ride
                 said = self._asks(x, rode=True) if who in w.persons and world_q.in_the_same_town(w, p.id, who) else YES      # one who is not there says nothing, and the fold finds it out
                 if said == LATER:
                     continue
@@ -460,8 +460,7 @@ class SeasonDriver:
     def _goes_quietly(self, officer: str, wanted: str, payload: dict) -> bool:
         """THE ONE WANTED IS ASKED, as anybody come to is (`choose.answer`: a player's own callback answers for them): `YES` goes with the officer, anything else resists. Nobody rolls to choose it."""
         w = self.w
-        mine, theirs = world_q.company_counts(w, officer, wanted)
-        act = Act(H(w.world_seed, w.tick, officer, f"serve:asks:{wanted}:{self.day}"), officer, "arrest", payload={**payload, "outnumbered": mine > theirs}, day=self.day)
+        act = Act(H(w.world_seed, w.tick, officer, f"serve:asks:{wanted}:{self.day}"), officer, "arrest", payload={**payload, "company": world_q.company_counts(w, officer, wanted)}, day=self.day)
         return self._asks(act) == YES
 
     def _asks(self, act: Act, rode: bool = False) -> str:
@@ -471,11 +470,6 @@ class SeasonDriver:
             return lets_in(me, act.actor, self.w.fixtures)
         answer = self._answer or (lambda person, view, a: answer_request(person, view, a, self.w.fixtures))
         return answer(me, decision.assemble(me, None, self.w.fixtures.get("view_k")), act)
-        act = Act(H(w.world_seed, w.tick, officer, f"serve:asks:{wanted}:{self.day}"), officer, "arrest", payload={**payload, "company": world_q.company_counts(w, officer, wanted)}, day=self.day)
-        p = w.persons[wanted]
-        me = deepcopy(p)
-        answer = self._answer or (lambda person, view, a: answer_request(person, view, a, w.fixtures))
-        return answer(me, decision.assemble(me, None, w.fixtures.get("view_k")), act) == YES
 
     def _serve(self, officer: str, writ, cause: Optional[str], depth: Optional[int], arriving: bool) -> list:
         """ONE OFFICER ON ONE WARRANT. In the town their knowledge points to (or, on arriving, the town they came to): a `move` to the person within it, which a shut door refuses, and an
