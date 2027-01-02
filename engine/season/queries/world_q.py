@@ -51,7 +51,7 @@ from ..data.requires import (ARMY_STATE_STEMS, SPELL_STEM,
 from ..data.rosters import (CHANNEL_CLAIM_SOURCE, is_stand_in, FAITH_CREEDS, cohort_sides, cohort_weights, MATERIALS, FALSIFYING_KINDS,
     ABSENT_PREDICATE, SEEN_PREDICATE, WHERE_REFUSED, WRITTEN_TELLINGS, WORD_KEY, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
     CAUSE_FACTIONS, FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
-    DECLARED, GROWN_KINDS, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
+    ARMY_PASSED, DECLARED, GROWN_KINDS, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     BODY_FACTION, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH, RESTRAINT_KINDS, RUNG_KINDS, SCRUPLE_OVERRIDDEN, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS, FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id, territory_rung_id, MOTION_QUORUM, NO_NAMED_VOTE_SEATS, PARLIAMENT_SITTING,
     CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS, REALM_RUNG,
@@ -1954,6 +1954,8 @@ def event_place(w: World, e, homes: Optional[dict] = None) -> Optional[str]:
     homes = then or homes
     a = causing_act(w, e)
     who = a.actor if a is not None else anchor_of(w, e)
+    if e.kind == ARMY_PASSED:
+        return e.observed[0].subject      # v19: the town the army is passing, whose commander stands in no place
     if a is not None and a.at is not None:
         return a.at                 # FIELDWORK: where the one they called on was, or where the question was put
     if who in then:
@@ -4166,6 +4168,16 @@ def _road_of(w: World, u: Underway) -> list:
     return list(route(w, a, b)[0]) or [settlement_at(w, a) or a, settlement_at(w, b) or b]
 
 
+def passes(w: World) -> list:
+    """v19 A TOWN CAN FALL: `(day, town, act)` for each town between the ends of the road of an army on the march, and the day it comes there, counted from this season's first; `act` is the march. An even pace, as `_met_after`
+    reckons it. Read off whoever is still on the road, so an army whose commander has died on it goes on being seen."""
+    out = []
+    for a, u in {on.id: (on, p.under_way) for p in w.persons.values() if (on := marching(p)) is not None}.values():
+        road, begun, until = _road_of(w, u), *(day_from(w.fixtures, w.tick, when) for when in (u.begun, u.until))
+        out += [(math.ceil(begun + Fraction(until - begun, len(road) - 1) * i), town, a) for i, town in enumerate(road[1:-1], 1)]
+    return out
+
+
 def _met_after(w: World, u: Underway, v: Underway) -> Optional[int]:
     """The day, counted from this season's first, on which the travellers `u` and `v`, going opposite ways along one leg, come face to face on it, or `None`. Each goes at an even pace."""
     def legs(x):
@@ -5440,8 +5452,13 @@ def numbers_shown(w: World, rung: Optional[str], side: Optional[str] = None) -> 
         return ()
     side = side or holder_faction_of(w, town)
     men = host_men(w, defenders(w, town, side) if side is not None else townsfolk(w, town), side)
+    return (Observation(town, STRENGTH_CLAIM, one_figure(men)),)
+
+
+def one_figure(men: int) -> int:
+    """A COUNT OF MEN AS SOMEBODY WHO LOOKS AT THEM PUTS IT: 936 is 900, 4,608 is 5,000, and 0 is 0."""
     step = 10 ** (len(str(men)) - 1)
-    return (Observation(town, STRENGTH_CLAIM, (2 * men + step) // (2 * step) * step),)
+    return (2 * men + step) // (2 * step) * step
 
 
 def believed_defenders(w: World, p: Person, town: str) -> float:
@@ -16094,6 +16111,7 @@ def _world_strands(w: World, rd: _StrifeReading, terminal: Optional[Callable] = 
 from .person_q import SEAT_OPENING_KINDS, TENURE_OPENED
 #: ORDERS: the kind that tells each town men were raised from it, and what it reads of how many.
 MEN_LEVIED, LEVIED_STEM = "men.levied", "levied"
+PASSING_STEM = "passing"      # v19: `(town, passing:<the march>, about how many soldiers)`, what `army.passed` shows whoever sees it
 ARREST_KIND, DETENTION_ENDED_KIND = "arrest.made", "detention.ended"
 CAPTURED_KIND = "person.captured"
 TAKEN_KIND = "person.taken"        # WOUNDS: a prisoner of a lost field (`loop/effects_combat.py::TAKEN`)
