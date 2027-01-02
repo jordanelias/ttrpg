@@ -1,6 +1,8 @@
 # What bears on a person, and by what tie
 
-## Status: PROPOSED (answers ED-IN-0644; reference only, resolves nothing at runtime). Nothing here is built.
+## Status: APPROVED IN PART by the coordinating session, 2027-01-02 (ED-IN-0654): common knowledge (`02`), the one reading, and attention; then stop, measure and report. Every number is for Jordan to correct. The rest waits on that measurement. Reference only; resolves nothing at runtime.
+
+**The answers.** Size may order attention, from the recorded sizes only. A grave loss comes before one's own want. Cousins only if the written parents and siblings make any. Loyalty (ED-IN-0652) is a tie as strong as it is held, so the 3 and the 1 below for lord and house are placeholders until its measure is agreed with the characters session. The worth of a prompt (piece 3) is that session's to change, and falls away from this plan. Piece 2 must also report the share of people who take up the day's largest matter, before and after, so that all do not rush to one death.
 
 Jordan asked how anything comes to matter to a character, and how the game decides what affects one. This is the answer proposed, with what was measured first.
 

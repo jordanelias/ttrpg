@@ -1,6 +1,6 @@
 # What everybody knows
 
-## Status: PROPOSED (part of ED-IN-0644; reference only, resolves nothing at runtime). Nothing here is built. It can be built before and apart from `01_DESIGN.md`.
+## Status: APPROVED by the coordinating session, 2027-01-02 (ED-IN-0655): the first piece, now. **A book is what is believed in a place, never a view of the world**: it may be out of date or wrong, is corrected when word comes, and one's own memory overrules it. At the opening a secret is known only to those with reason to. Both questions below: yes. Reference only; resolves nothing at runtime.
 
 ## What is wrong now
 
