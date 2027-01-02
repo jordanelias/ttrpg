@@ -742,7 +742,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # v19 OFFERS: NO PLEDGE TO HIS OWN POST -- a row that refuses it (`own_seat`) is not formed on a seat he holds himself
         own_posts = frozenset(t.object for t in p.tenures if t.kind == "hold" and t.live) if "own_seat" in row.refusals_by_clause else frozenset()
         for subject in refs:
-            if verb == "commit" and is_tie(subject) and p.id not in subject.split(":") and subject not in sent:      # ED-FA-0144: nobody gives their word to a homage or an accord between two others; one drawn up for a house (ED-SE-0127) names no person, and whoever was sent it may
+            if verb == "commit" and is_tie(subject) and p.id not in subject.split(":") and not any((said := content_said(c)) is not None and said.get("terms") == subject and addressed_to(said, p.id) for c in p.ledger):      # ED-FA-0144: nobody gives their word to a homage or an accord between two others; one drawn up for a house (ED-SE-0127) names no person, and whoever its letter is addressed to may
                 continue
             if (f"{verb}{ERRAND_SEP}{subject}", "no_leave") in q.occasions:      # ED-FA-0144: they were refused it for want of Parliament's leave, and have none yet
                 continue

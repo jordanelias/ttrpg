@@ -56,6 +56,7 @@ def _yes(w, d, paper):
     w.add_tenure(Tenure(f"t_{paper}", DUKE, paper, "hold", w.tick))
     w.discard_caches()
     yes = next(c for _q, c in _offered(w, DUKE) if c.verb == "commit" and c.subject == WITH_LEAVE)      # he is offered it, and it is no act made up here
+    assert not any(c.verb == "commit" and c.subject == WITH_LEAVE for _q, c in _offered(w, DUCHESS)), "it is nobody else's to give"
     assert "commitment.made" in _run(w, d, Act(id="yes", actor=DUKE, verb="commit", payload=dict(yes.operands)))
 
 
