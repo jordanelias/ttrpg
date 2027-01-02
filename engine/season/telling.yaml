@@ -91,6 +91,7 @@ sentences:
   army.assigned: "{who} assigned men to {whom}"
   army.disbanded: "{who} broke up {whom}"
   army.discharged: "{who} sent men of {whom} home"
+  army.passed: "{who} led an army past {whom}"
   army.unpaid: "{whom} went unpaid"
   army.formed: "{who} formed a unit in {whom}"
   army.ordered: "{who} gave orders to {whom}"
@@ -416,6 +417,7 @@ stems:
   kept_badly: "{value} kept {whom} badly: grain rotted and dues went astray"
   stores: "{whom} has {value} in store"
   strength: "about {value} men would defend {whom}"
+  passing: "about {value} soldiers passed {whom} on the march"
   need: "{whom} needs {value}"
   shortfall: "{whom} is short by {value}"
   levied: "{value} men were taken from {whom} for soldiers"
@@ -667,6 +669,7 @@ weights:
   hunger.began: 50
   town.kept_badly: 15
   town.kept_well: 10
+  army.passed: 50
   army.unpaid: 50
   dearth.began: 50
   card.drawn: 50
@@ -790,6 +793,7 @@ unattributed:
   rung.seized: "{whom} was seized"
   tie.refused: "{whom} was not befriended"
   army.arrived: "an army reached {whom}"
+  army.passed: "an army passed {whom}"
   travel.blocked: "{whom} was stopped on the road"
   travel.moved: "{whom} arrived"
   travel.set_out: "{whom} set out on the road"

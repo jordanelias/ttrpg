@@ -2146,6 +2146,8 @@ rosters:
       # ED-FA-0158 (`loop/keeping.py`): a lord kept their town very well, or badly, this season.
       kept_well: "town.kept_well"
       kept_badly: "town.kept_badly"
+      # v19 A TOWN CAN FALL (`loop/calendar.py::arrivals`): an army on its march comes to a town on its road, caused by the march.
+      army_passed: "army.passed"
 
   # B04.04 (U1 §1): the skills, by the `pursuit_axes` precedent -- this row POINTS at the one owner
   # (`references/descriptor_registry.yaml: capabilities`, read through `engine/substrate/descriptors.py::CAPABILITIES`)
@@ -5499,10 +5501,11 @@ rosters:
     values: [deed.condemned, deed.cleared, tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
              duel.yielded, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
              raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, men.levied, siege.pressed, person.captured,
-             confer.declined, approach.refused, army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called, confidence.broken, wrong.told, matter.determined, arrest.made, date.scheduled, record.forged, warning.given]
+             confer.declined, approach.refused, army.arrived, army.passed, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called, confidence.broken, wrong.told, matter.determined, arrest.made, date.scheduled, record.forged, warning.given]
     rows:
       # ED-IN-0606: these say whom they touched so that an ambition can be seen served or hurt (`goal_deeds`); what was no wrong before is none by it
       army.arrived:        {doer: actor, touched: subject, weigh: none, patient: false}
+      army.passed:         {doer: actor, touched: passed, weigh: none, patient: false, wrong: false}      # v19: soldiers go by; whether they had leave is not weighed here
       # ED-FA-0141: who said no to a post, so that somebody else is asked the next time (`person_q.declined_post`): said on the claim about the POST, or two refusals of one day could not be told apart
       confer.declined:     {by: confer, doer: subject, touched: to, weigh: none, patient: false, wrong: false}
       approach.refused:    {by: confer, doer: subject, touched: to, weigh: none, patient: false, wrong: false}
