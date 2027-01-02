@@ -281,7 +281,7 @@ sentences:
   petition.refused: "{who} could not petition about {whom}"
   place.surrendered: "{who} surrendered {whom}"
   motion.carried: "{who} counted the votes on {whom}, and the motion carried"
-  throne.censured: "most of the lords in Parliament voted to unseat the King, and he keeps the throne for now"
+  throne.censured: "most of the lords in Parliament voted against the King, and he keeps the throne"
   motion.failed: "a motion {who} counted failed, and {whom} is named in it"
   motion.refused: "{who} could not bring a motion about {whom}"
   vote.for: "{who} voted for the motion about {whom}"
@@ -1017,6 +1017,9 @@ choices:
 
 # THE PLAYER'S PAGE: how a chance and a doubt are put, which are never shown as a number, and what became of a choice ({what} is the choice's phrase).
 page:
+  motion_account: "{who} called {whom} to account before Parliament"          # ED-FA-0185: a member's own wrong, which empties no seat
+  motion_own: "{who} moved that {whom} be unseated"
+  motion_for: "{who} moved, for {what}, that {whom} be unseated"
   likely: "likely to go well"
   even: "it could go either way"
   unlikely: "a long shot"
