@@ -11012,7 +11012,7 @@ def bound_to(w: World, faction: str) -> tuple:
 
 def accords_in_force(w: World, faction: Optional[str]) -> dict:
     """`{accepting faction: the edges its accord with `faction` stands on}` (`bound_to` says which accords bind): the two parties' live `commit`s on the terms, and the `hold`s
-    on the two seats it needs, the realm's highest and the acceptor's own faction's head. Of several with one faction, the one that has stood longest: a second changes nothing.
+    on the two seats it needs, the realm's highest and the acceptor's own faction's head.
     `{}` where `faction`'s person does not hold the highest office."""
     seat = realm_head_seat(w)
     top = hold_force(w, seat) if seat is not None else None
@@ -11028,7 +11028,7 @@ def accords_in_force(w: World, faction: Optional[str]) -> dict:
             head = hold_force(w, HEAD_SEAT[FACTION_BY_PROP[theirs]]) if theirs != faction and FACTION_BY_PROP.get(theirs) in HEAD_SEAT else None
             if head is not None and head.subject == pid:
                 edges = [top, head, *(t for t in w.tenures if t.kind == "commit" and t.live and t.object == said.get("terms") and t.subject in (top.subject, pid))]
-                out[theirs] = min(out.get(theirs, edges), edges, key=lambda ts: max(_word_since(w, t) if t.kind == "commit" else t.since for t in ts))
+                out[theirs] = edges
     return out
 
 

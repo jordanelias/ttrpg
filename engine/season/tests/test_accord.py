@@ -9,10 +9,13 @@ import random
 import pytest
 
 from ..data.fixtures import DEFAULT_FIXTURES
+from ..data.instruments import ALSO_KEY, tie_of
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import HEAD_SEAT, faction_prop_id
 from ..data.verbs import VERB_TABLE
 from ..decision import choose as CH, options
+from ..harness.act_render import Words
+from ..harness.chronicle import telling
 from ..harness.populated import build_realm
 from ..loop.driver import SeasonDriver, mint_token
 from ..epistemic import deed_touch
@@ -46,9 +49,11 @@ def _accord(form="accord", acceptor_seat="Hafenmark", release=False, handed=True
     for t in w.persons[king].tenures:
         if t.kind == "hold" and t.object == HEAD_SEAT[maker]:
             t.payload = {**(t.payload or {}), "remit_acts": tuple(dict.fromkeys((*t.granted_acts, "issue")))}
-    terms = "prop_accord"
-    w.propositions[terms] = Proposition(terms, "OUGHT", king, "crowned", king, 0)
-    assert _fold(w, d, Act("a_cov", king, "covenant", via=HEAD_SEAT[maker], payload={"subject": terms, "to": other, "form": form})) == ["covenant.offered"]
+    w.propositions["prop_other"] = Proposition("prop_other", "OUGHT", king, "crowned", king, 0)
+    about = faction_prop_id(maker) if form == "accord" else "prop_other"
+    assert _fold(w, d, Act("a_cov", king, "covenant", via=HEAD_SEAT[maker], payload={"subject": about, "to": other, "form": form})) == ["covenant.offered"]
+    terms = _terms(w)
+    assert terms == (tie_of("accord", king, other) if form == "accord" else about)
     if handed:      # she is handed the paper (`give`'s two holds, by hand: the two need not stand together here)
         for t in w.persons[king].tenures:
             if t.kind == "hold" and t.object == "rec:a_cov":
@@ -58,6 +63,10 @@ def _accord(form="accord", acceptor_seat="Hafenmark", release=False, handed=True
     if release:
         assert "commitment.ended" in _fold(w, d, Act("a_rel", other, "release", payload={"subject": terms}))
     return w
+
+
+def _terms(w):
+    return w.records["rec:a_cov"].subject_matter["terms"]
 
 
 def _lands(w, faction):
@@ -71,15 +80,23 @@ def test_an_accord_binds_the_acceptors_lands():
     assert Q.bound_to(w, HAF) == (), "the acceptor gained the accepted faction's lands"
 
 
-def test_no_accord_is_drawn_on_a_war_or_a_creed():
-    """Joining the war against the King, or his own faction, would read as accepting him: both would hold a live `commit` to its terms. CONTROL: another form may be drawn on either."""
+def test_an_accord_is_drawn_for_the_kings_house_and_on_no_other_matter():
+    """ED-FA-0144. Her yes to a war, or to something somebody said, would have bound her lands to him. She accepts him, in her own house as before. CONTROL: another form may be drawn on any of them."""
     w = build_realm(0)
     d = SeasonDriver(w)
     king, other = (Q.hold_force(w, HEAD_SEAT[f]).subject for f in ("Valorsmark", "Hafenmark"))
     w.propositions["prop_war"] = Proposition("prop_war", Q.WAR_MOOD, CROWN, "war", HAF, 0)
     draft = lambda form, on: _fold(w, d, Act(f"a_{form}_{on}", king, "covenant", via=HEAD_SEAT["Valorsmark"], payload={"subject": on, "to": other, "form": form}))
-    for on in ("prop_war", CROWN):
-        assert draft("accord", on) == ["covenant.refused"] and draft("tribute", on) == ["covenant.offered"], on
+    w.propositions["prop_said"] = Proposition("prop_said", "HOLDS", king, "bond.refused", True, 0)
+    for on in ("prop_war", "prop_said", CROWN):
+        assert draft("accord", on) == (["covenant.offered"] if on == CROWN else ["covenant.refused"]) and draft("tribute", on) == ["covenant.offered"], on
+    w = _accord()
+    assert Q.faction_of(w, other) == HAF
+    d, drawn = SeasonDriver(w), Act("a_again", king, "covenant", via=HEAD_SEAT["Valorsmark"], payload={"subject": _terms(w), "to": other, "form": "accord", ALSO_KEY: "case.opened"})
+    assert _fold(w, d, drawn) == ["covenant.offered"] and w.records["rec:a_again"].subject_matter["terms"] == _terms(w), "sent again with the one more promise she asked for"
+    for subject in (CROWN, _terms(w)):
+        told = Words(w, telling(), {p.id: p.name for p in w.persons.values()}).act(Act("a_told", king, "covenant", payload={"subject": subject, "to": other, "form": "accord"}), "covenant.offered")
+        assert told == "King Almud Almqvist offered the accord of Duchess Inge Baralta with King Almud Almqvist"
     # FORMS (v19): and what is offered at all -- only for a reason, one way drawn by appeal, whatever order the ways were listed in
     _a_paper_is_offered_only_for_a_reason_and_a_duel_to_the_death_only_where_the_challenger_hates()
     _the_way_of_a_thing_is_drawn_by_appeal_and_the_order_of_a_list_decides_nothing()
@@ -107,36 +124,28 @@ def test_land_an_accord_binds_counts_toward_the_ending():
         w.tick = 2
         got = Q.endings_reached(w)
         assert [(e.ending, e.acts) for e in got] == ([("peninsular_sovereignty", ("a_cov", "a_yes"))] if ends else []), (kw, got)
-        if ends:        # a second accord between the same two binds nothing new: no control moved, and the count goes on
+        if ends:        # a second accord between the same two asks her word anew and binds nothing new: no control moved, and the count goes on
             king, duchess = (Q.hold_force(w, HEAD_SEAT[f]).subject for f in ("Valorsmark", "Hafenmark"))
-            w.propositions["prop_again"] = Proposition("prop_again", "OUGHT", king, "crowned", king, 0)
             d = SeasonDriver(w)
-            assert _fold(w, d, Act("a_cov2", king, "covenant", via=HEAD_SEAT["Valorsmark"], payload={"subject": "prop_again", "to": duchess, "form": "accord"})) == ["covenant.offered"]
-            w.add_tenure(Tenure("t_paper2", duchess, "rec:a_cov2", "hold", since=w.tick))
-            next(t for t in w.persons[king].tenures if t.kind == "hold" and t.object == "rec:a_cov2").until = w.tick
-            assert _fold(w, d, Act("a_yes2", duchess, "commit", payload={"subject": "prop_again"})) == ["commitment.made"]
-            assert Q.endings_reached(w) == got
-            # nor does her word given again: a third accord on the first one's terms asks it anew, and the count goes on
             w.tick = 3
-            assert _fold(w, d, Act("a_cov3", king, "covenant", via=HEAD_SEAT["Valorsmark"], payload={"subject": "prop_accord", "to": duchess, "form": "accord"})) == ["covenant.offered"]
-            assert _fold(w, d, Act("a_yes3", duchess, "commit", payload={"subject": "prop_accord"})) == ["commitment.made"]
+            assert _fold(w, d, Act("a_cov3", king, "covenant", via=HEAD_SEAT["Valorsmark"], payload={"subject": CROWN, "to": duchess, "form": "accord"})) == ["covenant.offered"]
+            assert w.records["rec:a_cov3"].subject_matter["terms"] == _terms(w)
+            assert _fold(w, d, Act("a_yes3", duchess, "commit", payload={"subject": _terms(w)})) == ["commitment.made"]
             assert [e.ending for e in Q.endings_reached(w)] == ["peninsular_sovereignty"], "a renewed word restarted the quiet count"
             # CONTROL: the same word given up and given anew, in one season, is two acts: her lands left the Crown and came back
-            assert "commitment.ended" in _fold(w, d, Act("a_rel3", duchess, "release", payload={"subject": "prop_accord"}))
-            next(t for t in w.persons[duchess].tenures if t.kind == "commit" and t.live and t.object == "prop_again").until = w.tick
+            assert "commitment.ended" in _fold(w, d, Act("a_rel3", duchess, "release", payload={"subject": _terms(w)}))
             assert Q.bound_to(w, CROWN) == ()
-            assert _fold(w, d, Act("a_yes4", duchess, "commit", payload={"subject": "prop_accord"})) == ["commitment.made"]
+            assert _fold(w, d, Act("a_yes4", duchess, "commit", payload={"subject": _terms(w)})) == ["commitment.made"]
             assert Q.bound_to(w, CROWN) and Q.endings_reached(w) == [], "control moved twice and the quiet count went on"
         checked += 1
     assert checked == 3
 
 
-@pytest.mark.parametrize("before", [dict(form="tribute"), dict(handed=False)], ids=["another paper", "an accord she never had in hand"])
-def test_the_first_accord_on_terms_already_sworn_to_moves_control(before):
-    """The two had sworn to the terms years before, on a paper that bound no land. The accord on them binds her lands today, so the quiet count starts today. CONTROL: two quiet seasons on, it ends the game."""
+def test_the_first_accord_on_terms_already_sworn_to_moves_control():
+    """The two had sworn to the terms years before, on an accord she never had in hand. The one she has binds her lands today, so the quiet count starts today. CONTROL: two quiet seasons on, it ends the game."""
     from .test_in27_endings import _settled_territories
     from ..data.rosters import FACTION_BY_PROP
-    w = _accord(**before)
+    w = _accord(handed=False)
     for r in _settled_territories(w):
         holder = Q.governing_hold(w, r).subject
         if Q.faction_holding(w, holder) not in (CROWN, HAF):
@@ -147,10 +156,10 @@ def test_the_first_accord_on_terms_already_sworn_to_moves_control(before):
     d = SeasonDriver(w)
     king, duchess = (Q.hold_force(w, HEAD_SEAT[f]).subject for f in ("Valorsmark", "Hafenmark"))
     w.tick = 5
-    assert _fold(w, d, Act("a_acc", king, "covenant", via=HEAD_SEAT["Valorsmark"], payload={"subject": "prop_accord", "to": duchess, "form": "accord"})) == ["covenant.offered"]
+    assert _fold(w, d, Act("a_acc", king, "covenant", via=HEAD_SEAT["Valorsmark"], payload={"subject": CROWN, "to": duchess, "form": "accord"})) == ["covenant.offered"]
     w.add_tenure(Tenure("t_paper_acc", duchess, "rec:a_acc", "hold", since=w.tick))
     assert Q.bound_to(w, CROWN) == (), "control failed -- the old word bound her"
-    assert _fold(w, d, Act("a_yes_acc", duchess, "commit", payload={"subject": "prop_accord"})) == ["commitment.made"]
+    assert _fold(w, d, Act("a_yes_acc", duchess, "commit", payload={"subject": _terms(w)})) == ["commitment.made"]
     assert Q.bound_to(w, CROWN) and Q.endings_reached(w) == [], "the game ended the moment she accepted"
     w.tick += w.fixtures.get("era_quiet_seasons")
     assert [e.ending for e in Q.endings_reached(w)] == ["peninsular_sovereignty"]
@@ -161,15 +170,16 @@ def test_a_word_held_since_the_build_answers_no_paper_even_when_a_later_one_take
     w = _accord(form="tribute")
     d = SeasonDriver(w)
     king, duchess = (Q.hold_force(w, HEAD_SEAT[f]).subject for f in ("Valorsmark", "Hafenmark"))
-    w.propositions["prop_old"] = Proposition("prop_old", "OUGHT", king, "crowned", king, 0)
-    w.add_tenure(Tenure("t_built", duchess, "prop_old", "commit", 0))
-    assert _fold(w, d, Act("a_old", king, "covenant", via=HEAD_SEAT["Valorsmark"], payload={"subject": "prop_old", "to": duchess, "form": "accord"})) == ["covenant.offered"]
+    old = tie_of("accord", king, duchess)
+    w.propositions[old] = Proposition(old, "HOLDS", king, "accord", duchess, 0)
+    w.add_tenure(Tenure("t_built", duchess, old, "commit", 0))
+    assert _fold(w, d, Act("a_old", king, "covenant", via=HEAD_SEAT["Valorsmark"], payload={"subject": CROWN, "to": duchess, "form": "accord"})) == ["covenant.offered"]
     w.add_tenure(Tenure("t_paper_old", duchess, "rec:a_old", "hold", since=w.tick))
     assert Q.bound_to(w, CROWN) == (), "control failed -- the old word answered"
     w.tick = 5
-    assert _fold(w, d, Act("a_new", duchess, "commit", payload={"subject": "prop_old"})) == ["commitment.made"]
+    assert _fold(w, d, Act("a_new", duchess, "commit", payload={"subject": old})) == ["commitment.made"]
     assert Q.bound_to(w, CROWN)
-    new = next(t for t in w.persons[duchess].tenures if t.kind == "commit" and t.live and t.object == "prop_old")
+    new = next(t for t in w.persons[duchess].tenures if t.kind == "commit" and t.live and t.object == old)
     assert Q._word_since(w, new) == 5, "control passes when she answers, not when the world was built"
 
 
@@ -229,7 +239,7 @@ def test_an_army_on_bound_ground_is_there_by_leave():
 
 
 @pytest.mark.parametrize("seat, offered", [("Valorsmark", True), ("Hafenmark", False)])
-def test_the_accord_is_offered_to_the_highest_head_alone(seat, offered):
+def test_the_accord_is_offered_by_the_highest_head_alone_for_their_house(seat, offered):
     """Unfiltered, the form would be fanned on every covenant of every seat that may issue."""
     w = build_realm(0)
     SeasonDriver(w)
@@ -243,9 +253,20 @@ def test_the_accord_is_offered_to_the_highest_head_alone(seat, offered):
     assert "homage" in got(faction_prop_id(seat), nobody), "control failed -- the seat is offered no covenant form at all"
     assert "homage" not in got("prop_x", nobody), "homage was offered on a matter that is not the maker's house"
     assert "homage" not in got(faction_prop_id(seat), "cohort_x"), "homage was offered to a company"
-    assert ("accord" in got("prop_x", head)) is offered
-    assert "accord" not in got("prop_x", nobody), "an accord was offered to a man who heads no faction he knows of"
-    assert "accord" not in got(CROWN, head), "an accord was offered on a faction's own creed"
+    mine = faction_prop_id(seat)
+    assert ("accord" in got(mine, head)) is offered
+    assert "accord" not in got(mine, nobody), "an accord was offered to a man who heads no faction he knows of"
+    assert "accord" not in got("prop_x", head), "an accord was offered on a matter that is not the maker's house"
+
+
+def test_each_head_is_asked_for_an_accord_once(monkeypatch):
+    """ED-FA-0144. CONTROL: another head, not yet asked, still is."""
+    w = build_realm(0)
+    SeasonDriver(w)
+    me, *heads = (Q.hold_force(w, HEAD_SEAT[f]).subject for f in ("Valorsmark", "Varfell", "Hafenmark"))
+    monkeypatch.setattr(options, "offers_made", lambda p: frozenset({("accord", tie_of("accord", me, heads[0]), heads[0])}))
+    bags = [{"subject": CROWN, "to": to} for to in heads]
+    assert [b["to"] for b in options._form_fan(w.persons[me], VERB_TABLE["covenant"], bags, HEAD_SEAT["Valorsmark"]) if b["form"] == "accord"] == heads[1:]
 
 
 def test_an_accord_read_by_post_binds_as_one_handed_does():
@@ -309,7 +330,7 @@ def _the_way_of_a_thing_is_drawn_by_appeal_and_the_order_of_a_list_decides_nothi
 
 def test_a_promise_costs_what_it_commits_the_giver_to():
     """ED-FA-0144. Accepting somebody binds one's land to their house, so the same duchess reads the same paper as dearer from the King, whose house would have the throne hers would, than from one of no house; and it is
-    land made over from anybody. CONTROL: homage, which asks a gift and binds no land, is worth the same to her from either."""
+    land made over from anybody, each territory of it: a head left with little gives up little. CONTROL: homage, which asks a gift and binds no land, is worth the same to her from either."""
     w = build_realm(0)
     king, duchess = (Q.hold_force(w, HEAD_SEAT[h]).subject for h in ("Valorsmark", "Hafenmark"))
     nobody = next(p.id for p in w.persons.values() if not p.is_cohort and not any(p.id in person_q._sat(w.persons[duchess], s) for s in w.offices))
@@ -318,11 +339,25 @@ def test_a_promise_costs_what_it_commits_the_giver_to():
         return terms_worth(w.persons[duchess], {"form": form}, None, maker, w.fixtures)
     assert worth("accord", king) == worth("accord", nobody) - w.fixtures.get("ambition_steps")
     assert worth("homage", king) == worth("homage", nobody)
+    before, mine = worth("accord", king), [t for t in w.persons[duchess].tenures if t.kind == "hold" and t.live and t.object.startswith("terr_")]
+    assert len(mine) == 6
+    mine[0].until = w.tick          # she has lost one territory, and has that much less to give up
+    w.discard_caches()
+    assert worth("accord", king) == before + person_q.OWN_WORTH["charge"]
+    lady = w.persons[duchess]          # somebody of her own house holds it, as she has heard: a yes would bind it too. CONTROL: one of his house does
+    for house, more in ((CROWN, 0), (HAF, person_q.OWN_WORTH["charge"])):
+        said = [Claim(f"c_{house}_h", duchess, mine[0].object, person_q.HELD_BY_PREDICATE, f"p_of_{house}", w.tick, "told_by", 60, "own"), Claim(f"c_{house}_f", duchess, f"p_of_{house}", "commitment.made", True, w.tick, "told_by", 60, "own"),
+                Claim(f"c_{house}_w", duchess, house, "commitment.made", True, w.tick, "told_by", 60, "own")]
+        lady.ledger += said
+        w.discard_caches()
+        assert person_q.faction_named(lady.ledger, f"p_of_{house}") == house, "setup"
+        assert worth("accord", king) == before + person_q.OWN_WORTH["charge"] - more, house
+        lady.ledger = lady.ledger[:-len(said)]
 
 
 def _let_go(w, d, who, day):
     w.step, w.frozen = Step.RESOLVE, False
-    act = Act(f"a_rel_{who}", who, "release", payload={"subject": "prop_accord"}, day=day)
+    act = Act(f"a_rel_{who}", who, "release", payload={"subject": _terms(w)}, day=day)
     out = d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))
     w.log.extend(out)
     e = next(e for e in out if e.kind == "commitment.ended")
