@@ -9576,7 +9576,7 @@
         "tension_effects": {
           "source": "B12b.45 (CL-EVENTS commit (3), the Tensions receiver) -- what a card of `engine/season/tensions.yaml` may do at the world's making.",
           "open": false,
-          "note": "A TENSION is a strain drawn at the world's making that sets some people's aims, as a tension in a household is there before anyone acts on it. One card is drawn, equally likely, by `boot/realm.py::build_realm(tensions=True)` and read once, at build; a tension fires nothing later and writes no standing, seat, tenure or stance. The closed set of what a card may do, read by `data/tensions.py` (the ONE loader), which refuses an effect `kind:` off this list. `goal` -- one goals.yaml row, seeded beside the file's own rows (`seed_goals`), so the people it binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`). A card MATTER draws in play (E01) takes the effects that fall on its own place (`data/tensions.py::PLACE_EFFECTS`): `set_spell`, `store_share`, `site_share`, `body_step`, `garrison_loss`, `paper_to` (a sealed instruction put in a seat holder's hands), `road_days` (the season's journeys through a place take longer), `landings_short` (a harbour takes in less this season); a grievance or a quarrel card takes `seed_fact` and `goal`. A further kind is a new reader, a design change and not a table edit.",
+          "note": "A TENSION is a strain drawn at the world's making that sets some people's aims, as a tension in a household is there before anyone acts on it. One card is drawn, equally likely, by `boot/realm.py::build_realm(tensions=True)` and read once, at build; a tension fires nothing later and writes no standing, seat, tenure or stance. The closed set of what a card may do, read by `data/tensions.py` (the ONE loader), which refuses an effect `kind:` off this list. `goal` -- one goals.yaml row, seeded beside the file's own rows (`seed_goals`), so the people it binds attend to it. `yield_scale` -- a territory's season factor scaled, for the world's life or for its first `harvests` (`Fixtures territory_yield_scale`). A card MATTER draws in play (E01) takes the effects that fall on its own place (`data/tensions.py::PLACE_EFFECTS`): `set_spell`, `store_share`, `site_share`, `body_step`, `garrison_loss`, `paper_to` (a sealed instruction put in a seat holder's hands), `road_days` (the season's journeys through a place take longer), `landings_short` (a harbour takes in less this season); a grievance or a quarrel card takes `seed_fact` and `goal`. A further kind is a new reader, a design change and not a table edit.",
           "values": [
             "goal",
             "yield_scale",
@@ -15136,7 +15136,7 @@
           },
           "side": "down",
           "feeds": "hunger",
-          "then": "after bad weather, the harvest counts as failed"
+          "then": "after a poor harvest, the harvest counts as failed"
         },
         "food_within_reach": {
           "level": "town",
@@ -15146,7 +15146,7 @@
           },
           "side": "down",
           "feeds": "hunger",
-          "then": "below the line, no births at the harvest"
+          "then": "below the line with the harvest in, no births that year"
         },
         "people": {
           "level": "town",
@@ -15801,13 +15801,14 @@
         },
         {
           "id": "tension_feldmark_famine",
-          "text": "the Crown's breadbasket is failing, and Feldmark yields three quarters of what it should for as long as the world lasts",
-          "source": "conflict_architecture_proposal.md:136 (archived, intent): \"| 2 | **Feldmark Famine** | T5 Crown breadbasket | Prosperity collapse in Crown's food supply \u2192 economic crisis |\". The collapse and the crisis are outcomes; the card keeps the strain, a lean harvest on T5 (Feldmark, `valoria_geography_v30.yaml` `sub: Breadbasket`). [ASSUMPTION; medium; Jordan to correct -- the scale 0.75; revert: 1.0]",
+          "text": "the Crown's breadbasket is failing, and for two harvests running Feldmark brings in two fifths of what it should",
+          "source": "conflict_architecture_proposal.md:136 (archived, intent): \"| 2 | **Feldmark Famine** | T5 Crown breadbasket | Prosperity collapse in Crown's food supply \u2192 economic crisis |\". The collapse and the crisis are outcomes; the card keeps the strain, a lean harvest on T5 (Feldmark, `valoria_geography_v30.yaml` `sub: Breadbasket`). [ASSUMPTION; medium; Jordan to correct -- two harvests at two fifths (ED-SE-0131), as the harvests of 1315 and 1316 on the Bishop of Winchester's land, which were about 45 in 100 of 1314's (McCloskey and Nash, American Economic Review 74, 1984, p. 177)]",
           "effects": [
             {
               "kind": "yield_scale",
               "territory": "T5",
-              "scale": 0.75
+              "scale": 0.4,
+              "harvests": 2
             }
           ]
         },

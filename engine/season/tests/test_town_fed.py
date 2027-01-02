@@ -162,7 +162,7 @@ def test_a_fed_crowd_that_grows_can_outgrow_its_food():
     for r in w.rungs.values():
         r.stores = {}
     w.tick = 2          # a town grows only in the harvest season, and only on a year's food (v19 FIELDS)
-    w.rungs[S.HUNGRY].stores = {k: 5 * n for k, n in world_q.demanded(w, S.HUNGRY).items()}
+    w.rungs[S.HUNGRY].stores = {k: 14 * n for k, n in world_q.demanded(w, S.HUNGRY).items()}      # one eaten, half of the rest gone at the harvest (ED-SE-0131), a quarter spoiled in a town that keeps badly, and a year's left
     assert world_q.hunger(w, S.HUNGRY)[0] == world_q.HUNGER_FED
     d = SeasonDriver(w)
     _barrier(w, d)

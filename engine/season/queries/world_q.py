@@ -2568,11 +2568,21 @@ def season_band_of(w: World, territory: Optional[str] = None, tick: Optional[int
     return WEATHER_OF_BAND[degree_from_net(_sigma_leverage.roll_net_continuous(pool, rng=draw), season_term(w, "hardship", at) + season_spell(w, territory, at))]
 
 
-def territory_yield_scale_of(w: World, territory: Optional[str] = None) -> float:
+def territory_yield_scale_of(w: World, territory: Optional[str] = None, tick: Optional[int] = None) -> float:
     """B12b.45 (CL-EVENTS commit (3)): THE SCALE A TENSION CARD PUT ON `territory`'s season factor, `Fixtures territory_yield_scale`'s row for that
-    territory rung (`((rung id, scale), ...)`), and 1.0 for a territory no row names and for no territory (`None`). THE ONE READ of the fixture: the
+    territory rung (`((rung id, scale), ...)`, or `(scale, harvests)` for a card whose lean years are numbered), and 1.0 for a territory no row names and for no territory (`None`). THE ONE READ of the fixture: the
     unscaled factor is multiplied by exactly 1.0, so the shipped `()` moves nothing."""
-    return dict(w.fixtures.get("territory_yield_scale")).get(territory, 1.0)
+    scale = dict(w.fixtures.get("territory_yield_scale")).get(territory, 1.0)
+    if not isinstance(scale, tuple):
+        return scale
+    scale, harvests = scale          # ED-SE-0131: a card whose lean years are numbered, from the first
+    return scale if (w.tick if tick is None else tick) // len(SEASONS_OF_YEAR) < harvests else 1.0
+
+
+def poor_harvest(w: World, rung: str, at: int) -> bool:
+    """WAS THE HARVEST OF SEASON `at` A POOR ONE ON THE LAND `rung` LIES IN: bad weather over its province, or a card that had its territory bring in less (ED-SE-0131)."""
+    territory, province = enclosing_territory(w, rung), enclosing_province(w, rung)
+    return (province is not None and season_band_of(w, province, at) == "bad") or territory_yield_scale_of(w, area_rung(w, territory) or territory, at) < 1
 
 
 def season_factor_of(w: World, territory: Optional[str] = None, tick: Optional[int] = None) -> float:
@@ -2598,10 +2608,10 @@ def season_factor_of(w: World, territory: Optional[str] = None, tick: Optional[i
     Their season draws are independent (the key holds the territory); their spell term is shared when they
     share a parent rung. `territory` is a `territory` rung's id (`enclosing_province`'s answer); `None` is a
     place that lies in none (a Site at the realm or a duchy) and keys the draw on `"world"`. `tick` (B21s.01) defaults to `w.tick`: given, it is the
-    draw of that past season, recomputed from its key (the territory's scale is today's: the fixture is not time-keyed)."""
+    draw of that past season, recomputed from its key (the territory's scale is that season's too: a card's lean harvests are numbered)."""
     base = w.fixtures.get("season_factor")
     band = season_band_of(w, territory, tick)       # `None` at the control: nothing drawn, the bare constant
-    scale = territory_yield_scale_of(w, area_rung(w, territory) or territory)       # B12b.45: a Tensions card's scale, 1.0 where none names the territory
+    scale = territory_yield_scale_of(w, area_rung(w, territory) or territory, tick)       # B12b.45: a Tensions card's scale, 1.0 where none names the territory
     return base * (1 if band is None else SEASON_BAND_FACTORS[band]) * season_term(w, "yield", tick) * scale
 
 
@@ -3164,8 +3174,7 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
         return HARBOUR_BROKEN
     lost: dict = {}
     for s in w.sites.values():
-        ground = enclosing_province(w, s.rung) if land_of(w, s.rung, places) in fed_by and at is not None else None
-        if ground is None or season_band_of(w, ground, at) != "bad":
+        if at is None or land_of(w, s.rung, places) not in fed_by or not poor_harvest(w, s.rung, at):
             continue
         for k, base in (SITE_YIELD.get(s.kind) or {}).items():
             if k in GROWN_KINDS:
@@ -4113,8 +4122,8 @@ def grown_cover(w: World, rung_id: str, draw: Optional[dict] = None) -> Optional
 
 @kept_while_reading
 def failed_harvest_at(w: World, rung_id: str) -> bool:
-    """DTH-1 (v17, K02): HAS THE HARVEST FAILED HERE WITH TOO LITTLE PUT BY? True where the weather of the last harvest over the settlement's territory was
-    bad (`season_band_of` at `harvest_tick`, what MATTER's yield was scaled by) and, for some grown kind its people eat (`demanded`, `rosters.yaml:
+    """DTH-1 (v17, K02): HAS THE HARVEST FAILED HERE WITH TOO LITTLE PUT BY? True where the last harvest of the settlement's territory was
+    a poor one (`poor_harvest` at `harvest_tick`: bad weather, or a card's lean year) and, for some grown kind its people eat (`demanded`, `rosters.yaml:
     grown_kinds`), the stores at and beneath it hold fewer than `Fixtures dearth_store_seasons` seasons of that need. Exactly that many seasons is enough, and a place with nobody to feed has
     none. Any rung that is not a settlement raises, `hunger`'s rule.
 
@@ -4128,7 +4137,7 @@ def failed_harvest_at(w: World, rung_id: str) -> bool:
     if rung is None or rung.kind != HUNGER_KIND:
         raise InstrumentDefect(f"`failed_harvest_at` asked of {rung_id!r}, which is not a {HUNGER_KIND!r} rung")
     at = harvest_tick(w)
-    if at is None or season_band_of(w, enclosing_province(w, rung_id), at) != "bad":
+    if at is None or not poor_harvest(w, rung_id, at):
         return False
     cover = grown_cover(w, rung_id)
     return cover is not None and cover < w.fixtures.get("dearth_store_seasons")
@@ -12730,7 +12739,8 @@ def place_destroyed(w: World, pid: str) -> bool:
 
 def uprooted(w: World, p: Person) -> bool:
     """IS `p` HUNGRY, HOMELESS OR IN DANGER (Jordan, 2026-12-24, ruled: the common people move only then) -- three facts that already stand, read off `p`'s own ledger and edges:
-      * HUNGRY: `short_here`, the complaint's and the riot's test (for a crowd, his own shortfall at the last MATTER);
+      * HUNGRY: `short_here`, the complaint's and the riot's test (for a crowd, his own shortfall at the last MATTER), in a town that has no bread for its next meal either (`hunger`): the meal of autumn is
+        missed just before the harvest is in, and nobody leaves a town whose barns have been filled (ED-SE-0131). [ASSUMPTION; Jordan to correct];
       * HOMELESS: no live `contain` (where he is) or no live `reside` (`lives_in`, where he lives) -- a razing closes both; or lodged off the ground he lives on (a Partial `migrate`
         moves `contain` and leaves `reside`, and he may settle from where he stands);
       * IN DANGER: his recent ledger (`short_here`'s window) holds a `march.declared` claim about the ground he stands or lives on, that rung or one above it -- an army has
@@ -12741,7 +12751,9 @@ def uprooted(w: World, p: Person) -> bool:
     here, home = containing_rung_of(p), lives_in(p)
     if p.under_way is not None and p.under_way.place is None:
         return False                    # v17 M.D1: a man on a road stands in no place because he is going to one
-    if here is None or home is None or short_here(w, p) is not None:
+    if here is None or home is None:
+        return True
+    if (hungry := short_here(w, p)) is not None and ((town := settlement_at(w, hungry)) is None or hunger(w, town)[0] == HUNGER_STARVING):
         return True
     if home not in ancestry(w, here) and here not in ancestry(w, home):
         return True

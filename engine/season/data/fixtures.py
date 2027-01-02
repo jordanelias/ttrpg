@@ -637,7 +637,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-26 -- `site: Fixtures season_endurance`, graded `assumption`; the source's pool is the place's endurance and no document gives a place one, so it is injected at 0 (the pool is `pool_add`) and swept 0 (SHIPPED) / 2 / 4]
     # v19 FIELDS settles it at 0: the three kinds of weather were sized to average one at this pool.
     season_endurance=0,               # `H-26`, swept 0 (SHIPPED) / 2 / 4
-    # B12b.45 (CL-EVENTS commit (3)): THE TENSION'S SCALE ON A TERRITORY'S SEASON FACTOR, `((territory rung id, scale), ...)`, read by `world_q.season_factor_of`, which
+    # B12b.45 (CL-EVENTS commit (3)): THE TENSION'S SCALE ON A TERRITORY'S SEASON FACTOR, `((territory rung id, scale), ...)`, the scale a number or `(scale, harvests)`, read by `world_q.season_factor_of`, which
     # multiplies its factor by the territory's scale on every return path (a territory not listed, and no territory, read 1.0). `()` is the control and SHIPS: no card
     # sets one. `boot/realm.py::build_realm(tensions=True)` sweeps a NEW Fixtures value carrying the drawn card's scales (`data/tensions.py`), never a mutation of this default.
     # [ASSUMPTION; medium; Jordan to correct; revert: `()`]
@@ -890,6 +890,13 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `granary_seasons: 0`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-527 -- `site: Fixtures granary_seasons`, graded `assumption`; the source gives the seed's shape and no count of seasons, so the count is injected at the control and swept 0 / 4 / 8]
     granary_seasons=4,                 # `H-527`, swept 0 (control) / 4 (SHIPPED, B12a.55's flip) / 8
+    # BREAD (ED-SE-0131). `opening_grain` is the share of a year's harvest, and of a store's four seasons, that is there when a game opens in spring, with the winter's meal eaten: at 1.0, the control, a year and two thirds
+    # of food stood in store and no failed harvest was felt for eight seasons. `old_grain_lost` is the share of last year's grain gone when the new harvest is in: fed to beasts, brewed, sold away, spoiled, or never kept because keeping it
+    # costs; 0.0 is the control, under which more than half a year's food was carried over every year. [ASSUMPTIONS; Jordan to correct: both figures]
+    # [JUSTIFIED: ED-SE-0131 -- McCloskey and Nash, American Economic Review 74, 1984, pp. 175-177: on English estates the usual case was no grain carried over at all]
+    opening_grain=0.6,                 # swept 1.0 (control) / 0.6 (SHIPPED) / 0.5
+    # [JUSTIFIED: ED-SE-0131 -- as `opening_grain`]
+    old_grain_lost=0.5,                # swept 0.0 (control) / 0.5 (SHIPPED) / 1.0 (the realm starves nearly every year)
     # B12a.53 (`07_SE_ground_and_granaries` §4 (d), H-303): HOW FAR THE LARDER WALK GOES. `first` is THE CONTROL: the draw is the first
     # stocked rung's alone and the remainder is not walked on (the rule before B12a.56). `through` walks the remainder up the ladder, so a short town
     # with a few units at home reaches the treasury above, and the debit is per rung. Projected by `world_q._larder_parts` into `LarderInput.walk`,

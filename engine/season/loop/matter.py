@@ -118,6 +118,21 @@ def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before:
     return out
 
 
+def _old_grain_goes(w: "World", larder_after: dict) -> tuple:
+    """BREAD (ED-SE-0131): AS THE NEW HARVEST COMES IN, `Fixtures.old_grain_lost` OF WHAT IS LEFT OF THE OLD IS GONE, in every store, after this season's meal and the armies' ration: fed to beasts, brewed, sold away,
+    spoiled, or never kept because keeping it costs. Nobody does it and no keeper's care changes it. `larder_after` is lowered in place, so the store's own write this season carries it, and returned as the yield is
+    credited on; `()` in any other season and at 0, the control. The season's ordinary spoiling (`_spoils`) stands beside it."""
+    share = w.fixtures.get("old_grain_lost")
+    if not share or world_q.harvest_tick(w) != w.tick:
+        return ()
+    for rid, rung in w.rungs.items():
+        held = {**(rung.stores or {}), **larder_after.get(rid, {})}
+        left = {k: held[k] - math.ceil(held[k] * share) for k in world_q.GROWN_KINDS & held.keys() if held[k]}
+        if left:
+            larder_after[rid] = {**larder_after.get(rid, {}), **left}
+    return tuple((rid, tuple(kinds.items())) for rid, kinds in sorted(larder_after.items()))
+
+
 def _lost(units: int, rate: int, worse: Fraction) -> int:
     """What a stock of `units` loses to spoiling in a season, at `rate` per mille and `worse` times that (`_keeps_worse`), rounded up and never more than there is."""
     return min(units, math.ceil(units * rate * worse / PER_MILLE))
@@ -1263,6 +1278,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # B22.16: the standing ration, after the larder's own draw and before the yield; `produced_on` is what the yield is credited on.
     keeps = _keeps_worse(w, world_q._draw_dict(sub.draw))      # read at this season's meal, before anybody falls or moves
     produced_on = tuple((rid, tuple(kinds.items())) for rid, kinds in sorted(larder_after.items())) if _standing_ration(w, token, larder_after, short_seen) else sub.larder_after
+    produced_on = _old_grain_goes(w, larder_after) or produced_on
     # AN EMPTY STORE'S NEED IS KNOWN (ruled by the coordinator, v19): it rides the dearth report the ladder already makes, never a write of a store that did not change. EVERY season someone under it goes short, each store
     # at or above them that holds nothing of the kind and is asked for some is named with what is asked of it, so whoever governs it can levy for it: a town still hungry is heard again.
     kind, chain_of, home_of_row = w.fixtures.get("default_store_kind"), dict(sub_in.chains), {row.pid: row.home for row in sub.draw.rows}
@@ -1384,44 +1400,6 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
 
     # E05a: HARM ON ARRIVAL, after every mend of this barrier, so the band lost is still lost when he next chooses (before the mends it was made good at once).
     emitted.extend(_arrival_harm(w, token))
-
-    # -- CROWDS GROW, HEAD BY HEAD (B12b.38 as card FEED/1 re-forms it; closes CR-08's rising half) ----------
-    # `growth_rate` 0 is THE CONTROL: no draw, no write. Otherwise, in the harvest season, a cohort at full body (`condition_scale`), housed (`residence_of`), fed in full this season (not in
-    # `short_by_person`, not among `sub.falls`), in whose town nobody went short (`short_towns`) and whose town draws on a year's food (`world_q.short_of_a_years_food`), draws each of its heads at
-    # `growth_rate`, one keyed stream per cohort (`(world_seed, tick, pid, "growth")`), and gains what the draw gives up to the room in its home (`population` under
-    # `capacity`, the bound `migrate`'s `has_room` reads). `Person.weight` is the one field written; the count of persons is not touched. The write is MATTER's, beside the
-    # falling thinning above (`write_matrix.yaml`'s `(Person, weight)` is `[MAT, CEN]`); CENSUS writes no clock (`holonic` §29). The population is read afresh per cohort,
-    # so two cohorts of one town cannot both take its last place; a village's crowd needs the room in its village and in its town.
-    if growth and world_q.harvest_tick(w) == w.tick:      # once a year, in the harvest season, before the harvest is in and before this season's meal is taken
-        homes = world_q.residence_of(w)      # a cohort that starved at this barrier is gone
-        hungry_pids = {pid for pid in short_by_person if world_q.went_hungry(w, pid)}
-        short_towns = {world_q.settlement_at(w, home_of_row[pid]) for pid in hungry_pids} - {None}
-        short_towns |= world_q.short_of_a_years_food(w)
-        fell_pids = {f.pid for f in sub.falls}
-        keyed = draw_factory(w.world_seed, lambda: w.tick)
-        chance = min(1.0, growth)
-        for pid in sorted(w.persons):
-            person = w.persons[pid]
-            home = homes.get(pid)
-            if not person.is_cohort or home is None or person.body < scale_:
-                continue
-            if pid in hungry_pids or pid in fell_pids:
-                continue
-            if world_q.settlement_at(w, home) in short_towns:
-                continue
-            if person.under_way is not None and person.under_way.place is None:       # v17 M.D1: one on a road drew on no larder, and was not fed
-                continue
-            room = min(world_q.capacity(w, r) - world_q.population(w, r, homes) for r in {home, world_q.land_of(w, home)})
-            if room <= 0:
-                continue
-            stream = keyed(pid, "growth")
-            born = min(room, sum(stream.random() < chance for _ in range(person.weight)))
-            if not born:
-                continue
-            prior = w.last_emission_of("weight.changed", pid, written=True)
-            w.write("weight", token, lambda person=person, born=born: setattr(person, "weight", person.weight + born),
-                    record_kind="Person", fieldname="weight", driver="Event",
-                    emits="weight.changed", subject=pid, causes=[prior] if prior else [ROOT])
 
     # -- THE BODIES CLOCK: AGEING AND ILLNESS (v9 IN-34, FORCE-BODIES) ------------
     #
@@ -1558,6 +1536,44 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                 causes=[prior_s] if prior_s else [ROOT],
                 observed=_stock_report(w, rid, credited, stock_mode,
                                        stocked_before, kept, worse=keeps.get(rid, Fraction(1))))
+
+    # -- CROWDS GROW, HEAD BY HEAD (B12b.38 as card FEED/1 re-forms it; closes CR-08's rising half) ----------
+    # `growth_rate` 0 is THE CONTROL: no draw, no write. Otherwise, in the harvest season, a cohort at full body (`condition_scale`), housed (`residence_of`), fed in full this season (not in
+    # `short_by_person`, not among `sub.falls`), in whose town nobody went short (`short_towns`) and whose town draws on a year's food (`world_q.short_of_a_years_food`), draws each of its heads at
+    # `growth_rate`, one keyed stream per cohort (`(world_seed, tick, pid, "growth")`), and gains what the draw gives up to the room in its home (`population` under
+    # `capacity`, the bound `migrate`'s `has_room` reads). `Person.weight` is the one field written; the count of persons is not touched. The write is MATTER's, beside the
+    # falling thinning above (`write_matrix.yaml`'s `(Person, weight)` is `[MAT, CEN]`); CENSUS writes no clock (`holonic` §29). The population is read afresh per cohort,
+    # so two cohorts of one town cannot both take its last place; a village's crowd needs the room in its village and in its town.
+    if growth and world_q.harvest_tick(w) == w.tick:      # once a year, in the harvest season, with the harvest in (ED-SE-0131): a year's food is what must last till the next
+        homes = world_q.residence_of(w)      # a cohort that starved at this barrier is gone
+        hungry_pids = {pid for pid in short_by_person if world_q.went_hungry(w, pid)}
+        short_towns = {world_q.settlement_at(w, home_of_row[pid]) for pid in hungry_pids} - {None}
+        short_towns |= world_q.short_of_a_years_food(w)
+        fell_pids = {f.pid for f in sub.falls}
+        keyed = draw_factory(w.world_seed, lambda: w.tick)
+        chance = min(1.0, growth)
+        for pid in sorted(w.persons):
+            person = w.persons[pid]
+            home = homes.get(pid)
+            if not person.is_cohort or home is None or person.body < scale_:
+                continue
+            if pid in hungry_pids or pid in fell_pids:
+                continue
+            if world_q.settlement_at(w, home) in short_towns:
+                continue
+            if person.under_way is not None and person.under_way.place is None:       # v17 M.D1: one on a road drew on no larder, and was not fed
+                continue
+            room = min(world_q.capacity(w, r) - world_q.population(w, r, homes) for r in {home, world_q.land_of(w, home)})
+            if room <= 0:
+                continue
+            stream = keyed(pid, "growth")
+            born = min(room, sum(stream.random() < chance for _ in range(person.weight)))
+            if not born:
+                continue
+            prior = w.last_emission_of("weight.changed", pid, written=True)
+            w.write("weight", token, lambda person=person, born=born: setattr(person, "weight", person.weight + born),
+                    record_kind="Person", fieldname="weight", driver="Event",
+                    emits="weight.changed", subject=pid, causes=[prior] if prior else [ROOT])
 
     # S25: NO SOCIAL QUANTITY MOVES HERE. L4 at its sharpest.
     scale = w.fixtures.get("condition_scale")

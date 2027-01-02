@@ -15,8 +15,8 @@
 #                               so its id, org, seats and `derives` resolve in one pass under the one validator; its id may not be a
 #                               `goals.yaml` id. It is seeded by `boot/realm.py::seed_goals` beside `goals.yaml`'s own rows.
 #               yield_scale  -> `territory: <geography territory code>`, `scale: <number > 0>`: the territory's season factor is multiplied by
-#                               it for the world's life (`Fixtures territory_yield_scale`, read by `world_q.season_factor_of`). A territory
-#                               is scaled once per card.
+#                               it for the world's life, or for the game's first `harvests: <whole number>` only where the card gives one
+#                               (`Fixtures territory_yield_scale`, read by `world_q.season_factor_of`). A territory is scaled once per card.
 #   choose_one:  not a card key. Anywhere a value stands in an effect's goal row, `{choose_one: [a, b, ...]}` stands for ONE of the listed
 #               values, picked at the draw by the factory keyed on (the card's id, the list's ordinal in the card). A list may not be empty,
 #               and every combination of picks must load: the loader parses them all.
@@ -53,13 +53,14 @@ tensions:
             the weights; revert: the card's row goes]
 
   - id: tension_feldmark_famine
-    text: the Crown's breadbasket is failing, and Feldmark yields three quarters of what it should for as long as the world lasts
+    text: the Crown's breadbasket is failing, and for two harvests running Feldmark brings in two fifths of what it should
     source: >-
       conflict_architecture_proposal.md:136 (archived, intent): "| 2 | **Feldmark Famine** | T5 Crown breadbasket | Prosperity collapse in
       Crown's food supply → economic crisis |". The collapse and the crisis are outcomes; the card keeps the strain, a lean harvest on T5
-      (Feldmark, `valoria_geography_v30.yaml` `sub: Breadbasket`). [ASSUMPTION; medium; Jordan to correct -- the scale 0.75; revert: 1.0]
+      (Feldmark, `valoria_geography_v30.yaml` `sub: Breadbasket`). [ASSUMPTION; medium; Jordan to correct -- two harvests at two
+      fifths (ED-SE-0131), as the harvests of 1315 and 1316 on the Bishop of Winchester's land, which were about 45 in 100 of 1314's (McCloskey and Nash, American Economic Review 74, 1984, p. 177)]
     effects:
-      - {kind: yield_scale, territory: T5, scale: 0.75}
+      - {kind: yield_scale, territory: T5, scale: 0.4, harvests: 2}
 
   - id: tension_cardinal_independence
     text: a Cardinal looks past the Holy See to the Crown's own capital, as a see of his to govern

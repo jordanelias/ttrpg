@@ -77,6 +77,14 @@ def _placed(person=None):
     return w, p
 
 
+def _bare(w):
+    """No grain in any store: the barns of the town, and of every town it draws on, are empty."""
+    for r in w.rungs.values():
+        if r.stores:
+            r.stores = {**r.stores, "grain": 0}
+    w.discard_caches()
+
+
 def _hears(w, p, subject, predicate, value):
     p.ledger.append(Claim(f"c_{subject}_{predicate}", p.id, subject, predicate, value, 0, "firsthand", w.fixtures.get("confidence_default"), "own", 0))
 
@@ -102,6 +110,8 @@ def test_the_common_people_migrate_only_in_need():
     assert may() == ((), None, False)
     p.ledger.pop()
     w._subsistence_shortfall[p.id] = {"grain": 3}                                     # went short, and no report about its own town
+    assert may() == ((here,), None, False), "nobody leaves a town that has bread for the next meal (ED-SE-0131)"
+    _bare(w)
     assert may() == ((here,), None, True)                                              # (the riot waits on the plea)
     q = world_q.questions_for(w, p)[0]
     named = [n for i, n in q.occasions if i == here]
@@ -127,6 +137,7 @@ def test_each_of_the_three_needs_offers_migrate(need):
     here = person_q.containing_rung_of(p)
     if need == "hungry":
         w._subsistence_shortfall[p.id] = {"grain": 3}
+        _bare(w)
     elif need == "homeless":
         for t in p.tenures:
             if t.kind == "reside":
