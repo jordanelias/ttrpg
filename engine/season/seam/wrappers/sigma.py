@@ -99,7 +99,7 @@ from ...queries.person_q import (BEARING_PARTS, regard, grievance_fade, OPINION_
                                  strain_carried, takes_side, tie)
 from ...queries.person_q import care as person_care
 from ...queries.person_q import ABOUT_KEYS, addressees_of, as_read, paper_words, telling_costs      # which papers somebody lays out (`_lays_out`)
-from ...data.rosters import CASE_KIND, is_warrant
+from ...data.rosters import CASE_KIND, COVER_KIND, is_warrant
 from ...queries.person_q import HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, legitimacy      # B32.14: a claim's room reads `legitimacy`; a recall is a row that only closes a hold
 from ...data.rosters import SUCCESSIONS, roster_map                                # B32.14: the claim's first listed title; the prize rows' `opposed_by:`
 from ...state.containment import kept_while_reading
@@ -2355,7 +2355,7 @@ def _holds(p: Any, bears: dict) -> tuple:
 
 def _lays_out(w: Any, p: Any, ctx: _Sitting, rec: Any, chosen: tuple) -> bool:
     """ED-SC-0112: DOES `p` LAY THE PAPER `rec` THEY HOLD BEFORE THIS SITTING: where it bears on the matter, as they read it -- it is the matter, or is about, given by, addressed to, touches or says something of
-    whom or what is argued over -- and showing it costs them nothing with anybody there: it accuses them (a warrant out for them, a case against them) or tells what they would not (`person_q.telling_costs`, the one owner of what a
+    whom or what is argued over -- and showing it costs them nothing with anybody there: it gives them away (a warrant out for them, a case against them, the paper of a name not theirs) or tells what they would not (`person_q.telling_costs`, the one owner of what a
     telling gives away). One they chose to cite (the act's `cites`) is laid out whatever it costs. [ASSUMPTION; Jordan to correct: any cost at all keeps it back]
     LIMIT: a paper it would shame them to be seen to have, and that says no wrong of anybody, is not known for one."""
     if rec.id in chosen:
@@ -2368,7 +2368,7 @@ def _lays_out(w: Any, p: Any, ctx: _Sitting, rec: Any, chosen: tuple) -> bool:
     names = (rec.id, about, content.get("by"), *addressees_of(content), *(touches if isinstance(touches, (list, tuple)) else (touches,)), *(y for word in words for y in (word.subject, word.touched)))
     if matter.isdisjoint(x for x in (*names, _matter_subject(w, about) if isinstance(about, str) else None) if isinstance(x, str)):      # a bond's terms are a Proposition: it is about whose bond it is
         return False
-    if about == p.id and (rec.kind == CASE_KIND or is_warrant(rec.kind, content)):
+    if about == p.id and (rec.kind in (CASE_KIND, COVER_KIND) or is_warrant(rec.kind, content)):
         return False
     # what they wrote down themself is theirs as they had it, and a confidence is as much one on paper (the writer stands last on a paper's chain)
     held = tuple(word._replace(chain=word.chain[:-1]) if word.chain[-1:] == (p.id,) else word for word in words)

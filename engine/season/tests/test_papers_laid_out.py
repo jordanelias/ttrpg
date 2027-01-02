@@ -40,10 +40,11 @@ def test_a_hidden_book_stays_hidden_and_the_charter_that_answers_the_case_is_sho
 
 
 def test_nobody_lays_out_a_paper_against_themself_unless_they_choose_to():
-    """At their own trial: a letter that tells of a wrong they did, a warrant out for them and the file against them stay in their pocket, and a letter that speaks for them is shown. Cited by name, the harmful letter is shown too."""
+    """At their own trial: a letter that tells of a wrong they did, a warrant out for them, the file against them and the paper of their false name stay in their pocket, and a letter that speaks for them is shown. Cited by name, the harmful letter is shown too."""
     papers = {"confession": ("account", {"terms": HOLDER, "said": _word(HOLDER, "record.destroyed", True, touched="x")}),
               "warrant": ("dispensation", {"terms": HOLDER, "to": ["p_high"], "at": None, "force": None, "warrant": "arrest"}),
               "file": ("case", {"terms": HOLDER, "charge": None, "arrangement": None, "accuser": "p_high"}),
+              "false name": ("cover", {"terms": HOLDER, "as": "p_nobody"}),
               "praise": ("account", {"terms": HOLDER, "said": _word(HOLDER, "capability:law", 3)})}
     assert _laid_out(papers, HOLDER, subject=HOLDER) == {"praise"}
     assert _laid_out(papers, HOLDER, subject=HOLDER, cites=("confession",)) == {"praise", "confession"}
