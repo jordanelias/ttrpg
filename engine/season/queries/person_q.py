@@ -528,9 +528,9 @@ def made_good(p: Person, doers, whom: frozenset, since: tuple) -> bool:
     return any((c.when, c.lap) > since and c.predicate in USE_HELPS | {"site.restored"} and (_done_to(c) in whom or c.subject in whom and c.predicate == "site.restored") for x in doers for c in attributed_deeds(p.ledger, x))
 
 
-def heard_held(p: Person, whom: str, since: int = -10 ** 6) -> bool:
+def heard_held(p: Person, whom: str, since: Optional[int] = None) -> bool:
     """Whether the last `p` heard, in the season `since` or later, is that `whom` was taken and not since let go."""
-    words = [(c.when, c.lap, c.predicate) for c in p.ledger if c.subject == whom and c.when >= since and c.predicate in QUARRY_TAKEN | QUARRY_FREED]
+    words = [(c.when, c.lap, c.predicate) for c in p.ledger if c.subject == whom and (since is None or c.when >= since) and c.predicate in QUARRY_TAKEN | QUARRY_FREED]
     return bool(words) and max(words, key=lambda x: x[:2])[2] in QUARRY_TAKEN
 
 
