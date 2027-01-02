@@ -316,6 +316,16 @@ def test_whoever_is_called_a_liar_by_somebody_less_dear_is_believed_and_a_known_
     assert PQ.relied_on(p, "p_third") == 0.5
 
 
+def test_a_plot_counts_with_whoever_heard_of_it_or_was_its_mark_and_not_with_whoever_was_let_in_on_it():
+    people = P.tiny_world().persons
+    for who, mark, chain, relied in ((HEARS, "p_mark", (), 1.0), (HEARS, "p_mark", (KNOWS,), 1 / 3), (KNOWS, KNOWS, (), 1 / 5)):
+        p = people[who]
+        _claim(p, T, "plot.laid", True, 5 + len(chain), chain=chain, as_of=(0, 5), touched=mark)
+        assert PQ.relied_on(p, T) == pytest.approx(relied), (mark, chain)
+    _claim(people[HEARS], HEARS, "plot.joined", True, 9, touched="p_mark")
+    assert PQ.relied_on(people[HEARS], T) == 1.0, "nor with a fellow plotter"
+
+
 def test_a_lie_about_an_equal_is_little_and_one_about_the_king_is_grave(monkeypatch):
     p = P.tiny_world().persons[HEARS]
     seats = {KING: 7, "p_duke": 6}

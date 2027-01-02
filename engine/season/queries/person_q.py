@@ -4539,7 +4539,7 @@ def fault_weight(p: Person, act: str, about: Optional[str], by: str, kind: Optio
 
 def faults_known(p: Person, x: str, heard: bool = True) -> dict:
     """`{fault: (the claim `p` first knew it by, how much it weighs with them)}`: each thing `p` knows of `x` that makes their word worth less, once however often it is told, twice as grave where it was done to `p`.
-    Not one they had a part in. Where `x` was called a liar, `p` takes the side of whichever of the two is the dearer to them, and the accuser's where neither is. What they were only told (`heard`) counts unless they saw a
+    Not one they had a part in, nor a plot the plotter let them in on, which is not being found out. Where `x` was called a liar, `p` takes the side of whichever of the two is the dearer to them, and the accuser's where neither is. What they were only told (`heard`) counts unless they saw a
     fault of its teller's for themself. Their own ledger and ties, and never `regard`, which reads this."""
     out: dict = {}
     filed = _filed(p.ledger)
@@ -4551,7 +4551,7 @@ def faults_known(p: Person, x: str, heard: bool = True) -> dict:
             accuser, kind, about, to = str(c.value).split(ERRAND_SEP)
             if accuser != p.id and stance_toward(p, accuser) + own_worth(p, accuser) < stance_toward(p, x) + own_worth(p, x):
                 continue
-        elif any(d.predicate in WORD_FAULTS and d.touched == about for d in filed.deeds.get(p.id, ())):
+        elif str(c.predicate).startswith("plot.") and not c.chain and about != p.id or any(d.predicate in WORD_FAULTS and d.touched == about for d in filed.deeds.get(p.id, ())):
             continue
         key = c.predicate, c.value, about, c.seen_at[0]
         if key not in out:
