@@ -3770,6 +3770,8 @@ PLEADER_KEY = "pleader"
 NOTHING_TO_GIVE = "nothing_to_give"
 #: ED-FA-0144: what an utterance that JUDGES A DEED carries: the deed it calls wrong, as `world_q.deed_key` names it, and whether its doer had been told so before and did the like again.
 CONDEMNS_KEY, AGAIN_KEY, CONDEMNED_KIND = "condemns", "again", "deed.condemned"
+#: ED-FA-0144, A LIE SHOWN FALSE: what a telling that denies a judged deed carries and says (`not_so`, of whoever was judged, naming the deed), and what the judge's taking it back carries, emits and observes.
+DENIES_KEY, NOT_SO, CLEARS_KEY, CLEARED_KIND = "denies", "not_so", "clears", "deed.cleared"
 
 
 def leans_as(verb: str, operands) -> str:
