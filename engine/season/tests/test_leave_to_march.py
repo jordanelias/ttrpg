@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from ..boot.realm import build_realm
-from ..data.instruments import ALSO_KEY, ANSWERS_KEY, PASSAGE_FORM, UNLESS_KEY, passage_of
+from ..data.instruments import ALSO_KEY, ANSWERS_KEY, PASSAGE_FORM, UNLESS_KEY, tie_of
 from ..decision.choose import occasion_of
 from ..decision.options import opening_set
 from ..harness import probes as P
@@ -17,7 +17,7 @@ from .test_v19_plea import _run
 
 KING, DUCHESS, DUKE = "p_npc_020", "p_npc_050", "p_npc_052"
 CROWN, HAFENMARK, VARFELL = "fac_valorsmark", "fac_hafenmark", "fac_varfell"
-NEAR, FAR, WITH_LEAVE = "set_s_016", "set_s_028", passage_of(CROWN, VARFELL)      # Rendstad, by way of Grauwald; Halvardshelm, by way of Sigurdshelm too
+NEAR, FAR, WITH_LEAVE = "set_s_016", "set_s_028", tie_of(PASSAGE_FORM, CROWN, VARFELL)      # Rendstad, by way of Grauwald; Halvardshelm, by way of Sigurdshelm too
 
 
 def _war(w, d, who=KING, seat="off_king", on=HAFENMARK, key="war"):
