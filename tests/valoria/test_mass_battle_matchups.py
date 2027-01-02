@@ -515,7 +515,9 @@ def test_a_garrison_stands_as_wide_as_the_storm(monkeypatch):
     (_few, wide), (_many, thin), (_open, field) = storm(OrderOfBattle((UnitRow('a', 'heavy_infantry', 1000.0),)), guard), storm(foot, guard), storm(foot, guard, 0)
     assert [files([u]) for u in wide.units] == [files([u]) for u in field.units]
     assert files([thin.units[0]]) > 2 * files([field.units[0]]) and files([thin.units[1]]) == files([field.units[1]])
-    # A storm wider than the field, and a handful of spearmen before many archers: everybody finds a place on the field, and nobody stands in another.
-    for army in (*storm(OrderOfBattle(tuple(UnitRow(f'l{i}', 'levy', 9500.0) for i in range(5))), None), *storm(foot, OrderOfBattle((UnitRow('s', 'spearmen', 200.0), UnitRow('t', 'archers', 4000.0))))):
+    # A storm wider than the field, one that fills it but for its horse, a garrison with horse beside it, and a handful of spearmen before many archers: everybody finds a place on the field, and nobody stands in another.
+    levies, horse = [UnitRow(f'l{i}', 'levy', 7700.0) for i in range(5)], UnitRow('h', 'cavalry', 2000.0)
+    for army in (*storm(OrderOfBattle(tuple(UnitRow(f'l{i}', 'levy', 9500.0) for i in range(5))), None), *storm(OrderOfBattle((*levies, horse)), OrderOfBattle((UnitRow('s', 'spearmen', 2000.0), horse))),
+                 *storm(foot, OrderOfBattle((UnitRow('s', 'spearmen', 200.0), UnitRow('t', 'archers', 4000.0))))):
         stand = [p for u in army.units for p in u.cell_positions().values()]
         assert len(set(stand)) == len(stand)

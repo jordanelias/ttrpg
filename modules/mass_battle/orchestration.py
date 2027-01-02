@@ -409,8 +409,8 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None):
                 # of the static oriented pattern, symmetric under A<->B — a true mirror has equal span ->
                 # NO wrappers regardless of dynamic drift (mirror == refuse-off). SPAN not distinct-count, so
                 # a gapped formation (GappedLine) is correctly "wide" by its reach.
-                _dc = [t[3] for t in op]; _def_front = max(_dc) - min(_dc) + 1
-                _ac = [t[3] for t in _oriented(attacker_subunit)]; _atk_front = max(_ac) - min(_ac) + 1
+                _dc = [t[3] for t in _laid_out(defender_subunit)]; _def_front = max(_dc) - min(_dc) + 1
+                _ac = [t[3] for t in _laid_out(attacker_subunit)]; _atk_front = max(_ac) - min(_ac) + 1
                 if _atk_front > _def_front:
                     _wrappers = [a for a in atk_sorted if a[1] < _dmin or a[1] > _dmax]
                 else:

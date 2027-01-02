@@ -121,6 +121,13 @@ def test_depth_spent_before_frontage(close_ranks_on):
     # front ranks stay fully manned (3 live cells); the rear ranks are the ones that thin out
     assert live_by_rank[0] == 3, "frontage must be preserved"
     assert live_by_rank[max(live_by_rank)] < 3, "depth (rear) must be spent first"
+    # as the next tick opens the places nobody stands in leave the field, and no reader of where the unit stands finds them; nobody steps back into one
+    empty = {c for c, men in su.cell_troops.items() if men == 0}
+    su.leave_empty()
+    assert empty and su.taken == empty and not empty & set(su.cell_positions()) and len(su.cells_float()) == len(su.cell_troops) - len(empty)
+    _front_hit(su, 60)
+    su.close_ranks()
+    assert all(su.cell_troops[c] == 0 for c in empty)
 
 
 def test_shallow_cannot_sustain(close_ranks_on):

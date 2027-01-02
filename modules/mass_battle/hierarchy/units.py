@@ -440,7 +440,7 @@ class Unit:
     conceded: bool = False    # CP-T04-03: set ONLY by a `retreat_at` order's behaviour dict (see `unit_conceded`, end of file)
     gave_ground: bool = False   # [B19.54] set ONLY by `orchestration.stand_apply` on a `gives_ground` stand draw; read by `massbattle` into `PartOutcome.gave_ground`
     pursuit_lost: float = 0.0   # [B19.58] the men this unit lost to a chase after its army routed; set ONLY by `orchestration.rout_exits`; read by `massbattle` into `PartOutcome.pursuit_loss`
-    taken: Set[Tuple[int, int]] = field(default_factory=set, repr=False)   # the cells of a broken unit the enemy took on the field (`battle_loop._run`): gone from it
+    taken: Set[Tuple[int, int]] = field(default_factory=set, repr=False)   # the cells gone from the field: those of a broken unit the enemy took (`battle_loop._run`), and those left empty (`leave_empty`)
     felled_by: tuple = ()   # the enemy units that have cut down men of this one as it ran, in order (`battle_loop._fell_runners`)
     called_back: bool = False   # its commander has told it to leave the runners be (`core.contact._apply_order`); read by `battle_loop.chase_step`
     captured_men: float = 0.0   # [B19.60] of `pursuit_lost`, the men taken alive; set ONLY by `orchestration.captured_exits` (the draw's share of a chase) and `battle_loop._run` (men with nowhere to go); read by `massbattle` into `PartOutcome.captured`
@@ -518,7 +518,6 @@ class Unit:
 
     def __post_init__(self):
         self._astray = {}   # the men gone round the enemy's end (`_round_the_end`)
-        self._forsaken = set()   # the places left empty at the end of a tick (`close_ranks`)
         # Construction-time validation: turn the cryptic
         # KeyError (invalid tier/shape) and silent off-grid placement into clear errors at the
         # point of construction, so resolution never sees a malformed atom. Valid in-bounds
@@ -902,9 +901,15 @@ class Unit:
     def troop_total(self):
         return sum(self.cell_troops.values())
 
-    def emptied(self, cid):
-        """Whether the men of cell `cid` have all fallen or gone forward (`close_ranks`): its place bars nobody and touches nobody."""
-        return self.cell_troops.get(cid, 1.0) <= 0.0
+    def leave_empty(self):
+        """A place whose men have all fallen or gone forward leaves the field (`taken`), once, as a tick opens: where no man is there is nothing to stop, touch, shoot at or stand clear of, and nobody steps back into it, for others may walk
+        over it now; whoever is behind walks up. A unit with no man left is no body at all already (`present`)."""
+        if not MB_CLOSE_RANKS or not hasattr(self, '_node_pos') or not self.present:
+            return
+        gone = {c for c, men in self.cell_troops.items() if men <= 0} - self.taken
+        self.taken |= gone
+        for c in gone:
+            self._node_pos.pop(c, None)
 
     def close_ranks(self):
         """[ED-MB-0028, task #29; Jordan 2026-07-23] Cell-level closing-ranks — the internal-subunit
@@ -948,7 +953,7 @@ class Unit:
         # each unit had one hollow file at one end however its losses fell, and the same men in more units had more of them.
         files = {}
         for pid in ct:
-            if pid not in self._forsaken:
+            if pid not in self.taken:
                 files.setdefault(pid[1], []).append(pid)
         for col, pids in files.items():
             rem = sum(ct[p] for p in pids)
@@ -958,7 +963,6 @@ class Unit:
                 ct[pid] = take
                 rem -= take
             ct[pids[0]] += rem   # float remainder only
-        self._forsaken = {pid for pid in ct if self.emptied(pid)}   # from here on others may walk over such a place, so nobody steps back into it: whoever is behind walks up
 
     def _init_node_state(self):
         """Node-relational cohesion (step 2): cells are nodes at live positions, held in formation by
@@ -1086,7 +1090,6 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             self.cell_felled = {pid: felled[pid] for pid in new_ids if pid in felled}
             self.panic_seen = frozenset()
         self.cell_troops = new_troops
-        self._forsaken = set()
 
         def _mean(d, default=0.0):
             vals = [v for v in d.values()]
@@ -1883,7 +1886,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         `ordered` is kept where the cells fix no direction (one cell, or a heap)."""
         ids = [c for c in self._node_rel if c in self._node_pos]
         held = [c for c in ids if c not in self._astray]   # men gone round the enemy's end are no part of its front, unless all have gone
-        ids, gone = (held, len(held) < len(ids)) if held else (ids, False)
+        ids, gone = (held, len(held) < len(self._node_rel)) if held else (ids, len(ids) < len(self._node_rel))
         cr, cc = self.mean_position(ids, self._node_pos)
         mr, mc = self.mean_position(ids, self._node_rel) if gone else (0.0, 0.0)
         along = across = 0.0
@@ -2412,7 +2415,7 @@ def _meet(cells_a, cells_b):
     going = [w != (0.0, 0.0) for w in v]
     top = max((fmath.hypot(*w) for w in v), default=0.0)
     pairs = [(i, j, D - (_SAME_UNIT_SLACK if cells[i].atom is cells[j].atom else 0.0), (i < n_a) != (j < n_a))
-             for i, j in _pairs_within(s, D + 2.0 * top + eps) if (going[i] or going[j]) and not _slips(cells[i].atom, cells[j].atom) and not any(cells[k].atom.emptied(cells[k].cid) for k in (i, j))]
+             for i, j in _pairs_within(s, D + 2.0 * top + eps) if (going[i] or going[j]) and not _slips(cells[i].atom, cells[j].atom)]
 
     def at(k, t):
         t = min(t, stop[k])
@@ -2918,6 +2921,7 @@ class Army:
         for a in self.units:
             if a.present and not a.routed and a.eff_discipline < MIN_DISCIPLINE[a.shape] and a.shape != "Line":   # men in flight or gone hold no shape to lose
                 a.shape, drifted = "Line", True
+                a.taken = set()   # laid out afresh, every place manned
                 new_ids = a.cell_ids()
                 # [movement audit finding 1.5, ED-1096] The node-path position state (_node_pos/_node_rel, keyed by pattern
                 # id) is re-keyed too: left holding the OLD shape's ids, cells()/_node_advance's per-cell lookups

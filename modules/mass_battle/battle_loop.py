@@ -357,6 +357,8 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
     unit_a._bout = unit_b._bout = max(getattr(unit_a, '_bout', 0), getattr(unit_b, '_bout', 0)) + 1
     ticks = 0
     current_phase = 0
+    for atom in unit_a.units + unit_b.units:
+        atom.leave_empty()
     separate_all_bodies(unit_a, unit_b)   # an army is deployed clear of itself and of the enemy
     broke, _named = [], set()
     chasing = {}   # [B19.59] the units that left the fight to chase a broken unit, for the rest of this bout (`chase_step`)
@@ -380,6 +382,8 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
     for t in range(1, max_ticks + 1):
         ticks = t
         trace_event('tick', t=t)
+        for atom in unit_a.units + unit_b.units:
+            atom.leave_empty()
         if unit_a.routed or unit_b.routed or unit_a.rallied or unit_b.rallied: break   # a rallied side does not re-enter the fight (B19.58)
         # CP-T04-03: a side every subunit of which has retreated or routed has conceded the field; the battle stops for
         # it as a rout stops it, and `unit.routed` is not set, so it takes no rout facing flip. `massbattle._grade`
@@ -401,7 +405,8 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
             p["atom_b"].halted_cells.update(p["b_cells"])
         # [Stage C] check_orders BEFORE assign_targets -- a fired order's behavior dict may itself set
         # target_condition/target_delay_ticks/stance/instructions, so orders must land first.
-        b_cells_set, a_cells_set = ({at for sub in army.units if not sub.routed for _c, at, men in sub.iter_cells() if men > 0} for army in (unit_b, unit_a))   # a broken unit is no enemy to march on (`assign_targets`), nor is a place its men have left
+        b_cells_set = set(c for sub in unit_b.units if not sub.routed for c in sub.cells())   # a broken unit is no enemy to march on (`assign_targets`)
+        a_cells_set = set(c for sub in unit_a.units if not sub.routed for c in sub.cells())
         check_orders(unit_a, t, b_cells_set)
         check_orders(unit_b, t, a_cells_set)
         chase_step(unit_a, unit_b, t, chasing)   # [B19.59] hold or chase, once a tick, before the pick (`stand.arm` on only)
