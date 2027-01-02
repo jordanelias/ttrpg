@@ -30,7 +30,7 @@ from ..data.geography import area_of, town_lands
 from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
 from ..data.rosters import PLOT_PREDICATE
-from ..data.rosters import (is_stand_in, seat_admits, ADMIT_ACT, PARISH, AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, SERVES, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES, territory_rung_id,
+from ..data.rosters import (is_stand_in, seat_admits, ADMIT_ACT, NAMES_ONLY, givers_of, PARISH, AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, SERVES, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES, territory_rung_id,
     ESTATE_HEIR_ORDER, SEAT_HEIR_ORDER, SEASONS_OF_YEAR, REGENT_FOR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
@@ -1150,11 +1150,11 @@ def may_fill(w: "World", actor: Optional[str], via: Optional[str], off: Office, 
     # ED-SC-0107: A HOUSE'S POSTS ARE ITS OWN TO FILL WHILE SOMEBODY HEADS IT: the sovereign's officers act in every land, and the sovereign names no duke's. A house that serves theirs is theirs to fill.
     if (head := HEAD_SEAT.get(off.faction)) and w.offices[via].faction not in (off.faction, SERVES.get(off.faction)) and held_by_name(w, head, besides):
         return False
-    if is_parish(off):
-        return heads_parish(w, via, off)      # v19 PARISH: a priest is the Church's man; no lord whose ground holds the parish names him
+    if (givers := givers_of(off.id)) is not None:      # ED-FA-0178: the post says who gives it, whoever's ground it stands on: no king names a cardinal, nor a lord a priest
+        return via in givers
     if via == head:      # nor is any post of theirs out of its head's reach, wherever it stands
         return True
-    if is_parish(w.offices[via]) or via in PARISH["named_by"]:      # ED-SE-0120: nor does a priest name a lord, though both posts stand on one town's land: the post grants nothing; nor a cardinal anybody but a priest
+    if is_parish(w.offices[via]) or via in NAMES_ONLY:      # ED-SE-0120: nor does a priest name a lord, though both posts stand on one town's land: the post grants nothing; nor a cardinal anybody but a priest
         return False
     return purview_reaches(w, w.offices[via], off.rung)
 
@@ -1162,12 +1162,6 @@ def may_fill(w: "World", actor: Optional[str], via: Optional[str], off: Office, 
 def is_parish(off: Office) -> bool:
     """v19 PARISH: is `off` a priest's post (`offices.yaml: parish`)."""
     return off.post == PARISH["post"] and off.faction == PARISH["faction"]
-
-
-def heads_parish(w: "World", via: str, off: Office) -> bool:
-    """v19 PARISH: THE CHURCH'S HEAD AND THE CARDINALS (`parish.named_by`) FILL THE CHURCH'S PRIEST POSTS, WHEREVER THEY STAND. Their seats' ground is the one territory, so purview alone would leave
-    every other parish with nobody who may fill it; and a king or duke whose ground holds a parish does not name its priest."""
-    return is_parish(off) and (via == HEAD_SEAT.get(off.faction) or via in PARISH["named_by"])
 
 
 def may_renew(w: "World", actor: Optional[str], via: Optional[str], off: Office) -> bool:

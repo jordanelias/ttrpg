@@ -257,6 +257,13 @@ def _load_offices() -> dict:
     if bad or amiss:
         raise Unspecified(f"offices.yaml `post_kinds:` is wrong at the kinds {bad} and the posts {amiss}", "offices.yaml -- post_kinds",
                           needs="`{main: <skill>, also: [<other skills>], posts: [...]}` for each kind, and each seat's post in one kind or in `unasked`, once", law="ED-FA-0158 -- whoever fills a post weighs what it asks for")
+    # WHO MAY HOLD A POST AND WHO GIVES IT (ED-FA-0178): every post a row names is a seat's, no post has two rows, and a calling is a defined one.
+    posts = [post for row in doc["holding"] for post in row["posts"]]
+    strange = sorted({p for row in doc["holding"] for p in (*row["posts"], *row["given_by"])} - {s.get("post") for s in doc["seats"]}) + sorted({p for p in posts if posts.count(p) > 1})
+    strange += sorted({row["from"] for row in doc["holding"] if "from" in row} - set(doc["callings"]))
+    if strange:
+        raise Unspecified(f"offices.yaml `holding:` is wrong at {strange}", "offices.yaml -- holding",
+                          needs="posts some seat has, each in one row, and a `from:` that is one of `callings:`", law="ED-FA-0178 -- who may hold a post and who gives it is read from its row")
     # A SEAT ROW MAY NAME THE ONE LEVEL AN ACT THROUGH IT BRINGS (B05.20, U1-D, D-U1-01a): `modifier: <a level> | null`, copied onto
     # `Office.modifier` by the realm builder and read by `seam/wrappers/sigma.py`'s `office` source alone. Absent or `null` is none.
     # A value that is no `sigma_leverage.LEVEL_SIGMA` name is refused here, naming the row: a typo would otherwise be a seat
@@ -531,6 +538,8 @@ FOREIGN_SEATS = tuple(_OFFICES_DOC.get("foreign_seats") or ())
 #: seat id -> its row over BOTH keys. The ids share one namespace (`_load_offices` refuses a repeat), so nothing is lost.
 SEAT_ROW_BY_ID = {s["id"]: s for s in (*OFFICES_SEATS, *FOREIGN_SEATS) if isinstance(s, dict) and "id" in s}
 _POST_SKILLS = {post: (row["main"], tuple(row["also"])) for row in _OFFICES_DOC["post_kinds"].values() for post in row["posts"]}
+#: post -> who may hold it and who gives it (`offices.yaml: holding`, ED-FA-0178): `{from: a calling or absent, given_by: [posts]}`
+_HOLDING = {post: row for row in _OFFICES_DOC["holding"] for post in row["posts"]}
 #: seat id -> the title whose holder it is regent for (`offices.yaml: regent_for`, v19 SUCCESSION): while that holder is a child, a claim through this seat is a regency.
 REGENT_FOR = {sid: row["regent_for"] for sid, row in SEAT_ROW_BY_ID.items() if "regent_for" in row}
 for _rs, _rw in REGENT_FOR.items():
@@ -1055,14 +1064,14 @@ WORD_KEY = "word"      # ORDERS, GO AND SEE: on a telling, the order to see that
 
 
 def seat_opens(sid: Optional[str], act: str, verb: str) -> bool:
-    """DOES THE GRANT OF `act` TO THE SEAT `sid` OPEN `verb` TO ITS HOLDER: always, save that a seat given `ADMIT_ACT` for the naming of priests alone (`offices.yaml: parish.named_by`) may name
+    """DOES THE GRANT OF `act` TO THE SEAT `sid` OPEN `verb` TO ITS HOLDER: always, save that a seat given `ADMIT_ACT` to name people to certain posts alone (`NAMES_ONLY`) may name
     somebody to a post by it (`state/gate.py::may_fill` says which) and not found a post, proclaim or retain."""
-    return act != ADMIT_ACT or verb == ADMIT_ACT or sid not in PARISH["named_by"]
+    return act != ADMIT_ACT or verb == ADMIT_ACT or sid not in NAMES_ONLY
 
 
 def seat_admits(sid: str) -> bool:
-    """MAY THE HOLDER OF `sid` TAKE SOMEBODY INTO ITS HOUSE: its row grants `ADMIT_ACT`, and for more than the naming of priests (`offices.yaml: parish.named_by`)."""
-    return ADMIT_ACT in (SEAT_ROW_BY_ID.get(sid, {}).get("remit_acts") or ()) and sid not in PARISH["named_by"]
+    """MAY THE HOLDER OF `sid` TAKE SOMEBODY INTO ITS HOUSE: its row grants `ADMIT_ACT`, and for more than the naming of people to certain posts (`NAMES_ONLY`)."""
+    return ADMIT_ACT in (SEAT_ROW_BY_ID.get(sid, {}).get("remit_acts") or ()) and sid not in NAMES_ONLY
 
 
 LETTER_ANSWER_KEY = "answered"      # v19 JOINING: on a written asking to be taken into a house, what the one written to said where it was not yes
@@ -2713,6 +2722,25 @@ SOVEREIGN_FACTION = _sovereign_faction()
 #: THE HEAD SEATS, the realm's FIRST (the sovereign faction's, `world_q.realm_head_seat`'s fallback), then the others sorted: the one tuple a View's `head_seats` carries, in the order
 #: `person_q.era_seat` reads it (the first seat he holds a `held_by` claim on), so a person who believes a Church seat and the throne held reads the realm's head, as the world's own era does. [ASSUMPTION: a person who has heard only of another faction's head seat reads that holder as the era, standing `held` (B38.58's `era_known` contract; narrowing to the realm seat alone would read `unknown` there): kept as built, tagged.]
 HEAD_SEATS = tuple(dict.fromkeys((*([HEAD_SEAT[SOVEREIGN_FACTION]] if SOVEREIGN_FACTION in HEAD_SEAT else []), *sorted(set(HEAD_SEAT.values())))))
+def _holding(seat_id: Optional[str]) -> dict:
+    return _HOLDING.get((SEAT_ROW_BY_ID.get(seat_id) or {}).get("post"), {})
+
+
+def calling_of(seat_id: Optional[str]) -> Optional[str]:
+    """THE CALLING WHOEVER HOLDS THE SEAT `seat_id` MUST BE OF (`offices.yaml: holding`, `from`), or `None`."""
+    return _holding(seat_id).get("from")
+
+
+def givers_of(seat_id: Optional[str]) -> Optional[frozenset]:
+    """THE SEATS WHOSE HOLDERS GIVE THE POST OF THE SEAT `seat_id`, AND NOBODY ELSE DOES (`offices.yaml: holding`, `given_by`); `None` where no row says."""
+    posts = _holding(seat_id).get("given_by")
+    return None if posts is None else frozenset(s for s, row in SEAT_ROW_BY_ID.items() if row.get("post") in posts)
+
+
+#: a calling -> (its faction, the person ids written as of it) (`offices.yaml: callings`)
+CALLINGS = {name: (row["faction"], frozenset(f"p_{slug(c)}" for c in row["written"])) for name, row in _OFFICES_DOC["callings"].items()}
+#: the seats that name people to the posts that say so and to no other (`offices.yaml: holding`): the givers of a post who head no house, as a cardinal names priests
+NAMES_ONLY = frozenset(g for s in SEAT_ROW_BY_ID for g in givers_of(s) or ()) - set(HEAD_SEATS)
 
 
 def _load_site_owner() -> dict:

@@ -36,7 +36,7 @@ from ..data.matrix import Step
 from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of, deck
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.rosters import ANSWERING_SKILL, AMENDS_KEY, ARMY_UNPAID, BESIEGED_KINDS, BEYOND_BORDER, FOREIGN_CAST, HEAD_SEATS, JOURNEY_VERBS, PLANNABLE, SHOWN_KEY, WORKS_NEEDS, church_faction
-from ..data.rosters import PARISH, SHRINE_KIND, TITHE_PROP, TORN_PROP, church_creed, church_faction, old_faith   # v19 HOLY PLACES, PARISH
+from ..data.rosters import CALLINGS, PARISH, calling_of, givers_of, SHRINE_KIND, TITHE_PROP, TORN_PROP, church_creed, church_faction, old_faith   # v19 HOLY PLACES, PARISH
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WORK, WROTE, Reach, after_work_on, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import CLEARS_KEY, DENIES_KEY, CONDEMNED_KIND, CONDEMNS_KEY, LIE_VERBS, SITS, aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
@@ -6696,7 +6696,7 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
             r = r._replace(misses=keeps_from(w, p.id, r.form, verb, payload, opening(w), r.days, days_ahead))
         # v19 DEPUTIES: NO TOWN IS OFFERED TO ONE BARRED FROM IT, NOR TO ONE WHO ALREADY SITS AS LORD OF A TOWN. [ASSUMPTION: world-read, as `governors_named` reads what a seat may truly do]
         off = w.offices.get(payload.get("subject")) if verb == "confer" and isinstance(payload, dict) else None
-        if off is not None and (restrained(w, to := payload.get("to"), BAN_KIND, at=off.rung) or sits_for_a_rival(w, to, off) or not of_the_parish(w, to, off) or is_stand_in(to)      # nor any seat to one barred, sworn to a rival's post, from outside a priest's area, or standing in
+        if off is not None and (restrained(w, to := payload.get("to"), BAN_KIND, at=off.rung) or sits_for_a_rival(w, to, off) or not may_hold(w, to, off) or is_stand_in(to)      # nor any seat to one barred, sworn to a rival's post, from outside a priest's area, or not of the calling, or standing in
                                 or (lord_seat(w, off) and to != p.id and holds_a_town(w, to))):      # one may always take their own town back
             return r._replace(shut=True)
         if verb in ("covenant", "oblige") and isinstance(payload, dict) and is_stand_in(payload.get("to")):      # ED-FA-0126: nobody courts a stand-in
@@ -8679,12 +8679,33 @@ def of_the_parish(w: World, person, off) -> bool:
     """v19 PARISH: A PRIEST IS A LOCAL. True for every other post; for a priest's, of whoever lives in its old map area, or was raised for that very post (`NEWCOMER_PREFIX`: somebody of its place). Asked of an appointment when it is offered and when it is made."""
     if not is_parish(off):
         return True
-    if person in w.persons and any(t.object in PARISH["named_by"] or t.object == HEAD_SEAT.get(off.faction) for t in w.seat_holds(person)):      # nor one who names priests: they have a greater charge
+    if person in w.persons and any(t.object in givers_of(off.id) for t in w.seat_holds(person)):      # nor one who names priests: they have a greater charge
         return False
     if isinstance(person, str) and person.split("#")[0] == f"{NEWCOMER_PREFIX}{off.id}":
         return True
     home = lives_in(w.persons[person]) if person in w.persons else None
     return home is not None and area_rung(w, home) == area_rung(w, off.rung)
+
+
+def of_calling(w: World, person, calling: str) -> bool:
+    """ED-FA-0178: IS `person` ONE OF `calling` (`offices.yaml: callings`): they hold or have held a post of its faction, or were sent for to fill one, or are written as one of them; and they are that faction's still, and nobody else's: they hold
+    no other faction's post and are sworn to none."""
+    faction, written = CALLINGS[calling]
+    sent = isinstance(person, str) and person.startswith(NEWCOMER_PREFIX) and (o := w.offices.get(person[len(NEWCOMER_PREFIX):].partition("#")[0])) is not None and o.faction == faction
+    if person not in w.persons:
+        return sent
+    p = w.persons[person]
+    posts = [(t, w.offices[t.object].faction) for t in p.tenures if t.kind == "hold" and t.object in w.offices]
+    sworn = {t.object for t in p.tenures if t.kind == "commit" and t.live and is_faction_proposition(t.object, w.propositions.get(t.object))}
+    theirs = {f for t, f in posts if t.live and f}
+    if theirs - {faction} or sworn - {faction_prop_id(faction)}:
+        return False
+    return (sent or person in written or any(f == faction for _, f in posts)) and (sent or bool(theirs or sworn))
+
+
+def may_hold(w: World, person, off) -> bool:
+    """MAY `person` HOLD THE POST `off`, as its kind asks: a priest lives in the parish (`of_the_parish`), and a post that asks a calling goes to one of that calling (`of_calling`). Asked of an appointment when it is offered and when it is made."""
+    return of_the_parish(w, person, off) and ((calling := calling_of(off.id)) is None or of_calling(w, person, calling))
 
 
 def sits_for_a_rival(w: World, person: str, off) -> bool:

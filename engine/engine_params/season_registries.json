@@ -4615,12 +4615,6 @@
         "shrine": "shrine",
         "post": "Parish Priest",
         "faction": "Church of Solmund",
-        "named_by": [
-          "off_cardinal_fortitude",
-          "off_cardinal_justice",
-          "off_cardinal_prudence",
-          "off_cardinal_temperance"
-        ],
         "questions": {
           "tithe": {
             "id": "church_tithe",
@@ -4634,6 +4628,45 @@
           }
         }
       },
+      "callings": {
+        "clergy": {
+          "faction": "Church of Solmund",
+          "written": [
+            "NPC-094",
+            "NPC-105",
+            "NPC-113",
+            "NPC-116",
+            "NPC-117",
+            "NPC-120"
+          ]
+        }
+      },
+      "holding": [
+        {
+          "posts": [
+            "Cardinal of Fortitude",
+            "Cardinal of Justice",
+            "Cardinal of Prudence",
+            "Cardinal of Temperance"
+          ],
+          "from": "clergy",
+          "given_by": [
+            "Confessor"
+          ]
+        },
+        {
+          "posts": [
+            "Parish Priest"
+          ],
+          "given_by": [
+            "Confessor",
+            "Cardinal of Fortitude",
+            "Cardinal of Justice",
+            "Cardinal of Prudence",
+            "Cardinal of Temperance"
+          ]
+        }
+      ],
       "post_kinds": {
         "town_lord": {
           "main": "management",
