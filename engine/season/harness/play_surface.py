@@ -1382,7 +1382,8 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
     WHERE HE HAS JUST BEEN ANSWERED (FIELDWORK): `{"follow_up": {"from", "about", "heard", "asks": [{"who", "on", "press"}, ...]}}`: what was said to him (or the kind of Event that came instead), and what he may ask
     next. The reply is `{"ask": index}`, or `null` to leave it there. `hints` (ED-FI-0061) is what he noticed of that answer, most often nothing: `uneasy`, they were not easy about it; `misfit`, it does not fit
     what he remembers (`telling.yaml: stems` has the words). Never what is amiss; that he noticed nothing is not said, and proves nothing. On a visit, whoever gave him a hint may be pressed on it: an `asks` with `press: true` carries the `hints` it rests on.
-    WHERE HE PRESSES SOMEBODY, OR IS PRESSED (FIELDWORK, ED-FI-0060): a `follow_up`'s `asks` may hold one with `press: true`, on what somebody would not say, or said so that he noticed something. It is argued turn by turn: `{"turn": {...}}`, a
+    WHERE HE PRESSES SOMEBODY, OR IS PRESSED (FIELDWORK, ED-FI-0060): a `follow_up`'s `asks` may hold one with `press: true`, on what somebody would not say, or said so that he noticed something; or, where `on` is a paper of his own, on an
+    offer of his that `who` turned down, which they then answer again (HAVE IT OUT): `heard` is `commitment.made` or `terms.declined`. Somebody with such an offer put to him again is `asked` `about` it, with a yes and a no in `says`. It is argued turn by turn: `{"turn": {...}}`, a
     `View` with its `options` (`move`, `ground`, `item`, `relation`, and what he makes of each). The reply is `{"move": index}`, or `null` to leave that turn to himself.
     What is under way goes on whatever he replies: a halt undoes nothing.
 

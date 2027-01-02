@@ -10177,6 +10177,19 @@ rows:
     cite:      "`engine/season/tests/test_sc_proceeding_host.py::test_two_debaters_with_opposite_strengths_each_lead_on_the_ground_that_suits_them` runs the shipped values; the sweep is recorded in the source."
     source:    "`proposals/2027-01-01-skills/02_for_the_builder.md` 4"
 
+  - id:        H-2438
+    tier:      1
+    hole:      "HOW GOOD SOMEBODY SENT FOR TO FILL A POST IS AT WHAT IT ASKS FOR. The page Jordan approved (ED-FA-0158) marks the numbers guesses."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.newcomer_skill` the one home"
+    grade:     "assumption"
+    default:   "(3, 0.1) -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "Fixtures newcomer_skill, read by `loop/census.py::_skills_for`"
+    sweep:     [null, [3, 0.1]]
+    unblocks:  "posts going to somebody able at them (ED-FA-0143)"
+    cite:      "`engine/season/tests/test_emptied_posts.py` runs the shipped value and the control. No sweep run."
+    source:    "`proposals/2027-01-01-skills/02_for_the_builder.md` 5.2"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

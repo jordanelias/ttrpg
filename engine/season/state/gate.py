@@ -1113,7 +1113,7 @@ def may_dismiss(w: "World", actor: Optional[str], via: Optional[str], off: Offic
     return may_revoke(w, actor, via, off) and off.revocation not in CONCURRED_BASES
 
 
-def may_fill(w: "World", actor: Optional[str], via: Optional[str], off: Office) -> bool:
+def may_fill(w: "World", actor: Optional[str], via: Optional[str], off: Office, besides: Optional[Tenure] = None) -> bool:
     """THE CONFERRAL BASIS, AS ONE PREDICATE: may `actor`, exercising `via`, open (or re-grant) a
     `hold` on the seat `off` FOR SOMEBODY ELSE?
 
@@ -1132,7 +1132,8 @@ def may_fill(w: "World", actor: Optional[str], via: Optional[str], off: Office) 
 
     ⚠ A DECLARED BASIS IS NOT ENOUGH ON A SEAT WITH NO RUNG: a rungless (cluster) seat has no
     ground, so no seat's purview reaches it and no `confer` fills it; it is filled only when its
-    owner gives it a rung (H-142, decided (a), ladder step 4)."""
+    owner gives it a rung (H-142, decided (a), ladder step 4).
+    `besides` is the hold this very write opens, which the gate asks about after it is made: whoever is being seated is not yet a sitting head."""
     if seat_hold(w, actor, via) is None or via == off.id:
         return False
     if not has_conferral_basis(off) or CONFERRAL not in filled_by(off):
@@ -1147,7 +1148,7 @@ def may_fill(w: "World", actor: Optional[str], via: Optional[str], off: Office) 
         if any(held_by_name(w, o) for o in officers):
             return False
     # ED-SC-0107: A HOUSE'S POSTS ARE ITS OWN TO FILL WHILE SOMEBODY HEADS IT: the sovereign's officers act in every land, and the sovereign names no duke's. A house that serves theirs is theirs to fill.
-    if (head := HEAD_SEAT.get(off.faction)) and w.offices[via].faction not in (off.faction, SERVES.get(off.faction)) and held_by_name(w, head):
+    if (head := HEAD_SEAT.get(off.faction)) and w.offices[via].faction not in (off.faction, SERVES.get(off.faction)) and held_by_name(w, head, besides):
         return False
     if is_parish(off):
         return heads_parish(w, via, off)      # v19 PARISH: a priest is the Church's man; no lord whose ground holds the parish names him
@@ -1424,8 +1425,18 @@ def may_elect(w: "World", actor: Optional[str], via: Optional[str], party: Optio
     return fac in commits and not others
 
 
+def warrant_reaches(w: "World", via: str, place: Optional[str]) -> bool:
+    """WHERE AN OFFICER SEATED IN `via` MAY ACT ON A WARRANT (`ED-SC-0107`): their own post's ground, and all the ground that whoever rules the duchy the post stands in judges over, and none that is only sworn to them. So the King, whose own duchy his officers' posts
+    stand in, has them act in every territory of the realm; a duke's act in the duke's land and no further, whoever's warrant it is. A post in no duchy, as the Church's, reaches its own ground alone."""
+    off = w.offices[via]
+    duchy = next((r for r in ancestry(w, off.rung) if w.rungs[r].kind == "duchy"), None) if off.rung in w.rungs else None
+    ruler = next((t.subject for t in edges_all(w, "hold") if t.live and t.object in w.offices and w.offices[t.object].rung == duchy and "determine" in t.granted_acts), None) if duchy is not None else None
+    return purview_reaches(w, off, place) or ruler is not None and any(
+        _ground_reaches(w, w.offices[t.object], place) for t in edges_of(w, "hold", ruler) if t.live and t.object in w.offices and "determine" in t.granted_acts)
+
+
 def may_warrant(w: "World", actor: Optional[str], via: Optional[str],
-                prisoner: Optional[str]) -> bool:
+                prisoner: Optional[str], court: Optional[str] = None) -> bool:
     """THE WARRANT BASIS, AS ONE PREDICATE (v9 SC-03a, K-52): may `actor`, exercising `via`, take
     `prisoner` into custody -- open the `detain` edge he will own?
 
@@ -1437,6 +1448,7 @@ def may_warrant(w: "World", actor: Optional[str], via: Optional[str],
          enforcement seat's act and not a judgment (`sits_over` is the bench's).
     THIS BUILD ADDS ONE K-52 DOES NOT LIST: `prisoner` is a PERSON other than the actor (only a person
     owns a Tenure of this kind, and a man does not arrest himself).
+    `court` is the seat the prisoner would be held for: it widens the third conjunct (`warrant_reaches`). That it issued a warrant is the caller's to have read, as below.
     ⚠ WHAT IT DOES NOT DECIDE (K-52): whether a WARRANT EXISTS and which seat issued it. The warrant
     is a Record the gate never reads, and the edge's object -- the issuing seat -- is `arrest`'s effect
     to read off the warrant's creating Act; both landed with `arrest` (v9 IN-12 step 5,
@@ -1446,7 +1458,8 @@ def may_warrant(w: "World", actor: Optional[str], via: Optional[str],
         return False
     if prisoner is None or prisoner == actor or prisoner not in w.persons:
         return False
-    return purview_reaches(w, w.offices[via], home_of(w).get(prisoner))
+    home = home_of(w).get(prisoner)
+    return purview_reaches(w, w.offices[via], home) if court is None else warrant_reaches(w, via, home)
 
 
 def may_seize(w: "World", actor: Optional[str], via: Optional[str],
@@ -2054,7 +2067,7 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     # through but does not own. Opening only -- custody ends by the issuing seat's bench under
     # `determination` (`pardon`, v9 IN-12 step 5), never by the arresting hand.
     if (opened and t.kind == DETAIN_KIND and t.object in w.offices
-            and may_warrant(w, actor, via, t.subject)):
+            and may_warrant(w, actor, via, t.subject, t.object)):
         return WARRANT
     # B37.12 (`HAP_C` edit 8, A-96/A-97): THE DETENTION. An OPENED `detain` on the seat exercised, owned by a man whose
     # access draw this encounter ended in a Failure (`stopped`, the caller's), by a man sworn to that seat. After
@@ -2140,7 +2153,7 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     if (not opened and t.live and moved == {"payload"}
             and set(was.granted_acts) - set(t.granted_acts)):
         return T_O if may_revoke(w, actor, via, seat) else None
-    if ((opened and may_sit(w, t.subject)) or moved == {"payload"}) and may_fill(w, actor, via, seat):
+    if ((opened and may_sit(w, t.subject)) or moved == {"payload"}) and may_fill(w, actor, via, seat, besides=t):
         return CONFERRAL
     return None
 

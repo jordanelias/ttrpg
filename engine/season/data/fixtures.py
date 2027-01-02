@@ -949,6 +949,9 @@ DEFAULT_FIXTURES = Fixtures(
     # `skill_known`: what people know of one another's skill as the world is made, `(the rank known across the realm, the chance a housemate has it one off)`; `None` the control. [ASSUMPTION; Jordan to correct]
     # [JUSTIFIED: engine/season/hole_register.yaml H-2434 -- site: Fixtures skill_known, graded `assumption`; the builder's page gives 5 and one in three, swept None / (5, 1/3) / (4, 1/2)]
     skill_known=(5, 1 / 3),            # `H-2434`, swept None (control) / (5, 1/3) (SHIPPED) / (4, 1/2)
+    # `newcomer_skill`: how good somebody sent for to fill a post is at what it asks for, `(the highest ordinary rank, the chance of one above it)`; `None` the control, a life drawn at random whatever the post. [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2438 -- site: Fixtures newcomer_skill, graded `assumption`; the builder's page gives 1 to 3 and a 4 one time in ten]
+    newcomer_skill=(3, 0.1),           # `H-2438`, swept None (control) / (3, 0.1) (SHIPPED)
     # `skill_seen`: the rank a stranger is put at on seen work, `(done badly, done very well)`; known already, the figure moves one. `None` the control. [ASSUMPTION; Jordan to correct]
     # [JUSTIFIED: engine/season/hole_register.yaml H-2435 -- site: Fixtures skill_seen, graded `assumption`; the builder's page gives 1 and 4, swept None / (1, 4) / (0, 5)]
     skill_seen=(1, 4),                 # `H-2435`, swept None (control) / (1, 4) (SHIPPED) / (0, 5)
