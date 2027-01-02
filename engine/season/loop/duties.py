@@ -27,7 +27,7 @@ SERMON_KINDS = ("argument.won", "argument.held", "argument.lost")
 
 
 class Duty(NamedTuple):
-    """What a claim about a duty says: the post (a seat id), which duty, to whom it was owed (a person, a house's name, or a town) and `how`, `""` or `BADLY`: tried, and to no effect."""
+    """What a claim about a duty says: the post (a seat id), which duty, to whom it was owed (a person, a house's name, or a town) and `how`, `""` or `BADLY`: done, and to no effect, which is want of skill and no word broken."""
     post: str
     duty: str
     to: str
@@ -94,13 +94,36 @@ def _worship(w, seat: str, holder: str, last: int):
     given = [e for _, e in w.log.of_kinds(SERMON_KINDS) if e.emitted_at == last and (a := causing_act(w, e)) is not None and a.actor == holder and (a.payload or {}).get("to") in crowds]
     if given:
         won = [e for e in given if e.kind == SERMON_KINDS[0]]
-        yield town, bool(won), "" if won else BADLY, (won or given)[0].id
+        yield town, True, "" if won else BADLY, (won or given)[0].id
     elif any(t.kind == "hold" and t.object == seat and t.live and t.since < last for t in w.persons[holder].tenures):
         yield town, False, "", None
 
 
+def _commands(w, holder: str) -> list:
+    """The armies in `holder`'s keeping, by id."""
+    return [r.id for _, r in sorted(w.records.items()) if r.kind == "army" and (h := world_q.hold_force(w, r.id)) is not None and h.subject == holder]
+
+
+def _drill(w, seat: str, holder: str, last: int):
+    """A SEASON'S DRILL FOR THE MEN THEY COMMAND, where there is a unit it would do good (`world_q.armies_to_drill`: none once all are trained, or on the road, or at war). Owed to their house."""
+    for rid in _commands(w, holder):
+        done = next((e for _, e in w.log.of_kinds(("army.drilled",)) if e.emitted_at == last and actor_of(w, e) == holder and any(c.subject == rid for c in e.changes)), None)
+        held = next(t for t in w.persons[holder].tenures if t.kind == "hold" and t.live and t.object == rid)
+        if done is not None or held.since < last and rid in world_q.armies_to_drill(w, w.persons[holder]):
+            yield w.records[rid].subject_matter["faction"], done is not None, "", None if done is None else done.id
+
+
+def _pay(w, seat: str, holder: str, last: int):
+    """THE HOUSE'S SOLDIERS PAID, as `loop/money.py` has just paid them for last season. Owed to each army's commander, whose men they are; an army nobody commands is owed to nobody."""
+    house = seat_faction(w, seat)
+    unpaid = {o.subject: e.id for _, e in w.log.of_kinds((world_q.ARMY_UNPAID,)) if e.emitted_at == w.tick for o in e.observed}
+    for rid, rec in sorted(w.records.items()):
+        if rec.kind == "army" and rec.subject_matter["faction"] == house and world_q.army_read(w, rec)[0]["units"] and (h := world_q.hold_force(w, rid)) is not None and h.subject not in (holder, None) and h.subject in w.persons:
+            yield h.subject, rid not in unpaid, "", unpaid.get(rid) or w.last_emission_of("army.recruited", rid)
+
+
 #: duty -> what reads it: each yields `(to whom, kept, how, the Event it rests on)`. `offices.yaml: posts` names these and no others.
-DUTIES = {"pleas": _pleas, "posts": _posts, "prisoners": _prisoners, "worship": _worship}
+DUTIES = {"pleas": _pleas, "posts": _posts, "prisoners": _prisoners, "worship": _worship, "drill": _drill, "pay": _pay}
 
 
 def duty_news(w) -> list:

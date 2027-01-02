@@ -4633,34 +4633,39 @@
           "owes": [
             "pleas",
             "posts",
-            "prisoners"
+            "prisoners",
+            "pay"
           ]
         },
         "Duke": {
           "owes": [
             "pleas",
             "posts",
-            "prisoners"
+            "prisoners",
+            "pay"
           ]
         },
         "Duchess": {
           "owes": [
             "pleas",
             "posts",
-            "prisoners"
+            "prisoners",
+            "pay"
           ]
         },
         "Confessor": {
           "owes": [
             "pleas",
             "posts",
-            "prisoners"
+            "prisoners",
+            "pay"
           ]
         },
         "Lord": {
           "owes": [
             "pleas",
-            "prisoners"
+            "prisoners",
+            "drill"
           ]
         },
         "Parish Priest": {
@@ -4705,7 +4710,23 @@
         },
         "Royal Marshal": {
           "owes": [
-            "pleas"
+            "pleas",
+            "drill"
+          ]
+        },
+        "Grand Master": {
+          "owes": [
+            "drill"
+          ]
+        },
+        "Military Commander": {
+          "owes": [
+            "drill"
+          ]
+        },
+        "Military Jarl": {
+          "owes": [
+            "drill"
           ]
         },
         "Lord Treasurer": {

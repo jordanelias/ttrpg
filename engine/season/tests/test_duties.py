@@ -70,3 +70,19 @@ def test_a_priest_who_speaks_to_the_town_has_kept_the_duty_and_the_confessor_and
     assert {_holder(w, "off_confessor"), priest} <= told and _holder(w, "off_king") not in told
     w.tick += 2
     assert [(k, x) for k, x, _d, _e in _said(w, "worship")] == [("duty.neglected", priest)], "a season with no sermon at all"
+
+
+def test_soldiers_are_owed_drill_by_whoever_commands_them_and_pay_by_the_head_of_their_house():
+    from ..data.requires import Observation
+    from ..loop.money import world_q
+    from ..state.carriers import Event
+    w = build_realm(0)
+    w.tick, duke, church = 3, _holder(w, "off_duke_varfell"), "army_fac_church_of_solmund_0"
+    assert ("duty.neglected", duke) in [(k, x) for k, x, _d, _e in _said(w, "drill")], "an army with a unit to drill, and no drill all season"
+    w.log.append(Event(id="drilled", kind="army.drilled", changes=[], causes=["ROOT"], emitted_at=2))      # nobody's drill: it is no credit to the Duke
+    assert ("duty.neglected", duke) in [(k, x) for k, x, _d, _e in _said(w, "drill")]
+    head, captain = _holder(w, "off_confessor"), world_q.hold_force(w, church).subject
+    assert [(k, x, d.to) for k, x, d, _e in _said(w, "pay") if x == head] == [("duty.kept", head, captain)]
+    w.log.append(Event(id="unpaid", kind=world_q.ARMY_UNPAID, changes=[], causes=["ROOT"], emitted_at=w.tick, observed=(Observation(church, f"{world_q.UNPAID_STEM}first", 1),)))
+    (kind, who, duty, e), = [x for x in _said(w, "pay") if x[1] == head]
+    assert kind == "duty.neglected" and epistemic.told_of(w, e) == {head, captain}

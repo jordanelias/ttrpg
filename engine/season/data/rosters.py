@@ -206,7 +206,7 @@ def _refuse_unlike_seats(rows: list, known: list) -> None:
 #: Whom a post with a rule of its own is filled from (`offices.yaml: posts`, `from:`); what each asks of a person is `queries/world_q.py::may_hold`.
 FILLED_FROM = ("parish", "clergy")
 #: What a post may owe each season (`owes:`): each is read by the function of its name in `loop/duties.py::DUTIES`.
-DUTY_NAMES = ("pleas", "posts", "prisoners", "worship")
+DUTY_NAMES = ("pleas", "posts", "prisoners", "worship", "drill", "pay")
 
 
 def _load_offices() -> dict:
