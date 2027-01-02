@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Any, Callable, Mapping, Optional, Sequence
 
-from ..decision import answer_request, make_chooser
+from ..decision import answer_request, make_chooser, refused_for_birth
 from ..decision.sheet import development_space
 from ..loop.driver import resolvable_verbs
 from ..state.ids import H, draw_factory
@@ -44,6 +44,7 @@ def chooser(w, only=None, verbs=None, draw_seed=None, watch=None):
     def choose(p, v, s, ask_budget):
         return inner(p, v, s, ask_budget) if (only is None or p.id == only) else []
     choose.answer = lambda p, v, act: answer_request(p, v, act, w.fixtures, draw)
+    choose.for_birth = lambda p, act: refused_for_birth(p, act, w.fixtures, draw)
     return choose
 
 
@@ -68,6 +69,7 @@ def dispatching_chooser(auto: Chooser, overrides: Mapping[str, Callback]) -> Cho
         own = getattr(overrides.get(p.id), "reply", None)
         return None if own is None else own(p, asked, options)
     choose.reply = reply
+    choose.for_birth = lambda p, act: getattr(overrides.get(p.id), "answer", None) is None and hasattr(auto, "for_birth") and auto.for_birth(p, act)      # ED-FA-0176: why somebody played said no is theirs
     choose.follow = lambda pid: getattr(overrides.get(pid), "follow", None)          # FIELDWORK: what a played person asks next, on what they were just told (`loop/resolve.py::_follow_ups`); nobody else is asked
     if hasattr(auto, "answer"):         # a hand-built `auto` may have none: DELIBERATE then asks the computed one
         choose.answer = answer

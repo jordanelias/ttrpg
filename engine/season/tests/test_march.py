@@ -1192,6 +1192,11 @@ def test_a_seat_holder_is_offered_the_uncontrolled_territory_his_faction_stands_
         return ("set_s_001", "Rung") in q.classes, {c.verb for c in cands if c.subject == "set_s_001"}
     stamped, verbs = formed()
     assert stamped and "march" in verbs, (stamped, verbs)
+    assert world_q.march_reasons(w, p).get("set_s_001") == "ungoverned"
+    with monkeypatch.context() as lord:      # ED-IN-0640: where a lord of no one house holds it, be it the marcher themself, it is not nobody's, and nobody marches on it
+        lord.setattr(world_q, "governing_hold", lambda w_, r: Tenure("t_lord", p.id, r, "hold", since=0))
+        lord.setattr(world_q, "holder_faction_of", lambda w_, r: None)
+        assert "terr_T1" in world_q.uncontrolled(w, "r_valoria") and "set_s_001" not in world_q.march_reasons(w, p)
     monkeypatch.setattr(world_q, "uncontrolled_in_purview", lambda w_, p_: ())
     assert formed() == (False, set())
 

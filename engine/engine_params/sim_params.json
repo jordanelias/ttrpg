@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 648,
-    "uncited": 526,
+    "total": 649,
+    "uncited": 527,
     "of_which_assumption_grade": 7
   },
-  "count": 648,
+  "count": 649,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 77,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 343,
+    "engine.season.settings": 344,
     "engine.season.realm": 10
   },
   "params": [
@@ -1043,7 +1043,7 @@
       "kind": "scalar",
       "module": "engine.season",
       "file": "engine/season/queries/world_q.py",
-      "note": "the different soft means a head has tried before war is open to them (`means_tried`) [ASSUMPTION; Jordan to correct]",
+      "note": "the different soft means a head has tried before nothing of that kind weighs against a war (`means_untried`) [ASSUMPTION; Jordan to correct: how many]",
       "citation": null,
       "citation_grade": null
     },
@@ -1054,7 +1054,7 @@
       "kind": "scalar",
       "module": "engine.season",
       "file": "engine/season/queries/world_q.py",
-      "note": "the least grave harm that can be the last straw (`rosters.yaml: harm_grades`): a wound, a siege, a seizure, a death [ASSUMPTION; Jordan to correct]",
+      "note": "the least grave harm that can be the last straw in the first year a demand stands (`rosters.yaml: harm_grades`): a wound, a siege, a seizure, a death [ASSUMPTION; Jordan to correct]",
       "citation": null,
       "citation_grade": null
     },
@@ -6951,6 +6951,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-2440`, swept 0 (control) / 0.5 / 1 (SHIPPED)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.posts_held_steps",
+      "name": "posts_held_steps",
+      "value": 1.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2444`, swept 0 (control) / 0.5 / 1 (SHIPPED)",
       "citation": null,
       "citation_grade": null
     },
