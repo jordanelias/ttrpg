@@ -686,7 +686,7 @@ def seated_on_the_same_rung(w: "World", seat: Office, off: Office) -> bool:
 
 
 COUNTED_BASIS = "parliament"
-REVOCATION_RULES = {"rung_above_same_faction": lambda w, actor, seat, off: seated_on_the_rung_above(w, seat, off) or lord_seat(w, off) and in_holdings(w, actor, off.rung),      # ED-IN-0652: and whoever holds the land, its lord
+REVOCATION_RULES = {"rung_above_same_faction": lambda w, actor, seat, off: seated_on_the_rung_above(w, seat, off) or lord_seat(w, off) and in_holdings(w, actor, off.rung) and seat_faction(w, off.id) != faction_prop_id(off.faction),      # ED-IN-0652: and whoever holds land another house lost, its lord: no seat of theirs stands over it
                     "rung_above_in_holdings": seated_on_the_rung_above_in_holdings,
                     "same_rung_same_faction": lambda w, actor, seat, off: seated_on_the_same_rung(w, seat, off),
                     # v11 CR-37 (B21c.05) step 3: the revoking seat belongs to a body named in `rosters.yaml: concurring_bodies` (the Holy

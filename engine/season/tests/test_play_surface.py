@@ -32,7 +32,6 @@ import pytest
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_FIXTURES
 from ..boot.realm import build_realm
 from ..data.requires import OWN_STATE_STEMS
-from ..data.rosters import NEWCOMER_PREFIX
 from ..data.verbs import VERB_TABLE
 from ..decision import options as O
 from ..decision.choose import _writing_bands
@@ -757,6 +756,7 @@ def test_a_court_he_is_called_to_is_on_his_calendar_from_the_day_he_hears_and_st
 
 KING = "p_npc_020"
 #: One done at a meeting, one turned away, one long work: the three picks of the scripted seat.
+WHO_SAYS_NO = "p_npc_097"
 CHOSEN = (("create_record", "r_valoria"), ("confer", "off_investigator"), ("research", "works_hearth_auerheim"))
 
 
@@ -779,7 +779,7 @@ class _Seat:
             self.reply = {"halt": True}
             if msg["deliberation"] == 1:
                 at = {(r["candidate"]["verb"], r["candidate"]["subject"]): r["index"] for r in reversed(msg["offer"]["rows"])
-                      if not str(r["candidate"]["operands"].get("to")).startswith(NEWCOMER_PREFIX)}      # v19 JOINING: a named person, not someone of the place (who is sent for first)
+                      if r["candidate"]["verb"] != "confer" or r["candidate"]["operands"].get("to") == WHO_SAYS_NO}      # one who may take the post and turns it down; not someone of the place (who is sent for first), nor one sworn elsewhere (who is never asked)
                 self.reply["pick"] = [at[k] for k in CHOSEN]
 
     def flush(self):

@@ -15,7 +15,7 @@ from ..loop.deliberate import _settle_approaches
 from ..loop.census import _individuate
 from ..loop.driver import SeasonDriver
 from ..loop.predicates import _req_confer
-from ..data.rosters import APPROACH_REFUSED, church_creed, HEAD_SEAT, HARM_GRADES, one_bench, REGENT_FOR, SERVES
+from ..data.rosters import APPROACH_REFUSED, church_creed, FACTION_BY_PROP, HEAD_SEAT, HARM_GRADES, one_bench, REGENT_FOR, SERVES
 from ..queries import person_q, world_q
 from ..queries.person_q import declined_post, held_longer, holders_named, stands_for, vacant_named
 from ..state.gate import may_dismiss, may_fill
@@ -191,7 +191,7 @@ def test_nobody_is_named_to_a_second_seat_on_one_bench():
     assert not [(a, b, x) for a, x in seats.items() for b, y in seats.items() if x == y and one_bench(a, b)], "somebody starts twice on one bench"
     for t in [t for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_cardinal_justice"]:
         t.until = w.tick
-    other = next(x for x in sorted(w.persons) if x.startswith("p_npc_") and not w.seat_holds(x))
+    other = next(x for x in sorted(w.persons) if x.startswith("p_npc_") and not w.seat_holds(x) and not world_q.of_a_rival_house(w, x, w.offices["off_cardinal_justice"]))
     for to, ok in ((sits, False), (other, True)):
         answer = _req_confer(w, Act(f"a_{to}", head, "confer", payload={"subject": "off_cardinal_justice", "to": to}, via="off_confessor"))
         assert answer.ok is ok, (to, answer)
@@ -233,7 +233,7 @@ def test_a_houses_posts_are_filled_and_emptied_by_that_house_while_somebody_head
     w = build_realm(0)
     sits = {t.object: t for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices}
     seated = [(t.subject, o) for o, t in sits.items()]
-    faction = lambda o: w.offices[o].faction
+    faction = lambda o: FACTION_BY_PROP[world_q.seat_faction(w, o)]
     headed = {h for h, s in HEAD_SEAT.items() if s in sits}
     outside = lambda rule: {(via, o) for who, via in seated for o in w.offices if faction(o) in headed and faction(via) != faction(o) and rule(w, who, via, w.offices[o])}
     filled = outside(may_fill)
@@ -304,3 +304,19 @@ def test_whoever_comes_forward_is_good_at_a_part_of_the_post_and_whoever_sent_fo
         _individuate(w, f"p_of_off_royal_marshal#{n + 200}", at, king.id)
         lives.append(w.persons[f"p_of_off_royal_marshal#{n + 200}"].capability)
     assert any(set(s) - {"command", "management"} for s in lives)
+
+
+def test_a_complaint_of_somebody_is_about_the_post_they_hold_and_not_those_they_gave(monkeypatch):
+    """ED-FA-0184. FALSIFIER: whoever named a priest is taken for the one who sits there, and the priest is dismissed over a complaint of them."""
+    w = build_realm(0)
+    d = SeasonDriver(w)      # noqa: F841 -- provides the readers
+    head = w.persons[world_q.hold_force(w, "off_confessor").subject]
+    cardinal, post = world_q.hold_force(w, "off_cardinal_fortitude").subject, "off_priest_terr_T2"
+    priest = next(x for x in sorted(w.persons) if x.startswith("p_npc_") and not w.seat_holds(x))
+    for n, who in enumerate((priest, cardinal, post)):      # as somebody hears of a naming: whose it is, who did it, and the post, on one day
+        head.ledger.append(Claim(f"c_named_{n}", head.id, who, "tenure.opened", True, 0, "told_by", 75, "own"))
+    head.ledger.append(Claim("c_sits", head.id, post, "held_by", priest, 0, "told_by", 75, "own"))
+    assert set(holders_named(head.ledger, post)) >= {priest, cardinal}, "fixture"
+    monkeypatch.setattr(world_q, "petitions_held", lambda _w, p: (cardinal,) if p.id == head.id else ())
+    about = {i for q in world_q.questions_for(w, head) for i, name in q.occasions if name == "plea_about"}
+    assert "off_cardinal_fortitude" in about and post not in about, about

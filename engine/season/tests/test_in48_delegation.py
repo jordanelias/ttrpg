@@ -270,7 +270,7 @@ def test_a_puppet_duke_keeps_his_title_seat_while_a_governor_holds_its_remit():
 # ======================================================================================
 
 _REALM_RUNG, _REALM_KING, _REALM_VIA = "r_valoria", "p_npc_020", "off_king"
-_REALM_REGENT, _REALM_REGENT_SEAT = "p_npc_088", "off_realm_regent_t"
+_REALM_REGENT, _REALM_REGENT_SEAT = "p_npc_097", "off_realm_regent_t"
 
 
 def _no_act(p, v, s, ask_budget):
@@ -305,7 +305,7 @@ def _exit_world(place_regent=True, end="term"):
 def _regent_fills(w, d, key):
     w.offices[f"off_clerk_{key}"] = Office(f"off_clerk_{key}", "Clerk", "terr_T1", ["issue"], faction=w.offices[_REALM_VIA].faction,
                                            conferral="appointed", revocation=None)
-    _fold(w, d, Act(id=key, actor=_REALM_REGENT, verb="confer", payload={"subject": f"off_clerk_{key}", "to": "p_npc_087"}, via=_REALM_REGENT_SEAT))
+    _fold(w, d, Act(id=key, actor=_REALM_REGENT, verb="confer", payload={"subject": f"off_clerk_{key}", "to": "p_npc_091"}, via=_REALM_REGENT_SEAT))
     return _executed(w, d, key)
 
 
