@@ -68,20 +68,18 @@ def test_whoever_has_a_longer_writing_from_the_first_day_has_read_it(monkeypatch
     assert held == set(lines), held
 
 
-@pytest.mark.parametrize("writer", ["dead", "unsigned", "another's name"])
-def test_a_writing_is_read_whoever_wrote_it_or_nobody_knows_who(writer):
+def test_a_writing_is_read_whoever_wrote_it_or_nobody_knows_who():
     """By somebody since dead, by nobody who signed, and under the name of one who never wrote it. An unknown hand is no person: nobody can be known by it, and it is told as such."""
-    w = P.tiny_world()
-    d = SeasonDriver(w)
-    name = {"dead": "p_gone", "unsigned": None, "another's name": OTHER}[writer]
-    _shelve(w, "rec:book", OWNER, _book(name))
-    _give(w, d, "rec:book", READER)
-    p = w.persons[READER]
-    assert sorted(_read(p)) == sorted(LINES)
-    assert {c.chain for c in p.ledger if (c.subject, c.predicate, c.value) in LINES} == {(name or UNKNOWN_HAND,)}
-    assert UNKNOWN_HAND not in known_persons(p.ledger, READER)
-    if name is None:
-        assert Words(w, telling(), {}).name(UNKNOWN_HAND) == "an unknown hand"
+    for name in ("p_gone", None, OTHER):
+        w = P.tiny_world()
+        d = SeasonDriver(w)
+        _shelve(w, "rec:book", OWNER, _book(name))
+        _give(w, d, "rec:book", READER)
+        p = w.persons[READER]
+        assert sorted(_read(p)) == sorted(LINES), name
+        assert {c.chain for c in p.ledger if (c.subject, c.predicate, c.value) in LINES} == {(name or UNKNOWN_HAND,)}
+        assert UNKNOWN_HAND not in known_persons(p.ledger, READER)
+    assert Words(w, telling(), {}).name(UNKNOWN_HAND) == "an unknown hand"
 
 
 def test_two_copies_may_differ_by_a_whole_thing_and_two_people_hold_each_in_good_faith():

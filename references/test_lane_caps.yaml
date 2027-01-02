@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4197
     warrants:
+      - batch: LITERATURE, a writing may say several things (`ED-IN-0653`, 2027-01-02)
+        added: 4
+        behaviour: >-
+          whoever takes a longer writing in hand, consults it where it is kept or has had it from the first day holds each thing it says, its writer behind it, be they dead, unnamed or falsely named; two copies may differ by a whole thing and each reader holds theirs; nobody's faith moves
       - batch: THE LOSS OF THEIR RULE (after `ED-IN-0622`, 2027-01-01)
         added: 1
         behaviour: >-
