@@ -10,9 +10,9 @@ lanes:
     base: 4197
     warrants:
       - batch: PAPERS THAT BEAR (`ED-SC-0112`, 2027-01-02)
-        added: 2
+        added: 3
         behaviour: >-
-          at a hearing somebody shows the charter that answers the case and not the stolen book in their pocket; nobody lays out a letter, a warrant or a case file against themself unless they cite it
+          at a hearing somebody shows the charter that answers the case and not the stolen book in their pocket; what was told in confidence is not laid out because it was written down; nobody lays out a letter, a warrant or a case file against themself unless they cite it
       - batch: LITERATURE, who can read a writing (`ED-IN-0657`, 2027-01-02)
         added: 1
         behaviour: >-

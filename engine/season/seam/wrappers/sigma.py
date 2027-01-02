@@ -2354,8 +2354,8 @@ def _holds(p: Any, bears: dict) -> tuple:
 
 
 def _lays_out(w: Any, p: Any, ctx: _Sitting, rec: Any, chosen: tuple) -> bool:
-    """ED-SC-0112: DOES `p` LAY THE PAPER `rec` THEY HOLD BEFORE THIS SITTING: where it bears on the matter, as they read it -- it is the matter, or is about or addressed to or says something of whom or what is
-    argued over -- and showing it costs them nothing with anybody there: it accuses them (a warrant out for them, a case against them) or tells what they would not (`person_q.telling_costs`, the one owner of what a
+    """ED-SC-0112: DOES `p` LAY THE PAPER `rec` THEY HOLD BEFORE THIS SITTING: where it bears on the matter, as they read it -- it is the matter, or is about, given by, addressed to, touches or says something of
+    whom or what is argued over -- and showing it costs them nothing with anybody there: it accuses them (a warrant out for them, a case against them) or tells what they would not (`person_q.telling_costs`, the one owner of what a
     telling gives away). One they chose to cite (the act's `cites`) is laid out whatever it costs. [ASSUMPTION; Jordan to correct: any cost at all keeps it back]
     LIMIT: a paper it would shame them to be seen to have, and that says no wrong of anybody, is not known for one."""
     if rec.id in chosen:
@@ -2364,12 +2364,15 @@ def _lays_out(w: Any, p: Any, ctx: _Sitting, rec: Any, chosen: tuple) -> bool:
     content = as_read(p, rec.subject_matter)
     if not isinstance(content, dict) or not matter:
         return rec.id in matter
-    about, words = content.get(ABOUT_KEYS.get(rec.kind)), paper_words(content)
-    if matter.isdisjoint(x for x in (rec.id, about, *addressees_of(content), *(y for word in words for y in (word.subject, word.touched))) if isinstance(x, str)):
+    about, words, touches = content.get(ABOUT_KEYS.get(rec.kind, "terms")), paper_words(content), content.get("touches") or ()
+    names = (rec.id, about, content.get("by"), *addressees_of(content), *(touches if isinstance(touches, (list, tuple)) else (touches,)), *(y for word in words for y in (word.subject, word.touched)))
+    if matter.isdisjoint(x for x in (*names, _matter_subject(w, about) if isinstance(about, str) else None) if isinstance(x, str)):      # a bond's terms are a Proposition: it is about whose bond it is
         return False
     if about == p.id and (rec.kind == CASE_KIND or is_warrant(rec.kind, content)):
         return False
-    return not any(telling_costs(p, x, word) > 0 for word in words for x in ctx.room if x != p.id)
+    # what they wrote down themself is theirs as they had it, and a confidence is as much one on paper (the writer stands last on a paper's chain)
+    held = tuple(word._replace(chain=word.chain[:-1]) if word.chain[-1:] == (p.id,) else word for word in words)
+    return not any(telling_costs(p, x, word) > 0 for word in held for x in ctx.room if x != p.id)
 
 
 def _items_of(w: Any, p: Any, ctx: _Sitting, side: Optional[str], act: Any = None) -> tuple:
