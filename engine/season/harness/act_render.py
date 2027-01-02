@@ -6,7 +6,7 @@ from __future__ import annotations
 import re
 
 from ..data.geography import place_names
-from ..data.instruments import ACCORD_FORM, HOMAGE_FORM, HOMAGE_PREDICATE, TIE_FORMS, is_tie, tie_of, ALSO_KEY, UNLESS_KEY
+from ..data.instruments import ACCORD_FORM, HOMAGE_FORM, TIE_FORMS, is_tie, tie_of, ALSO_KEY, UNLESS_KEY
 from ..data.verbs import HEIR_NAMED_KIND, CLEARS_KEY, CONDEMNS_KEY, NOT_SO, counterparty_of
 from engine.substrate.names import CANONICAL
 

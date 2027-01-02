@@ -3443,7 +3443,15 @@ def consequence_pursuits(p: Person, verb: str, degree, gain: float):
     return None if moved == held else moved
 
 
-def argued_pursuits(mover: Person, toward: Person, steps: float, gain: float):
+def cares_at_issue(topic, fx) -> frozenset:
+    """ED-FA-0181: THE PURSUITS AN ARGUMENT ABOUT `topic` BEARS ON: an aim's own (`goals.yaml: pursuits`), or, for a house's creed, those of every aim that house has. None for anything else: what somebody said or did, an oath, a bargain or a
+    plot is argued on its facts, and nobody cares less for the peace for having lost it. [ASSUMPTION; Jordan to correct]"""
+    aim = _goals.goal(topic, fx) if isinstance(topic, str) else None
+    aims = (aim,) if aim is not None else tuple(g for g in _goals.world_rows(fx) if _goals.org_faction(g.org_kind, g.org) == FACTION_BY_PROP[topic]) if topic in FACTION_BY_PROP else ()
+    return frozenset(e for g in aims for e in g.pursuits or ())
+
+
+def argued_pursuits(mover: Person, toward: Person, steps: float, gain: float, over: frozenset):
     """v9 IN-12 step 9 (#453 §9.4, `argue`) -- `mover`'s pursuits after he is moved `steps` ladder steps toward
     `toward`'s (B27.05: the caller turns a band into steps, `DEGREE_STEP`; this holds no band logic), or `None` when
     nothing moves. `mover` is the hearer of a won argument, and (B27.07) the arguer of a lost one. A READER, `consequence_pursuits`' sibling: it computes the
@@ -3455,14 +3463,14 @@ def argued_pursuits(mover: Person, toward: Person, steps: float, gain: float):
     pursuit the hearer HOLDS moves TOWARD THE ARGUER'S OWN WEIGHT on it by `gain * DEGREE_STEP[degree]` of
     the gap -- the swept `Fixtures.pursuit_shift` (`H-221`) and the one degree ladder `consequence_pursuits`
     reads, so the field's two movers share one methodology. ONLY HELD KEYS MOVE (`consequence_pursuits`'
-    rule: a weight above zero), so an argument mints no pursuit the mover did not hold; a pursuit `toward`
-    does not hold pulls toward 0. No steps (0 or fewer) moves nothing (the row writes `[]` at `Partial`).
+    rule: a weight above zero), so an argument mints no pursuit the mover did not hold; and only those it is `over` (`cares_at_issue`) that `toward` holds too: nobody is argued out of a care by somebody who
+    has nothing to say for it (ED-FA-0181). No steps (0 or fewer) moves nothing (the row writes `[]` at `Partial`).
     Person-side, no World (AX-2)."""
     held = {e: float(w) for e, w in (mover.pursuits or {}).items()}
     if not gain or steps <= 0 or not held:
         return None
     pull = {e: float(w) for e, w in (toward.pursuits or {}).items()}
-    moved = {e: w + float(gain) * steps * (pull.get(e, 0.0) - w) if w > 0 else w for e, w in held.items()}
+    moved = {e: w + float(gain) * steps * (pull[e] - w) if w > 0 and e in over and pull.get(e, 0.0) > 0 else w for e, w in held.items()}
     return None if moved == held else moved
 
 

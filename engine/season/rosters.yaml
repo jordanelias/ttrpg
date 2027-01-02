@@ -4054,6 +4054,7 @@ rosters:
       comply: [compliance.given]
       speak: [matter.carried, matter.advanced, matter.held, matter.turned]
       riot: [riot.put_down]
+      argue: [argument.won, argument.lost]      # ED-FA-0181: an argument that bears on nobody's cares is won or lost all the same; `emits_at` picks the one its band declares
 
   lie_verbs:
     source: >-
