@@ -76,7 +76,7 @@ from ..data.verbs import KIND_VERB, PLEDGE_SOURCED, TOPIC_OPERAND
 from ..data.rosters import pressed
 from ..data.content import asks
 from ..data.verbs import _remit_acts_of      # the one reading of a row's `remit:` acts
-from .person_q import doubted, paper_read, peace_letters, posted_claims, REFUSING_ANSWERS, answered_writs      # v17 PROMPTS/8: the offers of peace he holds
+from .person_q import QUARREL_STEM, forgiven_since, quarrels_kept, doubted, paper_read, peace_letters, posted_claims, REFUSING_ANSWERS, answered_writs      # v17 PROMPTS/8: the offers of peace he holds
 from ..data.instruments import PEACE_FORMS
 from .person_q import harms_known, instrument_ground, instrument_parties, kept, denied_truly, put_right, takes_back
 from .person_q import stands_for       # v19 DIVIDED TOWNS: what a crowd stands for, `creed_divide`
@@ -12264,6 +12264,70 @@ def canvassing(w: World, p: Person) -> tuple:
     return tuple((x, tuple(ms)) for x, ms in out.items() if ms)
 
 
+def _old_quarrels_of(p: Person) -> dict:
+    """`{which old quarrel: (the claims `p` holds of it at first hand, who it is with)}`, from `p`'s own memory: whoever the quarrel is laid to, or, where that is `p`, each who has put it to them."""
+    out: dict = {}
+    for c in p.ledger:
+        if c.when < 0 and not c.chain and str(c.predicate).startswith(QUARREL_STEM):
+            out.setdefault(c.predicate, ([], {c.subject} - {p.id}))[0].append(c)
+    for c in p.ledger if out else ():
+        if c.predicate in out and len(c.chain) == 1 and c.subject == p.id:
+            out[c.predicate][1].add(c.chain[0])
+    return out
+
+
+def quarrel_words(w: World, p: Person) -> dict:
+    """ED-FA-0171: `{claim id: (which old quarrel, whom they told, when)}`: what `p` remembers of having said over an old quarrel to whoever it is with, before the first season or since. Nobody forgets it (`loop/witness.py::forget`), or they would say it over again."""
+    sides, out = _old_quarrels_of(p), {}
+    for c in p.ledger if sides else ():
+        if c.doer != p.id:
+            continue
+        if c.when < 0:
+            key = (c.value, c.subject) if c.predicate == WORD_SENT else None      # as `boot/realm.py::seed_grievance` leaves it with whoever wrote
+        else:
+            act = _act_behind(w, c)
+            said = act.payload.get("said") if act is not None and act.verb == "tell" and isinstance(act.payload, dict) else None
+            key = (said.predicate, act.payload.get("to")) if said is not None else None
+        if key is not None and key[0] in sides and key[1] in sides[key[0]][1]:
+            out[c.id] = (*key, (max(c.when, -1), c.lap))      # a letter from before the first season was about all that had been done by then
+    return out
+
+
+def quarrels_to_raise(w: World, p: Person) -> dict:
+    """ED-FA-0171, AN OLD QUARREL SPOKEN OF BETWEEN ITS TWO SIDES: `{(whom it is told of, whom to): what `p` holds of it, claim ids}`. Whoever holds themself wronged (they are pledged to the card's aim) puts their side to the other;
+    whoever it has been put to answers with their own. Each says it to the other ONCE, and again only when they have heard of a fresh wrong by the other's house (`harms_between`). Not to somebody they have forgiven or believe dead, and not once the
+    accused has taken up the aim, as `p` knows it. All of it from `p`'s own memory."""
+    sides = _old_quarrels_of(p)
+    if not sides:
+        return {}
+    aims = {t.object for t in p.tenures if t.kind == "commit" and t.live}
+    pledges = {c.subject for c in p.ledger if c.predicate == COMMITMENT_MADE_KIND} - {c.subject for c in p.ledger if c.predicate == "commitment.ended"}
+    yielded = {(t.object, t.subject) for t in w.tenures if t.id in pledges}
+    last: dict = {}
+    for predicate, to, when in quarrel_words(w, p).values():
+        last[predicate, to] = max(last.get((predicate, to), when), when)
+    out: dict = {}
+    for predicate, (held, others) in sides.items():
+        aim, accused = f"goal_{predicate.replace(':', '_')}", held[0].subject
+        if (aim in aims) == (accused == p.id):      # the one wronged has let it go, or the accused has taken it up
+            continue
+        for other in sorted(others):
+            if (aim, other) in yielded and accused == other or forgiven_since(p, other) or believed_dead(p, other, w.fixtures):
+                continue
+            if (predicate, other) not in last or _wronged_since(w, p, other, last[predicate, other]):
+                out.setdefault((accused, other), []).extend(c.id for c in held)
+    return {k: tuple(ids) for k, ids in out.items()}
+
+
+def _wronged_since(w: World, p: Person, other: str, since: tuple) -> bool:
+    """Has `p` heard, since `(when, lap)`, of a harm by the house `other` heads to the house `p` heads."""
+    own, target = faction_holding(w, p.id), faction_holding(w, other)
+    if own is None or target is None or own == target:
+        return False
+    fresh = {i for _when, _grade, i in harms_between(w, p, own, target)}
+    return any(c.id in fresh and (c.when, c.lap) > since for c in p.ledger)
+
+
 def presiding(w: World, did: str) -> Optional[tuple]:
     """`(who, through which seat)` PRESIDES WHEN PARLIAMENT COUNTS `did`: the King, else the highest-ranking member, who is no party to it, no prisoner and on no road. Of one rank, whoever votes for the
     most towns, then by id. [ASSUMPTION; Jordan to correct: that order of equals]"""
@@ -14019,7 +14083,7 @@ OCCASION_TERMS = (
     "breach", "due", "errand_at", "case_at", "mend_at", "duty_at", "muster_at", "hold_at", "drill_at", "see_at", "sent", "report",        # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
     *(name for name, _read in (*_PRIVATE_CARDS, *_OFFICE_CARDS)),      # v19 PRIVATE CARDS, OFFICE CARDS (`private_card`)
     "spoken_of", "spoken_answer",                  # v19 STRAWS: the teller of talk against him (`talked_of`)
-    "deed_to_judge", "deed_to_judge_by", "judged_falsely", "judged_falsely_by", "judgment_to_take_back", "judgment_to_take_back_by", "canvass", "might_promise", "asked_back", "asked_back_with", "no_leave",                                     # ED-FA-0144: the people a question of Parliament's is between, for one it is theirs to win or lose (`canvassing`)
+    "deed_to_judge", "deed_to_judge_by", "judged_falsely", "judged_falsely_by", "judgment_to_take_back", "judgment_to_take_back_by", "canvass", "might_promise", "asked_back", "asked_back_with", "no_leave", "old_quarrel",                                     # ED-FA-0144: the people a question of Parliament's is between, for one it is theirs to win or lose (`canvassing`)
     "last_straw",                                  # v19 STRAWS: a lord or town he already holds something against, after fresh word touching it (`strawed`)
     "siege",                                       # a besieged town he may think of surrendering (`towns_to_yield`)
     "instructed", "dearth", "dearth_leave", "ruin", "ruin_preached",     # v19 TORN GROUND: `instructions_held`, `failed_towns` and the ways out
@@ -15113,10 +15177,13 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     if occasions and out:      # v19 HOLY PLACES: and whom he may address on each
         out[:1] = [replace(out[0], flock=occasions)]
     # ORDERS, GO AND SEE: and the word he owes whoever sent him, on the question he answers: he may tell it, lie, or say nothing.
-    if words := tuple((x, giver, found, rid) for rid, x, giver, _asked, found in sent if found):
+    owed_words = tuple((x, giver, found, rid) for rid, x, giver, _asked, found in sent if found)
+    raised = quarrels_to_raise(w, p)      # ED-FA-0171: and what they hold of an old quarrel, which they may put to the one it is with
+    if words := (*owed_words, *((x, to, found, None) for (x, to), found in raised.items())):
         if not out:
             out.append(Question(f"q:need:{words[0][0]}", "need", (), words[0][0]))
-        out[:1] = [_stamped(replace(out[0], words=words, told_to=(*out[0].told_to, *((("report", x), tuple(g for y, g, *_ in words if y == x)) for x in dict.fromkeys(x for x, *_ in words)))), (), w, named=tuple((x, "report") for x, *_ in words))]
+        out[:1] = [_stamped(replace(out[0], words=words, told_to=(*out[0].told_to, *((("report", x), tuple(g for y, g, *_ in owed_words if y == x)) for x in dict.fromkeys(x for x, *_ in owed_words)), *((("old_quarrel", x), tuple(to for y, to in raised if y == x)) for x in dict.fromkeys(x for x, _to in raised)))), (), w,
+                              named=(*((x, "report") for x, *_ in owed_words), *((x, "old_quarrel") for x in dict.fromkeys(x for x, _to in raised))))]
     # B12c.18: AND THE UPKEEP HE IS ASKED TO PAY rides the question he answers (`Question.owed`); `()` for every man while `upkeep_lead` is `None`.
     if out and owed:
         out[:1] = [replace(out[0], owed=owed)]
