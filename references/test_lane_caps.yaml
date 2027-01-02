@@ -426,6 +426,10 @@ lanes:
         added: 1
         behaviour: >-
           an argument over an aim or a creed moves the cares those serve and no others; over a fact, an oath or a bargain it is won or lost and moves none
+      - batch: a demand answers the wrong (ED-FA-0144)
+        added: 1
+        behaviour: >-
+          what one house demands of another is read off the wrong it holds: a captive, a place, whoever did it, or the thing made good; each is met by its own answer, and a war for it ends on that
   engine:
     base: 1017
     warrants: []

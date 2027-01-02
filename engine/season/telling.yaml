@@ -487,12 +487,16 @@ papers:
 
 # What one power demanded of another, by why (`queries/world_q.py::DEMAND_REASONS`).
 demands:
+  held: "demanded that {whom} let {what} go"
   taken: "demanded that {whom} give back {what}, which had been taken from them"
-  wrong: "demanded that {whom} answer for the wrongs of {what}"
   claim: "demanded {what} of {whom}, claiming it as theirs"
-  people: "demanded {what} of {whom}, for their own people there"
-  grain: "demanded {what} of {whom}, for its grain"
-  redress: "demanded {what} of {whom}, in redress for the harm done to them"
+  people: "demanded {what} of {whom}, for what was done to their own people there"
+  killing: "demanded that {whom} answer for a killing by {what}"
+  wrong: "demanded that {whom} answer for the wrongs of {what}"
+  redress: "demanded that {whom} make good the harm done to {what}"
+  "redress:tenure.revoked": "demanded that {whom} make good the post taken from {what}"
+  "redress:requisition.taken": "demanded that {whom} make good what was taken from {what}"
+  "redress:commitment.ended": "demanded that {whom} make good the oath broken with {what}"
 
 # The quarrel a march was made in (`world_q.march_quarrel`), by what the war was declared for.
 quarrels:
@@ -606,6 +610,8 @@ occasions:
   war_appeal: "their demand had not been met, and the King could be asked"
   war_spent: "a war had gone on long enough to seek terms"
   demanded: "a town of theirs had been demanded"
+  redress_owed: "another house had asked them to put a wrong right"
+  post_owed: "another house had asked them for a post in place of the one they took"
   homeward: "there was peace, and their soldiers stood in the other's land"
   fallen: "a town of theirs had been taken"
   taker: "that one had wronged them by it"
