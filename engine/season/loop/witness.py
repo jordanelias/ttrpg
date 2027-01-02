@@ -1544,7 +1544,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 if pid != actor and e.kind == world_q.MEN_LEVIED and o.predicate != world_q.LEVIED_STEM and obs_mode != "total":
                     continue
                 if o.predicate == LIED_OF and (pid == o.subject or saw_it_so(p, (getattr(self.act_of.get(e.id), "payload", None) or {}).get("said"))):
-                    continue      # ED-IN-0640: nor does the one called a liar, or who saw for themself that it was so, hold it against them
+                    continue      # ED-FI-0062: nor does the one called a liar, or who saw for themself that it was so, hold it against them
                 if only is not None and o.subject not in only:
                     continue      # v9 IN-22: a read about a rung outside this governor's seat
                 # ⚠ AND A READ COMPUTED FROM THE LEDGER IS NEVER DEPOSITED INTO IT (see

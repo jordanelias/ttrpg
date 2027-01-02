@@ -577,7 +577,7 @@ def fit_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = Non
     if standing == STRANGER_STANDING and to.startswith(NEWCOMER_PREFIX) and not _holds_a_post(p, to, c.subject, memo):
         standing = 0.0      # ED-FA-0141: nor is somebody sent for before, for whatever post, who still has none
     answering = memo is not None and memo.get(_ANSWERING)     # asked to accept a post, the one asking is nobody's candidate
-    value = weight * (fit - (0.0 if answering else doubt_steps(p, to))) + able_at(p, to, c.subject) + standing      # ED-IN-0640: a post is not trusted to whoever is not relied on
+    value = weight * (fit - (0.0 if answering else doubt_steps(p, to))) + able_at(p, to, c.subject) + standing      # ED-FI-0062: a post is not trusted to whoever is not relied on
     # v19 JOINING: WHO ALREADY HOLDS A POST DOES NOT BEAT A STRANGER FOR A SECOND (the coordinator, 2026-12-30): ranked below one; somebody known and without a post may still beat one.
     if answering or _raised_for(to, c.subject) or not _holds_a_post(p, to, c.subject, memo):
         return value
@@ -975,7 +975,7 @@ def _in_steps(steps: float, fx: "Fixtures") -> float:
 
 
 def secret_term(p: Person, c: Candidate, fx: "Fixtures") -> float:
-    """ED-IN-0640: what it costs to tell in confidence, or to bring into a plot, somebody `p` does not wholly rely on (`person_q.doubt_steps`). 0 for any other act, or anybody they know no fault of."""
+    """ED-FI-0062: what it costs to tell in confidence, or to bring into a plot, somebody `p` does not wholly rely on (`person_q.doubt_steps`). 0 for any other act, or anybody they know no fault of."""
     ops = c.operands or {}
     return _in_steps(doubt_steps(p, ops.get("to")), fx) if c.verb == "conspire" or ops.get(IN_CONFIDENCE_KEY) else 0.0
 

@@ -598,7 +598,7 @@ rosters:
             plot.laid: 1, record.forged: 1, lie.called: 0.33, confidence.broken: 0.33, wrong.told: 0.33, warning.given: 0.33}      # FORGERIES [ASSUMPTION; Jordan to correct]: a bargain struck against one, a paper made to mislead one, being called a liar; and being given away by somebody one trusted or one wronged (FIELDWORK)
 
   word_faults:
-    source: "ED-IN-0640, ED-IN-0648 (Jordan, 2027-01-02: people are far more sceptical of whoever has been found out; \"lying about a peer isn't a huge deal\", \"lying about your King is\")"
+    source: "ED-FI-0062 (Jordan, 2027-01-02: people are far more sceptical of whoever has been found out; \"lying about a peer isn't a huge deal\", \"lying about your King is\")"
     note: >-
       WHAT MAKES SOMEBODY'S WORD WORTH LESS to whoever knows of it, and how much (`person_q.faults_known`, `fault_weight`, `relied_on`): to have been called a liar before others (`lied_of`), caught watching somebody
       in secret, found to have forged a paper, or known to have plotted. It is no list of crimes and names no punishment. `scale`: each rank the one it was about stands above the one who did it adds `a_rank` of it; it counts `faith`

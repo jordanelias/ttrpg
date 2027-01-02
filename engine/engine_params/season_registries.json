@@ -6804,7 +6804,7 @@
           }
         },
         "word_faults": {
-          "source": "ED-IN-0640, ED-IN-0648 (Jordan, 2027-01-02: people are far more sceptical of whoever has been found out; \"lying about a peer isn't a huge deal\", \"lying about your King is\")",
+          "source": "ED-FI-0062 (Jordan, 2027-01-02: people are far more sceptical of whoever has been found out; \"lying about a peer isn't a huge deal\", \"lying about your King is\")",
           "note": "WHAT MAKES SOMEBODY'S WORD WORTH LESS to whoever knows of it, and how much (`person_q.faults_known`, `fault_weight`, `relied_on`): to have been called a liar before others (`lied_of`), caught watching somebody in secret, found to have forged a paper, or known to have plotted. It is no list of crimes and names no punishment. `scale`: each rank the one it was about stands above the one who did it adds `a_rank` of it; it counts `faith` times where they owed that person faith, `deadly` times where what was said is a harm of grade `deadly_from` or more (`harm_grades`), and `to_oneself` times with the one it was done to; no fault weighs more than `most`. `wear` comes off for each later season of honest dealing. A whole want of reliance takes `trust_steps` steps of feeling off trusting somebody with anything; below `no_credit`, where a word can only be taken or left, it is left. [ASSUMPTION; Jordan to correct: every number.]",
           "values": {
             "lied_of": 1,

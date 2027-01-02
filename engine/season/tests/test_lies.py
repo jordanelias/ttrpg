@@ -269,7 +269,7 @@ def test_who_saw_it_was_so_makes_nothing_of_the_accusation(monkeypatch):
     assert not PQ.distrusts(w.persons[HEARS], T, w.fixtures)
 
 
-# ---- a liar found out is relied on less (ED-IN-0640) ------------------------------------------------------
+# ---- a liar found out is relied on less (ED-FI-0062) ------------------------------------------------------
 
 
 def test_a_lie_told_to_oneself_weighs_more_and_faults_add_up_and_each_counts_once_however_often_it_is_told():
@@ -296,6 +296,11 @@ def test_it_wears_off_only_by_honest_dealing_since_and_never_by_what_came_before
     _claim(p, *CELL, 9, 5, when=6, chain=(T,), as_of=(6, 5))
     _claim(p, *CELL, 2, 5, when=6)
     assert PQ.shown_false(p, p.ledger[-2]) and PQ.relied_on(p, T) == pytest.approx(1 / 1.5), "a season in which they told what was not so is no honest one"
+    for when in (7, 8):
+        _claim(p, "R", "stores:grain", when, 5, when=when, chain=(T,))
+    assert PQ.relied_on(p, T) == 1.0, "a year of honest dealing, and they are believed as before"
+    _lied_of(p, T, 5, when=9)
+    assert PQ.relied_on(p, T) == 0.5, "and a second lie costs what the first did"
 
 
 def test_whoever_is_called_a_liar_by_somebody_less_dear_is_believed_and_a_known_liars_tale_of_a_lie_is_not():

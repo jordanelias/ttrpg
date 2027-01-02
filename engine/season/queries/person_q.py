@@ -4560,7 +4560,7 @@ def faults_known(p: Person, x: str, heard: bool = True) -> dict:
 
 
 def relied_on(p: Person, x: Optional[str]) -> float:
-    """HOW FAR `p` RELIES ON `x`, 1 for anybody they know no fault of, towards 0 (ED-IN-0640, ED-IN-0648): `1 / (1 + F)`, `F` the weight of the faults they know of (`faults_known`). It wears off by `wear` for each later season in which
+    """HOW FAR `p` RELIES ON `x`, 1 for anybody they know no fault of, towards 0 (ED-FI-0062): `1 / (1 + F)`, `F` the weight of the faults they know of (`faults_known`). It wears off by `wear` for each later season in which
     `x` told them something and nothing `p` has seen shows it false; never by time alone, and honest dealing before a fault buys nothing off it. One lie about an equal halves it; one about the King leaves a tenth."""
     if x is None or x not in _filed(p.ledger).faults:
         return 1.0

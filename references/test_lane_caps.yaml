@@ -9,7 +9,7 @@ lanes:
   season_loop:
     base: 4197
     warrants:
-      - batch: A LIAR FOUND OUT (`ED-IN-0640`, `ED-IN-0648`, 2027-01-02)
+      - batch: A LIAR FOUND OUT (`ED-FI-0062`, 2027-01-02)
         added: 6
         behaviour: >-
           whoever is known to have lied is believed less, is less able to blacken others, and is less trusted with a post, a promise or a secret; a lie about the King costs far more than one about an equal; it wears off by honest dealing alone;
