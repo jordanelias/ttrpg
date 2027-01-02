@@ -26,12 +26,12 @@ from ..data import cast, claims_seed, files
 from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
-from ..queries.person_q import stands_for, BOND_STEM, DUTY_TAKEN, CAPABILITY_CLAIM, skill_as_known, HELD_BY_PREDICATE, JOINED_KIND, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
+from ..queries.person_q import stands_for, BOND_STEM, DUTY_TAKEN, CAPABILITY_CLAIM, skill_as_known, HELD_BY_PREDICATE, JOINED_KIND, SEAT_FOUNDING_KINDS, SELF_STEM, as_read, content_value, paper_words, holds_self_key, known_persons
 from ..queries.world_q import (neighbours, HUNGER_KIND, settlement_at as town_of_rung, townspeople, SITE_WORN_PREDICATE, worn_news, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, rulers_known, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, SITE_YIELD, endowment_for, training_for, works_plans
-from ..data.rosters import (AXIS_SIDES, GOAL_DEEDS, NEWCOMER_PREFIX, SHRINE_KIND, HEAD_SEAT, HEAD_SEATS, OPENLY_LED_BY, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
+from ..data.rosters import (ACCOUNT_KIND, AXIS_SIDES, GOAL_DEEDS, NEWCOMER_PREFIX, SHRINE_KIND, HEAD_SEAT, HEAD_SEATS, OPENLY_LED_BY, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
                             OFFICES_SEATS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, province_rung_id, territory_rung_id, title_domain)
@@ -631,6 +631,14 @@ def _authored_sides(row: dict) -> dict:
     return dict(sides)
 
 
+def _authored_tongues(row: dict) -> tuple:
+    """`npcs.yaml`'s `tongues` for one roster row, `()` where it authors none: the tongues beside the common speech that they read. Refused, naming the row, where one is none of `rosters.yaml: tongues` or listed twice."""
+    tongues = row.get("tongues", ())
+    if not isinstance(tongues, (list, tuple)) or len(set(map(str, tongues))) != len(tongues) or not set(map(str, tongues)) <= set(site_roster("tongues")):
+        raise Forbidden(f"`npcs.yaml` row {row.get('case')!r} reads {tongues!r}", "ED-IN-0657", law="a tongue somebody reads is one of `rosters.yaml: tongues`, listed once")
+    return tuple(tongues)
+
+
 def place_person(w: World, pid: str, name: str, rung: str, *, home: str | None = None, weight: int = 1,
                  **fields) -> Person:
     """PLACE ONE PERSON: the `Person`, its person `Rung`, the `contain` Tenure `t_<pid>_in` at `rung` and
@@ -1016,8 +1024,14 @@ def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> l
         if holder is not None:
             w.add_tenure(Tenure(f"t_{rid}_hold", holder, rid, "hold", 0))
             w.persons[holder].ledger.append(Claim(f"c_seed_{holder}_{claim.id}", holder, rid, f"{RECORD_CONTENT['predicate']}:{w.records[rid].kind}",
-                                                  content_value(w.records[rid].subject_matter), when, CHANNEL_CLAIM_SOURCE["co_located"], conf, "own"))
+                                                  content_value(as_read(w.persons[holder], w.records[rid].subject_matter)), when, CHANNEL_CLAIM_SOURCE["co_located"], conf, "own"))
             written.append(f"c_seed_{holder}_{claim.id}")
+            if w.records[rid].kind == ACCOUNT_KIND:      # LITERATURE: and they have read it, each thing it says as its writer's word
+                for i, word in enumerate(paper_words(as_read(w.persons[holder], w.records[rid].subject_matter))):
+                    if word.chain[-1] != holder:
+                        w.persons[holder].ledger.append(Claim(f"c_seed_{holder}_{claim.id}_{i}", holder, word.subject, word.predicate, word.value, when, source, word.confidence, "own",
+                                                              chain=word.chain, touched=word.touched, as_of=word.as_of))
+                        written.append(f"c_seed_{holder}_{claim.id}_{i}")
     founded = sorted(SEAT_FOUNDING_KINDS)[0]
     filled = {t.object for t in w.tenures if t.kind == "hold" and t.live}      # a null holder whose post somebody was raised to is no vacancy
     vacant = sorted(r["id"] for r in seat_rows if r["holder"] is None and r["id"] in w.offices and r["id"] not in filled)
@@ -2030,7 +2044,7 @@ def build_realm(seed: int = 0, cap: int | None = None,
         # only a `migrate` re-homes (`loop/effects.py::_eff_migrate`); `place_person` mints it beside the
         # first `contain`, so `world_q.residence_of` reads one edge and never falls back.
         years = _authored_age(row) if row else None
-        place_person(w, pid, str(case.get("name") or cid), home, lines=_authored_lines(row or {}), sides=_authored_sides(row or {}), passes_for=cast.heritage_of({"id": cid, "heritage": (row or {}).get("passes_for")}), **({} if years is None else {"born": age_years_to_born(years)}))
+        place_person(w, pid, str(case.get("name") or cid), home, lines=_authored_lines(row or {}), sides=_authored_sides(row or {}), tongues=_authored_tongues(row or {}), passes_for=cast.heritage_of({"id": cid, "heritage": (row or {}).get("passes_for")}), **({} if years is None else {"born": age_years_to_born(years)}))
         # ⚠⚠ AUTHORED, NOT DRAWN — AND THE DRAW REMAINS AS THE NAMED FALLBACK.
         # `references/npc_registry.yaml` carries a weighted conviction vector for each of these
         # people, cited to canon, using only canonical names; a `blake2b(seed, case_id, pid)` draw
