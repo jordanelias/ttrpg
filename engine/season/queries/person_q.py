@@ -4838,9 +4838,9 @@ def warned_of(c) -> Optional[str]:
     return content.get(ABOUT_KEYS[content_kind(c)]) if content is not None and is_warrant(content_kind(c), content) else None
 
 
-def _heard_held(p: Person, whom: str, tick: int) -> bool:
-    """Whether the last `p` heard, this season or last, is that `whom` was taken and not since pardoned: whichever warrant they then hear of, that one is past warning."""
-    words = [(c.when, c.lap, c.predicate) for c in p.ledger if c.subject == whom and c.when >= tick - 1 and c.predicate in QUARRY_TAKEN | QUARRY_FREED]
+def heard_held(p: Person, whom: str, since: float = -math.inf) -> bool:
+    """Whether the last `p` heard, in season `since` or after, is that `whom` was taken and not since pardoned."""
+    words = [(c.when, c.lap, c.predicate) for c in p.ledger if c.subject == whom and c.when >= since and c.predicate in QUARRY_TAKEN | QUARRY_FREED]
     return bool(words) and max(words, key=lambda x: x[:2])[2] in QUARRY_TAKEN
 
 
@@ -4863,7 +4863,7 @@ def live_warnings(p: Person, tick: int, fx) -> list:
                 continue
         else:
             false = doubted(p.ledger) if false is None else false
-            if c.subject in false or _heard_held(p, whom, tick):
+            if c.subject in false or heard_held(p, whom, tick - 1):
                 continue
         if whom == p.id or not heard_dead(p, whom, since, fx):
             out.append((c, whom))

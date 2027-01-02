@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 from ..boot.realm import build_realm
+from ..decision.budget import Allowance
+from ..decision.choose import Ranked, pack_scenes
 from ..loop.driver import SeasonDriver
 from ..queries import person_q, world_q
-from ..state.carriers import Act, Claim, Record
+from ..state.carriers import Act, Candidate, Claim, Record
 from . import test_sentence as T
 
 KOLBRUN, KING, VOSS = "p_npc_033", "p_npc_020", "p_npc_036"
@@ -64,3 +66,22 @@ def test_whoever_sent_the_officer_hears_in_their_report_where_the_wanted_went(mo
     assert world_q.last_known(w, KING, KOLBRUN) == home, "CONTROL"
     assert [e.kind for e in day(2, None)][:1] == ["arrest.refused"] and world_q.last_known(w, VOSS, KOLBRUN) == town, "told by those who saw them go"
     assert world_q.last_known(w, KING, KOLBRUN) == town, "and his report says so"
+
+
+def test_nobody_known_to_be_in_custody_is_given_a_post_or_an_order():
+    """A lord who heard somebody was taken, however long ago, gives them nothing to do until they hear of the pardon. CONTROL: before they hear, they may."""
+    w = build_realm(0)
+    king = w.persons[KING]
+    gifts = [Candidate("confer", "off_royal_steward", {"to": VOSS}), Candidate("dispatch", VOSS, {"subject": VOSS})]
+
+    def given():
+        offers = Ranked(gifts)
+        offers.leans = lambda c: True
+        packed = pack_scenes(king, offers, Allowance(5, wrote=5, day=1, last=90, end=90), w.fixtures, lambda *a: ":".join(map(str, a)))
+        return sorted(a.verb for sc in packed for a in sc.acts)
+    heard = lambda kind, when: king.ledger.append(Claim(f"c_{kind}", KING, VOSS, kind, True, when, "told_by", 90, "own"))
+    assert given() == ["confer", "dispatch"], "CONTROL"
+    heard("arrest.made", -5)
+    assert given() == []
+    heard("detention.ended", w.tick)
+    assert given() == ["confer", "dispatch"]
