@@ -61,7 +61,7 @@ from .state.ids import ROOT, draw_factory
 from .state.gate import TENURE_CLOSED
 from .queries import cache, trouble_q, world_q
 from .queries.person_q import LIE_CALLED_BY
-from .queries.person_q import DEED_TOUCHES, DUEL_FOUGHT, GIVEN_UP_KINDS, RELEASE_KIND, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts, claims_by_id, DUTY_OATHS, addressees_of   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
+from .queries.person_q import DEED_TOUCHES, DUEL_FOUGHT, GIVEN_UP_KINDS, RELEASE_KIND, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts, claims_by_id, DUTY_OATHS, addressees_of, denial_sent   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
 from .state.carriers import OBEYED_WRIT, Event, Person, subject_of
 from .state.world import World, register_snapshot_type
 
@@ -1026,6 +1026,8 @@ def told_of(w: "World", e) -> frozenset:
         act = causing_act(w, e)
         about, did = act.payload.get("subject"), act.payload.get(world_q.MOTION_KEY)
         out = {about if about in w.persons else w.dates[did]["caller"]}      # v19 PARLIAMENT: on leave about land, to whoever asked it
+    elif e.kind == "news.told" and (reader := denial_sent(causing_act(w, e))) is not None:      # ED-FA-0144: a denial sent by letter
+        out = {reader}
     else:
         out = _served(w, e)
     out = out | _heads_hurt(w, e, lords)

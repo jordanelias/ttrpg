@@ -54,7 +54,7 @@ from ..data.rosters import GROWN_KINDS, PROMISE_SIGNS, SEASONS_OF_YEAR, BROKEN_O
 from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, SUCCESSIONS, FOREIGN_CAST, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
-from ..data.rosters import BESIEGED_KINDS, CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, HINTS, OWN_WORTH, PLOT_PREDICATE, TAKEN_KINDS, TOWN_TAKEN, crowd_of
+from ..data.rosters import BESIEGED_KINDS, CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, HINTS, OWN_WORTH, PLOT_PREDICATE, TAKEN_KINDS, TOWN_TAKEN, crowd_of, ERRAND_SEP
 from ..data.rosters import NEVER_NEWS                        # v17 NEWS/2: what `said_of` never passes on
 from ..data.rosters import PROCLAIMED                       # the verbs that proclaim an order (`ORDER_GIVEN_KINDS`)
 from ..data.rosters import FORM_KEY                          # v12 B32.03: the content key naming an instrument's form (`kept`)
@@ -64,7 +64,8 @@ from ..data.requires import (
     CELL_STEMS, KNOWN_PERSON_CLAIM, OWN_STATE_STEMS, Observation, SHORTFALL_PREDICATE,
     UNKNOWN, WORLD_ONLY_STEMS, binding_of, evaluate,
 )
-from ..data.verbs import NO_PRECONDITION, VERB_TABLE
+from ..data.days import WROTE
+from ..data.verbs import CLEARS_KEY, CONDEMNED_KIND, CONDEMNS_KEY, DENIES_KEY, NOT_SO, NO_PRECONDITION, VERB_TABLE
 from ..data.rosters import (
     ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, FALSIFYING_KINDS, FORGED_KEY, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
     roster, roster_map, task_share, ladder_ordinals, title_ordinal,
@@ -250,6 +251,8 @@ def opinions_resting_on(p: Person, going) -> list:
             out.add(order_refuser(c, filed))
         elif c.predicate == SEEN_PREDICATE:
             out.add(getattr(c.value, "who", None))
+        elif c.predicate == CONDEMNS_KEY:            # ED-FA-0144: whose deed a judgment was on
+            out.add(c.subject)
         elif c.predicate == BESTED:                  # v19 OWN DEED: the mark a forgotten defeat left is kept too
             out.add(c.subject)
     for c in going:
@@ -469,6 +472,61 @@ def harms_known(p: Person) -> tuple:
     return tuple((x, kind, to, c) for x in sorted({*filed.deeds, *filed.taken} - {p.id, None}, key=str) for kind, to, c, _left in harm_deeds(p, x))
 
 
+def put_right(p: Person, doer: str, kind: str, to: str, since: tuple) -> bool:
+    """ED-FA-0144: HAS `doer`, AS `p` HAS HEARD, PUT RIGHT SINCE `(when, lap)` THE WRONG `kind` THEY DID `to`: helped them (`USE_HELPS`), built up again what was damaged, or, for land taken, given land up. [ASSUMPTION; Jordan to correct:
+    any help counts, however small, and only one to whoever was wronged. STATED LIMIT: word of land given up does not say which land]"""
+    return any((c.when, c.lap) > since and (c.predicate in USE_HELPS | {"site.restored"} and _done_to(c) == to or kind == "rung.seized" and c.predicate == "rung.ceded") for c in attributed_deeds(p.ledger, doer))
+
+
+def judged_wrongs(p: Person, x: str) -> tuple:
+    """ED-FA-0144, CHURCHMEN REMEMBER: `((what it was, whom it was done to, what forgiveness leaves of it), ...)` for each deed of `x`'s that, as `p` gave out or heard, somebody of a house of `p`'s declared wrong (`deed.condemned`), and that `x` has not put
+    right since (`put_right`). Their own ledger (AX-2)."""
+    judged = _filed(p.ledger).judged_deeds.get(x)
+    if judged is None:
+        return ()
+    mine, marks = _member_of(p), forgiven_since(p, x)
+    ours = {(c.when, c.lap) for c in p.ledger if c.predicate == CONDEMNED_KIND and c.touched == x and not mine.isdisjoint(_houses_of(p, c.subject, (c.when, c.lap)))}
+    deeds = {c.value: c for c in judged if (c.when, c.lap) in ours}
+    cleared = _filed(p.ledger).cleared.get(x, {})          # ED-FA-0144: taken back in their hearing
+    return tuple((kind, to, _mark_factor(c, marks)) for key, c in sorted(deeds.items()) for _x, kind, to, _when in (key.split(ERRAND_SEP),) if key not in cleared and not put_right(p, x, kind, to, (c.when, c.lap)))
+
+
+def judgments_kept(p: Person) -> frozenset:
+    """ED-FA-0144: the claims neither the one judged nor whoever judged them forgets: which deed it was, until it has been taken back."""
+    return frozenset(c.id for x, claims in _filed(p.ledger).judged_deeds.items() for c in claims if p.id in (x, c.doer) and c.value not in _filed(p.ledger).cleared.get(x, ()))
+
+
+def denied_truly(p: Person, key: str) -> Optional[bool]:
+    """ED-FA-0144, A LIE SHOWN FALSE: may `p` say that the judged deed `key` was not so, and truly: `True` for the one judged who holds no such deed of their own, or whoever saw somebody else do it; `False` for the one judged
+    who did it, and would be lying; `None` for anybody else. Their own ledger (AX-2)."""
+    doer, kind, to, when = key.split(ERRAND_SEP)
+    seen = _filed(p.ledger).seen
+    own = [c for c in p.ledger if c.predicate == kind and not c.chain and is_deed(c) and to in (c.subject, c.touched) and (not when or c.when == int(when))]
+    if doer == p.id:
+        return not any(p.id in (c.doer, c.subject) for c in own)
+    did = {deed_doer(c, seen) if kind in PAIRED_KINDS else c.subject if c.subject != to else None for c in own} - {None}          # who saw that it was done and not by whom has nobody to name
+    return True if did and doer not in did else None
+
+
+def denial_sent(act) -> Optional[str]:
+    """ED-FA-0144: whom a denial of a judgment went to by letter, or `None`. Any other telling is face to face."""
+    return act.sent_to if act is not None and act.form == WROTE and isinstance(act.payload, dict) and act.payload.get(DENIES_KEY) else None
+
+
+def takes_back(p: Person, key: str, fx, tick: int) -> Optional[tuple]:
+    """ED-FA-0144: DOES WHOEVER JUDGED THE DEED `key` NOW BELIEVE IT WAS NOT SO: `(the denial's claim, who first told them the story, or None)`, where the best denial they have been told weighs more with them than the best of the
+    stories it was judged by, each as any word is weighed (`teller_weight`), with no roll; else `None`. What they saw themself has no teller, and hardly any word outweighs it."""
+    doer, kind, to, when = key.split(ERRAND_SEP)
+    weigh = teller_weight(p, fx, tick)
+    denials = [c for c in p.ledger if c.predicate == NOT_SO and c.subject == doer and c.value == key]
+    told = [c for k, x, c, _left in harm_deeds(p, doer) if (k, x) == (kind, to) and (not when or c.when >= int(when))]
+    best = max(denials, key=weigh, default=None)
+    story = max(told, key=weigh, default=None)
+    if best is None or weigh(best) <= (0.0 if story is None else weigh(story)):
+        return None
+    return best, next(iter(story.chain), None) if story is not None else None
+
+
 def oaths_kept(p: Person) -> frozenset:
     """ED-FA-0144: what nobody forgets of a homage of theirs that stands: that it was sworn."""
     return frozenset((t.object, "commitment.made") for t in p.tenures if t.kind == "commit" and t.live and t.object.startswith(f"{HOMAGE_PREDICATE}:"))
@@ -522,7 +580,8 @@ def _harms(p: Person, referent: str) -> tuple:
         cost = grade * OWN_WORTH["self"] * _mark_factor(c, marks)
         if cost > worst.get((c.predicate, _done_to(c)), (0.0, True))[0]:
             worst[c.predicate, _done_to(c)] = (cost, bool(c.firsthand))
-    return tuple(0.0 - ltr_sum(cost for cost, seen in worst.values() if seen is half) for half in (True, False))
+    judged = [HARM_GRADES[kind] * OWN_WORTH["friend"] * factor for kind, _to, factor in judged_wrongs(p, referent)]          # ED-FA-0144: each deed their own house has judged and that still stands weighs as if done to a friend
+    return tuple(0.0 - ltr_sum([*(cost for cost, seen in worst.values() if seen is half), *(judged if not half else ())]) for half in (True, False))
 
 
 def beset(p: Person, place: str, window: int) -> bool:
@@ -1224,8 +1283,17 @@ def attributed_deeds(ledger, referent: str, mark=_UNMARKED):
     decline) through `_deed_grievance`, `world_q.reception`'s own term and `explain` -- each multiplying a claim's term by its factor. `legitimacy` (`regard`'s two halves over a window) and
     `world_q.proofs` read the bare claims: forgiving a seat-holder moves `regard`, not his `legitimacy` [ASSUMPTION; plan step 4 names two summing readers; revert: pass the mark there too]. Every other reader passes nothing and gets bare claims. [ASSUMPTION; medium: a signature change to a shared
     owner, its summing callers edited in the same commit; revert: a `Person.forgiven` dict.]"""
-    for c in _filed(ledger).deeds.get(referent, ()):
+    filed = _filed(ledger)
+    cleared = filed.cleared.get(referent)
+    for c in filed.deeds.get(referent, ()):
+        if cleared and _taken_back(c, cleared):
+            continue
         yield c if mark is _UNMARKED else (c, _mark_factor(c, mark))
+
+
+def _taken_back(c, cleared: dict) -> bool:
+    """ED-FA-0144: is `c` a story told its holder of one of the deeds `cleared` (`_Filed.cleared`, of whoever it is laid to), heard before they heard it was not so? What they saw themself, or hear afterwards, is none."""
+    return bool(c.chain) and any((c.when, c.lap) <= at and (c.predicate, _done_to(c)) == (kind, to) and (not when or c.when >= int(when)) for key, at in cleared.items() for _x, kind, to, when in (key.split(ERRAND_SEP),))
 
 
 def _mark_factor(c, marks) -> float:
@@ -1718,6 +1786,22 @@ class _Filed:
     @_part(lambda c: c.predicate in COUNTERPARTY_KINDS and is_deed(c))
     def sentences(self, claims) -> dict:
         """`{subject: the deed claims of a `COUNTERPARTY_KINDS` kind about them}`: what `sentenced_deeds` weighs."""
+        out: dict = {}
+        for c in claims:
+            out.setdefault(c.subject, []).append(c)
+        return out
+
+    @_part(lambda c: c.predicate == CLEARS_KEY)
+    def cleared(self, claims) -> dict:
+        """`{person: {the judged deed: (when, lap)}}`: each deed laid to them that the one who judged it has said was not so, when last heard (ED-FA-0144)."""
+        out: dict = {}
+        for c in claims:
+            out.setdefault(c.subject, {})[c.value] = (c.when, c.lap)
+        return out
+
+    @_part(lambda c: c.predicate == CONDEMNS_KEY)
+    def judged_deeds(self, claims) -> dict:
+        """`{person: the claims of which deed of theirs was declared wrong}` (`judged_wrongs`)."""
         out: dict = {}
         for c in claims:
             out.setdefault(c.subject, []).append(c)
@@ -4150,6 +4234,8 @@ def _sayable(filed: _Filed, subject, fx) -> list:
     """The claims of `filed` a telling about `subject` may pick among, in ledger order (`said_of`, whose notes say why each is in or out)."""
     pool = [c for c in filed.about_subject(subject) if c.predicate not in (ABSENT_PREDICATE, BESTED, *HINTS)
             and not (c.predicate.startswith(_SELF_STEMS) and not c.chain and c.holder == subject)]
+    if cleared := filed.cleared.get(subject):          # ED-FA-0144: nor is a story they have heard taken back passed on
+        pool = [c for c in pool if not _taken_back(c, cleared)]
     if fx is not None and told_pairing_on(fx):
         # B11.22 (`08_FI_06` edit 2): AT `told_pairing` `on` THE POOL ALSO HOLDS THE DEEDS `subject` DID (`attributed_deeds`, the one owner), so a
         # witness asked about K can say the death of V that K's hand did. Ledger order is kept: the comparator's tie goes to the first found.
@@ -4561,6 +4647,22 @@ def _passed_on_as(c, said: "Said") -> bool:
     return (c.subject, c.predicate, c.value, c.chain) == (said.subject, said.predicate, said.value, tuple(said.chain))
 
 
+def whose_hand(p: Person, said: "Said") -> Optional[tuple]:
+    """FIELDWORK: `(who did the deed `said` tells of, that deed told with their name)`, as `p` holds it, where `said` is about the one or the thing it was done to; `None` where it is no such deed, or `p` does not know who
+    did it. One reading of whose a deed was (`_concluded`); `p`'s own among them."""
+    if not is_deed(said):
+        return None
+    its = [c for c in _filed(p.ledger).cell(said.subject, said.predicate) if _passed_on_as(c, said)]
+    at = {(x.when, x.lap, x.chain) for x in its}
+    if said.predicate in PAIRED_KINDS and said.subject != p.id and any(x.doer == p.id for x in its):       # `p`'s own blow, whoever else was hurt in the fight
+        sight = next((c.value for c in p.ledger if c.predicate == SEEN_PREDICATE and c.value.who == p.id and (c.when, c.lap, c.chain) in at), None)
+        return None if sight is None else (p.id, said._replace(pairing=sight))
+    for c, to, doer in _concluded(p.ledger, "", (said.predicate,)) if its else ():
+        if to == said.subject != doer and (c.when, c.lap, c.chain) in at:
+            return doer, (said._replace(pairing=paired_sighting(c, _seen_index(p.ledger))) if c.predicate in PAIRED_KINDS else cited_said(c)._replace(confidence=said.confidence))
+    return None
+
+
 def gives_away(p: Person, hearer: str, said: "Said") -> dict:
     """FIELDWORK: WHOM `p` GIVES AWAY BY TELLING `hearer` `said`, as `p` has it: `{"wrong": whoever did it, "confidence": whoever told them in confidence}`, either left out where there is nobody; only the second where
     they are one person, whose own confession it was. A wrong is a deed `offences.yaml` lists, laid at the door of a person `p` knows, or is tied to, and holds did it (`charge_offence`): never of the place, the paper or the
@@ -4570,7 +4672,12 @@ def gives_away(p: Person, hearer: str, said: "Said") -> dict:
         return {}
     people = {p.id, *known_persons(p.ledger, p.id), *(t.object for t in p.tenures if t.kind in ("kin", TIE_KIND))} - {hearer}
     hands = (x for x in (said.subject if said.touched != said.subject else None, getattr(said.pairing, "who", None)) if x in people)
-    wrong = next((x for x in hands if charge_offence(p.ledger, x, said)[1] is not None), None)
+    own = getattr(said.pairing, "who", None) == p.id and any(said.predicate in o.events for o in offences())       # their own blow, which their eyes lay at nobody's door (`deed_doer`)
+    wrong = p.id if own else next((x for x in hands if charge_offence(p.ledger, x, said)[1] is not None), None)
+    if wrong is None and said.predicate == SEEN_PREDICATE and (who := getattr(said.value, "who", None)) in people:       # to say they were seen at it says who did what was done there then
+        about = _filed(p.ledger).about_subject(said.subject)
+        then = {(x.when, x.lap, x.chain) for x in about if _passed_on_as(x, said)}
+        wrong = who if any((c.when, c.lap, c.chain) in then and (its := whose_hand(p, cited_said(c))) is not None and its[0] == who and charge_offence(p.ledger, who, its[1])[1] is not None for c in about) else None
     told = next((x for x in confided_outside(p.ledger, said, hearer) or () if x != p.id), None)
     return {k: x for k, x in (("wrong", None if wrong == told else wrong), ("confidence", told)) if x is not None}
 
@@ -4597,6 +4704,7 @@ def unease(p: Person, hearer: str, on: str, said: "Optional[Said]", false: bool,
       * who is listening, `hearer` or one of `there`: how ill they think of them.
     So the honest may be uneasy, and a practised liar with nothing at stake is not. Their own memory and ties. `said`: what they told, or `None`. [ASSUMPTION; medium; Jordan to correct]"""
     worst = [x for x in (None if false else said, said_of(p.ledger, on, fx, p, tick=tick), wrong_known(p, on, hearer)) if x is not None]
+    worst += [full[1] for x in worst if (full := whose_hand(p, x)) is not None]
     kept = max((telling_costs(p, hearer, x) for x in worst), default=0.0) / OWN_WORTH["self"]
     lie = 1.0 - (p.capability or {}).get("deceit", 0) / CAPABILITIES["deceit"].ceiling if false else 0.0
     hurt = None if said is None or false or said.predicate not in HARM_GRADES else _done_to(said)
@@ -4609,12 +4717,14 @@ def unease(p: Person, hearer: str, on: str, said: "Optional[Said]", false: bool,
 
 def misfits(p: Person, on: str, teller: str, said: "Optional[Said]") -> bool:
     """FIELDWORK (ED-FI-0061): DOES WHAT `teller` ANSWERED ABOUT `on` NOT FIT WHAT `p` REMEMBERS: it says otherwise than their own eyes (`shown_false`), or than a later look they have heard of the same season (`contradicts`: what was so before may have changed since), or it
-    passes over a wrong they know `on` did. Which of the two is right it does not say. `said` is `None` where the teller said they knew nothing. Their own memory alone."""
+    passes over a wrong they know `on` did, or leaves out who did a thing where they know who. Which of the two is right it does not say. `said` is `None` where the teller said they knew nothing. Their own memory alone."""
     known = (listed_wrong(p.ledger, on) or (None,))[0]
-    if known is not None and teller not in known.chain and (said is None or said[:3] != known[:3]):
+    if known is not None and teller not in known.chain and (said is None or said[:3] != known[:3] and (said.predicate, said.as_of) != (known.predicate, known.as_of)):
         return True
     if said is None:
         return False
+    if is_deed(said) and getattr(said.pairing, "who", None) is None and any(c.seen_at == said.as_of and teller not in c.chain and whose_hand(p, cited_said(c)) is not None for c in _filed(p.ledger).cell(said.subject, said.predicate)):
+        return True
     return shown_false(p, said, getattr(said.pairing, "who", None)) or (
         is_cell(said) and said.predicate != KNOWN_PERSON_CLAIM.get("predicate") and said.as_of is not None
         and any(contradicts(c, said) and c.seen_at >= tuple(said.as_of) and c.seen_at[0] == said.as_of[0] and c.chain[-1:] != (teller,) for c in _filed(p.ledger).cell(said.subject, said.predicate)))

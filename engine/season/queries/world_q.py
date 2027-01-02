@@ -38,7 +38,7 @@ from ..data import geography as geo_data                    # B12b.02: `route`'s
 from ..data.rosters import ANSWERING_SKILL, AMENDS_KEY, ARMY_UNPAID, BESIEGED_KINDS, BEYOND_BORDER, FOREIGN_CAST, HEAD_SEATS, JOURNEY_VERBS, PLANNABLE, SHOWN_KEY, WORKS_NEEDS, church_faction
 from ..data.rosters import PARISH, SHRINE_KIND, TITHE_PROP, TORN_PROP, church_creed, church_faction, old_faith   # v19 HOLY PLACES, PARISH
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WORK, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
-from ..data.verbs import CONDEMNED_KIND, CONDEMNS_KEY, LIE_VERBS, SITS, aimed_at, reach_of
+from ..data.verbs import CLEARS_KEY, DENIES_KEY, CONDEMNED_KIND, CONDEMNS_KEY, LIE_VERBS, SITS, aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
 from ..data.content import sentence_kind      # v19 SENTENCE: the one reading of the offence list's sentences
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
@@ -77,7 +77,7 @@ from ..data.content import asks
 from ..data.verbs import _remit_acts_of      # the one reading of a row's `remit:` acts
 from .person_q import doubted, paper_read, peace_letters, posted_claims, REFUSING_ANSWERS, answered_writs      # v17 PROMPTS/8: the offers of peace he holds
 from ..data.instruments import PEACE_FORMS
-from .person_q import harms_known, instrument_ground, instrument_parties, kept
+from .person_q import harms_known, instrument_ground, instrument_parties, kept, denied_truly, put_right, takes_back
 from .person_q import stands_for       # v19 DIVIDED TOWNS: what a crowd stands for, `creed_divide`
 from .person_q import conviction_stand    # v19 SIDES: how a creed judges what is heard, `crowd_side`
 from ..data.verbs import WISH_STEM
@@ -2278,10 +2278,16 @@ def condemned(w: World, doer: str) -> list:
 UNJUDGED = frozenset({"tenure.revoked", "bond.refused"})
 
 
+def _names(w: World, act: Act, who: str) -> bool:
+    """Is `who` among what `act` names, or the place of a building it names."""
+    named = [x for x in (act.payload.values() if isinstance(act.payload, dict) else ()) if isinstance(x, str)]
+    return who in named or any(w.sites[x].rung == who for x in named if x in w.sites)
+
+
 def deeds_to_judge(w: World, p: Person) -> tuple:
     """ED-FA-0144, A JUDGMENT ON A DEED: `((deed, claim, "1" where its doer had been told such a deed was wrong and then did it), ...)`, such a one first and then the gravest: for the head of the Church, whoever it is, each harm
-    (`harms_known`) this season's or last's news tells them of, done by somebody who holds office and is not of their Church, that they have not judged already. A deed is `doer|kind|whom it was done to|season`, the season it
-    was DONE in where the log holds it (the doer's newest of that kind by the time it was heard of), so the same deed heard of twice is one; where it holds none (a lie, a rumour, a wrong older than the world), no season, and it is judged once however often it is heard.
+    (`harms_known`) this season's or last's news tells them of, done by somebody who holds office and is not of their Church, that they have not judged already and its doer has not put right (`put_right`; nor is a deed "again" where the one judged before was). A deed is `doer|kind|whom it was done to|season`, the season it
+    was DONE in where the log holds it (the doer's newest of that kind to that one by the time it was heard of), so the same deed heard of twice is one; where it holds none (a lie, a rumour, a wrong older than the world), no season, and it is judged once however often it is heard.
     [ASSUMPTION; Jordan to correct: the two seasons, that the Church's own people are left to its courts, and that nobody is judged for dismissing an officer or turning down a bond (`UNJUDGED`), nor for leaving a house: a wrong is done to somebody, or to a place]"""
     if p.is_cohort or not heads_church(w, p.id):
         return ()
@@ -2290,14 +2296,37 @@ def deeds_to_judge(w: World, p: Person) -> tuple:
     for doer, kind, to, c in harms_known(p):
         if c.when < w.tick - 1 or doer not in w.persons or not any(t.object in w.offices for t in w.seat_holds(doer)) or kind in UNJUDGED or to in FACTION_BY_PROP or faction_of(w, doer) == church or to in w.persons and faction_of(w, to) == church:
             continue
-        done = next((e for _i, e in reversed(w.log.of_kinds((kind,))) if e.emitted_at <= c.when and getattr(causing_act(w, e), "actor", None) == doer), None)
+        done = next((e for _i, e in reversed(w.log.of_kinds((kind,))) if e.emitted_at <= c.when and (a := causing_act(w, e)) is not None and a.actor == doer and _names(w, a, to)), None)
         key, before = ERRAND_SEP.join((doer, kind, to, "" if done is None else str(done.emitted_at))), condemned(w, doer)
         if key in out or any(k == key for _e, k in before):
             continue
-        again = done is not None and any(k.split(ERRAND_SEP)[1] == kind and w.log.positions[e.id] < w.log.positions[done.id]
+        if put_right(p, doer, kind, to, (c.when, c.lap)):
+            continue
+        again = done is not None and any(k.split(ERRAND_SEP)[1] == kind and not put_right(p, doer, kind, k.split(ERRAND_SEP)[2], next(((x.when, x.lap) for x in p.ledger if x.predicate == CONDEMNS_KEY and x.value == k), (e.emitted_at, -1))) and w.log.positions[e.id] < w.log.positions[done.id]
                                          and any(x.predicate == CONDEMNED_KIND and x.touched == doer and e.emitted_at <= x.when <= done.emitted_at for x in w.persons[doer].ledger) for e, k in before)
         out[key] = (not again, -HARM_GRADES[kind], key, c.id)
     return tuple((key, cid, "" if fresh else "1") for fresh, _grade, key, cid in sorted(out.values()))
+
+
+def judgments_to_deny(w: World, p: Person) -> tuple:
+    """ED-FA-0144, A LIE SHOWN FALSE: `((the act, whom to tell, the deed), ...)`: each judgment `p` has heard that they can say was not so (`denied_truly`): `tell` where that is true, `lie` for whoever did it. Told to whoever heads the
+    Church now, once in a year, whether they would not listen or did not believe it; not after it has been taken back. Another who saw it may come meanwhile. [ASSUMPTION; Jordan to correct: a year]"""
+    judge = next((h for h in sorted(w.persons) if heads_church(w, h)), None)
+    heard = {} if p.is_cohort or judge in (None, p.id) else {c.value: denied_truly(p, c.value) for c in p.ledger if c.predicate == CONDEMNS_KEY}
+    if not any(x is not None for x in heard.values()):
+        return ()
+    said = {a.payload.get(DENIES_KEY) for _i, e in w.log.of_kinds(("news.told", "news.untold")) if e.emitted_at > w.tick - len(SEASONS_OF_YEAR) and (a := causing_act(w, e)) is not None and a.actor == p.id and isinstance(a.payload, dict) and a.payload.get("to") == judge}
+    done = said | {c.value for c in p.ledger if c.predicate == CLEARS_KEY}
+    return tuple(("tell" if truly else "lie", judge, key) for key, truly in sorted(heard.items()) if truly is not None and key not in done)
+
+
+def judgments_to_take_back(w: World, p: Person) -> tuple:
+    """ED-FA-0144: `((the deed, the denial's claim, who first told the story, or ""), ...)`: the judgments given that the head of the Church no longer believes (`takes_back`) and has not taken back."""
+    if p.is_cohort or not heads_church(w, p.id):
+        return ()
+    done = {c.value for c in p.ledger if c.predicate == CLEARS_KEY}
+    keys = sorted({c.value for c in p.ledger if c.predicate == CONDEMNS_KEY} - done)
+    return tuple((key, believed[0].id, believed[1] or "") for key in keys if (believed := takes_back(p, key, w.fixtures, w.tick)) is not None)
 
 
 def tithe_lords(w: World, pid: str) -> tuple:
@@ -13666,7 +13695,7 @@ OCCASION_TERMS = (
     "breach", "due", "errand_at", "case_at", "mend_at", "duty_at", "muster_at", "hold_at", "drill_at", "see_at", "sent", "report",        # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
     *(name for name, _read in (*_PRIVATE_CARDS, *_OFFICE_CARDS)),      # v19 PRIVATE CARDS, OFFICE CARDS (`private_card`)
     "spoken_of", "spoken_answer",                  # v19 STRAWS: the teller of talk against him (`talked_of`)
-    "deed_to_judge", "deed_to_judge_by", "canvass", "might_promise", "asked_back", "asked_back_with",                                     # ED-FA-0144: the people a question of Parliament's is between, for one it is theirs to win or lose (`canvassing`)
+    "deed_to_judge", "deed_to_judge_by", "judged_falsely", "judged_falsely_by", "judgment_to_take_back", "judgment_to_take_back_by", "canvass", "might_promise", "asked_back", "asked_back_with",                                     # ED-FA-0144: the people a question of Parliament's is between, for one it is theirs to win or lose (`canvassing`)
     "last_straw",                                  # v19 STRAWS: a lord or town he already holds something against, after fresh word touching it (`strawed`)
     "siege",                                       # a besieged town he may think of surrendering (`towns_to_yield`)
     "instructed", "dearth", "dearth_leave", "ruin", "ruin_preached",     # v19 TORN GROUND: `instructions_held`, `failed_towns` and the ways out
@@ -14721,6 +14750,11 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         if not out:
             out.append(Question(f"q:need:{judged[0][1]}", "need", (), judged[0][1]))
         out[0] = _stamped(out[0], (), w, named=tuple((key, "deed_to_judge") for key, _c, _a in judged) + tuple((ERRAND_SEP.join((cid, again, key)), "deed_to_judge_by") for key, cid, again in judged))
+    for name, rows in (("judged_falsely", judgments_to_deny(w, p)), ("judgment_to_take_back", judgments_to_take_back(w, p))):      # ED-FA-0144, A LIE SHOWN FALSE; named only
+        if rows:
+            if not out:
+                out.append(Question(f"q:need:{name}:{p.id}", "need", (), p.id))
+            out[0] = _stamped(out[0], (), w, named=tuple((next(x for x in row if ERRAND_SEP in x), name) for row in rows) + tuple((ERRAND_SEP.join(row), f"{name}_by") for row in rows))
     if out and (yields := tuple(i for i, n in out[0].occasions if n == "siege")):      # ED-SE-0123: and how many reasons they have to yield each town shut in
         out[0] = replace(out[0], pressed=tuple((("siege", t), reasons_to_yield(w, p, t)) for t in yields))
     # v19 PLANS: one who rules a town with a building missing, and nothing being raised there, may have a plan drawn: the plans ride the question (`Question.plans`), the town named as the occasion.

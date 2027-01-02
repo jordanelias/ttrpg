@@ -290,6 +290,7 @@ sentences:
   plot.laid: "{who} laid a plot touching {whom}"
   plot.refused: "{who} could not plot against {whom}"
   deed.condemned: "{who} declared before the people that what {whom} did was wrong"
+  deed.cleared: "{who} declared before the people that what was said of {whom} was not so"
   proposition.believed: "{who} was believed when they spoke about {whom}"
   proposition.uttered: "{who} proclaimed something about {whom}"
   pursuit.moved: "{whom} grew to care about other things"
@@ -427,6 +428,9 @@ stems:
   order.held: "{whom} was kept: he held where he was sent"
   plea: "the petition about {whom} was answered: {value}"
   unless: "{whom} would be agreed to if its maker also promised {value}"
+  condemns: "what {whom} did to {value} was judged to be wrong"
+  clears: "{whom} did no wrong to {value}, by the word of the one who judged it"
+  not_so: "it is not so that {whom} wronged {value}"
   absent: "{whom} is not where they were expected"
   present_at: "{whom} is at {value}"
   body: "{whom} is hurt"
@@ -552,6 +556,8 @@ occasions:
   tithe: "the land owed the church"
   tithe_refused: "a lord would not pay the church"
   suit: "a case of theirs was to be heard"
+  judged_falsely: "the Church had judged a deed, and they could say it was not so"
+  judgment_to_take_back: "they no longer believed what they had judged somebody for"
   deed_to_judge: "a wrong had been done by somebody in office, and the Church had not spoken of it"
   asked_back: "an offer of theirs would be taken with one more promise"
   terms_held: "terms had been put into their hand"
@@ -633,6 +639,7 @@ weights:
   demand.made: 70
   person.died: 85
   deed.condemned: 60
+  deed.cleared: 60
   throne.censured: 80
   field.won: 80
   field.lost: 80
@@ -983,6 +990,7 @@ choices:
   train@command: "practise giving orders with {whom}"
   transfer: "send goods to {whom}"
   transfer@kind: "send {how} to {whom}"
+  utter@clears: "declare before the people that what was said of {whom} was not so"
   utter@condemns: "declare before the people that it was wrong: {said}"
   utter: "speak out about {whom}"
   utter@said: "proclaim that {said}"

@@ -62,6 +62,10 @@ lanes:
         added: 1
         behaviour: >-
           of the deeds whose doer they do not know, people look into the harms and not the gossip, save what touches an aim of theirs
+      - batch: FIELDWORK, a part of the truth (`ED-FI-0061`, 2027-01-01)
+        added: 6
+        behaviour: >-
+          a witness may say that a deed was done and keep back whose doing it was, where the name would cost them, and is as uneasy as if they had kept it all; one who knows the name finds that it does not fit; where it costs nothing the name is told with the deed; to have seen somebody at it gives them away as the name would
       - batch: FIELDWORK, hints (`ED-FI-0061`, 2027-01-01)
         added: 9
         behaviour: >-
@@ -257,6 +261,14 @@ lanes:
         added: 4
         behaviour: >-
           a motion carried, a judgment found and a lord won away build the quarrel of a ruler who has heard, laid to whoever brought them, tip no war and move no feeling; war is open only to a head who has tried two soft means on that house, or whose ground it has attacked
+      - batch: churchmen remember a judgment (ED-FA-0144)
+        added: 2
+        behaviour: >-
+          a churchman thinks less of whoever the Confessor judged, for each judged wrong that stands, until it is put right or forgiven, though the Confessor is dead; and a wrong put right is not judged, nor the next one called the same again
+      - batch: a lie shown false (ED-FA-0144)
+        added: 4
+        behaviour: >-
+          whoever was judged for what they did not do tells the judge so; believed, the judgment is taken back before the people and the lie falls on its first teller, for those who hear it; not trusted, they are not cleared; who did it can only lie, and who saw another do it can say so; and it goes by letter to whoever heads the Church now
       - batch: the first strife cards told as news (`ED-WR-0126`, `ED-WR-0136`, 2027-01-01)
         added: 5
         behaviour: >-
