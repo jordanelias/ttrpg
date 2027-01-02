@@ -12103,7 +12103,8 @@
           "may_stand": {
             "answered_by": [
               "succeed"
-            ]
+            ],
+            "steps": 1
           },
           "unvoiced": {
             "answered_by": [

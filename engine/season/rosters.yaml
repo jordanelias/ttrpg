@@ -6096,8 +6096,8 @@ rosters:
     carried:     {answered_by: [revoke]}
     # v19 MOTION: HE MAY BRING A MOTION AGAINST A HOLDER, OR ASK PARLIAMENT'S LEAVE FOR AN ACT ON LAND (`Ripe`, `world_q.motions_open`): `motion` answers it.
     ripe:        {answered_by: [motion]}
-    # ED-FA-0182: an empty seat others choose the holder of, which they may say they want (`world_q.seats_to_stand_for`); `succeed`, by which they stand, answers it. [ASSUMPTION; Jordan to correct: the common worth, a hope being less than a right]
-    may_stand:   {answered_by: [succeed]}
+    # ED-FA-0182: an empty seat others choose the holder of, which they may say they want (`world_q.seats_to_stand_for`); `succeed`, by which they stand, answers it. [ASSUMPTION; Jordan to correct: one step, a hope being less than a right]
+    may_stand:   {answered_by: [succeed], steps: 1}
     # v19 PARLIAMENT: a town they hold whose vote they have named to nobody they trust (`world_q.towns_unvoiced`); `issue`, a paper naming who votes for it, answers it. [ASSUMPTION; Jordan to correct: the common worth]
     unvoiced:    {answered_by: [issue]}
     # PROMPTS/8 (v17 part 3 §6; change 17): PEACE OFFERED. `peace_offered` (`world_q.peace_offered`: a war of his own commit on which he holds an offer of peace, or has heard
