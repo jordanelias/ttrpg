@@ -2352,7 +2352,7 @@ def _eff_declare(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     if pid in w.propositions:
         return NO_CHANGE
     prop, held = _mint_utterance(w, a.actor, pid, WAR_MOOD, own, "", target)
-    prop = replace(prop, scope=aim)      # what the war is for
+    prop = replace(prop, scope=world_q.war_scope(w, own, target, aim))      # what the war is for
     edge = _commit_edge(w, a.actor, pid, a.id)
 
     def perform() -> None:

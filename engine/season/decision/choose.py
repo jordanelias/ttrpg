@@ -706,13 +706,13 @@ def peace_term(c: Candidate, fx: "Fixtures", q: Optional[Question]) -> float:
 
 
 def settling_term(c: Candidate, fx: "Fixtures", q: Optional[Question]) -> float:
-    """ED-FA-0127: WHAT IT COSTS WHOEVER MADE A DEMAND TO SETTLE IT (`covenant`, `commit`) OR LET IT DROP (`release`), on stance's ladder: what they asked for, a town's worth (`theirs_worth`) as at a peace, less a step for each
+    """ED-FA-0127: WHAT IT COSTS WHOEVER MADE A DEMAND TO SETTLE IT (`covenant`, `commit`) OR LET IT DROP (`release`), on stance's ladder: what they asked for (`world_q.ASKED_WORTH`), less a step for each
     season it has stood unmet. Never above `0.0`, and no bar. Who was asked gives up nothing by it but what they promise. [ASSUMPTION; Jordan to correct]"""
-    stood = dict(q.settles).get(c.subject) if q is not None and c.verb in ("covenant", "commit", "release") else None
-    if stood is None:
+    worth = dict(q.settles).get(c.subject) if q is not None and c.verb in ("covenant", "commit", "release") else None
+    if worth is None:
         return 0.0
     g, share = stance_scalers(fx)
-    return (1.0 + g) * share * VALENCE_STEP * min(0.0, stood - THEIRS_WORTH["town"])
+    return (1.0 + g) * share * VALENCE_STEP * min(0.0, -worth)
 
 
 def haste_term(p: Person, c: Candidate, fx: "Fixtures", q: Optional[Question]) -> float:
