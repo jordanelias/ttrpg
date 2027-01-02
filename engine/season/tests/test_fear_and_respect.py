@@ -100,3 +100,22 @@ def _answers(w, p, weighed):
 def test_three_lords_alike_but_for_the_feeling_get_different_answers(realm, weighed, first, last):
     """The same order from a lord who is liked, respected, feared, or none of these; then from one both hated and feared."""
     assert _answers(realm, _officer(realm)[1], weighed) == (first, last)
+
+
+def test_an_order_not_yet_answered_is_not_forgotten(realm):
+    """In a full memory an order somebody has put off outlasts an idle word of the same day, until they answer it."""
+    w = realm
+    _duke, p = _officer(w)
+    when = max(c.when for c in p.ledger)
+    paper = Claim("c_paper", p.id, "rec:order", "content:dispensation", (("to", (p.id,)), ("order", "mend")), when, "told_by", 90, "own")
+    word, idle = (Claim(f"c_{k}", p.id, x, k, True, when, "told_by", 90, "own", chain=("p_teller",)) for x, k in (("rec:order", "compliance.deferred"), ("p_elsewhere", "news.told")))
+    rank = lambda *more: person_q.held_longer(_with(p, paper, word, idle, *more), frozenset(), when + 1)
+    assert rank()(paper) == rank()(word) > rank()(idle)
+    done = Claim("c_done", p.id, "rec:order", "compliance.given", True, when, "firsthand", 100, "own", doer=p.id)
+    assert rank(done)(paper) == rank()(idle)
+
+
+def _with(p, *claims):
+    q = copy.deepcopy(p)
+    q.ledger = [*q.ledger, *claims]
+    return q

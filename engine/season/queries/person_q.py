@@ -195,7 +195,7 @@ def held_longer(p: Person, cited, tick: int, over=frozenset(), house=frozenset()
     claim ids, and `(subject, predicate, str(value))` of a case's charge and filings), with its sighting and hand, and for the newest marked
     sighting of each person, which `heritage_regard` reads. v19 WAR AND PEACE: 2 also for word of a war, until its peace is
     known (`over`: the wars the holder has heard are over), and for the newest word of who leads each power (what `thought_to_hold` reads of a `HEAD_SEATS` seat): a head who forgot either
-    could not offer terms. And 2 for the newest word of each post, of the house each person joined or left, and of each oath seen sworn: a lord does not forget his own officers, nor that a post stands empty, nor for a year who turned one down. And 2, for a year, for an order they gave, whether it was obeyed or refused, and the word one sent to see sent back. A leader or a war that is past is forgotten like anything else. ED-IN-0636: and by WHOM A DEED WAS DONE TO (`_done_to`), for a graded harm or a kindness: 2, with its sighting and hand, where
+    could not offer terms. And 2 for the newest word of each post, of the house each person joined or left, and of each oath seen sworn: a lord does not forget his own officers, nor that a post stands empty, nor for a year who turned one down. And 2, for a year, for an order given to them that they have yet to answer; and for an order they gave, whether it was obeyed or refused, and the word one sent to see sent back. A leader or a war that is past is forgotten like anything else. ED-IN-0636: and by WHOM A DEED WAS DONE TO (`_done_to`), for a graded harm or a kindness: 2, with its sighting and hand, where
     that is the holder, their kin or somebody they were tied to or liked (`_was_dear`), so an idle sight goes long before who struck them; 1 for somebody of their `house`, its dead among them, and for their home or a place in their charge (`own_by`). After three seasons nobody held more than nine of the first,
     so they cannot fill a memory. [ASSUMPTION; Jordan to correct: these ranks.]"""
     tied = tied_to(p)
@@ -239,6 +239,8 @@ def held_longer(p: Person, cited, tick: int, over=frozenset(), house=frozenset()
             sent.update({(said["about"], who): c for who in addressees_of(said)} if said.get("about") is not None else {})
     served |= {id(c) for c in given.values()} | {id(c) for c in p.ledger if c.subject in given and c.predicate in (COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD)
                                                  or c.chain and (c.subject, c.chain[-1]) in sent and c.when >= sent[c.subject, c.chain[-1]].when}
+    owing = {c.subject for c in p.ledger if tick - c.when < len(SEASONS_OF_YEAR) and (said := content_said(c)) and addressed_to(said, p.id) and is_order(p.ledger, c.subject)} - answered_writs(p)
+    served |= {id(c) for c in p.ledger if c.subject in owing and (content_said(c) or c.predicate == COMPLIANCE_DEFERRED or c.predicate in ORDER_GIVEN_KINDS)}      # ED-FA-0172: and for a year, an order given to them that they have not answered
 
     def rank(c) -> int:
         if id(c) in served:
