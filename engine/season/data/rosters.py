@@ -2690,6 +2690,7 @@ FACTION_BY_PROP = {faction_prop_id(f): f for f in FACTIONS}
 #: `{faction name: office id}` -- the seat whose live holder heads the faction (`faction_q.head`; CR-86). A faction
 #: absent here has no head seat authored and `head` answers `None` for it.
 HEAD_SEAT = roster_map("factions", "head_seat")
+CARDS_DEALT = roster_map("card_families", "dealt")      # ED-FA-0171: how many cards of a family the world's making deals, where it is not one
 for _hf, _hs in HEAD_SEAT.items():
     require_member(_hf, FACTIONS, f"`factions.head_seat` names {_hf!r}, which is not a faction",
                    "rosters.yaml -- factions", law="CR-86 -- a head seat belongs to a faction the roster names",

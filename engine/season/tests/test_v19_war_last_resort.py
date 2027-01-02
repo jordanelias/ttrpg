@@ -7,7 +7,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from ..boot.realm import build_realm
+from ..boot.realm import build_realm, seed_grievance
+from ..data.claims_seed import claim_of
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import HEAD_SEAT, SEEN_PREDICATE
 from ..data.verbs import VERB_TABLE
@@ -22,11 +23,14 @@ from ..loop.witness import forget
 from ..queries import world_q as Q
 from ..queries.person_q import held_longer, stands_for, thought_to_hold
 from ..state.carriers import Act, Candidate, Claim, Event, Proposition, Question, Record, Tenure, Term, interior_of
+from ._no_old_quarrels import no_old_quarrels  # noqa: F401
 from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 from .test_command_basis import _move
 from .test_cp_t09_declare import _fold
 from .test_cr91_claim_to_territory import CROWN, DUCHESS, DUCHY_SEAT, HAF, OTHER, TOWN, VAR, _seized
 from .test_in10_record_operands import _content_claim, _formed, _hold_document
+
+pytestmark = pytest.mark.usefixtures("no_old_quarrels")      # they lay down the harms they ask about
 
 KING, DUKE = "p_npc_020", "p_npc_052"
 SEATS = {CROWN: HEAD_SEAT["Valorsmark"], HAF: DUCHY_SEAT, VAR: HEAD_SEAT["Varfell"]}
@@ -718,8 +722,9 @@ def test_wrongs_from_before_the_first_day_build_a_quarrel_and_tip_none():
     for before in ((-4, -2), (-4,)):
         w = build_realm(0)
         duke, year = w.persons[DUKE], Q.WAR_BUILD
-        for when in before:
-            _harmed(w, DUKE, DUCHESS, "tenure.revoked", when * year // 4)
+        hurt = next(x for x in sorted(w.persons) if x != DUKE and Q.faction_holding(w, x) == VAR)
+        card = [claim_of({"id": f"card_x/{n}", "source": "test", "holders": ["NPC-052"], "subject": DUCHESS, "predicate": "tenure.revoked", "touched": hurt, "seasons_ago": -when * year // 4}) for n, when in enumerate(before)]
+        seed_grievance(w, card, {"NPC-052": DUKE})      # as a card of `deck/*.yaml` lays it down
         assert Q.quarrels(w, duke)[0] == ((HAF,) if len(before) == 2 else ()), before
         if len(before) == 1:
             continue

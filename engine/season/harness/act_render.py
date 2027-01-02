@@ -508,6 +508,8 @@ class Words:
             return f"{whom} has no {rest.replace('_', ' ') or 'goods'} left"
         if stem == "present_at" and rest:                                            # it is about the place, and names who was there
             return (self.t.stems["present_at"] if value else self.t.stems["absent"]).format(whom=v, value=whom)
+        if stem == "quarrel":
+            v = value
         if stem == "card" and value:
             v = next((c.text for c in tensions_data.deck() if c.id == rest), "something befell the place")
         if stem == UNLESS_KEY:

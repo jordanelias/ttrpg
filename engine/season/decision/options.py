@@ -1047,7 +1047,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     # v17 OFFER/6: A TELLING PREFERS WHAT HE DOES NOT BELIEVE HIS HEARER ALREADY SAW (a belief, which may be wrong). A row that addresses nobody chooses as before.
                     hearer = ops.get("to") if _hears_by_presence(row) else None
                     ranges = SAID_KEY in CHOICE_SOURCED.get(verb, ())      # all of the row that what he says turns on
-                    plain, key = (entity, None, ranges), (entity, hearer, ranges)
+                    plain, key = (entity, hearer if (entity, hearer) in words else None, ranges), (entity, hearer, ranges)      # words meant for one hearer are chosen for them alone
                     if key not in said_of_entity and verb in LIE_VERBS:
                         # LIES: a row in `lie_verbs` says what is false, and only where it serves him (`lies_worth_telling`): with nothing to gain by it no Candidate is formed
                         gains = lies_worth_telling(p, entity, hearer, fx, _known_about(p, hearer), feels, tick=tick, weigh=weigh) if hearer is not None else ()
