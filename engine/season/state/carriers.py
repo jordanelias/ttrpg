@@ -1167,6 +1167,8 @@ class Person:
     sides: Mapping = field(default_factory=dict)
     # THE DESCENT THEY PASS FOR, where it is not their own (`heritage`): their `npcs.yaml` row's `passes_for:`, filled at world build; `None` for nearly everybody. What others see of their birth is this (`epistemic._term_marks`).
     passes_for: Optional[str] = None
+    # LITERATURE (ED-IN-0657): the tongues beside the common speech that they read (`rosters.yaml: tongues`), their `npcs.yaml` row's `tongues:`, filled at world build as `lines` is. Read by `person_q.as_read`.
+    tongues: tuple = ()
     # v17 M.D8, M.D1: what he is in the middle of (`Underway`), across the season's end: long work, written by `loop/effects_shared.py::set_under_way` (`queries/world_q.py::at_work` reads whether it still holds
     # him), or a journey, written by the act that begins it and by `loop/calendar.py::arrivals`, which ends it.
     under_way: Optional[Underway] = None

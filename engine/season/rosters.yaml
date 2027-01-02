@@ -299,7 +299,7 @@ rosters:
       # `names_vote` (v19 PARLIAMENT): the paper names who casts a town's vote and orders nothing; without it a paper about a town is an order
       case:         [offence, unheard] # v19 COURT NAMED: `unheard`, the sentence saying why no court can hear it, written only then. v17 CRT-1: the `offences.yaml` row the charge's deed is (`queries/person_q.py::charge_offence`), `None` for a charge that names none; `open_case` always writes it
       petition:     [cause, asks, said]     # v19 PLEA: why a town is hungry and what the paper asks (`asks.yaml` ids); `said`, the wrong the asker holds against a man complained of, as something told
-      account:      [to]      # v17 NEWS/3: the person the account concerns, `said.subject` where that is a person and not its writer; `give` then forms to him
+      account:      [to, further, tongue]      # v17 NEWS/3: `to`, the person the account concerns, `said.subject` where that is a person and not its writer; `give` then forms to him. LITERATURE (ED-IN-0653): `further`, a list of the other things a longer writing says, each in `said`'s shape (`person_q.paper_words`); `tongue`, the one of `tongues` it is written in, absent where it is the common speech
       army:         [unpaid_read]      # v19 MONEY: the log position of the newest unpaid news an army act has taken with it (`world_q._unpaid_gone`)
 
   rung_kinds:
@@ -3350,6 +3350,13 @@ rosters:
       (`data/tensions.py::DRAWN_FAMILIES`). `seed_fact` and `set_spell` are effects of the families other than `tension`.
     values: [tension, grievance, weather, sickness, tear, outside]
 
+  tongues:
+    source: "LITERATURE (ED-IN-0657): `proposals/2027-01-02-literature/01_what_people_read.md` §1 and §3; approved by the coordinating session, 2027-01-02. [ASSUMPTION; Jordan to correct]"
+    note: >-
+      THE TONGUES A WRITING MAY BE IN THAT NOT EVERYBODY READS. A writing that names none is in the common speech and is read by whoever holds it, as every paper was. Who reads these is
+      `Person.tongues` (`npcs.yaml: tongues`). Whoever does not learns what the writing is about and nothing it says (`person_q.as_read`). The Church's tongue waits on Jordan, and who cannot read even the common
+      speech on the first writing it would matter to.
+    values: [old_einhir]
   political_axes:
     source: "ED-IN-0607, ED-IN-0611 (Jordan, 2026-12-30): `proposals/2026-12-30-character-feeling/07_axes.md`, the table"
     note: >-
