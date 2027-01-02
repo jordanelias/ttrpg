@@ -391,6 +391,11 @@ lanes:
         added: 2
         behaviour: >-
           a motion that empties a post tells nobody that its mover's seat is empty; and what a decided case rested on may be forgotten
+      - batch: ONE READING OF WHOSE A THING IS (`ED-IN-0654`, 2027-01-02)
+        added: 7
+        behaviour: >-
+          what a brother holds is half as near as the brother, by what somebody believes and not by what is so, and no further than two steps; the dead are still kin, and a friend's killer is named however late
+          the news comes
   engine:
     base: 1017
     warrants: []

@@ -5,9 +5,11 @@ import pytest
 
 from ..boot.realm import build_realm
 from ..data.rosters import NEARNESS, OWN_WORTH
-from ..queries import world_q
+from ..epistemic import Seen
+from ..harness.probes import tiny_world
+from ..queries import person_q, world_q
 from ..queries.person_q import HELD_BY_PREDICATE, bears, own_by, ties_to
-from ..state.carriers import Claim, Tenure
+from ..state.carriers import Claim, Person, Tenure
 
 
 @pytest.fixture(scope="module")
@@ -83,3 +85,15 @@ def test_a_tie_is_read_as_it_stood_and_the_dead_are_still_kin(w):
     q.tenures = [t for t in p.tenures if not (t.kind == "kin" and t.object == kin)] + [gone]
     q.ledger = [c for c in p.ledger if c.subject != kin]
     assert "kin" in ties_to(q, kin, then=2) and "kin" not in ties_to(q, kin, then=5) and "kin" in ties_to(q, kin, gone=True) and "kin" not in ties_to(q, kin)
+
+
+def test_a_friend_s_killer_is_named_however_late_the_news_comes():
+    """The death ends the tie in the season it happens; a letter about it may be a season on the road. CONTROL: of somebody who was nothing to them, nobody is named."""
+    stratum = sorted(person_q._KIND_STRATA["person.died"])[0]
+    for friend in (True, False):
+        p = Person("p_a", "p_a", tenures=[Tenure("t_f", "p_a", "p_dead", "tie", 0, until=3)] if friend else [])
+        p.ledger = [Claim("c_d", p.id, "p_dead", "person.died", True, 4, "firsthand", 100, "own"), Claim("c_s", p.id, "p_dead", "seen", Seen(stratum=stratum, who="p_slayer"), 4, "firsthand", 100, "own")]
+        w = tiny_world()
+        w.tick = 4
+        w.persons.update({x.id: x for x in (p, Person("p_slayer", "p_slayer"))})
+        assert world_q.bereaved_by(w, p) == (("p_slayer",) if friend else ())

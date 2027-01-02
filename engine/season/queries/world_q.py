@@ -13255,7 +13255,7 @@ def bereaved_by(w: World, p: Person) -> tuple:
     dead = [c for c in p.ledger if c.predicate == PERSON_DIED and c.value is True and c.when >= w.tick - 1 and c.subject != p.id]
     if not dead:
         return ()
-    felt = [c for c in dead if not TIES_OF_PEOPLE.isdisjoint(ties_to(p, c.subject, c.when))]
+    felt = [c for c in dead if not TIES_OF_PEOPLE.isdisjoint(ties_to(p, c.subject, gone=True))]
     seen = _seen_index(p.ledger)
     return tuple(dict.fromkeys(who for c in felt if (who := deed_doer(c, seen)) not in (None, p.id, c.subject) and who in w.persons))
 
