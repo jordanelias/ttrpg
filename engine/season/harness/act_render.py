@@ -4,19 +4,23 @@ A leaf: `harness/storybar.py` renders a story or an overlap instance through `re
 from __future__ import annotations
 
 import re
+from types import MappingProxyType
+from typing import Mapping
 
 from ..data.geography import place_names
-from ..data.instruments import ACCORD_FORM, HOMAGE_FORM, TIE_FORMS, is_tie, tie_of, ALSO_KEY, UNLESS_KEY
+from ..data.instruments import ACCORD_FORM, HOMAGE_FORM, PASSAGE_FORM, TIE_FORMS, is_tie, tie_of, ALSO_KEY, ANSWERS_KEY, UNLESS_KEY
 from ..data.verbs import HEIR_NAMED_KIND, CLEARS_KEY, CONDEMNS_KEY, NOT_SO, counterparty_of
+from ..queries.person_q import LIED_OF
 from engine.substrate.names import CANONICAL
 
 from ..boot.realm import venues
 from ..data import tensions as tensions_data
 from ..data.rosters import DUTY_STEMS, MARGIN_ENDING, SEASONS_OF_YEAR, SEEN_PREDICATE, UNKNOWN_HAND, WRITTEN_AS, ERRAND_SEP
 from ..data.states import TROUBLE_KINDS
+from ..decision.choose import OATH
 from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
 from ..queries import world_q
-from ..queries.person_q import DEED_TOUCHES, PAIRED_KINDS, deed_doer
+from ..queries.person_q import PROMISED_POST, DEED_TOUCHES, PAIRED_KINDS, deed_doer
 from ..queries.trouble_q import OVER, STANDS, STRIFE_STEM, STRIFE_TOLD, card_named
 from ..state.attribution import causing_act
 from ..state.carriers import subject_of
@@ -346,6 +350,8 @@ class Words:
             return f"the homage of {self.name(p.value)} to {self.name(p.subject)}"
         if p.predicate == ACCORD_FORM:
             return f"the accord of {self.name(p.value)} with {self.name(p.subject)}"
+        if p.predicate == PASSAGE_FORM:
+            return f"leave for an army of {self.name(p.subject)} to cross the land of {self.name(p.value)}"
         if p.mood == "WAR":
             return f"the war between {self.name(p.subject)} and {self.name(p.value)}"
         if p.mood == world_q.DEMAND_MOOD:
@@ -522,9 +528,11 @@ class Words:
             v = value
         if stem == "card" and value:
             v = next((c.text for c in tensions_data.deck() if c.id == rest), "something befell the place")
+        if stem == PROMISED_POST:
+            v = f"{v} {self.name(rest)}"
         if stem == UNLESS_KEY:
             v = self.t.promises.get(value, v)
-        if stem in (CONDEMNS_KEY, CLEARS_KEY, NOT_SO):
+        if stem in (CONDEMNS_KEY, CLEARS_KEY, NOT_SO, LIED_OF):
             v = self.name(value.split(ERRAND_SEP)[2])
         if stem == "plea":
             v = {world_q.REFUSED_PLEA: "it was refused", world_q.PASSED_PLEA: "it was sent on to one above"}.get(value, "it was granted")
@@ -609,11 +617,16 @@ class Words:
         text = template.format(whom=name(subject), to=name(ops.get("to")) if ops.get("to") else "someone", how=how.replace("_", " "), said="" if said is None else self.said(said)) + (", in confidence" if ops.get("in_confidence") is True else "")
         return as_they(text, self.name(me)) if me in self.names else text                     # a cause or a paper may name them
 
-    def because(self, labels) -> list:
-        """What spoke for an act, one clause a label (`decision/choose.py::spoken_for`; `Act.decided`, split)."""
-        by_name = {"occasion": self.t.occasions, "pursuit": self.t.pursuits, "stance": self.t.feelings}
-        parts = [(label.partition(":")[0], label.partition(":")[2]) for label in labels if label]
-        return [by_name[term][name] if name else self.t.reasons[term] for term, name in parts]
+    def because(self, labels, more: Mapping = MappingProxyType({})) -> list:
+        """What spoke for an act, one clause a label (`decision/choose.py::spoken_for`; `Act.decided`, split), and last the oath it went against (`between_oaths`). `more` is said after the clause of the label it is filed by."""
+        by_name = {"occasion": self.t.occasions, "pursuit": self.t.pursuits, "stance": self.t.feelings, "fear": self.t.fears, "duty": self.t.owings, "respect": self.t.respects}
+        parts = [(*label.partition(":")[::2], more.get(label, "")) for label in labels if label]
+        return [("though " if term == OATH else "because ") + (by_name[term][name] if name else self.t.reasons[term]) + then for term, name, then in parts]
+
+    def account(self, labels, more: Mapping = MappingProxyType({})) -> str:
+        """`because`'s clauses as one: "because A, and because B, though C"; `""` where nothing is said."""
+        said = self.because(labels, more)
+        return "".join(x if not i else f", {x}" if x.startswith("though ") else f", and {x}" for i, x in enumerate(said))
 
     def quarrel(self, act, when: int) -> str:
         """Whom a march was against and over what (`world_q.war_told`), said after why it was made: a house is at war with somebody and for something."""
@@ -662,8 +675,8 @@ class Words:
             asked = self.w.dates[d[world_q.MOTION_KEY]]
             who, whom = self.name(asked["caller"]), self.name(asked["heir"])
         if kind in ("dispensation.issued", "covenant.offered") and d.get("to"):
-            if d.get("form") in TIE_FORMS:          # ED-FA-0144: it is drawn up for the maker's house and rests on the two
-                about = tie_of(d["form"], act.actor, d["to"])
+            if d.get("form") in TIE_FORMS and not is_tie(about):          # ED-FA-0144: it is drawn up for the maker's house and rests on the two; leave to march, on the two houses (ED-SE-0127)
+                about = tie_of(d["form"], *((about, d.get(ANSWERS_KEY)) if d["form"] == PASSAGE_FORM else (act.actor, d["to"])))
                 whom = self.name(about)
             p = self.w.propositions.get(about)
             said_only = p is not None and p.mood != "WAR" and not str(about).startswith("fac_") and not is_tie(about)           # nothing is granted out of a thing merely said

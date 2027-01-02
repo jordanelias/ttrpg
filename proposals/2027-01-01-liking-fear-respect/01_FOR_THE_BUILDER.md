@@ -1,6 +1,6 @@
 # Liking, fear and respect: for the builder
 
-## Status: APPROVED by Jordan, 2027-01-01 (`ED-FA-0172`: fear gets less, and later, than liking or respect, which changes 08's rule). Lane FA (reaches every lane in which a person chooses). Nothing here is built. Reference under `CLAUDE.md` §0.05. Answers `ED-FA-0144` to `0149`; carries out `ED-IN-0620` (`../2026-12-30-character-feeling/08_to_obey.md`, "08" here). Mended once after one critic (section 10). **The mended figures have had no second reader.**
+## Status: APPROVED by Jordan, 2027-01-01 (`ED-FA-0172`: fear gets less, and later, than liking or respect, which changes 08's rule). Lane FA (reaches every lane in which a person chooses). Landing 1, orders, is built (`person_q.fear`, `person_q.respect`, `choose.order_weighed`); its numbers live in `rosters.yaml: fear_and_respect`, and where this page and the code differ the code stands. The rest is not built, nor is the scale from dutiful to self-willed (`ED-IN-0618` (4)). Reference under `CLAUDE.md` §0.05. Answers `ED-FA-0144` to `0149`; carries out `ED-IN-0620` (`../2026-12-30-character-feeling/08_to_obey.md`, "08" here). Mended once after one critic (section 10). **The mended figures have had no second reader.**
 
 **Every number is an assumption for Jordan to correct.** Paths are under `engine/season/` unless they say otherwise. `pq` is `queries/person_q.py`, `choose` is `decision/choose.py`, `wq` is `queries/world_q.py`, `gate` is `state/gate.py`. "W1 s3" is world 1 after three seasons.
 
@@ -109,7 +109,7 @@ Orders carry their kind and place (`loop/effects_governance.py:69`), not why, no
 
 Putting off is in the game: word that the order must wait (`PUT_OFF`, choose:1844; `compliance.deferred`). It works once for each order (:1849) and answers nothing, so the order is asked again. An order stays open three seasons (`record_stages_default` 3 × `record_stage_term` 1). In the saves 20 papers were put off: 15 were later obeyed, 2 refused, 3 not yet answered. Once it can be put off no longer, the choice is to do it or refuse.
 
-**What the build must add:** today word goes back only from somebody willing who *cannot begin* (`wait`). It must become a third answer. And an order put off must not be asked again until its last season. Today it comes back the same season or the next.
+**What the build must add:** today word goes back only from somebody willing who *cannot begin* (`wait`). It must become a third answer. **Settled while building, 2027-01-02:** an order put off is asked again the next season, not in its last, for a sitting would be long past; a call to a sitting is asked again when they next choose; and in the last season an order can be answered it can be put off no longer.
 
 | 3 steps of one feeling, nothing else | liked | respected | feared |
 |---|---|---|---|
@@ -278,7 +278,7 @@ Each runs worlds 0 to 2, four seasons, and moves the season's hash pins; say so 
 | **5** | `feels`; shown respect; offence; 3.4 reads it | the first guess, once they have met | conversations | readings at Attunement 1 are as true as at 7 |
 | **6** | acts against somebody; belief | `rank` in belief | this session | plots stop |
 
-**Not ours:** that a favour is offered and not ordered (`wq.is_offer`), the reason of a refusal reaching the giver, and when an order lapses belong to "Orders that move people". Landing 1 needs the last from them: no second asking until the last season. The rulers' first-day dislike is the rulers session's.
+**Not ours:** that a favour is offered and not ordered (`wq.is_offer`), the reason of a refusal reaching the giver, and when an order lapses belong to "Orders that move people". The rulers' first-day dislike is the rulers session's.
 
 **What the readers need:** the seats over `p` and what each may take, filled where the View is assembled from `may_dismiss` and the walk up from home (not `seats_over`, which returns 18 seats in the capital, the parish priest among them). `feeling_toward` takes it as an argument.
 
@@ -286,7 +286,7 @@ Each runs worlds 0 to 2, four seasons, and moves the season's hash pins; say so 
 
 ## 8. What the probe showed
 
-In /tmp/claude-0/s/128510413753/scratchpad: `ask_game.py` (the gate's answers), `probe_design.py` (formulas, yearly report), `probe_orders`, `probe_parts`, `probe_scale`, `probe_cases`, `probe_years`, `tune_marks`. The first version is in `v1/`.
+In /tmp/claude-0/s/128510413753/scratchpad: `ask_game.py` (the gate's answers), `probe_design.py` (formulas, yearly report), `probe_orders`, `probe_parts`, `probe_scale`, `probe_cases`, `probe_years`, `tune_marks`. The first version is in `v1/`. The scripts went when landing 1 was built.
 
 Main at 381654d0b, 1 January 2027, with the judge's mend (#1217), the lies work and the war in it. Without skills (section 1).
 

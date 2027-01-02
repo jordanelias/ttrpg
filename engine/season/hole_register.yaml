@@ -5926,6 +5926,19 @@ rows:
     cite:      "v14 B49.07: ships -0.5 (`evidence/2026-12-06-v13-review/x1.md`, `temper_gain` row). `proposals/2026-11-12-subsystem-audit-suite/proposals/02_CHAR_resolve_and_temper.md` \"The exact edits\" 2; `proposals/2026-11-12-cr93-attributes-in-a-persons-own-choice.md` section 2 (the sign, the reading rule, the sweep at -0.25 / -0.5 / -0.75; -0.25 fails the rule at seed 0). [ASSUMPTION; medium; Jordan to correct: that the gain is negative and `temper` unchanged (the other fix, negating inside `temper`, gives two conventions for one row form); that the range is (-1, 0]; the live value -0.5.] FALSIFIER `engine/season/tests/test_temper.py::test_low_focus_departs_from_the_score_top_more_often` (the low-Focus person's top differs from the score's no more often than the high-Focus one's at gain -0.5 means the hook is not on the draw), CONTROL `test_temper_is_one_at_gain_zero`."
     source:    "workplan v12 B10.28 (`02_CHAR_resolve_and_temper` edit 2; closes F-CHAR-06; B10's H block slot 13)"
 
+  - id:        H-2441
+    tier:      1
+    hole:      "HOW MUCH A PERSON'S OWN WILL CHANGES WHAT THEY FEAR -- `dread_gain`: fear is turned by `1 + dread_gain x (Will - 4) / 3`, so it is half as much again at Will 1 and half at Will 7."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.dread_gain` the one home. READER: `queries/person_q.py::fear`"
+    grade:     "assumption"
+    default:   "-0.5 -- SHIPPED [ASSUMPTION; Jordan to correct]. THE CONTROL is 0: nobody's will turns their fear"
+    site:      "Fixtures dread_gain, read by `queries/person_q.py::fear` (through the `fear` row of `rosters.yaml: tables.capability_uses`)"
+    sweep:     [0.0, -0.5, -0.75]
+    unblocks:  "a strong will fears less (ED-FA-0149)"
+    cite:      "`proposals/2027-01-01-liking-fear-respect/01_FOR_THE_BUILDER.md` section 2: without it 9 to 12% of answers change"
+    source:    "ED-FA-0172"
+
   - id:        H-477
     tier:      1
     hole:      "HOW MUCH A GOAL'S OWN LEAN COUNTS ON THE QUESTION THAT GOAL RAISED -- `aim_gain` (B10.30; `02_CHAR_goal_lean_on_its_own_question` edit 3; closes F-CHAR-01's scoped half, and H-283 and H-289's score half). `decision/choose.py::score_terms` returns `aim` as the tuple's last element (after `fit`): on a `need` question whose `about` is a row of `goals.yaml` that the person holds a live `commit` to, `aim_gain * damp * Σ_axis to_axes(goal.pursuits)[axis] * align(verb, axis) * odds_weight` (`aim_term`, the pursuit term's own dot over the GOAL's pursuits, the same owners and the same believed-odds factor); 0.0 on every other question. A person's own want (`prop_<cid>`) and a creed are not rows of `goals.yaml` and read 0.0 (a limit, stated). Which gain, if any, is not given by a document."
@@ -9375,7 +9388,7 @@ rows:
 
   - id:        H-1688
     tier:      1
-    hole:      "PROVISIONAL-CONTENT: TWO OF THE REALM'S STANDING ENMITIES ARE MANDATORY GOAL STAGES. `goal_stages` gains `stages_restoration_evade_capture` and `stages_church_suppress_restoration` (a third, Hafenmark's against the Church, went with ED-FA-0144), each the Loewenritter row's shape (`opens: mandatory`; first stage passed when the member's ledger holds the named seat-holder EXISTS, `exists:Person`; last stage over `held_by`, which no claim about a person deposits, so the duty is never believed met). A member who has come to know his faction's named rival answers that goal before the season's news. Each row is a drafted value, shipped on, not a ruled one."
+    hole:      "PROVISIONAL-CONTENT: ONE OF THE REALM'S STANDING ENMITIES IS A MANDATORY GOAL STAGE. `goal_stages` gains `stages_restoration_evade_capture` (the Church's against the Restoration went with that house's seat, ED-IN-0660, and Hafenmark's against the Church with ED-FA-0144), the Loewenritter row's shape (`opens: mandatory`; first stage passed when the member's ledger holds the named seat-holder EXISTS, `exists:Person`; last stage over `held_by`, which no claim about a person deposits, so the duty is never believed met). A member who has come to know his faction's named rival answers that goal before the season's news. Each row is a drafted value, shipped on, not a ruled one."
     kind:      "CONTENT"
     owner:     "`engine/season/goals.yaml` (`goal_stages`)"
     grade:     "assumption"
@@ -9673,7 +9686,7 @@ rows:
     kind:      "FORMULA"
     owner:     "Jordan, who corrects the assumption; `decision/choose.py::answer_request`"
     grade:     "assumption"
-    default:   "below zero -- SHIPPED [ASSUMPTION; Jordan to correct]: the act scored as if the one asked had proposed it to the one asking, with regard read toward the one asking. It adds no number, and a day refused would otherwise go unused"
+    default:   "below zero -- SHIPPED [ASSUMPTION; Jordan to correct]: the act scored as if the one asked had proposed it to the one asking, with regard read toward the one asking; a question (`interview`) by regard for who asks alone, neither their own bent nor a line of theirs against asking. It adds no number, and a day refused would otherwise go unused"
     site:      "decision/choose.py::answer_request, asked by loop/deliberate.py::_settle_approaches; a player's own answer (`choose.answer`) is asked instead where there is one"
     sweep:     ["below zero (SHIPPED)", "everybody is received"]
     unblocks:  "several callers (M.D4), orders put off (M.D5), a day about a place (M.D9)"

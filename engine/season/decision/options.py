@@ -35,7 +35,7 @@ from ..data.rosters import OFFERED_ONCE
 from ..queries.person_q import asks_back, offers_made, turned_down
 from ..data.rosters import CHALLENGE_TERM_WHEN, STAKES_KEY
 from ..data.rosters import is_warrant                        # v17 NOTICE/2: the one reading of which paper is a warrant
-from ..data.instruments import ALSO_KEY, ANSWERS_KEY, TIE_FORMS, UNLESS_KEY, is_tie, tie_of, INSTRUMENTS, OFFERED_WHEN, PEACE_FORMS, forms_made_by    # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
+from ..data.instruments import ALSO_KEY, ANSWERS_KEY, PASSAGE_FORM, TIE_FORMS, UNLESS_KEY, is_tie, tie_of, INSTRUMENTS, OFFERED_WHEN, PEACE_FORMS, forms_made_by    # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
 from ..data.fixtures import UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
@@ -64,7 +64,7 @@ from ..queries.person_q import containing_rung_of      # moved to person_q at th
 from ..queries.person_q import (
     believed_capability,
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, posted_claims, belief_contradicts, channel_remove,
-    warnings_for, _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, deed_told, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, heard_to_belong, words_worth_forging, SeatHolders, believed_gone, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
+    house_of, warnings_for, _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, deed_told, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, brought_by, stake_in, words_worth_forging, SeatHolders, believed_gone, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lies_worth_telling, LIE_AGAINST_KEY, LIE_GAIN_KEY, listed_wrong, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     APPOINTMENT_LOST, declined_post,
@@ -558,7 +558,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         if verb in OWN_FACTION_DECLINES:
             if fac_held is None:
                 fac_held = SeatHolders(p.ledger)      # once per call, filled per seat on first read, shared by every referent
-            refs = tuple(r for r in refs if faction_named(p.ledger, r, fac_held) is not None)
+            refs = tuple(r for r in refs if faction_named(p.ledger, r, fac_held) is not None or house_of(p, r) is not None)
         # v12 B21d.05 (CR-88 (1)): THE DUTY DECLINE is of this decline's shape and is read in the subject loop below, per referent and per seat, after
         # every widening (B29.01's heard warrant adds referents below) and where the seat the act goes through is known.
         # v11 CR-87 (`rosters.yaml: violence_contexts`, ED-IN-0337): A VERB A PERSON FORMS ONLY ON A SUBJECT HE
@@ -742,7 +742,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # v19 OFFERS: NO PLEDGE TO HIS OWN POST -- a row that refuses it (`own_seat`) is not formed on a seat he holds himself
         own_posts = frozenset(t.object for t in p.tenures if t.kind == "hold" and t.live) if "own_seat" in row.refusals_by_clause else frozenset()
         for subject in refs:
-            if verb == "commit" and is_tie(subject) and p.id not in subject.split(":"):      # ED-FA-0144: nobody gives their word to a homage or an accord between two others
+            if verb == "commit" and is_tie(subject) and p.id not in subject.split(":") and not any((said := content_said(c)) is not None and said.get("terms") == subject and addressed_to(said, p.id) for c in p.ledger):      # ED-FA-0144: nobody gives their word to a homage or an accord between two others; one drawn up for a house (ED-SE-0127) names no person, and whoever its letter is addressed to may
                 continue
             if (f"{verb}{ERRAND_SEP}{subject}", "no_leave") in q.occasions:      # ED-FA-0144: they were refused it for want of Parliament's leave, and have none yet
                 continue
@@ -1204,6 +1204,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     if not cohort_only and "covenant" not in withheld and person_side_eligible(p, VERB_TABLE["covenant"]):
         out.extend(Candidate("covenant", terms, {"subject": terms, "to": to, FORM_KEY: form, ALSO_KEY: kind, ANSWERS_KEY: rid, VIA: seat})
                    for rid, terms, to, form, kind, seat in (i.split(ERRAND_SEP) for i, name in q.occasions if name == "asked_back_with"))
+        # ED-SE-0127, LEAVE TO MARCH: a letter to each ruler whose land a march of theirs would cross (`world_q.leave_to_ask`)
+        out.extend(Candidate("covenant", own, {"subject": own, "to": ruler, FORM_KEY: PASSAGE_FORM, ANSWERS_KEY: land, VIA: seat}) for land, ruler, own, seat in (i.split(ERRAND_SEP) for i, name in q.occasions if name == "leave_with"))
     pleas = [tuple(stamp.split(ERRAND_SEP)) for stamp, name in q.occasions if name == "plea_ask"]
     if pleas and not cohort_only:
         out.extend(_plea_answers(p, pleas, out, withheld))
@@ -2662,7 +2664,7 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
         # v19 JOINING: a pledge to a house he is not in is asked of somebody who may admit: one bag per admitter he knows, none where the asking would have to fail.
         if (row.counterparty_optional and subject in FACTION_BY_PROP and HEAD_SEAT.get(FACTION_BY_PROP[subject]) not in _held_objects(p)     # whoever holds its head seat asks nobody
                 and not any(t.kind == "commit" and t.live and t.object == subject for t in p.tenures)):
-            return [{**ops, row.counterparty: who} for who in _admitters(p, subject)]
+            return [{**ops, row.counterparty: who} for who in _admitters(p, subject, fx)]
         return [ops]
     # B11 lane A (the duel chain's fourth link, [ASSUMPTION; medium; Jordan to correct; revert: drop this branch]):
     # A ROW ABOUT A DOCUMENT (`referent_class: Record`) WHOSE SUBJECT HE HAS READ, AND WHOSE KIND ANSWERS EVERY FAN
@@ -2750,9 +2752,10 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
     return out
 
 
-def _admitters(p: Person, prop: str) -> tuple:
+def _admitters(p: Person, prop: str, fx=None) -> tuple:
     """WHOM `p` MAY ASK TO BE TAKEN INTO `prop` (v19 JOINING): the person-side reading of `state/gate.py::may_admit`, off their own ledger and the roster -- who they know to hold its
-    head seat or a seat of it that names people to posts; in a faction with neither, anybody they know to be of it. A crowd cannot join. `()` then, and no Candidate forms."""
+    head seat or a seat of it that names people to posts; in a faction with neither, anybody they know to be of it. Into a body with no seat to ask (`known_by_its_people`) one is brought by somebody of it who has told them so themself
+    (`person_q.brought_by`), and only with a stake in it (`stake_in`; ED-IN-0660). A crowd cannot join. `()` then, and no Candidate forms."""
     name = FACTION_BY_PROP[prop]
     if p.is_cohort:
         return ()
@@ -2763,8 +2766,10 @@ def _admitters(p: Person, prop: str) -> tuple:
         # who they believe holds it; where they have no such belief, who their claims name
         found = tuple(dict.fromkeys(h for s in seats for h in ((believed_holder(p, s),) if believed_holder(p, s) is not None else named[s])))
     else:
-        belongs = heard_to_belong(p.ledger, prop) if known_by_its_people(name) else ()      # a post they are known for does not hide that they belong (ED-IN-0659)
-        found = tuple(x for x in known_persons(p.ledger, p.id) if x in belongs or faction_named(p.ledger, x, named) == prop)
+        if known_by_its_people(name):
+            found = brought_by(p.ledger, prop) if stake_in(p, prop, [t.object for t in p.tenures if t.kind == "commit" and t.live], fx) else ()
+        else:
+            found = tuple(x for x in known_persons(p.ledger, p.id) if house_of(p, x) == prop)
     return tuple(x for x in found if x != p.id)        # asked face to face where they stand together, by letter where not
 
 

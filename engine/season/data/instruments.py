@@ -174,11 +174,13 @@ assert set(PEACE_FORMS) <= set(INSTRUMENTS), "instruments.yaml lost a peace row"
 ACCORD_FORM = "accord"                          # the one covenant that binds land (ACCORD, v17): `queries/world_q.py::bound_to`
 SETTLEMENT_FORM = "settlement"                  # ED-FA-0127: a demand ended by agreement (`queries/world_q.py::settlement_answered`)
 HOMAGE_FORM = "homage"
-TIE_FORMS = (HOMAGE_FORM, ACCORD_FORM)          # ED-FA-0144: what rests on the two it is between and on nothing else
+PASSAGE_FORM = "passage"                        # ED-SE-0127: leave to march
+TIE_FORMS = (HOMAGE_FORM, ACCORD_FORM, PASSAGE_FORM)          # ED-FA-0144: what rests on the two it is between and on nothing else
 
 
 def tie_of(form: str, maker: str, to: str) -> str:
-    """ED-FA-0144: WHAT A HOMAGE OR AN ACCORD RESTS ON, a Proposition of its own (`<form>:<maker>:<to>`): one for each pair, and no house and no other matter, so a yes ties one person to another and says nothing else."""
+    """ED-FA-0144: WHAT A HOMAGE OR AN ACCORD RESTS ON, a Proposition of its own (`<form>:<maker>:<to>`): one for each pair, and no house and no other matter, so a yes ties one person to another and says nothing else.
+    Leave to march (ED-SE-0127) is between two houses: its `maker` and `to` are the house that would cross and the house whose land it is."""
     return f"{form}:{maker}:{to}"
 
 
@@ -186,7 +188,7 @@ def is_tie(terms) -> bool:
     return isinstance(terms, str) and terms.startswith(tuple(f"{form}:" for form in TIE_FORMS))
 
 
-assert {ACCORD_FORM, HOMAGE_FORM, SETTLEMENT_FORM} <= set(INSTRUMENTS), "instruments.yaml lost its `accord`, `homage` or `settlement` row"
+assert {ACCORD_FORM, HOMAGE_FORM, PASSAGE_FORM, SETTLEMENT_FORM} <= set(INSTRUMENTS), "instruments.yaml lost its `accord`, `homage`, `passage` or `settlement` row"
 
 #: ED-FA-0144, A YES ON A CONDITION: `UNLESS_KEY` is what a no says would have made it a yes, one more promise of the maker's, as the deed kind they would swear not to do to the one answering; `ALSO_KEY` is that
 #: promise written into the paper they send again (`rosters.yaml: record_kinds.optional`). Which may be asked is `rosters.yaml: promise_signs`'s to say.
