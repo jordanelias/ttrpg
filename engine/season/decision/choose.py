@@ -1316,12 +1316,22 @@ def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick:
     brought = (1.0 + gain) * share * fx.get("press_weighs") * (landed or 0.0)
     costs = {id(x): 0.0 if VERB_TABLE[x.verb].false_word else (1.0 + gain) * share * fx.get("secret_weighs") * telling_costs(p, asker, x.operands["said"]) for x in cands}
     guarded = any(costs.values())           # then it is that they are pressed for: argument is no reason to offer something else
-    truth = lambda x: feels + (brought if costs[id(x)] or not guarded else 0.0) - costs[id(x)]
-    worth = {id(x): score_total(score_terms(p, x, fx, memo, None, q)) + (-max(0.0, feels) if VERB_TABLE[x.verb].false_word else truth(x)) for x in cands}
+
+    def reasons(x: Candidate) -> list:
+        """ALL THAT SPEAKS FOR `x` AND AGAINST IT, each `(what it is, whom or what it is about, how much)`: what it is worth is their sum and nothing besides, so that why somebody answered as they did is told from here and never reckoned a second time."""
+        own = [(name, on, much) for name, much in zip(TERM_NAMES, score_terms(p, x, fx, memo, None, q))]
+        if VERB_TABLE[x.verb].false_word:
+            return [*own, ("asker", asker, -max(0.0, feels))]
+        cost = costs[id(x)]
+        return [*own, ("asker", asker, feels), ("argued", asker, brought if cost or not guarded else 0.0), ("given_away", on, -cost)]
+
+    def sum_of(why: list) -> float:
+        return score_total(tuple(much for _w, _a, much in why[:len(TERM_NAMES)])) + ltr_sum(much for _w, _a, much in why[len(TERM_NAMES):])
+    worth = {id(x): sum_of(reasons(x)) for x in cands}
     # TO SAY ONE KNOWS NOTHING OF IT, WHERE THERE IS SOMETHING TO LOSE, and they have not already said they would not: a lie like another, weighed and struck as one, and nobody who hears it is the wiser
     feigned = Candidate("lie", on, {"to": asker}) if guarded and landed is None else None
     if feigned is not None:
-        worth[id(feigned)] = score_total(score_terms(p, feigned, fx, memo, None, q)) - max(0.0, feels)
+        worth[id(feigned)] = sum_of(reasons(feigned))
         cands.append(feigned)
     cands = strike_scruples(p, cands, fx, draw, lambda x: worth[id(x)])[0]
     options = [*(UNKNOWN if x is feigned else x for x in cands), REFUSED]
