@@ -18,6 +18,7 @@ from ..harness import chronicle as CH
 from ..harness.probes import apparatus_receipt
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.witness import forget
+from ..data.days import WROTE
 from ..queries import world_q as Q
 from ..queries.person_q import held_longer, stands_for, thought_to_hold
 from ..state.carriers import Act, Candidate, Claim, Event, Proposition, Record, Tenure, Term, interior_of
@@ -25,6 +26,7 @@ from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WA
 from .test_command_basis import _move
 from .test_cp_t09_declare import _fold
 from .test_cr91_claim_to_territory import CROWN, DUCHESS, DUCHY_SEAT, HAF, OTHER, TOWN, VAR, _seized
+from .test_v19_decline import _answers
 from .test_in10_record_operands import _content_claim, _formed, _hold_document
 
 KING, DUKE = "p_npc_020", "p_npc_052"
@@ -226,6 +228,33 @@ def test_a_march_on_the_others_town_breaks_the_peace_for_whoever_saw_it():
                       Claim("c_march_seen", DUCHESS, town, SEEN_PREDICATE, Seen(stratum="contested_physical", marks=(), who=KING), w.tick, "firsthand", 100, "own", 0)]
         assert Q.holder_faction_of(w, town) == (CROWN if town == "set_s_012" else HAF), town
         assert Q.breaches(w, me) == broken, (town, after, again)
+
+
+def test_a_demand_may_be_refused_in_writing_and_the_waiting_is_over():
+    """ED-FA-0187. Whoever heads the house asked may say no, once, by the act that turns down a paper: a written piece that goes back to whoever asked. The demand stands and may still be met; heard, the no ends the season of waiting, so a grave harm
+    of that same season tips it; of itself it is no harm. CONTROLS: nobody else may refuse it, nor answer it as an order; unrefused, the same harm tips nothing."""
+    w = build_realm(0)
+    duke, duchess = w.persons[DUKE], w.persons[DUCHESS]
+    _claimed(w, VAR, HAF), _wronged(w, DUKE, DUCHESS)
+    assert _declare(w, DUKE, VAR, HAF) == ["demand.made"]
+    demand = Q.demand_standing(w, VAR, HAF)
+    duchess.ledger.append(Claim("c_asked", DUCHESS, demand.id, "demand.made", True, w.tick, "told_by", 100, "own"))
+    answers = lambda who: [c for q in Q.questions_for(w, who) for c in _formed(w, who.id, q) if c.subject == demand.id and c.verb in ("evade / defy", "comply", "construe", "destroy_record", "give")]
+    (no,) = answers(duchess)
+    assert no.verb == "evade / defy" and answers(duke) == [] == answers(w.persons[KING])
+    act = Act("a_no", DUCHESS, "evade / defy", payload={"subject": demand.id})
+    how = Q.reach_query(w, duchess, {})(act.verb, act.payload, None)
+    assert (how.form, how.days, how.other) == (WROTE, 0, DUKE)
+    assert [e.kind for e in _fold(w, SeasonDriver(w), Act("a_kings_no", KING, "evade / defy", payload={"subject": demand.id}))] != ["terms.declined"]
+    harms = Q.harms_between(w, duke, VAR, HAF)
+    grave = lambda: Q.last_straw(w, (*harms, (w.tick, 1.0, "c_grave")), demand, Q.heard_refused(duke, demand.id))
+    assert grave() is None, "control: he has heard no no"
+    (said,) = _answers(w, SeasonDriver(w), replace(act, form=WROTE))
+    assert said.kind == "terms.declined" and Q.heard_refused(duke, demand.id), "whoever asked was not told"
+    w.discard_caches()
+    assert answers(duchess) == [] and Q.demand_standing(w, VAR, HAF) is demand, "said once, and the demand may still be met"
+    assert Q.harms_between(w, duke, VAR, HAF) == harms, "a no is no harm"
+    assert grave()[0] == "c_grave"
 
 
 def test_a_demand_is_settled_by_the_two_heads_or_let_drop():

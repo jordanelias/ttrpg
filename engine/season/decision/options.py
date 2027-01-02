@@ -640,7 +640,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             if verb in RECORD_SUBKINDS_HELD:
                 refs = tuple(r for r in refs if r not in read or read[r] & kinds_asked)
             else:
-                refs = tuple(r for r in refs if read.get(r, frozenset()) & kinds_asked)
+                refs = tuple(r for r in refs if read.get(r, frozenset()) & kinds_asked or verb in REFUSING_ANSWERS and (r, "demand_put") in q.occasions)      # ED-FA-0187: a demand is said before everyone, and is no paper to read
         # B12c.19 (`14_VERBS_MATERIAL_C` §3 (b), `rosters.yaml: works_verbs`; [ASSUMPTION; medium; Jordan to correct; revert: drop this block, and the row forms on any held Record again]): A ROW NAMED THERE FORMS ONLY ON
         # AN UNMADE WORKS HE HOLDS (`Question.works`, `world_q.works_unmade`'s stamp: the id is carried with its plan) WHOSE PLAN IS A MEMBER OF THE ROSTER THE ROW MAPS TO -- `found` a Rung kind, `build` a Site kind: the
         # person-side reading of `_eff_found`'s and `_eff_build`'s first decline, so a petition, a text, a cover, a sheet, a works already made and a works of the other verb's family are no referent of either.
