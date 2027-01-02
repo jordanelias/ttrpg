@@ -30,7 +30,7 @@ from ..data.rosters import (ARMY_PASSED, HARM_GRADES,
     KEPT_KINDS, capability_rows, BESIEGED_KINDS, PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, SEALED_PAPERS, WRITTEN_AS, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
-from ..data.rosters import ACCOUNT_KIND     # B26.07: an account's kind
+from ..data.rosters import ACCOUNT_FURTHER_KEY, ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind, and the keys what it says rides under
 from ..data.rosters import CONVICTION_MOVED, COVERT_KINDS
 from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
@@ -62,7 +62,7 @@ from ..queries import cache, trouble_q, world_q
 from ..data.instruments import UNLESS_KEY
 from ..queries.person_q import present_persons
 from ..data.verbs import CONDEMNED_KIND, CLEARED_KIND, CLEARS_KEY, CONDEMNS_KEY
-from ..queries.person_q import is_offence, _filed, known_persons, FORGED_KIND, LIE_CALLED, distrusts, doubted, as_read, claim_words, paper_words, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance, oaths_kept, RELEASE_KIND, judgments_kept     # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import TENURE_OPENED, is_offence, _filed, known_persons, FORGED_KIND, LIE_CALLED, distrusts, doubted, as_read, claim_words, paper_words, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance, oaths_kept, RELEASE_KIND, judgments_kept     # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.containment import ancestry, edge_named
@@ -720,7 +720,7 @@ def what_papers_rest_on(w) -> set:
             if isinstance(grounds, (list, tuple)):
                 cited.update(x for x in grounds if isinstance(x, str))
         elif waiting or r.id in open_files:
-            said = [content.get("charge"), *(st[4] for st in r.stages if world_q.is_filed(st)), *paper_words(content)]
+            said = [content.get("charge"), *(st[4] for st in r.stages if world_q.is_filed(st)), content.get(ACCOUNT_SAID_KEY), *(content.get(ACCOUNT_FURTHER_KEY) or ())]
             for c in said:       # a paper's key may hold anything a forger wrote into it; only a claim's three cells protect one
                 c = c._asdict() if isinstance(c, Said) else c
                 if isinstance(c, dict) and {"subject", "predicate", "value"} <= set(c):
@@ -1388,9 +1388,14 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 did = (*did, did[1])
             if did and did[0] is not None and did[1] is not None and did[0] not in subjects:
                 subjects = list(subjects) + [did[0]]
+        back = world_q.rule_given_back(w, e) if subjects else None      # a rule kept for somebody held, given back: told as their post taken up again
+        if back is not None:
+            subjects, did, lost = list(back), None, None
         about = [(s, None if did is None else did[1] if s == did[0] else s if s == did[3] and did[2] else None) for s in subjects]
         if did and isinstance(did[1], tuple):      # a deed done to several: one claim of each, and one of its doer for each
             about = [(s, s if s in did[1] and did[2] else None) for s in subjects if s != did[0]] + [(did[0], x) for x in did[1] if did[0] is not None]
+        if did and e.kind == world_q.ARREST_KIND and (lord := world_q.taken_for(w, e)) not in (None, pid, did[0], did[1]) and not masked:      # an arrest is the officer's deed and the deed of whoever they took them for
+            about.append((lord, did[1]))
         for n, (subj, touched) in enumerate(about):
             if ungraded and not (doer == pid and e.kind in WRIT_ANSWERED_KINDS) and _holds_live(w, p, subj, e.kind, True):      # ED-FA-0059: his own answer is kept though he saw another's
                 continue
@@ -1407,7 +1412,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 continue            # FORGERIES: who saw for themself that it was so makes nothing of its teller being called a liar
             if doer == pid and _act is not None and _act.verb in LIE_VERBS and e.kind.startswith("news."):      # LIES: a liar remembers whom they lied to
                 touched = counterparty_of(_act.verb, _act.payload)
-            c = Claim(cid, pid, subj, what, True, w.tick, src, conf, "own", e.day,
+            c = Claim(cid, pid, subj, what if back is None else TENURE_OPENED, True, w.tick, src, conf, "own", e.day,
                       doer=doer, touched=touched)
             if refracting:
                 c = _refract(c, p, channel, gain, prior_act, prior_weigh, cfx)

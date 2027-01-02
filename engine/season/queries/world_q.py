@@ -35,7 +35,7 @@ from ..data.rosters import REALM_HOUSES, SAFE_HOUSES             # ED-FA-0129: `
 from ..data.matrix import Step
 from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of, deck
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
-from ..data.rosters import ANSWERING_SKILL, AMENDS_KEY, ARMY_UNPAID, BESIEGED_KINDS, BEYOND_BORDER, FOREIGN_CAST, HEAD_SEATS, JOURNEY_VERBS, PLANNABLE, SHOWN_KEY, WORKS_NEEDS, church_faction
+from ..data.rosters import ANSWERING_SKILL, AMENDS_KEY, STANDING_OCCASION_OPENED_BY, ARMY_UNPAID, BESIEGED_KINDS, BEYOND_BORDER, FOREIGN_CAST, HEAD_SEATS, JOURNEY_VERBS, PLANNABLE, SHOWN_KEY, WORKS_NEEDS, church_faction
 from ..data.rosters import PARISH, SHRINE_KIND, TITHE_PROP, TORN_PROP, church_creed, church_faction, old_faith   # v19 HOLY PLACES, PARISH
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WORK, WROTE, Reach, after_work_on, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import CLEARS_KEY, DENIES_KEY, CONDEMNED_KIND, CONDEMNS_KEY, LIE_VERBS, SITS, aimed_at, reach_of
@@ -172,7 +172,7 @@ from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in, t
 from ..state.gate import across_chains, is_parish
 from ..state.gate import BENCH_BASIS, CONCURRED_BASES, CONFIRMED_BASES, PARLIAMENT_BASES, SEAT_DISPOSAL, ban_reaches, claim_titles, commands_within, claimable_seats, heir_of, may_determine, may_dismiss, may_elect, may_fill, holds_a_town, lord_seat, may_revoke, may_sit, may_warrant, post_army, purview_of, provide_land_holder, provide_quarrel_reader, purview_reaches, scope_reaches, seat_hold, sits_over, provide_shut_reader
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
-from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, seat_on_parent_of, provide_occupier
+from ..state.gate import MUSTER_ACT, held_ruler, keeps_for, may_keep, holdings_of, in_holdings, seat_faction, seat_on_parent_of, provide_occupier
 # ⚠ AND `sworn_to` BY THE SAME ROUTE (v9 IN-40, `H-101`): THE QUERY OF THE LIVE `oblige` EDGES SWORN
 # TO A SEAT. `purview_reaches`' oblige clause asks it, and the gate may not import this module, so
 # its one body lives in `state/gate.py`; `world_q.sworn_to is gate.sworn_to`. `establishment_of`
@@ -299,9 +299,18 @@ def verbs(w: World, site: Site, floors: dict[str, int]) -> set[str]:
     TRACE.query("verbs", "resolver")
     return {v for v, floor in floors.items() if site.condition >= floor}
 
+def _sits_in(w: World, obj: str) -> list:
+    """The live `hold`s of `obj`. The one seat two may hold is a captive ruler's (`state/gate.py::may_keep`): it answers to whoever keeps it while its own head is held, and to the head from the moment they are free."""
+    live = [t for t in edges_to(w, "hold", obj) if t.live]
+    if len(live) == 2 and any(keeps_for(w, t) for t in live):
+        held = held_ruler(w, obj) is not None
+        live = [t for t in live if (t.term is not None) == held]
+    return live
+
+
 def hold_force(w: World, obj: str) -> Optional[Tenure]:
     """S15 -- `hold` is 1 PER OBJECT. S54 item 20's lawful form rests on this cardinality."""
-    live = [t for t in edges_to(w, "hold", obj) if t.live]
+    live = _sits_in(w, obj)
     if len(live) > 1:
         raise Forbidden(f"{len(live)} live `hold` Tenures on {obj}", "S15",
                         law="S15 -- `hold` cardinality is 1 PER OBJECT")
@@ -4720,7 +4729,7 @@ def town_votes(w: World) -> dict:
     (`names_voter`). A paper is read only while its drawer holds the town; one whose person is dead, or holds the land themselves, names nobody. [ASSUMPTION; Jordan to correct: a lord votes for
     every town on his land until each town has land of its own]"""
     lords = {off.rung: off.id for off in w.offices.values() if lord_seat(w, off)}
-    crowned = {t.subject for off in w.offices.values() if RUNG_KINDS.index(TITLE_DOMAINS.get(off.post, RUNG_KINDS[0])) >= RUNG_KINDS.index(DUCHY_KIND) and (t := hold_force(w, off.id)) is not None}
+    crowned = {t.subject for off in w.offices.values() if RUNG_KINDS.index(TITLE_DOMAINS.get(off.post, RUNG_KINDS[0])) >= RUNG_KINDS.index(DUCHY_KIND) for t in edges_to(w, "hold", off.id) if t.live and not t.kept}
     papers = {(p[0], p[1]): p[2] for rid in w.records if (p := names_voter(w, rid)) is not None}      # in the order they were made: the newest is kept
     out = {}
     for town in sorted(r for r, g in w.rungs.items() if g.kind == SETTLEMENT_KIND):
@@ -9470,6 +9479,19 @@ def warrants_for(w: World, actor: str, named: str, verb: str = "arrest") -> tupl
     return tuple(dict.fromkeys(out))
 
 
+def taken_for(w: World, e: Event) -> Optional[str]:
+    """IN WHOSE NAME SOMEBODY WAS ARRESTED: whoever sat, when it was done, in the seat the custody `e` opened is held for, or `None`."""
+    seat = next((t.object for c in e.changes if (t := edge_named(w, c.subject)) is not None and t.kind == DETAIN_KIND), None)
+    return next((t.subject for t in sorted(edges_to(w, "hold", seat), key=lambda t: (-t.since, t.kept)) if t.since <= e.emitted_at and (t.until is None or t.until >= e.emitted_at)), None) if seat in w.offices else None
+
+
+def rule_given_back(w: World, e: Event) -> Optional[tuple]:
+    """`(the seat, whose it is)` WHERE `e` IS THE END OF A RULE KEPT FOR SOMEBODY WHO STILL HAS THE SEAT (`Tenure.kept`), else `None`: it is told as their coming back to it, and no seat falls empty."""
+    t = next((t for c in e.changes if (t := edge_named(w, c.subject)) is not None and t.kept), None) if e.kind == TENURE_CLOSED else None
+    own = None if t is None else next((o.subject for o in edges_to(w, "hold", t.object) if o.live and not o.kept), None)
+    return None if own is None else (t.object, own)
+
+
 def warrant_issuers(w: World, actor: str, wanted) -> tuple:
     """v19 ARREST: WHO HEARS HOW `actor`'S ARREST OF `wanted` WENT: the issuers of the warrants for them that `actor` acts on (`warrants_for`), other than themselves."""
     if not isinstance(wanted, str):
@@ -10822,6 +10844,8 @@ def _replay_war_seat(w: World, rd: "_StrifeReading", p: Proposition) -> tuple:
             given = None if e.kind == COMMITMENT_MADE_KIND else i
         elif e.kind in (*SEAT_OPENING_KINDS, TENURE_CLOSED):
             named, t = _seat_named(rd, e, via)
+            if t is not None and t.kept:          # a captive's rule kept for them is no change of ruler
+                continue
             a = causing_act(w, e)
             d = a.payload if a is not None and isinstance(a.payload, dict) else {}
             about = (d.get("office") or d.get("subject")) == via          # a taker or leaver whose edge left the store with them is read off the act
@@ -10899,8 +10923,8 @@ def head(w: World, prop: str) -> "str | None":
     seat = HEAD_SEAT.get(FACTION_BY_PROP.get(prop))
     if seat is None:
         return None
-    held = [t.subject for t in edges_to(w, "hold", seat) if t.live]
-    return held[-1] if held else None
+    held = _sits_in(w, seat)
+    return held[-1].subject if held else None
 
 
 def _word_answers(w: World, t: Tenure, drawn: int, day: int = 0) -> bool:
@@ -13245,13 +13269,14 @@ def heirs_named(w: World, p: Person) -> tuple:
     `state/gate.py::claimable_seats` names for the titles of his own live `hold`s (`may_claim`: the basis, a listed title, and NO live `hold`
     on the seat) for which `person_q.vacant_named` holds over his OWN ledger -- he has heard it empty. Both must hold: `claimable_seats` keeps
     the store's vacancy test (`vacancies` dropped it on purpose), so a man who wrongly believes a HELD seat empty carries no `heir` (his
-    `succeed` still forms and the fold refuses it), and one who has not heard forms none. `vacancies` serves a conferrer only, so no producer
+    `succeed` still forms and the fold refuses it), and one who has not heard forms none. And the seat of a captive ruler they stand next to (`may_keep`), once they have heard of the taking. `vacancies` serves a conferrer only, so no producer
     gave a claimant his seat as an occasion. `()` for a man holding no seat while no death is recorded (a kin heir needs none). Resolver-side and read-only: it supplies seat IDS, which
     `questions_for` stamps as the occasion `heir` (`rosters.yaml: rosters.occasion_answers`: `succeed` answers it)."""
-    titles = {t.object for t in p.tenures if t.kind == "hold" and t.live}
+    titles = {t.object for t in p.tenures if t.kind == "hold" and t.live and not t.kept}
+    kept = tuple(s for s in HEAD_SEATS if s in w.offices and may_keep(w, p.id, s) and any(c.subject == held_ruler(w, s) and (c.predicate in STANDING_OCCASION_OPENED_BY["Detainee"] and c.touched in (None, c.subject) or c.predicate == DETAIN_KIND) for c in p.ledger))
     if not titles and not w.estates:       # no title and nobody's heir: nothing to claim
-        return ()
-    return tuple(s for s in claimable_seats(w, p.id, titles) if vacant_named(p.ledger, s))
+        return kept
+    return tuple(s for s in claimable_seats(w, p.id, titles) if s in kept or vacant_named(p.ledger, s))
 
 
 def leads_named(w: World, p: Person) -> tuple:
@@ -13555,7 +13580,7 @@ def _card_two_offers(w, p, k):
 
 def _plots(w, p, k, asked: bool):
     """The standing plots he knows of by a claim on the plotter and has not joined: `asked` where the act he was told of was made to him, and then whom it is aimed at is what was put to him. One who only
-    heard holds no word of the target, so his card rests on the plotter alone."""
+    heard has a card that rests on the plotter alone; it may be told to those `to_warn` names, and to nobody where they have not heard whom the plot is against, who can then only ask."""
     put_to_him = {a.actor: a.payload.get("subject") for _c, a in _heard_acts(w, p, VERB_TABLE["conspire"].deeds) if a.verb == "conspire" and a.payload.get("to") == p.id}
     out = []
     for plotter in dict.fromkeys(c.subject for c in p.ledger if c.predicate in VERB_TABLE["conspire"].deeds):
@@ -16454,7 +16479,7 @@ def _rule_replay(w: World, rd: _StrifeReading, seat: Optional[str] = None) -> tu
     for i, e in enumerate(w.log):
         if e.kind in (*SEAT_OPENING_KINDS, TENURE_CLOSED):
             named, t = _seat_named(rd, e, seat)
-            if not named:
+            if not named or t is not None and t.kept:          # a captive's rule kept for them is no change of ruler
                 continue
             if e.kind == TENURE_CLOSED and t is not None and holder is not None and t.subject != holder:
                 continue                                     # the closing of a hold the replay's holder does not hold (a conferral's displaced one, named after the new opening)
