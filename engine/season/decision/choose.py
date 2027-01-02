@@ -521,6 +521,7 @@ def known_enemy(p: Person, other: str, houses, fx: "Fixtures", memo: Optional[di
     memo, houses = {} if memo is None else memo, frozenset(houses)
     if (key := (*_FOES, houses)) not in memo:
         hunted = {s for g in goals_data.world_rows(fx) if g.org_kind == "faction" and g.org in houses and g.stance == -1 and g.object["kind"] == "seat_holders" for s in g.object["seats"]}
+        hunted |= {faction_prop_id(g.object["belonging"]) for g in goals_data.world_rows(fx) if g.org_kind == "faction" and g.org in houses and g.stance == -1 and "belonging" in g.object}      # a body with no seat, by itself (ED-IN-0660)
         memo[key] = foes_declared(p, houses, fx.get("estimate_window_seasons")), hunted
     foes, hunted = memo[key]
     joined = house_joined(p.ledger, other)
@@ -529,7 +530,7 @@ def known_enemy(p: Person, other: str, houses, fx: "Fixtures", memo: Optional[di
         return True
     if houses & ({FACTION_BY_PROP[h] for h in joined} or set(theirs)):
         return False            # one of their own, whose word is theirs, or whose post where no word is known
-    return any(h in foes or HEAD_SEAT.get(name) in hunted for name, h in theirs.items()) or any(other in holders_named(p.ledger, s) for s in hunted)
+    return any(h in foes or h in hunted or HEAD_SEAT.get(name) in hunted for name, h in theirs.items()) or any(other in holders_named(p.ledger, s) for s in hunted)
 
 
 def house_standing(p: Person, to: str, fx: "Fixtures", memo: Optional[dict] = None) -> float:
@@ -649,14 +650,14 @@ def leaving_steps(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> dict:
     else:
         left = [] if to in sworn else [h for h in dict.fromkeys((*sworn, *headed)) if h != to and not factions_compatible(FACTION_BY_PROP[h], FACTION_BY_PROP[to])]
     steps = dict.fromkeys(THEIRS_WORTH, 0.0)
-    # ED-IN-0660: TO BELONG TO A BODY BESIDE ONE'S HOUSE IS LEAVING NOTHING AND BREAKS THE OATH ALL THE SAME; against it, kin who belong and how far its faith is theirs.
+    # ED-IN-0660: TO BELONG TO A BODY BESIDE ONE'S HOUSE IS LEAVING NOTHING AND BREAKS THE OATH ALL THE SAME; for it, kin who belong, and its faith (below). A house joined by one of such a body breaks nothing (`kept`).
     beside = [] if c.verb == "release" or to in sworn else [h for h in dict.fromkeys((*sworn, *headed)) if h != to and stands_beside(FACTION_BY_PROP[to], FACTION_BY_PROP[h])]
+    kept = [] if c.verb == "release" or to in sworn else [h for h in sworn if h != to and stands_beside(FACTION_BY_PROP[h], FACTION_BY_PROP[to])]
     for house in beside:
         head = HEAD_SEAT.get(FACTION_BY_PROP[house])
         if not any(h != p.id and regard(p, h, fx) < 0 for h in holders_named(p.ledger, head) if head):
             steps["sworn_lord"] -= THEIRS_WORTH["sworn_lord"]
     if beside:
-        steps["faith"] += THEIRS_WORTH["faith"] * max(0.0, faith_in(p, FACTION_BY_PROP[to], fx))
         if any(to in house_joined(p.ledger, t.object) for t in p.tenures if t.kind == "kin" and t.live):
             steps["kin"] += THEIRS_WORTH["kin"]
     for house in left:
@@ -670,9 +671,9 @@ def leaving_steps(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> dict:
     if left and c.verb == "commit" and any(house_named(p.ledger, t.object) == to for t in p.tenures if t.kind == "kin" and t.live):
         steps["kin"] += THEIRS_WORTH["kin"]
     if c.verb == "commit" and to not in sworn:
-        theirs, old = faith_in(p, FACTION_BY_PROP.get(to), fx), max((faith_in(p, FACTION_BY_PROP[h], fx) for h in left), default=0.0)
+        theirs, old = faith_in(p, FACTION_BY_PROP.get(to), fx), max((faith_in(p, FACTION_BY_PROP[h], fx) for h in (*left, *beside, *kept)), default=0.0)
         steps["faith"] += THEIRS_WORTH["faith"] * min(0.0, theirs - max(0.0, old))
-        if theirs > 0 >= old and any(goals_data.engaged_poles(FACTION_BY_PROP[h], fx) for h in left):      # to share a house's faith is no reason to leave one's own, but where one's own stood for another
+        if theirs > 0 >= old and (beside or any(goals_data.engaged_poles(FACTION_BY_PROP[h], fx) for h in (*left, *kept))):      # to share a house's faith is no reason to leave one's own, but where one's own stood for another
             steps["faith"] += THEIRS_WORTH["faith"] * theirs
     return steps
 

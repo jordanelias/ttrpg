@@ -1,7 +1,7 @@
 """ED-IN-0659, ED-IN-0660: A CAUSE WITH NO HEAD'S SEAT IS KNOWN ONLY BY ITS PEOPLE, and a pledge that may stand beside another leaves somebody their house's. The Restoration is one.
 
-Falsifiers: a town's lord who belongs in secret leaves the town held by nobody; somebody is turned toward a member they never heard of; a member with a post cannot be asked; word of a joining
-tells nobody of the body joined; a member of another circle is known on the first day; an outsider heads it; somebody joins it against their oath with nothing at stake; who belongs is told as a trifle."""
+Falsifiers: a town's lord who belongs in secret leaves the town held by nobody; somebody is turned toward a member they never heard of; somebody walks up to a hidden body, or is brought in with nothing at stake; word of a joining
+tells nobody of the body joined; a member of another circle is known on the first day; an outsider heads it; who belongs is told as a trifle."""
 from __future__ import annotations
 
 import pytest
@@ -11,7 +11,7 @@ from ..data.rosters import CHANNEL_CLAIM_SOURCE, COMPATIBLE_WITH, FACTION_BY_PRO
 from ..decision.choose import leaving_steps
 from ..decision.options import Candidate, _admitters
 from ..queries import world_q
-from ..queries.person_q import JOINED_KIND, cited_said, faith_in, heard_to_belong, regard, stake_in, telling_costs
+from ..queries.person_q import JOINED_KIND, cited_said, heard_to_belong, regard, stake_in, telling_costs
 from ..state.carriers import Claim, Tenure
 
 CAUSE, NAME = "fac_restoration_movement", "Restoration Movement"
@@ -54,15 +54,23 @@ def test_it_is_judged_by_those_one_has_heard_belong_and_heard_of_by_word_of_them
     assert CAUSE in world_q.propositions_heard(realm, p)
 
 
-def test_a_member_known_for_a_post_can_still_be_asked(realm):
-    p = next(x for x in (realm.persons[i] for i in sorted(realm.persons)) if not x.is_cohort and CAUSE not in world_q.own_factions(realm, x)
-             and any(c.touched == CAUSE and c.subject == HANN for c in x.ledger))
-    seated = next(h for h in sorted(realm.persons) if h != p.id and realm.seat_holds(h) and any(c.subject == realm.seat_holds(h)[0].object and c.value == h for c in p.ledger)
-                  and not any(c.touched == CAUSE and c.subject == h for c in p.ledger))
-    p.ledger.append(Claim(f"c_known_{seated}", p.id, seated, "exists:Person", True, -1, CHANNEL_CLAIM_SOURCE["reach"], 0.9, "own"))
-    assert seated not in _admitters(p, CAUSE)
-    _hears(p, seated)
-    assert seated in _admitters(p, CAUSE)
+def _told_by(p, who):
+    p.ledger.append(Claim(f"c_told_{p.id}_{who}", p.id, who, JOINED_KIND, 1, 0, "told_by", 0.9, (p.id, who), touched=CAUSE, chain=(who,)))
+
+
+def test_one_is_brought_in_by_a_member_who_has_told_them_so_whatever_their_post(realm):
+    """Emil Nordholt's mother is buried by the old rite: he has a stake planted here as a faith. Everybody has heard of Hann, and nobody walks up to him for it."""
+    fx = realm.fixtures
+    clerk = realm.persons["p_npc_093"]
+    seated = next(h for h in sorted(realm.persons) if h != clerk.id and realm.seat_holds(h))
+    clerk.conviction = {**clerk.conviction, "einhir_restoration": 5}
+    _hears(clerk, HANN)
+    assert _admitters(clerk, CAUSE, fx) == (), "walked up to somebody they had only heard of"
+    _told_by(clerk, seated)
+    assert _admitters(clerk, CAUSE, fx) == (seated,)
+    clerk.conviction = {**clerk.conviction, "einhir_restoration": 1}
+    clerk.stance = [*clerk.stance, (seated, 5, 5), (KING, 5, 5)]
+    assert _admitters(clerk, CAUSE, fx) == (), "joined for a friend's asking, with nothing at stake"
 
 
 def test_on_the_first_day_each_circle_knows_itself_and_the_rest_know_hann(realm):
@@ -80,15 +88,11 @@ def test_who_belongs_is_no_trifle_to_tell(realm):
     assert telling_costs(p, "p_npc_004", said(VOSSEN)) >= 2.0 > telling_costs(p, "p_npc_004", said(HANN))
 
 
-def test_to_belong_against_an_oath_takes_a_stake_to_match(realm):
-    """Liking whoever belongs is no stake; sharing its faith is, and the oath still weighs against."""
+def test_to_belong_beside_a_house_breaks_its_oath_and_gives_up_no_post(realm):
     fx = realm.fixtures
-    sworn = [p for p in (realm.persons[i] for i in sorted(realm.persons)) if not p.is_cohort and CAUSE not in world_q.own_factions(realm, p)
-             and [FACTION_BY_PROP.get(f) for f in world_q.own_factions(realm, p)] == ["Valorsmark"] and regard(p, KING, fx) >= 0 and p.id != KING]
-    cold = next(p for p in sworn if faith_in(p, NAME, fx) <= 0 and not stake_in(p, CAUSE, world_q.own_factions(realm, p), fx))
-    cold.stance = [*cold.stance, (HANN, 5, 5)]
-    assert CAUSE not in world_q.joinable(realm, cold, (CAUSE,)), "joined for a friend's asking"
-    warm = next(p for p in sworn if faith_in(p, NAME, fx) > 0)
-    assert stake_in(warm, CAUSE, world_q.own_factions(realm, warm), fx)
-    steps = leaving_steps(warm, Candidate("commit", CAUSE, {"to": HANN}), fx, {})
+    torberg = realm.persons["p_npc_082"]        # the Duke's military jarl, who holds to the old faith and thinks no ill of the Duke
+    assert stake_in(torberg, CAUSE, ["fac_varfell"], fx) and regard(torberg, "p_npc_052", fx) >= 0
+    steps = leaving_steps(torberg, Candidate("commit", CAUSE, {"to": ELDER}), fx, {})
     assert steps["sworn_lord"] < 0 < steps["faith"] and steps["post"] == 0, steps
+    plain = leaving_steps(torberg, Candidate("commit", "fac_hafenmark", {"to": "p_npc_050"}), fx, {})
+    assert plain["post"] < 0, "control: to join another house is to leave his own"

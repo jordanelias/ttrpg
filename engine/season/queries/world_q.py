@@ -87,7 +87,7 @@ from .person_q import deed_valence, projected_axes     # v19 STRAWS: `talked_of`
 from ..data.rosters import REALM_HOUSES
 from .person_q import dispute_grounds, officers_named  # v19 STRAWS: `strawed`
 from ..data.rosters import TOWN_TAKEN, WARNING_KINDS
-from .person_q import RELEASE_KIND, bodies_heard_of, heard_to_belong, stake_in
+from .person_q import RELEASE_KIND, bodies_heard_of, heard_to_belong
 from .person_q import own_station
 from .person_q import _kin, BOND_STEM, deed_doer, strongest_wrong   # v19 AFTERMATH: `bereaved_by`, and the reader handed to the gate
 from ..data.rosters import seat_rank
@@ -7756,8 +7756,7 @@ def joinable(w: World, p: Person, heard: tuple) -> tuple:
     Proposition (`faction_props`, the roster's and an emerged one) of a faction he is not in -- passes iff `opinion_of(p, F) > max(INDIFFERENCE,
     opinion_of(p, own))`, `own` the best of his own factions' opinions and `INDIFFERENCE` for a person in none; so `commit` forms only on a creed he
     favours over his own. Every other Proposition, and a creed of a faction he is already in (`held_edge_declines` answers that one), passes
-    untouched and in order. A body one may belong to beside one's own house (`stands_beside`) is no rival of it, but to belong to it breaks an oath, and comes to mind only with a stake to match
-    (`person_q.stake_in`), never for liking whoever belongs (ED-IN-0660). Computed when asked, stored nowhere. Read by `questions_for`, and by `terms_in_hand` of an offer: the term itself (`propositions_heard`) is unchanged."""
+    untouched and in order. A body one may belong to beside one's own house (`stands_beside`) is no rival of it (ED-IN-0660). Computed when asked, stored nowhere. Read by `questions_for`, and by `terms_in_hand` of an offer: the term itself (`propositions_heard`) is unchanged."""
     factions = faction_props(w)
     mine = own_factions(w, p)
     rivals = [o for o in heard if o in factions and o not in mine]
@@ -7765,7 +7764,7 @@ def joinable(w: World, p: Person, heard: tuple) -> tuple:
         return heard
     bar = max((INDIFFERENCE,) + tuple(opinion_of(w, p, f) for f in mine))
     beside = {o for o in rivals if all(stands_beside(FACTION_BY_PROP.get(o), FACTION_BY_PROP.get(f)) for f in mine)}
-    keep = {o for o in rivals if (stake_in(p, o, mine, w.fixtures) and opinion_of(w, p, o) > INDIFFERENCE if mine and o in beside else opinion_of(w, p, o) > bar)}
+    keep = {o for o in rivals if opinion_of(w, p, o) > (INDIFFERENCE if o in beside else bar)}
     return tuple(o for o in heard if o not in rivals or o in keep)
 
 

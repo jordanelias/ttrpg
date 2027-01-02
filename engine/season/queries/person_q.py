@@ -3342,10 +3342,11 @@ def faith_in(p: Person, faction: Optional[str], fx=None) -> float:
 
 
 def stake_in(p: Person, body: str, sworn, fx=None) -> bool:
-    """HAS `p` A STAKE GRAVE ENOUGH TO BREAK FAITH WITH THE HOUSES THEY ARE `sworn` TO BY BELONGING TO `body` IN SECRET (ED-IN-0660): its faith is theirs, kin of theirs are known to belong, or they think ill of whoever
-    heads their own house, which is how a wrong done them by it is read today. Own faith, ties and ledger. [ASSUMPTION; Jordan to correct]"""
-    return (faith_in(p, FACTION_BY_PROP.get(body), fx) > 0
-            or any(t.kind == "kin" and t.live and body in house_joined(p.ledger, t.object) for t in p.tenures)
+    """HAS `p`, `sworn` TO THOSE HOUSES OR TO NONE, A STAKE GRAVE ENOUGH TO BELONG TO `body` IN SECRET (ED-IN-0660): they stand for its faith (`conviction_stand`, so a faint sympathy is none), kin of theirs are known to
+    belong, or they think ill of whoever heads their own house, which is how a wrong done them by it is read today. Liking whoever belongs is none. Own faith, ties and ledger. [ASSUMPTION; Jordan to correct]"""
+    stand = ltr_sum(sign * conviction_stand(p, a) for a, sign in _goals.engaged_poles(FACTION_BY_PROP.get(body), fx))
+    return stand > 0 or stand > -1 and (      # whoever rejects its faith outright is brought by neither
+            any(t.kind == "kin" and t.live and body in house_joined(p.ledger, t.object) for t in p.tenures)
             or any(h != p.id and regard(p, h, fx) < 0 for f in sworn if (seat := HEAD_SEAT.get(FACTION_BY_PROP.get(f))) is not None for h in holders_named(p.ledger, seat)))
 
 
@@ -5547,6 +5548,11 @@ def house_joined(ledger, who: str) -> frozenset:
 def heard_to_belong(ledger, prop: str) -> tuple:
     """WHOM THE HOLDER HAS HEARD BELONGS TO THE BODY `prop`, and not that they left it, sorted: word of a joining, whatever post they are known to hold (ED-IN-0659)."""
     return tuple(sorted(x for x in _filed(ledger).moves if prop in house_joined(ledger, x)))
+
+
+def brought_by(ledger, prop: str) -> tuple:
+    """WHO HAS TOLD THE HOLDER, THEMSELF, THAT THEY BELONG TO `prop`, and not that they left it, sorted: the only ones who can bring them in, since nobody walks up to a hidden body (ED-IN-0660)."""
+    return tuple(x for x in heard_to_belong(ledger, prop) if any(c.touched == prop and c.predicate == JOINED_KIND and c.chain == (x,) for c in _filed(ledger).moves[x]))
 
 
 def bodies_heard_of(p: Person) -> frozenset:

@@ -64,7 +64,7 @@ from ..queries.person_q import containing_rung_of      # moved to person_q at th
 from ..queries.person_q import (
     believed_capability,
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, posted_claims, belief_contradicts, channel_remove,
-    warnings_for, _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, deed_told, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, heard_to_belong, words_worth_forging, SeatHolders, believed_gone, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
+    warnings_for, _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, deed_told, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, brought_by, stake_in, words_worth_forging, SeatHolders, believed_gone, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lies_worth_telling, LIE_AGAINST_KEY, LIE_GAIN_KEY, listed_wrong, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     APPOINTMENT_LOST, declined_post,
@@ -2660,7 +2660,7 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
         # v19 JOINING: a pledge to a house he is not in is asked of somebody who may admit: one bag per admitter he knows, none where the asking would have to fail.
         if (row.counterparty_optional and subject in FACTION_BY_PROP and HEAD_SEAT.get(FACTION_BY_PROP[subject]) not in _held_objects(p)     # whoever holds its head seat asks nobody
                 and not any(t.kind == "commit" and t.live and t.object == subject for t in p.tenures)):
-            return [{**ops, row.counterparty: who} for who in _admitters(p, subject)]
+            return [{**ops, row.counterparty: who} for who in _admitters(p, subject, fx)]
         return [ops]
     # B11 lane A (the duel chain's fourth link, [ASSUMPTION; medium; Jordan to correct; revert: drop this branch]):
     # A ROW ABOUT A DOCUMENT (`referent_class: Record`) WHOSE SUBJECT HE HAS READ, AND WHOSE KIND ANSWERS EVERY FAN
@@ -2748,9 +2748,10 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
     return out
 
 
-def _admitters(p: Person, prop: str) -> tuple:
+def _admitters(p: Person, prop: str, fx=None) -> tuple:
     """WHOM `p` MAY ASK TO BE TAKEN INTO `prop` (v19 JOINING): the person-side reading of `state/gate.py::may_admit`, off their own ledger and the roster -- who they know to hold its
-    head seat or a seat of it that names people to posts; in a faction with neither, anybody they know to be of it. A crowd cannot join. `()` then, and no Candidate forms."""
+    head seat or a seat of it that names people to posts; in a faction with neither, anybody they know to be of it. Into a body with no seat to ask (`known_by_its_people`) one is brought by somebody of it who has told them so themself
+    (`person_q.brought_by`), and only with a stake in it (`stake_in`; ED-IN-0660). A crowd cannot join. `()` then, and no Candidate forms."""
     name = FACTION_BY_PROP[prop]
     if p.is_cohort:
         return ()
@@ -2761,8 +2762,10 @@ def _admitters(p: Person, prop: str) -> tuple:
         # who they believe holds it; where they have no such belief, who their claims name
         found = tuple(dict.fromkeys(h for s in seats for h in ((believed_holder(p, s),) if believed_holder(p, s) is not None else named[s])))
     else:
-        belongs = heard_to_belong(p.ledger, prop) if known_by_its_people(name) else ()      # a post they are known for does not hide that they belong (ED-IN-0659)
-        found = tuple(x for x in known_persons(p.ledger, p.id) if x in belongs or faction_named(p.ledger, x, named) == prop)
+        if known_by_its_people(name):
+            found = brought_by(p.ledger, prop) if stake_in(p, prop, [t.object for t in p.tenures if t.kind == "commit" and t.live], fx) else ()
+        else:
+            found = tuple(x for x in known_persons(p.ledger, p.id) if faction_named(p.ledger, x, named) == prop)
     return tuple(x for x in found if x != p.id)        # asked face to face where they stand together, by letter where not
 
 
