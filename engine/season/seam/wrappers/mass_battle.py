@@ -802,7 +802,7 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
         strength = believed.get("strength")
         if strength is None:
             return dict(status="PARTY-GAP", why="the believer holds no claim of the defenders' strength", module=_PROVIDER)
-        other, empty = [], strength < 1
+        other, empty = [], strength <= 0
     if empty:
         return dict(status="ESTIMATED", module=_PROVIDER, samples=0, **{b: float(b == UNOPPOSED) for b in ESTIMATE_BANDS})
     entry, refusal = entry_for(_PRIZE, _PROVIDER)
@@ -836,13 +836,13 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
 
 
 def believed_field(w: Any, believer: Any, place: str) -> Optional[dict]:
-    """THE MAPPING `field_estimate(believed=)` TAKES, built from `believer`'s OWN ledger alone (B20.13): `strength`, the troops he believes the defenders of
-    `place` field (`person_q.believed_strength`), and `walls`, the fortification he believes it has (`person_q.believed_walls`, `None` where he holds none).
+    """THE MAPPING `field_estimate(believed=)` TAKES, built from `believer`'s OWN ledger alone (B20.13): `strength`, the men he believes the defenders of
+    `place` field (`person_q.believed_strength`) in the `Person.weight` units a field is counted in, and `walls`, the fortification he believes it has (`person_q.believed_walls`, `None` where he holds none).
     `None` where he holds no claim of the strength -- a person who knows nothing gets no estimate; his claim of the walls alone is not an estimate of
     a field. Read at the believer's tick and the fixture's claim decay, as `combat.believed_picture` reads his. Reads nothing of the world."""
     at = (w.tick, w.fixtures.claim_decay())
     strength = person_q.believed_strength(believer, place, *at)
-    return None if strength is None else dict(strength=strength, walls=person_q.believed_walls(believer, place, *at))
+    return None if strength is None else dict(strength=strength / _module_of(world_q.ARMY_ORDER).under_arms_cap(1), walls=person_q.believed_walls(believer, place, *at))
 
 
 @provider("estimate", _PROVIDER)

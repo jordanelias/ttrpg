@@ -22,19 +22,19 @@ from ..state.containment import ancestry
 from ..state.gate import PERSON_DIED, TENURE_CLOSED, claim_titles, held_by_name, seat_faction, under_regency
 from ..state.ids import H
 from ..state.world import World, register_snapshot_type
-from .person_q import COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, DETERMINED_KIND, PLEA_GRANTED, REFUSING_ANSWERS, RELEASE_KIND, TERMS_DECLINED, addressees_of, doubted, is_dearth_claim
+from .person_q import COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, DETERMINED_KIND, PLEA_GRANTED, REFUSING_ANSWERS, RELEASE_KIND, TERMS_DECLINED, addressees_of, doubted, is_dearth_claim, content_kind, content_said, grievance_against
 from .world_q import (
     CUT_OCCUPIER, CUT_OFF, CUT_SIEGE, DOCKET_VENUE, ERA_CONDITION_READERS, ERA_HUNGER, HUNGER_KIND, JUDGE_ASK, LEVY_TAKEN, PASSED_PLEA, PETITION_FILED,
     PETITION_RECORD_KIND, PLEA_PREDICATE, REFUSED_PLEA, ROSE_PREDICATE, SEAT_OPENING_KINDS, SEIZED_KIND, TOWN_REFUSED, Trouble, _SUCCESSION_REFUSED_KIND, _StrifeReading,
     _WAR_KINDS, _deaths, _docketing_ref, _first_ask, _governor_at, _lapse_pairs, _matters_of, _petition_terms, _petition_town, _recorded_cause, _rising_end, _risings,
-    _rose, _ruled, _towns_of, _trouble_rows, age_of, away, besiegers, court_of, cut_off_by, docketed, enclosing_province, event_place, faction_of, governing_hold,
+    _rose, _ruled, _ties, _towns_of, _trouble_rows, age_of, away, besiegers, court_of, cut_off_by, docketed, enclosing_province, event_place, faction_of, governing_hold,
     harvest_tick, head, hold_force, holder_faction_of, home_settlement, is_offer, issuer_of, issuing_seat, petition_ignored_by, places_wanting, plea_closed, restraint_openers,
     settlement_at, short_of_a_years_food, troubles
 )
 
 
 #: A STRIFE'S CARD, as `loop/strife_cards.py` tells it: one Event of this kind at the trouble's place, showing `(place, "strife:<kind>:<its sides, joined by +>", StrifeTold)`.
-STRIFE_TOLD, STRIFE_STEM = "strife.told", "strife"
+STRIFE_TOLD, STRIFE_CONFIDED, STRIFE_STEM = "strife.told", "strife.confided", "strife"
 STANDS, OVER, MOMENT = "stands", "over", "moment"
 
 
@@ -49,8 +49,18 @@ class StrifeTold(NamedTuple):
     at: tuple
 
 
+def card_subject(t) -> Optional[str]:
+    """Who or what `t`'s card is told of: its place, or, for one told in private, the person it befell, the first of its sides."""
+    return t.sides[0] if TROUBLE_KINDS[t.kind].private else t.place
+
+
+def card_sides(t) -> tuple:
+    """Whom `t`'s card names: its sides, or, told in private, nobody beside the person it is of, whatever posts they gain or lose meanwhile."""
+    return () if TROUBLE_KINDS[t.kind].private else t.sides
+
+
 def card_predicate(t) -> str:
-    return f"{STRIFE_STEM}:{t.kind}:{'+'.join(t.sides)}"
+    return f"{STRIFE_STEM}:{t.kind}:{'+'.join(card_sides(t))}"
 
 
 def card_named(predicate) -> Optional[tuple]:
@@ -764,7 +774,7 @@ def troubles_known(w: World, p: Person, rows: list, now: Optional[int] = None) -
 
     def card_of_it(t: Trouble) -> list:
         """The cards told of `t` since it opened that they have heard, the latest told last."""
-        return sorted((c for c in cards.get((t.place, t.kind, t.sides), ()) if c.value.at[0] >= t.opened_season), key=lambda c: c.value.at)
+        return sorted((c for c in cards.get((card_subject(t), t.kind, card_sides(t)), ()) if c.value.at[0] >= t.opened_season), key=lambda c: c.value.at)
     wanting, held = places_wanting(w, p, hungry=True), {t.id: t for t in w.tenures}
 
     def heard(event_id: str, t: Trouble, opening: bool) -> Optional[int]:
@@ -807,3 +817,26 @@ def cards_kept(w: World, p: Person) -> frozenset:
     mine = {p.id, *(h.object for h in w.seat_holds(p.id)), *(f for f in FACTION_BY_PROP if head(w, f) == p.id)}
     return frozenset(c.id for c in newest.values() if c.value.state == STANDS and c.subject in w.rungs
                      and (mine & set(card_named(c.predicate)[1]) or (held := governing_hold(w, c.subject)) is not None and held.subject == p.id))
+
+
+def in_common(w: World, p: Person, place: Optional[str], sides: tuple, sits: Callable) -> tuple:
+    """WHAT `p` SHARES WITH A STRIFE AT `place` BETWEEN `sides`: `((what, with whom), ...)`, where `what` is `kin`, `friend` or `sworn` (their tie to somebody in it), `wrong` (they hold something against that one, whoever it was done to), `plea` (a petition of theirs to that one
+    has had no answer they have heard of) or `town` (it is where they live, with nobody). `()` where it is their own. All of it is `p`'s: their ties, their ledger and their home. STATED LIMIT: a tie to one who has died, or to a follower who has left them, is not said, whether or not they have heard. Whose seat is whose is the caller's, `sits(seat)`: what `p`
+    believes, on their own page; who sits there, in the Chronicle. To be of one house is not counted, or every war would be everybody's. IT IS SHOWN AND NOT WEIGHED: put to people as a reason to act it moved them no more than it did those
+    who shared nothing, and those who share something act on a strife twice as often without it (three worlds, 1 January 2027)."""
+    people = tuple(dict.fromkeys(x for side in sides if (x := sits(side) if side in w.offices else side if side not in FACTION_BY_PROP else None) is not None))
+    if p.id in people or any(h.object in sides for h in w.seat_holds(p.id)):
+        return ()
+    ties, mine = _ties(w, p), {h.object for h in w.seat_holds(p.id)}
+
+    def oath(x: str) -> bool:
+        """Sworn, by either to the other: a service a court laid on somebody is no oath."""
+        return any(t.kind == "oblige" and t.live and t.sworn and (sits(t.object) == x if t.subject == p.id else t.object in mine) for t in (*p.tenures, *w.persons[x].tenures))
+    answered = {c.subject for c in p.ledger if c.predicate in (PLEA_GRANTED, TERMS_DECLINED, PLEA_PREDICATE)}
+    asked = {x for c in p.ledger if c.doer == p.id and content_kind(c) == PETITION_RECORD_KIND and c.subject not in answered for x in addressees_of(content_said(c))}
+    out = [(ties[x], x) for x in people if x in ties and (ties[x] != "sworn" or oath(x))]
+    out += [("wrong", x) for x in people if grievance_against(p, x, w.fixtures, w.tick).deeds > 0]
+    out += [("plea", x) for x in people if x in asked]
+    town = settlement_at(w, place) if place in w.rungs else None
+    home = settlement_at(w, next((t.object for t in p.tenures if t.kind == "reside" and t.live), None))
+    return (*out, ("town", None)) if town is not None and home == town else tuple(out)

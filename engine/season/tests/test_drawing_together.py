@@ -1,13 +1,16 @@
 """The Chronicle's drawing together (`proposals/2027-01-01-chronicle.md`, section 3): a world with two strifes planted by hand, and what each person shares with each of them.
-The drawing itself waits for the decks' first cards; `SHARES` is what it is to find in this world, and the test holds the world to it by the readings the game already has."""
+It is shown and not weighed: an offer to act on what is shared was built, counted and dropped (ED-WR-0138). `SHARES` is what `trouble_q.in_common` is to find in this world."""
 from __future__ import annotations
 
 from ..boot.realm import build_realm
+from ..harness import play_surface as PS
+from ..harness import whole_view as V
+from ..harness.act_render import Words
+from ..harness.chronicle import telling
 from ..loop.driver import SeasonDriver
 from ..queries import trouble_q as Q
 from ..queries import world_q as W
-from ..queries.person_q import addressees_of, grievance_against
-from ..state.carriers import Act, Claim, Tenure
+from ..state.carriers import OBEYED_WRIT, Act, Claim, Tenure
 from .test_v19_plea import PLEADERS, _plead, _run
 
 #: Two towns with lords of two houses, each of whom has left a plea unanswered: the strifes, by the lord asked.
@@ -21,6 +24,7 @@ SHARES = {
     (WRONGED, VARFELL): {"wrong"},
     (ASKER, VARFELL): {"plea"},
     (TOWNSMAN, HAFENMARK): {"town"}, (HOUSEMAN, HAFENMARK): {"town"},   # the second is of the lord's house too, and is here for the town
+        **{(f"p_npc_{n:03d}", HAFENMARK): {"town"} for n in range(99, 108)}, **{(f"p_npc_{n:03d}", VARFELL): {"town"} for n in range(108, 116)},      # ED-WR-0130: the new people of the two towns
 }
 
 
@@ -45,18 +49,13 @@ def two_strifes():
     return w
 
 
-def _shared(w, who, t):
-    """What `who` shares with the strife of the one plea `t`, by the game's own readings."""
-    (lord,), p = t.sides, w.persons[who]
-    return {name for name, so in (
-        ("town", W.settlement_at(w, W.containing_rung_of(p)) == t.place),
-        ("kin", lord in W._kin_of(w, p)),
-        ("friend", lord in W._friends_of(w, p)),
-        ("sworn", who in W._sworn_retainers(w, w.persons[lord]) or lord in W._sworn_retainers(w, p)),
-        ("wrong", grievance_against(p, lord, w.fixtures, w.tick).deeds > 0),
-        ("plea", any(rec.kind == W.PETITION_RECORD_KIND and W.issuer_of(w, rid) == who and lord in addressees_of(rec.subject_matter) and not W.plea_closed(w, rid) for rid, rec in w.records.items())),
-    ) if so}
+def _sits(w):
+    return lambda seat: held.subject if (held := W.hold_force(w, seat)) is not None else None
 
+
+def _shared(w, who, t):
+    """What `who` shares with the strife of the one plea `t`."""
+    return {what for what, _ in Q.in_common(w, w.persons[who], t.place, t.sides, _sits(w))}
 
 def test_two_strifes_planted_by_hand_and_what_each_person_shares_with_them():
     """game-state. Two unanswered pleas are two strifes; of those who have heard of one, these and no others share a town, a tie, a wrong or a waiting plea with it. One of the lord's house, the friend's kinswoman
@@ -75,3 +74,52 @@ def test_two_strifes_planted_by_hand_and_what_each_person_shares_with_them():
     assert W.faction_of(w, HOUSE) == W.faction_of(w, HAFENMARK) and FRIEND in W._kin_of(w, w.persons[BYSTANDER])
     (theirs,) = (t for t in rows if t.sides == (HAFENMARK,))
     assert _shared(w, UNTOLD, theirs) == {"friend"} and (UNTOLD, HAFENMARK) not in heard, "the control: the tie is there and the news is not"
+
+
+def test_their_own_page_says_what_they_share_with_a_strife_as_they_know_it():
+    """game-state. Beside a strife's card the page says what its reader has in common with it, by who they believe sits in a seat it names; to one who shares nothing it says nothing of the kind, and of a strife
+    told as over neither; and a tie to somebody the card does not name is not given away."""
+    w = two_strifes()
+    plea = next(t for t in Q.every_trouble(w) if t.kind == "plea_unanswered" and t.sides == (HAFENMARK,))
+    told = Q.StrifeTold(Q.STANDS, 0, None, None, (w.tick, 1))
+
+    def page(who, predicate=Q.card_predicate(plea), value=told, more=()):
+        p = w.persons[who]
+        p.ledger = [c for c in p.ledger if c.id not in ("c_card", "c_seat")] + [Claim("c_card", who, plea.place, predicate, value, w.tick, "told_by", 90, "own"), *more]
+        pages = PS.Pages(w)
+        pages.words = pages.words_for(p)
+        (line,) = [x for x in pages.news(p, everything=True) if "lies unanswered by" in x or "than obeyed" in x]
+        return line
+    hafenmark = PS.Pages(w).words_for(w.persons[FRIEND]).name(HAFENMARK)
+    assert f"In common with it: {hafenmark} is a friend of theirs" in page(FRIEND)
+    assert "it is their own town" in page(TOWNSMAN)
+    assert "In common" not in page(STRANGER) and "In common" not in page(FRIEND, value=told._replace(state=Q.OVER))
+    seat = next(h.object for h in w.seat_holds(HAFENMARK))
+    of_a_seat = f"strife:seat_unobeyed:{seat}"
+    assert f"{hafenmark} is a friend of theirs" in page(FRIEND, of_a_seat, more=(Claim("c_seat", FRIEND, seat, "held_by", HAFENMARK, w.tick, "told_by", 90, "own"),))
+    assert "In common" not in page(FRIEND, of_a_seat, more=(Claim("c_seat", FRIEND, seat, "held_by", STRANGER, w.tick, "told_by", 90, "own"),)), "they think somebody else sits there, and the page told them better"
+    filed = next(r for r, rec in w.records.items() if r == "pet_own")
+    mine = next(t for t in Q.every_trouble(w) if t.kind == "plea_unanswered" and t.sides == (VARFELL,))
+    asker, seats = w.persons[ASKER], _sits(w)
+    assert ("plea", VARFELL) in Q.in_common(w, asker, mine.place, mine.sides, seats)
+    asker.ledger.append(Claim("c_no", ASKER, filed, W.PLEA_PREDICATE, W.REFUSED_PLEA, w.tick, "told_by", 90, "own"))
+    assert ("plea", VARFELL) not in Q.in_common(w, asker, mine.place, mine.sides, seats), "answered, and still said to wait"
+    away = w.persons[TOWNSMAN]
+    next(t for t in away.tenures if t.kind == "contain" and t.live).object = W.containing_rung_of(w.persons[STRANGER])
+    w.discard_caches()
+    assert ("town", None) in Q.in_common(w, away, plea.place, plea.sides, seats), "a traveller's town is the one they live in"
+    seat = next(h.object for h in w.seat_holds(HAFENMARK))
+    w.add_tenure(Tenure("t_laid", STRANGER, seat, "oblige", since=0, payload={OBEYED_WRIT: "a_writ"}))
+    assert ("sworn", HAFENMARK) not in Q.in_common(w, w.persons[STRANGER], plea.place, plea.sides, seats), "obedience to a writ is said to be an oath"
+
+
+def test_the_record_says_who_else_took_a_part_and_what_they_share_with_it():
+    """game-state. On the Chronicle's page a trouble names those who acted because of what opened it, its own sides left out: each with what they have in common with it, a stranger with nothing."""
+    w = two_strifes()
+    words = Words(w, telling(), {})
+    acts, item_of = V._acts(w, words)
+    plea = next(t for t in Q.every_trouble(w, w.tick - 1) if t.kind == "plea_unanswered" and t.sides == (HAFENMARK,))
+    acts = {**acts, **{f"planted_{who}": {"who": who, "led": [item_of[plea.opened]]} for who in (FRIEND, STRANGER, HAFENMARK)}}
+    (row,) = [r for r in V._troubles(w, words, item_of, acts) if r["opener"] == item_of[plea.opened]]
+    shares = dict(map(tuple, row["took"]))
+    assert HAFENMARK not in shares and shares[STRANGER] == [] and shares[FRIEND] == [f"{words.name(HAFENMARK)} is a friend of theirs"], row["took"]

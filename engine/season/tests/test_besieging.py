@@ -343,3 +343,48 @@ def test_who_commands_inside_a_starving_town_may_yield_it_and_answers_for_it(mon
     w.tick, d.lap = w.tick + 1, 0
     d.witness(mint_token(w, WriteClass.INTERIOR), [])
     assert world_q.place_of(w, captain) == CROWN_TOWN and not any(c.subject == rec and c.predicate == "order.held" for c in w.persons[KING].ledger), "standing in a town they yielded is not holding it"
+
+
+def test_who_sees_a_town_knows_about_how_many_would_defend_it():
+    """ED-SE-0124, game-state. Nobody knows at the start. Who comes to a town, watches it, or is turned back from its walls holds about how many men would defend it, to one figure, and not the true number;
+    somebody who has seen nothing and been told nothing holds nothing."""
+    from ..queries.person_q import STRENGTH_CLAIM, believed_strength
+    from ..loop.effects_migration import arrived
+    from .test_order_faults import _stand
+    from .test_playable_inquiry import _look
+    w, d = _world()
+    knows = lambda p, town: believed_strength(w.persons[p], town, w.tick, w.fixtures.claim_decay())
+    true = world_q.host_men(w, world_q.defenders(w, HAF_TOWN, HAFENMARK), HAFENMARK)
+    shown, = world_q.numbers_shown(w, HAF_TOWN)
+    assert (shown.subject, shown.predicate) == (HAF_TOWN, STRENGTH_CLAIM) and shown.value != true and abs(shown.value - true) <= 10 ** (len(str(true)) - 1) / 2
+    assert not any(c.predicate == STRENGTH_CLAIM for p in w.persons.values() for c in p.ledger)
+    assert shown in arrived(w, KING, HAF_TOWN)
+    watcher = "p_npc_052"
+    _stand(w, watcher, HAF_TOWN)
+    _look(w, d, Act(id="a_watch", actor=watcher, verb="surveil", payload={"subject": HAF_TOWN}), "Success")
+    assert knows(watcher, HAF_TOWN) == shown.value, "who watches it learns"
+    with mock.patch.object(world_q, "defenders", lambda *_a: []):
+        assert [o.value for o in world_q.numbers_shown(w, HAF_TOWN)] == [0], "a town nobody would defend is seen to be so"
+    bare = {p: w.persons[p].weight for p in world_q.townsfolk(w, HAF_TOWN)}
+    for p in bare:
+        w.persons[p].weight = 30                                    # more men on the walls than he has
+    told, = world_q.numbers_shown(w, HAF_TOWN)
+    w.rungs[w.offices[DUKE_SEAT].rung].stores["grain"] = 100000
+    assert "march.refused" in _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
+    assert knows(KING, HAF_TOWN) == told.value > shown.value, "turned back from the walls, he has seen how many"
+    assert knows("p_npc_036", HAF_TOWN) is None, "who has neither seen it nor been told knows nothing"
+
+
+def test_an_army_at_drill_leaves_it_to_relieve_a_town_of_its_own():
+    """ED-SE-0124, game-state. At drill an army goes nowhere that season, unless a town of its own side is shut in and its commander knows."""
+    from ..loop.sides import sides_of
+    w, d = _world()
+    w.rungs[w.offices[DUCHESS_SEAT].rung].stores["grain"] = 100000
+    assert "siege.pressed" in _besiege(w, d, DUCHESS, DUCHESS_SEAT, CROWN_TOWN)
+    king, army = w.persons[KING], w.records[world_q.army_of(w, CROWN)].subject_matter
+    goes = lambda town: bool(sides_of(w, _march(KING, DUKE_SEAT, town), town, "a field")[0])
+    assert goes(CROWN_TOWN) and goes(HAF_TOWN) and CROWN_TOWN in world_q.fields_in_reach(w, king)
+    army["units"][0]["drilled"] = w.tick
+    w.discard_caches()
+    assert world_q.army_at_drill(w, king)
+    assert goes(CROWN_TOWN) and not goes(HAF_TOWN) and world_q.fields_in_reach(w, king) == (CROWN_TOWN,)

@@ -82,7 +82,7 @@ from ..data import goals as goals_data
 from ..data.days import LATER, LETTERS, MET, NO, NO_END, REPLY, TALK, WROTE, YES, stretch_days
 from ..data.geography import geography
 from ..data.requires import HEARING_KEY, ISSUER_SEAT_KEY, UNKNOWN
-from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, OCCASION_ANSWERS, PERSON_DEMANDED, PERSON_DIED, SEEN_PREDICATE
+from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, HINT_KEY, OCCASION_ANSWERS, PERSON_DEMANDED, PERSON_DIED, SEEN_PREDICATE
 from ..data.instruments import ANSWERS_KEY
 from ..data.verbs import CONCLUDED_KEY, CONCLUDED_RANK_KEY, DEED_KINDS, RECORD_REFERENT_KINDS, SAID_KEY, SAID_RANK_KEY, ASKED_KIND, KIND_VERB, TOPIC_OPERAND, VERB_TABLE, act_key, NOTHING_TO_GIVE, PLEADER_KEY
 from ..decision.budget import Allowance
@@ -99,6 +99,7 @@ from ..queries import faction_q, world_q
 from ..queries.inputs import Choice, PlayHost
 from ..seam.wrappers.sigma import PROCEEDING_ROLE
 from ..queries.person_q import BESTED, known_persons, COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, opening_kinds, PAIRED_KINDS, _seen_index, believed_holder, believed_holder_claim, containing_rung_of, content_kind, content_said, deed_doer_claims, deed_doers, dossier, regard_parts, holders_named, is_deed, present_persons
+from ..queries.trouble_q import OVER, STRIFE_TOLD, card_named, in_common
 from ..queries.world_q import continuations, offer_at_death, playable
 from ..state.attribution import actor_of
 from ..state.carriers import EFFORT, interior_of, put_off, subject_of
@@ -842,6 +843,9 @@ class Pages:
             text = self.words.claim(c.subject, c.predicate, c.value, next(x.subject for x in p.ledger if x.id == whose[c.id])) if c.id in whose else self.words.say(p, r, link, seen)
             if text is None:
                 continue
+            strife = card_named(c.predicate)
+            if strife is not None and c.value.state != OVER and (common := self.words.shares(in_common(self.w, p, c.subject, strife[1], lambda seat: believed_holder(p, seat)))):
+                text = f"{text}. In common with it: {'; '.join(common)}"
             vague = self.words.vague(text, p)
             if c.teller is not None and c.teller != p.id:
                 vague = vague or self.words.name(c.teller) == SOMEONE
@@ -851,7 +855,7 @@ class Pages:
                 self.vague.add(_sentence(text))
             if r.own:
                 self.own.add(_sentence(text))
-            rank = (not r.own, -self.t.weights.get(c.predicate, 0), -c.when, -c.lap)
+            rank = (not r.own, -self.t.weights.get(c.predicate if strife is None else STRIFE_TOLD, 0), -c.when, -c.lap)
             out[text] = min(rank, out.get(text, rank))
         fates_ = [] if everything else [self.t.page["lapsed" if f["fate"] == GONE and "claim" not in f["why"] else f["fate"]].format(what=what) for f in self.books.get(p.id, Kept()).ended if f["fate"] in (REFUSED, GONE)
                                         and (what := self.meant.get(p.id, {}).get((f["verb"], f["key"], f["about"])))]
@@ -1376,8 +1380,9 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
     One who stands above him (`calls`' `above`, a `follow_up`'s `above: true`) may be asked for: called on first, it is a meeting of its own, which they grant, refuse or put off to another day; on the
     way round, they see him there and then, or one of theirs hears him at the door, or nobody does.
     WHERE HE HAS JUST BEEN ANSWERED (FIELDWORK): `{"follow_up": {"from", "about", "heard", "asks": [{"who", "on", "press"}, ...]}}`: what was said to him (or the kind of Event that came instead), and what he may ask
-    next. The reply is `{"ask": index}`, or `null` to leave it there.
-    WHERE HE PRESSES SOMEBODY, OR IS PRESSED (FIELDWORK, ED-FI-0060): a `follow_up`'s `asks` may hold one with `press: true`, on what somebody would not say. It is argued turn by turn: `{"turn": {...}}`, a
+    next. The reply is `{"ask": index}`, or `null` to leave it there. `hints` (ED-FI-0061) is what he noticed of that answer, most often nothing: `uneasy`, they were not easy about it; `misfit`, it does not fit
+    what he remembers (`telling.yaml: stems` has the words). Never what is amiss; that he noticed nothing is not said, and proves nothing. On a visit, whoever gave him a hint may be pressed on it: an `asks` with `press: true` carries the `hints` it rests on.
+    WHERE HE PRESSES SOMEBODY, OR IS PRESSED (FIELDWORK, ED-FI-0060): a `follow_up`'s `asks` may hold one with `press: true`, on what somebody would not say, or said so that he noticed something. It is argued turn by turn: `{"turn": {...}}`, a
     `View` with its `options` (`move`, `ground`, `item`, `relation`, and what he makes of each). The reply is `{"move": index}`, or `null` to leave that turn to himself.
     What is under way goes on whatever he replies: a halt undoes nothing.
 
@@ -1498,7 +1503,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
 
     def follow(p: Any, asked: Any, heard: Any, options: tuple) -> Any:
         who, need = None if asked is None else asked.payload["subject"], '`{"ask": index | null}`'
-        n = ask({"follow_up": {"person": p.id, "from": who, "about": None if asked is None else asked.payload.get(TOPIC_OPERAND) or who, "season": built[0].tick, "heard": heard if heard is None or isinstance(heard, str) else wire(heard._asdict()), "asks": [o._asdict() for o in options]}}, need).get("ask")
+        n = ask({"follow_up": {"person": p.id, "from": who, "about": None if asked is None else asked.payload.get(TOPIC_OPERAND) or who, "season": built[0].tick, "heard": heard if heard is None or isinstance(heard, str) else wire(heard._asdict()), "hints": [] if asked is None else list(asked.payload.get(HINT_KEY, ())), "asks": [o._asdict() for o in options]}}, need).get("ask")
         if n is not None and not (type(n) is int and 0 <= n < len(options)):
             raise refused(n, "no such question", need)
         return None if n is None else options[n]

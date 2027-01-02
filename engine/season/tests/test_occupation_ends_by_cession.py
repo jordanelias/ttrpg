@@ -45,7 +45,7 @@ def test_a_real_seizure_closes_the_occupation_and_does_not_erase_it():
     w = M.build_realm(0)
     town = "set_s_036"                                                                    # the Church's, held through its territory
     crown = W.mustered(w, town, M.CROWN)
-    M._weigh(w, crown, 9)                                                                 # heads enough to take it unfought
+    M._weigh(w, crown, M._CATHEDRAL + M._TOWNSFOLK + 1)                                                                 # heads enough to take it unfought
     w.acts.append(Act(id="a_arr", actor=crown[0], verb="march", payload={"subject": town}))
     w.log.append(Event("e_arr", "army.arrived", [P.apparatus_receipt(w, town, "set", "Event", "exists")], ["a_arr"], w.tick))
     before = [(t.sides, t.closed) for t in W.troubles(w) if t.kind == "occupation"]

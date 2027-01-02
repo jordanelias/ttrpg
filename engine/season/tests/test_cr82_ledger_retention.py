@@ -27,11 +27,13 @@ from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import Step, WriteClass
 from ..data.verbs import DEED_KINDS
 from ..harness import storybar
+from ..loop.matter import _die
 from ..loop import witness
-from ..queries import person_q
+from ..queries import person_q, world_q
 from ..queries.person_q import PAIRED_KINDS
 from ..epistemic import SEEN_PREDICATE, Seen
-from ..state.carriers import Claim
+from ..data.requires import Observation
+from ..state.carriers import Claim, Event, Record, Tenure
 from ..loop.driver import mint_token
 
 SEED = 1
@@ -126,6 +128,39 @@ def assert_the_doer_of_a_deed_done_to_another_keeps_his_standing(w, token):
     assert person_q.regard(p, doer, fx) == pytest.approx(before, abs=1e-9)
 
 
+def test_an_idle_sight_is_forgotten_before_who_struck_them():
+    """ED-IN-0636: in a full memory an old blow to the holder, the sight of whose hand it was, a post given to a friend and the killing of a brother or sister (though death ended the tie) outlast this season's idle
+    sights; a harm to a housemate outlasts strangers' news. CONTROLS: the same harm done to a stranger, and a killing of one, go with that news."""
+    w = build_realm(SEED)
+    people = [p for _, p in sorted(w.persons.items()) if not p.is_cohort]
+    p = next(p for p in people if (h := world_q.faction_holding(w, p.id)) and world_q.head(w, h) != p.id      # a head keeps every power's gravest harm by another rule
+             and [m for m in world_q.members(w, h) if m != p.id and person_q.stance_toward(p, m) == 0 and m not in person_q.tied_to(p)])
+    members = world_q.members(w, world_q.faction_holding(w, p.id))
+    mate = next(m for m in members if m != p.id and person_q.stance_toward(p, m) == 0 and m not in person_q.tied_to(p))
+    stranger, striker, seen_idly, friend, sibling = [q.id for q in people if q.id not in person_q.tied_to(p) | set(members)][:5]
+    p.tenures += [Tenure("t_friend", p.id, friend, "tie", 0), Tenure("t_sibling", p.id, sibling, "kin", 0, until=1, payload="sibling")]      # the tie closed at the death, in season 1
+    w.tick = 3
+    old = dict(when=0, source="firsthand", confidence=100, visibility="own")
+    claim = lambda n, subject, kind, value=True, **k: Claim(n, p.id, subject, kind, value, **{**old, **k})
+    hand = lambda kind: Seen(stratum=min(person_q._KIND_STRATA[kind]), who=striker)
+    keeps = [claim("blow", p.id, "body.changed", lap=5), claim("hand", p.id, SEEN_PREDICATE, hand("body.changed"), lap=5), claim("gift", striker, "tenure.opened", touched=friend, lap=6),
+             claim("killing", sibling, "person.died", when=1, lap=9), claim("killer", sibling, SEEN_PREDICATE, hand("person.died"), when=1, lap=9)]
+    kept = {c.id for c in keeps}
+    others = [claim("mate", striker, "tenure.revoked", touched=mate, lap=7), claim("other", striker, "tenure.revoked", touched=stranger, lap=8), claim("other_killing", stranger, "person.died", when=1, lap=10)]
+    idle = [claim(f"idle{i}", seen_idly, SEEN_PREDICATE, Seen(stratum="speech", who=seen_idly), when=3, lap=i) for i in range(30)]
+    news = [claim(f"news{i}", stranger, "news.told", when=2, lap=i) for i in range(5)]
+    p.ledger[:] = [*keeps, *others, *news, *idle]
+    w.step, w._emitted_by_write = Step.MATTER, []
+    _die(w, mint_token(w, WriteClass.MATTER), mate)          # the housemate has died since: the house still counts its dead
+    w.step = Step.WITNESS
+    token = mint_token(w, WriteClass.INTERIOR)
+    left = lambda: {c.id for c in p.ledger}
+    witness.forget(w, token, p, len(p.ledger) - 7, frozenset())                    # strangers' news goes, and what was done to a stranger with it
+    assert not {"other", "other_killing", *(c.id for c in news)} & left() and kept | {"mate"} <= left(), left()
+    witness.forget(w, token, p, len(keeps) + 2, frozenset())                       # then the harm to a housemate, and the idle sights, all but the newest
+    assert kept <= left() and "mate" not in left(), left()
+
+
 def test_a_lord_does_not_forget_who_serves_under_him():
     """ORDERS: gossip past the cap pushes out neither the newest holder of a post he commands, nor that a post stands empty, nor the oaths sworn to him. CONTROL: the word a newer one has replaced goes, and so does gossip of its age."""
     w = build_realm(SEED)
@@ -142,15 +177,16 @@ def test_a_lord_does_not_forget_who_serves_under_him():
     assert man in person_q.commanded_read(lord)
 
 
-def test_who_heads_each_house_is_the_last_thing_forgotten():
-    """ED-FA-0144. Late in a long game more is kept than a ledger holds, and the oldest of it went first: who heads the other houses, known since the world was made. CONTROL: of everything else kept, the oldest still goes."""
+def test_a_wrong_is_remembered_while_its_case_waits_and_not_after():
+    """ED-FA-0144. What a case or a petition rests on is kept while it waits on an answer. CONTROLS: the case decided (off the docket), the petition refused, and an account of the same thing keep nothing."""
     w = build_realm(SEED)
-    lord = w.persons["p_npc_020"]
-    said = lambda cid, subject, predicate, value, when: Claim(cid, lord.id, subject, predicate, value, when, "firsthand", 100, "own")
-    lord.ledger[:] = [said("head", "off_confessor", person_q.HELD_BY_PREDICATE, "p_npc_021", -2), said("first", "p_old", person_q.DUTY_TAKEN, True, -2)]
-    lord.ledger += [said(f"o{i}", f"p_{i}", person_q.DUTY_TAKEN, True, 5) for i in range(50)]
-    w.tick = 6
-    w.step = Step.WITNESS
-    witness.forget(w, mint_token(w, WriteClass.INTERIOR), lord, 20, frozenset())
-    left = {c.id for c in lord.ledger}
-    assert len(left) == 20 and "head" in left and "first" not in left, left
+    wrong = lambda who: {"subject": who, "predicate": "record.forged", "value": True}
+    for rid, kind, content in (("rec:case", "case", {"terms": "p_a", "charge": wrong("p_a"), "arrangement": None, "accuser": None}), ("rec:plea", "petition", {"terms": "p_npc_052", "to": ["p_npc_020"], "from": None, "said": wrong("p_b")}), ("rec:tale", "account", {"terms": "p_c", "said": wrong("p_c")})):
+        w.records[rid] = Record(rid, "p_npc_020", kind,  subject_matter=content)
+    w.docket.append({"date": None, "matter": "p_a", "case": "rec:case"})
+    kept = lambda: {who for who in ("p_a", "p_b", "p_c") if (who, "record.forged", "True") in witness.what_papers_rest_on(w)}
+    assert kept() == {"p_a", "p_b"}
+    w.docket.pop()
+    w.log.append(Event(id="no", kind=world_q.TERMS_DECLINED, changes=[], causes=["ROOT"], emitted_at=0, observed=(Observation("rec:plea", world_q.PLEA_PREDICATE, world_q.REFUSED_PLEA),)))
+    w.discard_caches()
+    assert kept() == set()

@@ -24,9 +24,10 @@ def _move(**cells):
 
 def test_each_rolled_move_draws_on_the_skill_its_rung_names():
     moves = R.PROCEEDING_MOVES
-    assert moves["argue"]["capability"] == moves["answer"]["capability"] == _BY_RUNG          # answer is a rolled move: argue's map (D-02)
+    answering = {rung: "rebut" if skill == "argue" else skill for rung, skill in _BY_RUNG.items()}          # ED-FA-0158: making a case is one skill, meeting one another; the law is the law to both
+    assert moves["argue"]["capability"] == _BY_RUNG
     assert set(_BY_RUNG) == set(_RUNGS) and set(_BY_RUNG.values()) <= set(descriptors.CAPABILITIES)
-    assert moves["impugn"]["capability"] == moves["press"]["capability"] == _BY_RUNG          # ED-FA-0158: every drawing move reads one skill at a rung
+    assert moves["answer"]["capability"] == moves["impugn"]["capability"] == moves["press"]["capability"] == answering
     assert [m for m, r in moves.items() if not r["draw"]] == ["concede", "rest", "present", "rule", "adjourn"]
     assert not [m for m, r in moves.items() if not r["draw"] and "capability" in r]          # a draw-free move names no skill
 

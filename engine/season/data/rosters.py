@@ -946,6 +946,11 @@ _DOCUMENT_REACH = check_record_verb_rosters(
     {n: roster_map(n, "values") for n in ("read_to_addressee", "proclaimed")})
 READ_TO_ADDRESSEE = _DOCUMENT_REACH["read_to_addressee"]
 PROCLAIMED = _DOCUMENT_REACH["proclaimed"]
+SEALED_PAPERS = {kind: frozenset(verbs) for kind, verbs in roster_map("sealed_papers", "values").items()}      # ED-IN-0639: whose writing tells a bystander nothing but that it was written
+WRITTEN_AS = roster_map("sealed_papers", "bystander")["holds"]
+if not set(SEALED_PAPERS) <= set(RECORD_KINDS) or any(PROCLAIMED.get(k, frozenset()) & v for k, v in SEALED_PAPERS.items()):
+    raise Forbidden("`sealed_papers` names no record kind, or a paper `proclaimed` cries aloud", "rosters.yaml -- sealed_papers", needs="`record_kinds` members, under verbs `proclaimed` does not list",
+                    law="ED-IN-0639 -- a paper is a secret of its room or the realm's news, never both")
 # ⚠ ONE STEM READS BOTH VOCABULARIES, SO THEY MAY NOT SHARE A WORD. `exists:<kind>`
 # (`queries/world_q.py::WorldReader.read`) answers a `tenure_kinds` member as a live EDGE and a
 # `record_kinds` member as a Record OF THAT KIND; a word in both rosters would be answered by
@@ -1047,6 +1052,19 @@ COHORT_MOVES = roster("cohort_moves")
 PERSON_DEMANDED = "person.demanded"
 ADMIT_ACT = "confer"      # the remit act whose holder names people to posts, and so may admit them to the house (`state/gate.py::may_admit`)
 WORD_KEY = "word"      # ORDERS, GO AND SEE: on a telling, the order to see that it answers (`world_q.word_for`)
+
+
+def seat_opens(sid: Optional[str], act: str, verb: str) -> bool:
+    """DOES THE GRANT OF `act` TO THE SEAT `sid` OPEN `verb` TO ITS HOLDER: always, save that a seat given `ADMIT_ACT` for the naming of priests alone (`offices.yaml: parish.named_by`) may name
+    somebody to a post by it (`state/gate.py::may_fill` says which) and not found a post, proclaim or retain."""
+    return act != ADMIT_ACT or verb == ADMIT_ACT or sid not in PARISH["named_by"]
+
+
+def seat_admits(sid: str) -> bool:
+    """MAY THE HOLDER OF `sid` TAKE SOMEBODY INTO ITS HOUSE: its row grants `ADMIT_ACT`, and for more than the naming of priests (`offices.yaml: parish.named_by`)."""
+    return ADMIT_ACT in (SEAT_ROW_BY_ID.get(sid, {}).get("remit_acts") or ()) and sid not in PARISH["named_by"]
+
+
 LETTER_ANSWER_KEY = "answered"      # v19 JOINING: on a written asking to be taken into a house, what the one written to said where it was not yes
 #: v19 JOINING (decision C4): the id of "someone of the place" an empty seat's filler may raise, `<prefix><seat id>`: held by nobody until a `confer` demands them.
 NEWCOMER_PREFIX = "p_of_"
@@ -1535,6 +1553,23 @@ GROUNDS = _load_grounds(_roster_rows("grounds"))
 PROCEEDING_ENDS = roster("proceeding_ends", ordered=True)
 ISSUE_RUNGS = _load_issue_rungs(_roster_rows("issue_rungs"), GROUNDS)
 PROCEEDING_MOVES = _load_proceeding_moves(_roster_rows("proceeding_moves"), tuple(ISSUE_RUNGS))     # after the rungs: a `capability:` map is keyed by them (B24.04)
+PLAIN_RUNG = "fact"      # an `ISSUE_RUNGS` member: what a talk with no issue ladder is about: the thing said, and nobody disputes what a word means
+
+
+def _move_skills(moves: dict) -> dict:
+    """WHICH SKILL A SPEECH DRAWS ON (ED-FA-0158): `{what the speaker does: {the rung argued: skill}}`, for the four things that roll; `None` is a sitting with no issue ladder, read at `PLAIN_RUNG`. An argument
+    that answers a point and an answer to an exhibit are one skill, `answer`'s."""
+    out = {}
+    for does, move in (("raises", "argue"), ("answers", "answer"), ("presses", "press"), ("impugns", "impugn")):
+        cell = moves[move]["capability"]
+        by_rung = dict(cell) if isinstance(cell, dict) else dict.fromkeys(ISSUE_RUNGS, cell)
+        out[does] = {**by_rung, None: by_rung[PLAIN_RUNG]}
+    return out
+
+
+MOVE_SKILLS = _move_skills(PROCEEDING_MOVES)
+#: making a case, and meeting one, in plain talk
+ARGUING_SKILL, ANSWERING_SKILL = MOVE_SKILLS["raises"][None], MOVE_SKILLS["answers"][None]
 AUTHORITIES = roster("authorities", ordered=True)
 AUTHORITY_BY_FACTION = _load_authority_by_faction(roster_map("authorities", "by_faction"), AUTHORITIES, roster("factions"),
                                                   roster_map("role_templates", "by_faction"))
@@ -1825,6 +1860,7 @@ RELIEF_ACTS = roster("relief_acts")                # ED-IN-0606: the acts of war
 UNSENT_HARMS = frozenset(roster_list("harm_grades", "unsent"))      # and those no word is sent of to the head of the house (`epistemic._heads_hurt`)
 ENDING_KINDS = frozenset(roster_list("harm_grades", "ends"))        # the harms that end the one they are done to, and with it every tie to them
 SLIGHT_KINDS = frozenset(roster_list("harm_grades", "slights"))      # the harms that cool liking and build no quarrel between two houses
+DEMAND_ID = "demand:"          # a demand's id begins with it (`loop/effects_information.py::_eff_declare`)
 PLOT_PREDICATE = "plot"        # a plot's predicate and its id begin with it (`state/gate.py::is_plot`, `queries/world_q.py::plot_id`)
 TOWN_TAKEN = "town.taken"     # v19 AFTERMATH: the claim by which whoever it is owed to holds WHICH town was taken or razed
 # The leaf import: the fifteen pursuits are owned one layer out (`references/descriptor_registry.yaml:
@@ -1872,6 +1908,7 @@ if set(NEVER_NEWS) != {"stems", "kinds", "refused", "own_failed"}:
 #: v12 B25.06: THE EVENT KINDS ON WHICH WHAT AN ACT SAID IS DEPOSITED AS A TOLD COPY (`rosters.yaml: told_on_kinds`); checked against the Event kinds by
 #: `check_told_on_kinds`, which `loop/witness.py` calls at import (the kinds are derived in `data/verbs.py`, which imports this module).
 TOLD_ON_KINDS = roster("told_on_kinds")
+WARNING_KINDS = roster("warning_kinds")      # what is a warning to whoever it touches
 
 
 def check_told_on_kinds(kinds, event_kinds) -> frozenset:
@@ -2055,6 +2092,10 @@ KIN_ROLES = roster("kin_roles")
 # his own `kin` edge naming the dead man (`state/gate.py::heir_of`), ordered; each a `kin_roles` member, refused at import otherwise.
 ESTATE_OBJECT_KINDS = roster("estate_object_kinds")
 ESTATE_HEIR_ORDER = roster("estate_heir_order", ordered=True)
+SEAT_HEIR_ORDER = roster("seat_heir_order", ordered=True)
+if set(SEAT_HEIR_ORDER) != set(ESTATE_HEIR_ORDER):
+    raise Unspecified("`rosters.yaml: seat_heir_order` names other roles than `estate_heir_order`", "rosters.yaml",
+                      needs=f"an order of {sorted(ESTATE_HEIR_ORDER)}", law="ED-FA-0162 -- one family, two orders")
 if not set(ESTATE_HEIR_ORDER) <= KIN_ROLES:
     raise Unspecified(f"`rosters.yaml: estate_heir_order` names {sorted(set(ESTATE_HEIR_ORDER) - KIN_ROLES)!r}, no `kin_roles` member", "rosters.yaml",
                       needs=f"members of {sorted(KIN_ROLES)}", law="B37p.03 -- the heir's precedence is read off a kin edge's role")
@@ -2263,6 +2304,7 @@ DONE_TO_HOLDER = roster("done_to_holder")
 DOER_SUBJECT_KINDS = roster("kinds_whose_subject_is_the_doer")
 # B27.29: the deed kinds an Event that wrote nothing deposits ABOUT THE ACTOR, not about what the act named. Checked against the verb table's deed kinds at import, in `data/verbs.py::_check_actor_deed_kinds`; read by `epistemic.claim_subjects`.
 ACTOR_DEED_KINDS = roster("kinds_about_the_actor")
+GAVE_AWAY_KEY = "gave_away"       # FIELDWORK: what the fold writes on a telling that gave somebody away (`person_q.gives_away`), for WITNESS to name them by
 # B27.03 (SC_C edit 2): the deed kinds a sentence's Event emits -- the claim's subject may be the one the deed was done TO. Checked against the verb table's deed kinds at import, in
 # `data/verbs.py::_check_counterparty_kinds`; unioned into `queries/person_q.py::PAIRED_KINDS`.
 COUNTERPARTY_KINDS = roster("counterparty_kinds")
@@ -2534,6 +2576,11 @@ if tuple(QUESTIONING_LEVELS) != (CALM, PRESS):
 
 #: B26.01 (R-19-10): the predicate of the one claim a questioned man holds of being asked, `(questioner, questioned_about, <the question's subject>)` (`loop/witness.py`); a `person_predicates` member.
 QUESTIONED_ABOUT = "questioned_about"
+#: FIELDWORK (ED-FI-0061): what somebody who asked noticed of the answer, `(the matter, <one of these>, whoever answered)`: that they were uneasy, or that it does not fit. Each is one's own impression and is told to nobody.
+UNEASY, MISFIT = HINTS = ("uneasy", "misfit")
+HINT_KEY = "hints"       # the same, on the act that asked
+if not set(HINTS) <= set(PERSON_PREDICATES):
+    raise Unspecified(f"`person_predicates` {list(PERSON_PREDICATES)!r} lacks one of {HINTS!r}", "rosters.yaml -- person_predicates", needs="both among the members", law="ED-FI-0061")
 if QUESTIONED_ABOUT not in PERSON_PREDICATES:
     raise Unspecified(f"`person_predicates` {list(PERSON_PREDICATES)!r} lacks {QUESTIONED_ABOUT!r}", "rosters.yaml -- person_predicates",
                       needs=f"{QUESTIONED_ABOUT!r} among the members", law="B26.01 -- the deposit's predicate is the roster's, as every claim's vocabulary is")
@@ -3303,7 +3350,7 @@ VIOLENT_DEED_VERBS = tuple(_ROSTERS["violent_deed_verbs"]["values"])
 
 
 #: The keys an `occasion_answers` row may carry.
-_ANSWER_KEYS = ("answered_by", "slot", "needs", "steps", "narrows", "cohorts_only", "asking", "tie", "once", "to_named")
+_ANSWER_KEYS = ("answered_by", "slot", "needs", "steps", "narrows", "cohorts_only", "asking", "tie", "once", "to_named", "warns")
 
 
 def _load_occasion_answers(raw) -> dict:
@@ -3326,7 +3373,7 @@ def _load_occasion_answers(raw) -> dict:
             continue
         vs, slot, needs, steps = row["answered_by"], row.get("slot", "subject"), row.get("needs", "none"), row.get("steps")
         narrows, cohorts_only, asking = row.get("narrows", False), row.get("cohorts_only", False), row.get("asking", False)
-        once, to_named = row.get("once", False), row.get("to_named", [])
+        once, to_named, warns = row.get("once", False), row.get("to_named", []), row.get("warns", False)
         tie = row.get("tie", [])
         if not (isinstance(vs, list) and vs and all(isinstance(v, str) for v in vs)):
             bad.append(f"{occasion!r}: `answered_by:` {vs!r} is not a list of verb names")
@@ -3342,6 +3389,8 @@ def _load_occasion_answers(raw) -> dict:
             bad.append(f"{occasion!r}: `cohorts_only:` {cohorts_only!r} is not a boolean, or is true on a `slot:` other than `subject`")
         elif not isinstance(tie, list) or ("tie" in row and not tie) or any(t not in CARD_TIES for t in tie) or len(set(tie)) != len(tie):
             bad.append(f"{occasion!r}: `tie:` {tie!r} is not a list of distinct `rosters.yaml: card_ties` members")
+        elif not isinstance(warns, bool):
+            bad.append(f"{occasion!r}: `warns:` {warns!r} is not a yes or a no")
         elif not isinstance(to_named, list) or any(v not in vs for v in to_named):
             bad.append(f"{occasion!r}: `to_named:` {to_named!r} is not a list of its own `answered_by:` verbs")
         elif not isinstance(once, bool):
@@ -3349,7 +3398,7 @@ def _load_occasion_answers(raw) -> dict:
         elif not isinstance(asking, bool):
             bad.append(f"{occasion!r}: `asking:` {asking!r} is not a boolean")
         else:
-            out[occasion] = {"answered_by": tuple(vs), "slot": slot, "needs": needs, "steps": None if steps is None else float(steps), "narrows": narrows, "cohorts_only": cohorts_only, "asking": asking, "tie": tuple(tie), "once": once, "to_named": tuple(to_named)}
+            out[occasion] = {"answered_by": tuple(vs), "slot": slot, "needs": needs, "steps": None if steps is None else float(steps), "narrows": narrows, "cohorts_only": cohorts_only, "asking": asking, "tie": tuple(tie), "once": once, "to_named": tuple(to_named), "warns": warns}
     if bad:
         raise Unspecified("`rosters.yaml: rosters.occasion_answers` refused: " + "; ".join(bad), "rosters.yaml -- rosters.occasion_answers",
                           needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>}`",
@@ -3363,6 +3412,8 @@ ERRAND_SEP = "|"
 #: producer's name (`Question.occasions`) to a verb. Read at import by `decision/choose.py` (a verb the table lacks is refused there) and
 #: `queries/world_q.py` (a key naming no term is refused there), and by B48.03's `occasion_of`.
 OCCASION_ANSWERS = _load_occasion_answers(_ROSTERS.get("occasion_answers"))
+#: LETTERS: the rows that tell something, true or a lie: what answers a question put to somebody. They may be written (`loop/resolve.py`, `loop/post.py`).
+WRITTEN_TELLINGS = frozenset(OCCASION_ANSWERS["asked"]["answered_by"])
 #: v19 STRAWS: the one list of straws, `{Event kind: how a claim of it touches a lord or town}` (`queries/world_q.py::strawed`, which holds it to the Event kinds).
 STRAWS = {k: frozenset(v) for k, v in roster_map("straws", "kinds").items()}
 #: v14 B49.02: `{verb: frozenset(occasion names)}` for each verb EVERY row answering it narrows (`narrows: true`): the verb forms only on ids his question carries

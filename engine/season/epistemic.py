@@ -43,23 +43,25 @@ from typing import Optional
 
 
 from .data.matrix import MATRIX
-from .data.rosters import HARM_GRADES, SHOWN_KEY, UNSENT_HARMS, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
+from .data.rosters import HARM_GRADES, SHOWN_KEY, UNSENT_HARMS, GAVE_AWAY_KEY, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
 from .state.gate import TENURE_CLOSED
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
     REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, TOWN_NEWS_KINDS, UNANNOUNCED_KINDS, TAKEN_KINDS, BESIEGED_KINDS, CAPTIVE_KINDS, DETAIN_KIND, PLACE_NEWS_KINDS, FINDING_TERMS,
     WITNESS_CHANNELS, require_member, roster, shown_post)
-from .data.verbs import GRANT_KIND, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_KINDS, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
+
+AIM_TOLD_KINDS = frozenset(roster("aim_told_kinds"))
+from .data.verbs import DOCKET_PETITION, WISH_STEM, SCHEDULED_KIND, GRANT_KIND, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_KINDS, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, covers_on, live_cover
 from .state.containment import ancestry, edge_named, kept_of_event
-from .state.gate import BENCH_BASIS, claim_titles, purview_reaches
+from .state.gate import BENCH_BASIS, claim_titles, purview_reaches, is_plot
 from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .state.gate import TENURE_CLOSED
-from .queries import cache, world_q
-from .queries.person_q import LIE_CALLED_BY
-from .queries.person_q import DEED_TOUCHES, DUEL_FOUGHT, GIVEN_UP_KINDS, RELEASE_KIND, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts, claims_by_id   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
+from .queries import cache, trouble_q, world_q
+from .queries.person_q import LIE_CALLED_BY, WARNED_AGAINST
+from .queries.person_q import DEED_TOUCHES, DUEL_FOUGHT, GIVEN_UP_KINDS, RELEASE_KIND, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts, claims_by_id, DUTY_OATHS, addressees_of, denial_sent   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
 from .state.carriers import OBEYED_WRIT, Event, Person, subject_of
 from .state.world import World, register_snapshot_type
 
@@ -332,6 +334,8 @@ def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
 
     if role in ("to", "subject"):
         return pay.get(role)
+    if role in ("wrong", "confidence"):           # FIELDWORK: whom a telling gave away, as its teller had it when they told
+        return pay.get(GAVE_AWAY_KEY, {}).get(role)
     if role == "town":                            # the town the thing or place named stands in, else the place itself
         at = w.sites[subject].rung if subject in w.sites else subject
         return world_q.settlement_at(w, at) or at
@@ -357,6 +361,8 @@ def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
         return next((x for x in (act.actor, subject, pay.get("to")) if x in w.persons and x not in changed), None)
     if role == "accuser":                         # who called the teller a liar
         return next((o.value for o in e.observed or () if o.predicate == LIE_CALLED_BY), None)
+    if role == "threatener":                      # whom a warning was against: whoever laid the plot, or gave the warrant
+        return next((o.value for o in e.observed or () if o.predicate == WARNED_AGAINST), None)
     if role == "shown":                           # whom a forged paper was made for
         return pay.get(SHOWN_KEY)
     if role == "accused":                         # the one a charge is against, and nobody where the matter was a seat to fill
@@ -825,6 +831,12 @@ def _ch_reach(w: "World", e, pid) -> bool:
     reach = _reach_of(w, e.kind)
     if reach is None:
         return False
+    if _for_parliament(w, e):
+        reach = world_q.REALM_KIND
+    if (aims := aims_given_up(w, e)):           # ED-IN-0635: no news of the realm
+        if not _told_of_aim(w, pid, aims):
+            return False
+        reach = world_q.SETTLEMENT_KIND
     homes = w.places_on(e) or cache.home_index(w)
     at, here = _town_news_place(w, e) or world_q.event_place(w, e, homes=homes) or _seat_place(w, e), world_q.place_of(w, pid, homes=homes)
     if here is None:
@@ -1009,12 +1021,17 @@ def told_of(w: "World", e) -> frozenset:
     elif e.kind in world_q.GOODS_LOST_KINDS:      # v19 TRANSFER: the sender hears, wherever they are, that their goods did not arrive
         act = causing_act(w, e)
         out = {act.actor} if act is not None else set()
+    elif e.kind == trouble_q.STRIFE_CONFIDED:      # a holder failing in health: their kin, and those sworn to a seat of theirs
+        failing = w.persons.get(e.observed[0].subject)
+        out = {*world_q._kin_of(w, failing), *(t.subject for t in w.tenures if t.kind == "kin" and t.live and t.object == failing.id), *world_q._sworn_retainers(w, failing)} - {failing.id} if failing is not None else set()
     elif e.kind in VOTE_KINDS:      # v19 MOTION: each vote is told to the one it was against, wherever they are
         act = causing_act(w, e)
         about, did = act.payload.get("subject"), act.payload.get(world_q.MOTION_KEY)
         out = {about if about in w.persons else w.dates[did]["caller"]}      # v19 PARLIAMENT: on leave about land, to whoever asked it
+    elif e.kind == "news.told" and (reader := denial_sent(causing_act(w, e))) is not None:      # ED-FA-0144: a denial sent by letter
+        out = {reader}
     else:
-        out = set()
+        out = _served(w, e)
     out = out | _heads_hurt(w, e, lords)
     return frozenset(p for p in out if p in w.persons and not w.persons[p].is_cohort)
 
@@ -1120,6 +1137,8 @@ def _town_news_place(w: "World", e: "Event") -> Optional[str]:
     """SITES: the rung the Site a town-news Event (`rosters.yaml: town_news`) is about stands on, or `None` for any other Event."""
     if e.kind not in TOWN_NEWS_KINDS:
         return None
+    if e.kind == "matter.docketed" and (petition := anchor_of(w, e)) in w.records:      # the court's town, not the town of whoever keeps the petition
+        return world_q.court_of(w, world_q.carried_matter(w, petition))
     return next((w.sites[c.subject].rung for c in e.changes if c.subject in w.sites), None)
 
 
@@ -1131,6 +1150,82 @@ def town_news(w: "World", e: "Event", pid: str) -> bool:
 def realm_news(kind: str) -> bool:
     """NEWS (v19): IS AN EVENT OF `kind` ANNOUNCED TO THE REALM? Such news goes by rider to every town (`loop/post.py`) and nobody draws to notice it (`notice.py`)."""
     return EVENT_REACH.get(kind) == world_q.REALM_KIND
+
+
+def aims_given_up(w: "World", e: "Event") -> tuple:
+    """ED-IN-0635: `((who, the Proposition), ...)` WHERE ALL THAT `e` ENDED IS SOMEBODY'S OWN AIM OR BELIEF, else `()`. An aim is a Proposition of what ought to be, or is, that is no faction's and on no paper of theirs: leaving a
+    faction, an oath, a seat, a war and a word given on terms all end in the open. Such an ending is known to them, to whoever was there, and to whoever near had been told of the aim by them (`_ch_reach`)."""
+    if e.kind not in (TENURE_CLOSED, RELEASE_KIND) or not e.changes:
+        return ()
+    out = []
+    for c in e.changes:
+        t = edge_named(w, c.subject) if c.subject else None
+        prop = w.propositions.get(t.object) if t is not None and t.kind in ("commit", "hold") else None
+        if prop is None or prop.mood not in (world_q.OUGHT_MOOD, world_q.HOLDS_MOOD) or is_faction_proposition(prop.id, prop):
+            return ()
+        out.append((t.subject, prop.id))
+    aims = {aim for _who, aim in out}
+    papers = [r for r in w.records.values() if isinstance(r.subject_matter, dict) and r.subject_matter.get("terms") in aims]
+    word_given = any(r.subject_matter["terms"] == aim and (who in addressees_of(r.subject_matter) or world_q.issuer_of(w, r.id) == who) for r in papers for who, aim in out)
+    return () if word_given else tuple(out)
+
+
+def _told_of_aim(w: "World", pid: str, aims: tuple) -> bool:
+    """Had `pid` word of one of `aims` from the person whose it was: they are in the same plot; or hold a telling of it that began with them, of the Proposition itself or of what it says (what an
+    argument won leaves, `loop/witness.py::_argued_point`); or heard it uttered, where the utterance was theirs (they hold the Proposition as its maker)?"""
+    for who, aim in aims:
+        prop = w.propositions[aim]
+        if is_plot(prop) and any(t.kind == "commit" and t.live and t.object == aim for t in w.persons[pid].tenures):
+            return True
+        points = {(prop.subject, prop.predicate), (prop.subject, f"{WISH_STEM}:{prop.predicate}")}
+        for c in w.persons[pid].ledger:
+            if c.chain and c.chain[0] == who and (c.subject == aim or (c.subject, c.predicate) in points):
+                return True
+            if c.subject == aim and c.predicate in AIM_TOLD_KINDS and any(t.kind == "hold" and t.object == aim for t in w.persons[who].tenures):
+                return True
+    return False
+
+
+def announced(w: "World", e: "Event") -> bool:
+    """IS `e` ITSELF ANNOUNCED TO THE REALM: of a kind that is (`realm_news`), and not the giving up of an aim of one's own (`aims_given_up`)."""
+    return _for_parliament(w, e) or realm_news(e.kind) and not aims_given_up(w, e)
+
+
+def _for_parliament(w: "World", e: "Event") -> bool:
+    """Is `e` the calling of a sitting of Parliament (`world_q.for_parliament`)? The realm hears of it; a plot's motion on a lesser post is its town's news."""
+    return e.kind == SCHEDULED_KIND and any(c.subject in w.dates and world_q.for_parliament(w, w.dates[c.subject]) for c in e.changes)
+
+
+SERVICE_RUN_OUT = "duty.lapsed"      # `loop/matter.py::TERM_LAPSED`, the close of a matured oath
+#: ED-IN-0637: the kinds served by name on those they concern, whatever else the town hears.
+COURT_KINDS = frozenset(("matter.docketed", "matter.dismissed", "matter.undetermined", "matter.voided", SCHEDULED_KIND))
+
+
+def _served(w: "World", e: "Event") -> set:
+    """ON WHOM `e` IS SERVED BY NAME: a warrant, on whoever it is addressed to, never on the one it is for; a court's business, on the one whose matter it is, whoever brought it or keeps its file, the judge
+    its petition was addressed to and the judges who are at that court; a term of service run out, on the one sworn and the holder of the seat they served."""
+    records = [r for c in e.changes if (r := w.records.get(c.subject)) is not None and isinstance(r.subject_matter, dict)]
+    if e.kind == "warrant.issued":
+        return {a for r in records for a in addressees_of(r.subject_matter)} - {r.subject_matter.get("terms") for r in records}
+    if e.kind == SERVICE_RUN_OUT:
+        edges = [t for c in e.changes if (t := edge_named(w, c.subject)) is not None]
+        return {t.subject for t in edges} | {h.subject for t in edges if (h := world_q.hold_force(w, t.object)) is not None}
+    if e.kind not in COURT_KINDS or _for_parliament(w, e):
+        return set()
+    # the matters, read off the papers the Event names (a verdict has cleared the docket by now) and off the docket
+    dates = {c.subject for c in e.changes if c.subject in w.dates}
+    docketing = w.records.get(anchor_of(w, e)) if e.kind == "matter.docketed" else None
+    papers = {r.id: r for r in (*records, docketing) if r is not None}
+    matters = {None if docketing is None else world_q.carried_matter(w, docketing.id)} | {d["matter"] for d in w.docket if d.get("date") in dates} | {r.subject_matter.get("terms") for r in papers.values()} - {None}
+    out: set = set()
+    for m in matters:
+        papers.update((r.id, r) for d in world_q.docketed(w, m) for r in (w.records.get(world_q.case_file_of(w, d)), w.records.get(d.get(DOCKET_PETITION))) if r is not None)
+        court = world_q.court_of(w, m)
+        out |= {m} | (set(world_q.bench_present(w, world_q.judging_set(w, court, m), m)) if court is not None else set())
+    for r in papers.values():
+        said, kept = r.subject_matter if isinstance(r.subject_matter, dict) else {}, world_q.hold_force(w, r.id)
+        out |= {said.get("accuser"), said.get("from"), None if kept is None else kept.subject} | (set(addressees_of(said)) if r.kind == "petition" else set())
+    return out
 
 
 def _event_reach(rows: dict) -> dict:
@@ -1322,6 +1417,8 @@ def observers_for(w: "World", e: "Event", mode: str, everyone: list) -> list:
     dispatching on the literal string `"firsthand"` here is also deliberate, not an omission: naming
     a `claim_sources` member in this function's own body is the hardcoding this repo's rule already
     forbids -- reading the roster's position is the correct way to ask it."""
+    if mode != "total" and e.kind == trouble_q.STRIFE_CONFIDED:      # told in private: to those it is owed to by name (`told_of`), and to nobody for standing near
+        return []
     if mode != "total" and arrived_paper(e):      # SITES: a sealed paper put in a man's hands is seen by him and nobody beside him
         rec = w.records.get(e.changes[0].subject)       # to whom it arrived (its rung), whoever holds it by the time the day is witnessed
         return [(p, "document_key") for p in everyone if rec is not None and p == rec.rung]

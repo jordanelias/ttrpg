@@ -10,13 +10,14 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 
 from ..data.days import REPLY, WROTE
 from ..data.matrix import Step, WriteClass
+from ..epistemic import Seen
 from ..harness.flat_fold import flat_fold
 from ..harness.probes import apparatus_receipt
 from ..loop import resolve as R
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.witness import LETTER_LAPSED
-from ..queries import world_q
-from ..state.carriers import Act, Claim, Event, Letter, Record, Tenure
+from ..queries import person_q, world_q
+from ..state.carriers import Act, Claim, Event, Letter, Record, Said, Tenure
 from ..state.gate import Change, death_subjects
 from ..state.ids import ROOT
 from ..state.world import decode, encode
@@ -310,9 +311,11 @@ def _receipt(edge):
     return StateChange(edge, "until", "Act")
 
 
-def test_one_who_has_read_a_paper_is_still_told_what_is_since_done_with_it():
+def test_one_who_has_read_a_paper_is_still_told_what_is_since_done_with_it(monkeypatch):
     """NEWS (v19): a judge who read a petition hears by rider that it was docketed; that he holds its words is no word of that."""
     from ..loop.post import deliver, send
+    from .. import epistemic
+    monkeypatch.setitem(epistemic.EVENT_REACH, "matter.docketed", "realm")      # since ED-IN-0637 a docketing is served on its judge by name; what is read here is the riders' rule for any news of the realm
     w = _world()
     d = SeasonDriver(w)
     w.records["rec_pet"] = Record("rec_pet", HOME, kind="petition", subject_matter={"terms": STAYS, "to": [WHO], "from": DUKE})
@@ -571,3 +574,43 @@ def test_a_taking_is_told_by_name_to_the_captive_s_own(kind):
     w.acts.append(Act("tk", "p_king", "arrest", payload={"subject": DUKE}))
     e = Event("ev_t", kind, [Receipt("t_det", "set", "Act", "until", None, None, 1)], ["tk"], 0, day=1)
     assert EP.told_of(w, e) == {"p_low"}
+
+
+def test_news_goes_by_letter_and_an_argument_does_not():
+    """LETTERS: a true word or a lie is written to somebody in another town, who reads it days later, holds it from its writer, and has had no sight of them. Nobody rolls for it: two who are apart have no talk.
+    An argument with somebody who is not here cannot be had. CONTROL: one standing here is argued with."""
+    w = _world(**{STAYS: HOME})
+    duke = w.persons[DUKE]
+    duke.ledger += [Claim(f"c_{k}", DUKE, HOME, f"stores:{k}", 7, 0, "firsthand", 90, "own") for k in ("salt", "iron")]
+    duke.ledger.append(Claim("c_seen", DUKE, HOME, "seen", Seen(who=WHO), 0, "firsthand", 100, "own", lap=2))      # he takes them to be at his side still
+    assert WHO in person_q.present_persons(duke.ledger, DUKE)
+    reach = world_q.reach_query(w, duke, world_q.letters_sent(w))
+    about = lambda verb, to: reach(verb, {"subject": HOME, "to": to}).shut
+    assert about("argue", WHO) and not about("argue", STAYS) and not about("tell", WHO) and not about("lie", WHO)
+    say = lambda verb, k, v: Act(f"{verb}1", DUKE, verb, payload={"subject": HOME, "to": WHO, "said": Said(HOME, f"stores:{k}", v, 90, ())})
+    _drive(w, [(DUKE, 10, say("tell", "salt", 7)), (DUKE, 10, say("lie", "iron", 9))])
+    got = {(c.predicate, c.value, c.chain, c.lap) for c in w.persons[WHO].ledger if c.subject == HOME and c.predicate in ("stores:salt", "stores:iron") and c.chain}
+    assert got == {("stores:salt", 7, (DUKE,), 16), ("stores:iron", 9, (DUKE,), 16)}, [(e.kind, e.day) for e in w.log]
+    assert not any(c.predicate == "seen" and getattr(c.value, "who", None) == DUKE for c in w.persons[WHO].ledger)
+    assert not any(c.subject == HOME and c.chain for c in w.persons[STAYS].ledger) and not any(c.predicate == "news.told" for c in w.persons[STAYS].ledger), "whoever stood by learns neither what was written nor that it was"
+    assert [(c.predicate, c.lap) for c in duke.ledger if c.subject == HOME and c.predicate == "news.told"][0] == ("news.told", 10), "its writer knows at once that they wrote"
+    assert WHO not in person_q.present_persons(duke.ledger, DUKE), "and has found that their reader is not here"
+
+
+def test_a_letter_finds_a_reader_who_has_just_come_and_a_prisoner_sends_none():
+    """LETTERS: one chosen for a reader elsewhere, who stands in the writer's own town by the day it is written, is read that day and by them alone; the writer who took them to be at their side learns they were not.
+    A prisoner may not write, and the fold refuses what they chose before they were taken."""
+    from ..loop.post import send
+    w = _world(**{STAYS: HOME, WHO: HOME})
+    d = SeasonDriver(w)
+    act = w.acts.append(Act("word", DUKE, "tell", payload={"subject": HOME, "to": WHO}, day=10, form=WROTE, sent_to=WHO))
+    told = Event("ev", "news.told", [], ["word"], 0, degree=DEGREE_LABEL[Degree.SUCCESS], day=10)
+    d.act_of["ev"] = act
+    w.step, token = Step.WITNESS, mint_token(w, WriteClass.INTERIOR)
+    fan = send(d, token, [(DUKE, told, "co_located"), (STAYS, told, "co_located")], {}, "document_key")
+    assert {pid for pid, *_ in fan} == {DUKE, WHO} and not w.under_way
+    duke = w.persons[DUKE]
+    reach = lambda: world_q.reach_query(w, duke, {})("tell", {"subject": HOME, "to": "p_king"})
+    was, sent = reach(), R._writes_to(w, act)
+    duke.tenures.append(Tenure("held", DUKE, "off_king", "detain", since=0))
+    assert (was.shut, sent) == (False, WHO) and reach().shut and R._writes_to(w, act) is None
