@@ -327,7 +327,8 @@ def _encode_into(v: Any, out: bytearray, ordered: bool = False) -> None:
         for b in sorted(canonical(x, ordered) for x in v):
             out += b
     elif getattr(t, "_DECLARED", None) is not None:
-        _encode_object(v, sorted(t._DECLARED), out, ordered)
+        omit = getattr(t, "_UNWRITTEN_EMPTY", ())
+        _encode_object(v, sorted(n for n in t._DECLARED if n not in omit or getattr(v, n)), out, ordered)
     else:
         raise TypeError(
             f"GO-07: no canonical encoding for a {t.__module__}.{t.__qualname__} ({v!r}); "

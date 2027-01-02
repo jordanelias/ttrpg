@@ -64,7 +64,7 @@ from ..queries.person_q import containing_rung_of      # moved to person_q at th
 from ..queries.person_q import (
     believed_capability,
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, posted_claims, belief_contradicts, channel_remove,
-    warnings_for, _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, deed_told, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, words_worth_forging, SeatHolders, believed_gone, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
+    house_of, warnings_for, _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, deed_told, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, words_worth_forging, SeatHolders, believed_gone, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lies_worth_telling, LIE_AGAINST_KEY, LIE_GAIN_KEY, listed_wrong, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     APPOINTMENT_LOST, declined_post,
@@ -558,7 +558,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         if verb in OWN_FACTION_DECLINES:
             if fac_held is None:
                 fac_held = SeatHolders(p.ledger)      # once per call, filled per seat on first read, shared by every referent
-            refs = tuple(r for r in refs if faction_named(p.ledger, r, fac_held) is not None)
+            refs = tuple(r for r in refs if faction_named(p.ledger, r, fac_held) is not None or house_of(p, r) is not None)
         # v12 B21d.05 (CR-88 (1)): THE DUTY DECLINE is of this decline's shape and is read in the subject loop below, per referent and per seat, after
         # every widening (B29.01's heard warrant adds referents below) and where the seat the act goes through is known.
         # v11 CR-87 (`rosters.yaml: violence_contexts`, ED-IN-0337): A VERB A PERSON FORMS ONLY ON A SUBJECT HE
@@ -2756,7 +2756,7 @@ def _admitters(p: Person, prop: str) -> tuple:
         # who they believe holds it; where they have no such belief, who their claims name
         found = tuple(dict.fromkeys(h for s in seats for h in ((believed_holder(p, s),) if believed_holder(p, s) is not None else named[s])))
     else:
-        found = tuple(x for x in known_persons(p.ledger, p.id) if faction_named(p.ledger, x, named) == prop)
+        found = tuple(x for x in known_persons(p.ledger, p.id) if house_of(p, x) == prop)
     return tuple(x for x in found if x != p.id)        # asked face to face where they stand together, by letter where not
 
 

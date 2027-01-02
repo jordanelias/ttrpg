@@ -1254,6 +1254,30 @@ def house_named(ledger, who: str) -> Optional[str]:
     return filed.houses[who]
 
 
+#: COMMON KNOWLEDGE (ED-IN-0655): the stem of a book's claim of kin, `(x, "kin:<role>", y)`: `y` is `x`'s <role>. Never `bond:kin`, which is the holder's OWN tie.
+KIN_STEM = "kin:"
+
+
+def house_of(p: Person, who: str) -> Optional[str]:
+    """THE HOUSE `p` TAKES `who` TO BE OF: what their own memory says (`house_named`), and, only where it holds NOTHING on the point, what everybody where they live is taken to know (`p.common`).
+    Memory that names two houses, or that they left one, is not nothing, and overrules the town (AX-2, ED-IN-0655: what a place holds in common each of its people holds, true or not)."""
+    own = house_named(p.ledger, who)
+    if own is not None or not p.common or not isinstance(who, str):
+        return own
+    filed = _filed(p.ledger)
+    if filed.moves.get(who) or _factions_named(filed, who, filed.seat_holders):
+        return None
+    return house_named(p.common, who)
+
+
+def kin_known(p: Person, who: str) -> dict:
+    """`{person: what they are to `who`}` (a `kin_roles` member), as `p` has it: their own family where `who` is `p`, else what they remember and what is commonly known where they live. NOT whose kin is `p`'s own
+    (`own_by`), and it makes nobody `p`'s."""
+    if who == p.id:
+        return {t.object: t.payload for t in p.tenures if t.kind == "kin" and t.live}
+    return {c.value: c.predicate[len(KIN_STEM):] for held in (p.common, p.ledger) if held for c in _filed(held).about_subject(who) if c.predicate.startswith(KIN_STEM)}
+
+
 def foes_declared(p: Person, houses: Optional[frozenset] = None, window: Optional[int] = None) -> frozenset:
     """THE HOUSES (AND THE DECLARERS) IN ARMS AGAINST ONE OF `houses` (by default those `p` HOLDS A SEAT OF), AS `p` HAS HEARD IT: off his `war.declared` claims that name whom the war was declared on
     (`Claim.touched`) and who declared it. A war he has not heard of is none, nor one he committed to and has released. One he had no part in still reads once it is over
@@ -1266,7 +1290,7 @@ def foes_declared(p: Person, houses: Optional[frozenset] = None, window: Optiona
     for c in filed.war_claims:
         if lately is not None and id(c) not in lately or ended & filed.war_props.get((c.when, c.lap, c.chain), set()):
             continue                            # a war he was in himself and has given up
-        house = house_named(p.ledger, c.subject)
+        house = house_of(p, c.subject)
         if c.touched in mine:
             out.update((c.subject, house))
         elif house in mine:
@@ -4543,8 +4567,8 @@ def words_worth_forging(p: Person, against: str, reader: str, fx, knows: Callabl
     at = max((c.seen_at for c in p.ledger), default=(tick, 0))
     full = fx.get("confidence_default")
     out = [s for s, gain, whom in lies_worth_telling(p, against, reader, fx, knows, feels, tick=tick) if gain == HIDES and whom == against]
-    house = faction_named(p.ledger, against)
-    if house is not None and house == faction_named(p.ledger, reader):
+    house = house_of(p, against)
+    if house is not None and house == house_of(p, reader):
         out.append(Said(against, _WORD_BROKEN, True, full, (), None, house, at))
     out.append(Said(against, _PLOTTED, True, full, (), None, reader, at))
     mine = doubted([c for c in p.ledger if c.doer == p.id])
@@ -4664,7 +4688,7 @@ def lies_worth_telling(p: Person, subject: str, hearer: Optional[str], fx, knows
                     HIDES if doer == p.id else HARMS, blamed))
     alive = filed.alive.get(subject)
     if (alive is not None and subject not in (p.id, hearer, *here) and feels(subject) < 0 and named_station(p.ledger, subject) > named_station(p.ledger, hearer)
-            and (house := faction_named(p.ledger, subject)) is not None and faction_named(p.ledger, hearer) == house and not believed_dead(p, subject, fx)
+            and (house := house_of(p, subject)) is not None and house_of(p, hearer) == house and not believed_dead(p, subject, fx)
             and not any(c.doer == p.id and c.subject == subject and c.when == tick and c.predicate.startswith("news.") for c in p.ledger)
             and not any(knows(c) for c in p.ledger if c.predicate == SEEN_PREDICATE and getattr(c.value, KNOWN_PERSON_CLAIM.get("seen_term"), None) == subject)):
         out.append((Said(subject, exists, 0, fx.get("confidence_default"), (), as_of=alive), HARMS, subject))
@@ -4859,7 +4883,7 @@ def warnings_for(p: Person, about: Optional[str], hearer: str, tick: int, fx) ->
 def to_warn(p: Person, plotter: str) -> tuple:
     """WHO IS TO BE WARNED OF `plotter`'s plot, off `p`'s own ledger: each person they hold it is against, and whoever they think heads that one's house and could stop it; never the plotter, nor `p`."""
     against = tuple(dict.fromkeys(c.touched for c in p.ledger if c.subject == plotter and c.predicate in WARNING_KINDS and c.touched is not None))
-    heads = (thought_to_hold(p, seat) for x in against if (seat := HEAD_SEAT.get(faction_named(p.ledger, x))) is not None)
+    heads = (thought_to_hold(p, seat) for x in against if (seat := HEAD_SEAT.get(house_of(p, x))) is not None)
     return tuple(x for x in dict.fromkeys((*against, *heads)) if x not in (None, plotter, p.id))
 
 

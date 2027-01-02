@@ -545,7 +545,30 @@ def relations_of(r: dict) -> tuple:
     return tuple(out)
 
 
+KIN_MARK = "secret"       # ED-IN-0655: on a kin entry, a tie kept secret (`_knowers`), which no town's common knowledge holds
 KIN_FIELDS = frozenset({"to", "as"})   # [JUSTIFIED: B37p.01 -- the two fields the entry names: `{to: NPC-nnn, as: <kin_role>}`]
+
+
+def _knowers(r, mark) -> Optional[tuple]:
+    """Who knows a secret beside those it is about, off its `mark`: `()` for `true`, the case ids of a list, `None` where there is no mark. Anything else, or an id of no row, refuses."""
+    if mark is None:
+        return None
+    if mark is True:
+        return ()
+    if isinstance(mark, list) and mark and all(isinstance(x, str) and x in _rows() for x in mark):
+        return tuple(mark)
+    raise Unspecified(f"cast row {(r or {}).get('id', '?')}: secret {mark!r} is neither `true` nor a list of case ids", "references/npc_registry.yaml",
+                      needs="`true`, or the case ids of who else knows", law="ED-IN-0655 -- a secret says who is in on it")
+
+
+def kin_kept_secret(r: dict) -> dict:
+    """`{case id of the kin: who else knows}` for the kin ties this row keeps secret."""
+    return {e["to"]: who for e in ((r or {}).get("kin") or ()) if (who := _knowers(r, e.get(KIN_MARK))) is not None}
+
+
+def house_kept_secret(r: dict) -> Optional[tuple]:
+    """Who else knows what house this row is of, where that is a secret (`house_secret:`), or `None`."""
+    return _knowers(r, (r or {}).get("house_secret"))
 
 
 def kin_of(r: dict) -> tuple:
@@ -564,7 +587,7 @@ def kin_of(r: dict) -> tuple:
     known = _rows()
     out = []
     for e in raw:
-        if not isinstance(e, dict) or set(e) != KIN_FIELDS:
+        if not isinstance(e, dict) or set(e) - {KIN_MARK} != KIN_FIELDS:
             raise Unspecified(f"cast row {who}: kin entry {e!r} is not a mapping of exactly {sorted(KIN_FIELDS)}", "references/npc_registry.yaml",
                               needs="`{to, as}`", law="B37p.01 -- a kin entry names its two fields and no other")
         to, role = e["to"], e["as"]

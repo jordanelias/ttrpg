@@ -43,7 +43,7 @@ from typing import Optional
 
 
 from .data.matrix import MATRIX
-from .data.rosters import ARMY_PASSED, HARM_GRADES, SHOWN_KEY, UNSENT_HARMS, GAVE_AWAY_KEY, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
+from .data.rosters import ARMY_PASSED, HARM_GRADES, SECRET_SEATS, SHOWN_KEY, UNSENT_HARMS, GAVE_AWAY_KEY, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
 from .state.gate import TENURE_CLOSED
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
@@ -819,6 +819,17 @@ def _seat_place(w: "World", e) -> "str | None":
         if office is not None:
             return office.rung
     return None
+
+
+def kept_close(w: "World", e, act) -> Optional[frozenset]:
+    """ED-IN-0655: WHO MAY HAVE `e` AS NEWS WHERE IT IS ABOUT A SECRET POST (`offices.yaml`, `secret: true`): filled, emptied, or the act `act` tried on it and failed. Its holder and whoever they are sworn to
+    (`world_q.in_on_post`), whoever did it, and whoever held or was given it; `None` for any other Event. Whoever saw it done knows it by their eyes, and is not asked here (`loop/witness.py::_deposit`)."""
+    named = {c.subject for c in e.changes if c.subject}
+    holds = [t for x in named if (t := edge_named(w, x)) is not None and t.kind == "hold" and t.object in SECRET_SEATS]
+    seats = {x for x in (*named, *act_refs(act)) if x in SECRET_SEATS} | {t.object for t in holds}
+    if not seats:
+        return None
+    return frozenset({t.subject for t in holds} | {getattr(act, "actor", None)} | {pid for pid in w.persons if any(world_q.in_on_post(w, pid, s) for s in seats)})
 
 
 def _ch_reach(w: "World", e, pid) -> bool:

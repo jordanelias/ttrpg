@@ -530,6 +530,8 @@ DUCHY_RESERVE_SHARE = float(_OFFICES_DOC.get("duchy_reserve_share", 0.0))   # v1
 FOREIGN_SEATS = tuple(_OFFICES_DOC.get("foreign_seats") or ())
 #: seat id -> its row over BOTH keys. The ids share one namespace (`_load_offices` refuses a repeat), so nothing is lost.
 SEAT_ROW_BY_ID = {s["id"]: s for s in (*OFFICES_SEATS, *FOREIGN_SEATS) if isinstance(s, dict) and "id" in s}
+#: ED-IN-0655: the posts nobody is told of (`offices.yaml`, `secret: true`).
+SECRET_SEATS = frozenset(s for s, row in SEAT_ROW_BY_ID.items() if row.get("secret") is True)
 _POST_SKILLS = {post: (row["main"], tuple(row["also"])) for row in _OFFICES_DOC["post_kinds"].values() for post in row["posts"]}
 #: seat id -> the title whose holder it is regent for (`offices.yaml: regent_for`, v19 SUCCESSION): while that holder is a child, a claim through this seat is a regency.
 REGENT_FOR = {sid: row["regent_for"] for sid, row in SEAT_ROW_BY_ID.items() if "regent_for" in row}

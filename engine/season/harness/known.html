@@ -45,7 +45,7 @@ const OF = {person: 'people', place: 'places', post: 'posts'};
 function go() {
   const [part, id] = location.hash.slice(1).split('/').map(decodeURIComponent), t = part === 'about' && D.topics[id], top = t ? OF[t.kind] : PARTS[part] ? part : 'lately';
   $('nav').innerHTML = Object.entries(PARTS).filter(([, [, , has = true]]) => has).map(([k, [n]]) => `<a href="#${k}" ${k === top ? 'aria-current="page"' : ''}>${n}</a>`).join('');
-  $('view').innerHTML = t ? `<h2>${esc(cap(t.name))}</h2>${bySeason(about(id))}` : PARTS[top][1]();
+  $('view').innerHTML = t ? `<h2>${esc(cap(t.name))}</h2>${t.who ? `<p>${esc(t.who)}</p>` : ''}${bySeason(about(id))}` : PARTS[top][1]();
   if (!t && top === 'lately') {
     const find = () => { const q = $('find').value.toLowerCase().trim(); $('found').innerHTML = bySeason(E.filter(e => e.text.toLowerCase().includes(q))) || '<p>They know nothing of that.</p>'; };
     $('find').oninput = find; find();

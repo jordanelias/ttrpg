@@ -50,7 +50,7 @@ from ..data.requires import (ARMY_STATE_STEMS, SPELL_STEM,
 )
 from ..data.rosters import (CHANNEL_CLAIM_SOURCE, is_stand_in, FAITH_CREEDS, cohort_sides, MATERIALS, FALSIFYING_KINDS,
     ABSENT_PREDICATE, SEEN_PREDICATE, WHERE_REFUSED, WRITTEN_TELLINGS, WORD_KEY, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
-    CAUSE_FACTIONS, FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
+    CAUSE_FACTIONS, FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS, SECRET_SEATS,
     ARMY_PASSED, DECLARED, GROWN_KINDS, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     BODY_FACTION, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH, RESTRAINT_KINDS, RUNG_KINDS, SCRUPLE_OVERRIDDEN, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS, FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id, territory_rung_id, MOTION_QUORUM, NO_NAMED_VOTE_SEATS, PARLIAMENT_SITTING,
@@ -6827,6 +6827,26 @@ def calls_on(w: World, verb: Optional[str], who: str, other: Optional[str], let_
 def home_town(w: World, pid: str) -> Optional[str]:
     """THE TOWN `pid` LIVES IN: that of the house they keep (`lives_in`), else of where they stand; `None` where that is in no town."""
     return settlement_at(w, lives_in(w.persons[pid]) or home_of_one(w, pid))
+
+
+def in_on_post(w: World, pid: str, seat: str) -> bool:
+    """ED-IN-0655: MAY WORD OF WHO HOLDS `seat` COME TO `pid` AS NEWS? Anybody's, for an ordinary post. A secret one's (`offices.yaml`, `secret: true`), only to its holder and to whoever holds a post
+    that holder is sworn to. Whoever saw it given, or is told by somebody, knows it all the same."""
+    if seat not in SECRET_SEATS:
+        return True
+    held = hold_force(w, seat)
+    if held is None or held.subject == pid:
+        return held is not None
+    lords = {t.object for t in w.persons[held.subject].tenures if t.kind == "oblige" and t.live} if held.subject in w.persons else set()
+    return any((t := hold_force(w, o)) is not None and t.subject == pid for o in lords)
+
+
+def lend_common(w: World) -> None:
+    """ED-IN-0655: EACH PERSON IS LENT WHAT EVERYBODY WHERE THEY LIVE IS TAKEN TO KNOW (`Rung.known` of their `home_town`), the town's own list and no copy; nothing, in no town. Done where the world is built
+    and before anybody is asked to choose, so a choice reads what its maker holds and never the World."""
+    for pid, p in w.persons.items():
+        town = w.rungs.get(home_town(w, pid))
+        p.common = () if town is None else town.known
 
 
 def neighbours(w: World, pid: str) -> tuple:

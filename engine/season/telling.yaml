@@ -443,6 +443,7 @@ stems:
   tenure: "{whom} has a new standing"
   capability: "{whom} has {value}"                                # how much skill, and at what, in words
   bond: "{whom} has a bond with someone"
+  kin: "{value} is of {whom}'s family"                              # ED-IN-0655: whose kin somebody is, as a memory of one's own
   uneasy: "{value} was not easy when asked about {whom}"       # ED-FI-0061: a hint, as whoever asked thought it
   misfit: "what {value} said about {whom} does not fit what they remember"
   self: "{whom} knows something of themselves"

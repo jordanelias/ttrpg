@@ -54,13 +54,13 @@ from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, MOTION_LAPSED, SITTI
 # v12 B26.07 (the account's told deposit) reads `rec.subject_matter` off the RECORD store, through `newly_held`, beyond "this tick's log, presence cache, channel
 # predicates, the act store" -- the same Record-content read the content deposit already makes (position 15). A CONVENTION exceedance; the deposit still ends in `_deposit`.
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
-from ..epistemic import (CHANNEL_PREDICATES, STRIFE_REACH, _ended_entities, told_of, doer_known, taken_place, quarrel_heir, announced, town_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
+from ..epistemic import (CHANNEL_PREDICATES, STRIFE_REACH, _reach_of, kept_close, _ended_entities, told_of, doer_known, taken_place, quarrel_heir, announced, town_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, contest_mark, deed_touch, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, trouble_q, world_q
 from ..data.instruments import UNLESS_KEY
-from ..queries.person_q import present_persons
+from ..queries.person_q import _names_a_house, present_persons
 from ..data.verbs import CONDEMNED_KIND, CLEARED_KIND, CLEARS_KEY, CONDEMNS_KEY
 from ..queries.person_q import is_offence, _filed, known_persons, FORGED_KIND, LIE_CALLED, distrusts, doubted, paper_word, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance, oaths_kept, RELEASE_KIND, judgments_kept     # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
@@ -1215,6 +1215,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
 
     learned: dict = {}             # FORGERIES: {person: the papers this step taught them are forged, each with the Event}
 
+    close: dict = {}            # `{Event id: who may have it as news}`, for one about a secret post (`kept_close`); `None` for any other
+
     def _deposit(p, c, e, also=(), found=False) -> None:
         """THE ONE GATED DEPOSIT: `c` into `p`'s own ledger, emitting `claim.deposited` caused by the
         witnessed Event `e` (and by `also`, a found deposit's trail Event), traced and counted. Every
@@ -1224,12 +1226,24 @@ def witness(self, token: Token, events: list[Event]) -> int:
         nonlocal deposits
         if not found and w.hidden_places and world_q.withheld_from(w, p, c):
             return
+        as_news = c.source == CHANNEL_CLAIM_SOURCE["reach"] and not c.chain and p.id not in owed.get(e.id, ())       # the talk of the town, and nothing they saw, were told or had by name
+        if as_news:
+            if e.id not in close:
+                close[e.id] = kept_close(w, e, self.act_of.get(e.id))
+            if close[e.id] is not None and p.id not in close[e.id]:
+                return          # ED-IN-0655: no news goes out of a secret post, by whatever road it came
         w.write("claim_ledger", token, lambda: p.ledger.append(c),
                 record_kind="Person", fieldname="claim_ledger", driver="Event",
                 emits="claim.deposited", subject=c.id, causes=[e.id, *also],
                 observed=notice_trail.get((p.id, e.id), ()))
         TRACE.claim(p.id, e.id, c.source)
         deposits += 1
+        # ED-IN-0655: PUBLIC WORD THAT SOMEBODY LEFT A HOUSE (or joined one, were that ever announced) CORRECTS WHAT THE TOWN IT IS HEARD IN HOLDS OF THEM, as it comes there and not as it happens; what one
+        # of them was told, read or saw does not, nor what they heard away from home.
+        if as_news and _names_a_house(c) and _reach_of(w, c.predicate) is not None:
+            town = w.rungs.get(world_q.settlement_at(w, (w.places_on(e) or {}).get(p.id) or world_q.place_of(w, p.id)))
+            if town is not None and any(x.subject == c.subject for x in town.known) and not any((x.subject, x.predicate, x.touched, x.when) == (c.subject, c.predicate, c.touched, c.when) for x in town.known):
+                w.write("known", token, lambda: town.known.append(replace(c, id=f"c_common_{town.id}_{e.id}_{c.subject}", holder="", doer=None)), record_kind="Rung", fieldname="known", driver="Event")
         if c.predicate == FORGED_KIND and c.subject in w.records:
             learned.setdefault(p.id, []).append((c.subject, e))
         # ORDERS `mend`: WHO SENT HIM LEARNS THE DEED AND, THE SITE NOT WHOLE, THAT IT IS STILL WORN: news of the mending alone would supersede what he knew (`world_q._fabric_claims_of`).

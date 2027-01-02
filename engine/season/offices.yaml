@@ -905,6 +905,7 @@ seats:
   # `revocation: null` follows `off_grand_master`'s ruled null (Jordan 2026-10-11): a Löwenritter
   # seat at T1 whose parent rung holds only Crown seats is strippable by nobody either way.
   - id:         off_riskbreaker_covert
+    secret:     true   # ED-IN-0655: no news of it goes out; known to its holder and to whoever they are sworn to (`world_q.in_on_post`)
     post:       "Riskbreaker"
     rung:       {territory: "T1"}
     body:       "Riskbreakers"
