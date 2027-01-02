@@ -1,6 +1,6 @@
 # How a person decides, and what it is to obey
 
-## Status: APPROVED by Jordan, 2026-12-30 (`ED-IN-0620`: "yes approve the obeying rule"). Not built. Every number is an assumption for Jordan to correct. Reference; resolves nothing at runtime.
+## Status: APPROVED by Jordan, 2026-12-30 (`ED-IN-0620`: "yes approve the obeying rule"). Changed by `ED-FA-0172` (Jordan, 2027-01-01): fear gets less, and later; see `../2027-01-01-liking-fear-respect/`. Not built. Every number is an assumption for Jordan to correct. Reference; resolves nothing at runtime.
 
 Jordan's words this answers: "carefully and cleanly break down the decision making for characters re pursuits and stances and everything else then audit them against what it means to obey/disobey, how they interact with what a verb is, how they interact with ambitions and family and etc"; "you have permission to make changes to the pursuits and scales if it makes sense"; "add "duty - autonomy" or something like that to scale"; "maybe we need to explicitly say rigid in beliefs - flexible in beliefs".
 

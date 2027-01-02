@@ -46,7 +46,7 @@ from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
 from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, FACTION_BY_PROP, HEAD_SEATS, JOURNEY_VERBS, LETTER_ANSWER_KEY, SEASONS_OF_YEAR
-from ..data.days import DRAFT, LATER, LETTERS, MET, NO, REPLY, SITTING, SMALL, TALK, WORK, WROTE, YES, season_days, span, stretch_days, take_days, ROAD
+from ..data.days import DRAFT, LATER, LETTERS, MET, NO, REPLY, SITTING, SMALL, TALK, WORK, WROTE, YES, after_work_on, season_days, span, stretch_days, take_days, ROAD
 from ..data.verbs import DELIVERY_SOURCED, VERB_TABLE, act_key, opportunity_key, refusal_key, seems
 from ..decision import aggregate_questions
 from ..gaps import Forbidden, Ungraded
@@ -237,11 +237,12 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         # that carried five, and the `Forbidden` message would misstate what the person returned.
         # The filter runs AFTER both, on a return already judged.
         answered: set = set()
+        begun: set = set()
         reached: dict = {}                      # `id(act)` -> how it reaches: what the scene's days are counted from, once the filter below has said which acts are left in it
         for sc in chosen:
             drafted: set = set()                # FORGERY: the papers forged in this scene
             for a in sc.acts:                   # stamped here for every caller, the packer's own included: one reading, no caller's word for it
-                r = decision.first_reply(reach(a.verb, a.payload, a.via), _subject_of(a), answered)
+                r = after_work_on(decision.first_reply(reach(a.verb, a.payload, a.via), _subject_of(a), answered), _subject_of(a), begun)
                 if a.verb in DELIVERY_SOURCED and _subject_of(a) in drafted:
                     r = r._replace(form=SMALL, days=0)       # FORGERY: the paper just forged, slipped to someone standing here: no meeting, no day
                 if r.form == DRAFT:
@@ -250,6 +251,8 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
                 reached[id(a)] = r
                 if r.form == REPLY:
                     answered.add((r.other, _subject_of(a)))
+                if r.form == WORK:
+                    begun.add(_subject_of(a))
         met, wrote, talk = sum(sc.met for sc in chosen), sum(sc.wrote for sc in chosen), sum(sc.talk for sc in chosen)
         # S26.3: the engine does NOT truncate. Any cap applied here would be AN ENGINE
         # DECIDING A PERSON'S OPTIONS, which is L1. Over-budget is the CALLER'S defect.

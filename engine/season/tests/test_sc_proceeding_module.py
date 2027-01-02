@@ -21,7 +21,8 @@ from ..data.arrangements import GROUNDS, PROCEEDING_MOVES, RITES
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.rosters import PROCEEDING_FAULTS, roster
 from ..queries.inputs import Choice, Cond, Input, Point, Present, Rite, SocialContestInput, Sitting
-from ..seam.wrappers.sigma import proceeding_dials
+from ..data.rosters import MOVE_SKILLS
+from ..seam.wrappers.sigma import QUESTIONERS_SKILL, proceeding_dials
 
 FX = DEFAULT_FIXTURES
 
@@ -45,6 +46,7 @@ def _dials(fx=FX, **over) -> dict:
     d = dict(proceeding_dials(fx))
     d["moves"] = {m: (r["effect"], r["draw"]) for m, r in PROCEEDING_MOVES.items()}
     d["reads"] = {g: r["reads"] for g, r in GROUNDS.items()}
+    d["skills"], d["questioner"] = MOVE_SKILLS, QUESTIONERS_SKILL
     d.update(over)
     return d
 
@@ -55,8 +57,10 @@ CONTROL = dict(fit_level=None, answer_level=None, repeat_step=0.0, esteem_step=0
 
 
 def _p(pid, side=None, decides=False, **kw) -> Present:
-    a = dict(weight=1, focus=4.0, reason=4.0, attunement=4.0, presence=4.0, grace=4.0, will=4.0, rank=0.0)
+    a = dict(weight=1, focus=4.0, reason=4.0, attunement=4.0, presence=4.0, grace=4.0, will=4.0)
     a.update(kw)
+    if (rank := a.pop("rank", None)) is not None:      # as good at every skill a sitting draws on
+        a["ranks"] = tuple((k, rank) for k in ("argue", "inquiry", "law", "rebut"))
     return Present(id=pid, side=side, decides=decides, **a)
 
 
@@ -116,7 +120,7 @@ def test_at_control_an_abridged_speech_is_the_single_roll():
         ref_rng = _key("speech", i)
         for _ in range(P.DRAWS_PER_EXCHANGE(len(inp.grounds)) - 1):     # the speech is the exchange's last normal
             ref_rng.normal(0.0, 1.0)
-        ref = ROLL.roll(SocialContestInput(pool=pool_of(sp.reason + sp.rank, 0, D["pool_add"], D["pool_floor"]), opposition=to.will + to.rank,
+        ref = ROLL.roll(SocialContestInput(pool=pool_of(sp.reason + dict(sp.ranks).get("argue", 0.0), 0, D["pool_add"], D["pool_floor"]), opposition=to.will + dict(to.ranks).get("rebut", 0.0),
                                       obstacle_ceiling=None, obstacle_refusal_multiple=float("inf"), leverage=0.0, difficulty=rite.difficulty,
                                       pool_default=D["pool_default"], pool_add=D["pool_add"], opposition_rate=D["opposition_rate"],
                                       obstacle_operands=(("gravity", rite.gravity, 1.0),)), ref_rng)
@@ -382,13 +386,13 @@ def test_a_concession_never_improves_the_conceder():
         sg = 1.0 if side == "for" else -1.0
         for x in (-3.0, -0.5, 0.0, 0.5, 3.0):
             a, b = _p("a", side, stake=(0.3, 0.0, 0.0)), _p("b", other)
-            inp = _inp([a, b, _p("j", decides=True, start=0.2)], _rite(turns=1, concede="descends", issues=("r1", "r2", "r3"), bears=side,
+            inp = _inp([a, b, _p("j", decides=True, start=0.2)], _rite(turns=1, concede="descends", issues=("fact", "definition", "justification"), bears=side,
                        reply=((side, "may"), (other, "must")), moves=((side, ("argue", "concede")), (other, ("rest",)))))
             cost = inp.dials["concede_step"] * (1.0 + 0.3)
             stands = (("a", x), ("b", x), ("j", x))
             out = P.proceed(replace(inp, state=_sit(inp, tracks=stands)), _key("concede", checked), decide=_pick("yield"))
             T = dict(out.state.tracks)
-            assert [x.closed for x in out.beats if x.closed] == ["r1"] and out.state.issue == 1 and out.ended == "budget" and out.ended_by is None
+            assert [x.closed for x in out.beats if x.closed] == ["fact"] and out.state.issue == 1 and out.ended == "budget" and out.ended_by is None
             for who in ("b", "j"):
                 assert (T[who] - x) * sg == pytest.approx(-cost), (side, x, who)      # against the conceder's side, from where it stood
             last = P.proceed(replace(inp, state=_sit(inp, issue=2, tracks=stands)), _key("last", checked), decide=_pick("yield"))
@@ -400,12 +404,12 @@ def test_a_concession_never_improves_the_conceder():
 def test_a_resumed_sitting_keeps_its_count_and_issue():
     """A two-turn sitting resumed under four turns runs each speaker's two further turns: the beats go on from the count, the issue reached
     stands, nobody is given a turn he has had."""
-    inp = _inp([_p("a", "for"), _p("b", "against"), _p("j", decides=True)], _rite(turns=2, concede="descends", issues=("r1", "r2", "r3")))
+    inp = _inp([_p("a", "for"), _p("b", "against"), _p("j", decides=True)], _rite(turns=2, concede="descends", issues=("fact", "definition", "justification")))
     first = P.proceed(inp, _key("resume"), decide=lambda v, me: _pick("yield" if (me.id == "a" and v.turns_left == 2) else "track")(v, me))
     assert first.state.n == 4 and first.state.issue == 1 and first.ended == "budget"
     again = replace(inp, rite=replace(inp.rite, turns=4), state=first.state)
     second = P.proceed(again, _key("resume", 1), decide=_pick("track"))
-    assert [b.n for b in second.beats] == [5, 6, 7, 8] and {b.issue for b in second.beats} == {"r2"} and second.state.issue == 1
+    assert [b.n for b in second.beats] == [5, 6, 7, 8] and {b.issue for b in second.beats} == {"definition"} and second.state.issue == 1
     assert {i: c.spoken for i, c in second.state.cond if i != "j"} == {"a": 4, "b": 4}
     _tracks_are_start_plus_moves(again, second)
 
@@ -661,3 +665,22 @@ def test_the_view_shows_the_chooser_the_odds_of_an_ordinary_bench_on_his_reading
     assert P.view_odds(inp, replace(v, mood=0.9)) > P.view_odds(inp, replace(v, mood=-0.9))
     assert P.view_odds(inp, replace(v, side="against", mood=0.9)) < P.view_odds(inp, replace(v, side="for", mood=0.9))    # a room that leans HIS way is his loss on `against`
     assert P.view_odds(replace(inp, rite=replace(inp.rite, close="consent")), v) == 0.0
+
+
+def test_what_a_speech_draws_on_is_read_by_what_is_done_and_the_rung_it_is_done_on():
+    """ED-FA-0158. Four ranks that differ, so the one read is known: a new point reads the skill of making a case, an answer, a press and an attack on a source that of answering; on what a paper means everyone reads the law;
+    whoever questions reads finding out, whatever they say; and whoever hears or is pressed stands against it with answering."""
+    from dataclasses import replace
+    ranks = dict(ranks=(("argue", 1.0), ("inquiry", 2.0), ("law", 3.0), ("rebut", 4.0)))
+    room = [_p("a", "for", **ranks), _p("b", "against", **ranks), _p("j", decides=True, **ranks)]
+    read = lambda inp, st: [P.rank(inp, st, room[0], does) for does in ("raises", "answers", "presses", "impugns")]
+    plain = _inp(room)
+    assert read(plain, P.start(plain)) == [1.0, 4.0, 4.0, 4.0]
+    ladder = _inp(room, _rite(issues=("fact", "definition")))
+    assert read(ladder, P.start(ladder)) == [1.0, 4.0, 4.0, 4.0]
+    assert read(ladder, replace(P.start(ladder), issue=1)) == [3.0] * 4
+    asked = _inp(room, _rite(questions="for"))
+    assert read(asked, P.start(asked)) == [2.0] * 4 and P.rank(asked, P.start(asked), room[1], "answers") == 4.0
+    ground = plain.grounds[0][0]
+    opposing = lambda **kw: P.speech(plain, P.start(plain), room[0], room[0], room[2], ground, None, "raises", **kw)[2].opposition
+    assert opposing() == room[2].will + 4.0 and opposing(press_on=room[1]) == room[1].will + 4.0
