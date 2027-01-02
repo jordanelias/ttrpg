@@ -56,7 +56,7 @@ from ..data.rosters import WARNING_KINDS, is_warrant
 from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, SUCCESSIONS, FOREIGN_CAST, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
-from ..data.rosters import BESIEGED_KINDS, CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, HINTS, OWN_WORTH, PLOT_PREDICATE, TAKEN_KINDS, TOWN_TAKEN, crowd_of, ERRAND_SEP
+from ..data.rosters import BESIEGED_KINDS, CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, HINTS, OWN_WORTH, PLOT_PREDICATE, TAKEN_KINDS, TOWN_TAKEN, crowd_of, ERRAND_SEP, NEARNESS
 from ..data.rosters import ACCOUNT_FURTHER_KEY, ACCOUNT_SAID_KEY, ACCOUNT_TONGUE_KEY, UNKNOWN_HAND      # LITERATURE: what a paper says, and who by (`paper_words`)
 from ..data.rosters import FAULT_SCALE, WORD_FAULTS
 from ..data.rosters import NEVER_NEWS                        # v17 NEWS/2: what `said_of` never passes on
@@ -150,12 +150,6 @@ def holds_kept(p: Person, referent: str) -> bool:
     return kept_opinion(p, referent) < -NOTHING_LEFT or kept_grudge(p, referent) > NOTHING_LEFT
 
 
-def tied_to(p: Person) -> set:
-    """WHOM AND WHAT `p` IS TIED TO: himself, the referents of his stance rows, what his live Tenures name and those he holds a bond of."""
-    return ({p.id} | {row[0] for row in p.stance if len(row) >= 3 and not _is_mark(row)} | {t.object for t in p.tenures if t.live}
-            | {c.subject for c in p.ledger if c.predicate.startswith(BOND_STEM)})
-
-
 def answers_had(p: Person) -> dict:
     """`{person: how often they obeyed `p`, less how often they refused}`, of the orders `p` gave, as `p` remembers: the paper in `p`'s own memory says who was charged, and the newest word of it how they answered."""
     charged = {c.subject: addressees_of(said) for c in p.ledger if (said := content_said(c)) and said.get("by") == p.id}
@@ -183,32 +177,33 @@ def sent_after(p: Person, tick: int) -> list:
     return [(x, sent) for rid, (x, sent, since) in out.items() if rid not in over and not last.get(x, (-1, 0)) > since]
 
 
-def _was_dear(p: Person, x: Optional[str], when: int) -> bool:
-    """Was `x`, whom something was done to in season `when`, `p` themself, their kin, or a person they were tied to or sworn with (`BOUND_KINDS`, as `world_q.bereaved_by` reads it) or liked? The tie as it stood THEN:
-    a death ends every tie to the dead, and is the last thing to forget."""
-    return x is not None and (x == p.id or x in _filed(p.ledger).kin_and_sworn[0] or (x not in FACTION_BY_PROP and stance_toward(p, x) > 0)
-                              or any(t.object == x and t.kind in BOUND_KINDS and (t.live or t.until >= when) for t in p.tenures))
-
-
-BOUND_KINDS = ("kin", "tie", "knot", "oblige")
+#: The ties by which a person is something to another, as against a place, a post or a cause (`ties_to`).
+TIES_OF_PEOPLE = frozenset(("self", "kin", "friend", "knot", "liked", "hated", "bond", "lord", "sworn"))
+#: Those of them by which somebody is dear.
+TIES_DEAR = frozenset(("self", "kin", "friend", "knot", "liked"))
 
 
 def held_longer(p: Person, cited, tick: int, over=frozenset(), house=frozenset()) -> "Callable":
-    """`evict_over_cap`'s rank over `p`'s ledger: 0 for an earlier season's claim that touches nobody he is tied to; 1 for one that does, and
+    """`evict_over_cap`'s rank over `p`'s ledger: 0 for an earlier season's claim that is about nothing of theirs (`ties_to`); 1 for one that does, and
     for this season's (news is not dropped the day it arrives, or nobody could pass it on); 2 for what a paper or a case rests on (`cited`:
     claim ids, and `(subject, predicate, str(value))` of a case's charge and filings), with its sighting and hand, and for the newest marked
     sighting of each person, which `heritage_regard` reads. v19 WAR AND PEACE: 2 also for word of a war, until its peace is
     known (`over`: the wars the holder has heard are over), and for the newest word of who leads each power (what `thought_to_hold` reads of a `HEAD_SEATS` seat): a head who forgot either
     could not offer terms. And 2 for the newest word of each post, of the house each person joined or left, and of each oath seen sworn: a lord does not forget his own officers, nor that a post stands empty, nor for a year who turned one down. And 2, for a year, for an order given to them that they have yet to answer; and for an order they gave, whether it was obeyed or refused, and the word one sent to see sent back. A leader or a war that is past is forgotten like anything else. ED-IN-0636: and by WHOM A DEED WAS DONE TO (`_done_to`), for a graded harm or a kindness: 2, with its sighting and hand, where
-    that is the holder, their kin or somebody they were tied to or liked (`_was_dear`), so an idle sight goes long before who struck them; 1 for somebody of their `house`, its dead among them, and for their home or a place in their charge (`own_by`). After three seasons nobody held more than nine of the first,
+    that is the holder, their kin or somebody they were tied to or liked (`TIES_DEAR`), so an idle sight goes long before who struck them; 1 for somebody of their `house`, its dead among them, and for their home or a place in their charge (`own_by`). After three seasons nobody held more than nine of the first,
     so they cannot fill a memory. [ASSUMPTION; Jordan to correct: these ranks.]"""
-    tied = tied_to(p)
+    near: dict = {}
+
+    def theirs(x) -> bool:
+        if x not in near:
+            near[x] = x is not None and bool(ties_to(p, x).keys() - {"charge"})      # a king's charge is everywhere: what is news only of ground one governs is no nearer than talk
+        return near[x]
 
     def touches(c) -> bool:
         return c.predicate in HARM_GRADES or DEED_TOUCHES.get(c.predicate, {}).get("weigh") == "kindness"
 
     def is_cited(c) -> bool:
-        return (touches(c) and _was_dear(p, _done_to(c), c.when)) or c.id in cited or (c.subject, c.predicate, str(c.value)) in cited or (c.subject, c.predicate) in cited
+        return (touches(c) and (x := _done_to(c)) not in (None, *FACTION_BY_PROP) and not TIES_DEAR.isdisjoint(ties_to(p, x, c.when))) or c.id in cited or (c.subject, c.predicate, str(c.value)) in cited or (c.subject, c.predicate) in cited
     moments = {(c.subject, c.when, c.lap) for c in p.ledger if is_cited(c)}
     newest = {who: key for who, (key, _mark) in _filed(p.ledger).heritages.items()}
     seating = HOLD_OPEN_KINDS | HOLD_CLOSE_KINDS
@@ -267,7 +262,7 @@ def held_longer(p: Person, cited, tick: int, over=frozenset(), house=frozenset()
             return 2
         if c.predicate == SEEN_PREDICATE and not c.chain and newest.get(getattr(c.value, "who", None)) == (c.when, c.lap):
             return 2
-        return int(c.when >= tick or c.subject in tied or getattr(c.value, "who", None) in tied or c.doer == p.id or done_to_holder(c) or (touches(c) and (_done_to(c) in house or _done_to(c) is not None and own_by(p, _done_to(c), c.when)[0] != "")))
+        return int(c.when >= tick or c.doer == p.id or theirs(c.subject) or theirs(getattr(c.value, "who", None)) or done_to_holder(c) or (touches(c) and (_done_to(c) in house or _done_to(c) is not None and own_by(p, _done_to(c), c.when)[0] != "")))
     return rank
 
 
@@ -458,24 +453,75 @@ def sentenced_deeds(p: Person, referent: str, regard_gain: float = 0.0) -> float
     return 0.0 - ltr_sum(worst.values())
 
 
+#: The edges that make a thing near and not dear (`ties_to`).
+_NEAR_ONLY = frozenset(("commit", "oblige", "contain"))
+
+
+def ties_to(p: Person, x: str, then: Optional[int] = None, gone: bool = False, dear: bool = False) -> dict:
+    """`{tie: how near it makes `x`}`: EVERY TIE BY WHICH `x` IS SOMETHING TO `p` (`rosters.yaml: own_worth`, `nearness`), `{}` where it is nothing of theirs: the one answer to "is this theirs, and how?" (ED-IN-0654).
+    `then` is a season: the ties that stood in it are read, and none made since; `gone` reads every tie there ever was to it, for one dead or razed is mourned whenever the news comes, a friend once given up among them.
+    What they feel, whom they know to have sworn to them and whom they take to hold a post are read as they stand now. `p`'s own edges, feelings and memory (AX-2): a belief that is false gives a tie that is.
+    `dear` asks for `own_worth`'s ties alone, and reads nothing else."""
+    if x == p.id:
+        return {"self": NEARNESS["self"]}
+    kin, followers = _filed(p.ledger).kin_and_sworn
+    out = {k for k, people in (("kin", kin), ("sworn", followers)) if x in people}
+    for t in p.tenures:
+        if dear and t.kind in _NEAR_ONLY:
+            continue
+        if not (t.live or gone or then is not None and t.until >= then) or then is not None and t.since > then:
+            continue
+        if t.kind == "reside":
+            if x == t.object or x in t.places or any(crowd_of(r, x) for r in (t.object, *t.places)):
+                out.add("home")
+        elif t.kind == "hold":
+            if x == t.object:
+                out.add("post" if x.startswith(SEAT_PREFIX) else "holding")
+            if x in t.places:
+                out.add("charge")
+        elif t.kind == "oblige":
+            if x == t.object or t.sworn and x == thought_to_hold(p, t.object):
+                out.add("lord")
+        elif t.kind == "commit":
+            house = FACTION_BY_PROP.get(t.object)
+            if x == t.object or house is not None and HEAD_SEAT.get(house) is not None and x == thought_to_hold(p, HEAD_SEAT[house]):
+                out.add("aim" if house is None else "house")
+        elif x == t.object:
+            out.add({"kin": "kin", TIE_KIND: "friend", "knot": "knot"}.get(t.kind, "bond"))
+    if dear:
+        return {k: OWN_WORTH[k] for k in out if k in OWN_WORTH}
+    if x in _filed(p.ledger).bonds:
+        out.add("bond")
+    near = {k: NEARNESS[k] for k in out}
+    if (felt := stance_toward(p, x)):
+        near["liked" if felt > 0 else "hated"] = min(float(NEARNESS["self"]), abs(felt))
+    return near
+
+
+def bears(p: Person, x: Optional[str]) -> tuple:
+    """`(how near `x` is to `p`, the path to it)`: the nearest of its ties (`ties_to`), `((tie, x),)`; or, at half as near, one step further, what somebody or something of theirs is thought to hold, `((tie, y), ("holds", x))`,
+    or whose family `x` is known to be, `((tie, y), ("kin of", x))`; `(0.0, ())` where it is no business of theirs. No further than that, and ties are not added. It says whose business a thing is: never how
+    grave it is, nor what they want done about it (ED-IN-0654)."""
+    if x is None:
+        return 0.0, ()
+    direct = ties_to(p, x)
+    best = max(((float(n), ((k, x),)) for k, n in sorted(direct.items())), key=lambda b: b[0], default=(0.0, ()))
+    if best[0] * 2 >= NEARNESS["self"] or not isinstance(x, str):
+        return best
+    steps = [(thought_to_hold(p, x), "holds")] + [(y, "kin of") for y in sorted(kin_known(p, x))]
+    for y, how in steps:
+        for k, n in sorted(ties_to(p, y).items()) if y is not None and y != p.id else ():
+            if n / 2 > best[0]:
+                best = n / 2, ((k, y), (how, x))
+    return best
+
+
 def own_by(p: Person, x: str, then: Optional[int] = None, gone: bool = False) -> tuple:
     """`(what makes `x` `p`'s own, how much)` (ED-IN-0606; `rosters.yaml: own_worth`): the largest of kin, home (their house, quarter, town and its crowd), a place in their charge (one they hold, or that
-    a seat they hold governs) and a friend, or `("", 0.0)`. `then` is a season: the ties that stood in it are read, and none made since; `gone` reads every tie there ever was to it, for one dead or razed is mourned
-    whenever the news comes, a friend once given up among them. `p`'s own edges, and kin their ledger names (AX-2)."""
+    a seat they hold governs) and a friend, or `("", 0.0)`: those of `ties_to`'s by which a thing is dear as well as near. `then` and `gone` are its."""
     if x == p.id:
         return "", 0.0
-    by = {"kin"} if x in _filed(p.ledger).kin_and_sworn[0] else set()
-    for t in p.tenures:
-        if (t.live or gone or then is not None and t.until >= then) and (then is None or t.since <= then):
-            if t.kind == "reside" and (x == t.object or x in t.places or any(crowd_of(r, x) for r in (t.object, *t.places))):
-                by.add("home")
-            elif t.kind == "hold" and x in t.places:
-                by.add("charge")
-            elif t.kind == "kin" and x == t.object:
-                by.add("kin")
-            elif t.kind == TIE_KIND and x == t.object:
-                by.add("friend")
-    return max(((k, OWN_WORTH[k]) for k in sorted(by)), key=lambda kv: kv[1], default=("", 0.0))
+    return max(sorted(ties_to(p, x, then, gone, dear=True).items()), key=lambda kv: kv[1], default=("", 0.0))
 
 
 def own_worth(p: Person, x: str) -> float:
@@ -2030,6 +2076,11 @@ class _Filed:
         """`(form, terms, addressee)` of every paper these claims say their holder drew up themselves (a content claim of their own doing)."""
         return frozenset((said.get(FORM_KEY), said.get("terms"), a) for c in claims
                          for said in (content_said(c),) if said is not None for a in addressees_of(said))
+
+    @_part(lambda c: c.predicate.startswith(BOND_STEM))
+    def bonds(self, claims) -> frozenset:
+        """Whom a claim of an old tie is about (`bond:<ground>`)."""
+        return frozenset(c.subject for c in claims)
 
     @_part(lambda c: not c.chain and c.predicate in (BOND_STEM + "kin", DUTY_TAKEN))
     def kin_and_sworn(self, claims) -> tuple:

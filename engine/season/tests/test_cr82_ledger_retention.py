@@ -65,7 +65,7 @@ def test_a_forgotten_deed_leaves_the_opinion_it_made():
     w = build_realm(SEED)
     fx = w.fixtures
     p = next(p for _, p in sorted(w.persons.items()) if p.pursuits and not p.is_cohort)
-    other = next(q for q in sorted(w.persons) if q != p.id and q not in person_q.tied_to(p))
+    other = next(q for q in sorted(w.persons) if q != p.id and not person_q.ties_to(p, q))
     base = len(p.ledger)
 
     def deed(kind):
@@ -134,10 +134,10 @@ def test_an_idle_sight_is_forgotten_before_who_struck_them():
     w = build_realm(SEED)
     people = [p for _, p in sorted(w.persons.items()) if not p.is_cohort]
     p = next(p for p in people if (h := world_q.faction_holding(w, p.id)) and world_q.head(w, h) != p.id      # a head keeps every power's gravest harm by another rule
-             and [m for m in world_q.members(w, h) if m != p.id and person_q.stance_toward(p, m) == 0 and m not in person_q.tied_to(p)])
+             and [m for m in world_q.members(w, h) if m != p.id and person_q.stance_toward(p, m) == 0 and not person_q.ties_to(p, m)])
     members = world_q.members(w, world_q.faction_holding(w, p.id))
-    mate = next(m for m in members if m != p.id and person_q.stance_toward(p, m) == 0 and m not in person_q.tied_to(p))
-    stranger, striker, seen_idly, friend, sibling = [q.id for q in people if q.id not in person_q.tied_to(p) | set(members)][:5]
+    mate = next(m for m in members if m != p.id and person_q.stance_toward(p, m) == 0 and not person_q.ties_to(p, m))
+    stranger, striker, seen_idly, friend, sibling = [q.id for q in people if not person_q.ties_to(p, q.id) and q.id not in members][:5]
     p.tenures += [Tenure("t_friend", p.id, friend, "tie", 0), Tenure("t_sibling", p.id, sibling, "kin", 0, until=1, payload="sibling")]      # the tie closed at the death, in season 1
     w.tick = 3
     old = dict(when=0, source="firsthand", confidence=100, visibility="own")

@@ -7331,6 +7331,20 @@
             "friend": 2
           }
         },
+        "nearness": {
+          "source": "ED-IN-0654 (`proposals/2027-01-02-what-bears-on-a-person/01_DESIGN.md` \u00a72)",
+          "note": "BY WHAT OTHER TIES A THING IS NEAR TO A PERSON, AND HOW NEAR, out of `own_worth`'s 5 and beside its rows (`person_q.ties_to`, `bears`). Nearness says whose business a thing is: unlike `own_worth`'s rows these add no liking, and none is a reason to act. `post`, one they hold; `holding`, land or a paper they hold; `lord`, whoever they are sworn to (the 3 ED-IN-0606 approved); `sworn`, whoever swore to them; `aim`, whom or what their aim is about; `knot`, as a friend; `house`, their own and its head; `bond`, an old tie nothing is felt for now. Somebody liked or hated is as near as they are felt, to 5. [ASSUMPTION; Jordan to correct: every size but the lord's; the lord's and the house's are to follow how strongly loyalty is held once that is measured, ED-IN-0652]",
+          "values": {
+            "post": 4,
+            "holding": 4,
+            "lord": 3,
+            "aim": 3,
+            "sworn": 2,
+            "knot": 2,
+            "house": 1,
+            "bond": 1
+          }
+        },
         "worth_a_ride": {
           "source": "the coordinating session's word, 2027-01-01: whoever wants a thing badly enough from someone in another town may ride there to ask it or argue it",
           "note": "THE OCCASIONS THAT ARE CAUSE TO RIDE TO SOMEBODY (`world_q.worth_the_road`), and to call on them on coming in: they said no, they spoke against one, or a harm was done them by nobody knows whom. Not a plot, which is no business to be seen riding about. [ASSUMPTION; Jordan to correct]",
