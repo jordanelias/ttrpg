@@ -13424,7 +13424,7 @@ def _card_two_offers(w, p, k):
 
 def _plots(w, p, k, asked: bool):
     """The standing plots he knows of by a claim on the plotter and has not joined: `asked` where the act he was told of was made to him, and then whom it is aimed at is what was put to him. One who only
-    heard holds no word of the target, so his card rests on the plotter alone."""
+    heard has a card that rests on the plotter alone; it may be told to those `to_warn` names, and to nobody where they have not heard whom the plot is against, who can then only ask."""
     put_to_him = {a.actor: a.payload.get("subject") for _c, a in _heard_acts(w, p, VERB_TABLE["conspire"].deeds) if a.verb == "conspire" and a.payload.get("to") == p.id}
     out = []
     for plotter in dict.fromkeys(c.subject for c in p.ledger if c.predicate in VERB_TABLE["conspire"].deeds):
