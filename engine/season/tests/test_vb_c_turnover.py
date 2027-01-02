@@ -95,6 +95,7 @@ def _c3_world(seed: int):
         w.persons[p].attributes = {**(w.persons[p].attributes or {}), PRESENCE: 3}
     # B49.02: `confer` and `succeed` form only on a seat the person's OWN ledger names vacant (`vacant_named`), so each has heard the seat empty
     w.persons[KING].ledger.append(Claim("c_c3_king_hears", KING, VACANCY, "tenure.closed", True, 0, "firsthand", 100, "own"))
+    w.persons[KING].ledger.append(Claim("c_c3_king_knows", KING, TARGET, "held_by", "p_high", 0, "firsthand", 100, "own"))      # a dismissal is of a person he has heard holds it (ED-FA-0141)
     w.persons[HEIR].ledger.append(Claim("c_c3_heir_hears", HEIR, THRONE, "tenure.closed", True, 0, "firsthand", 100, "own"))
     return w, d
 

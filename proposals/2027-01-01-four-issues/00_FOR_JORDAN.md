@@ -1,6 +1,6 @@
 # The four issues that are always there
 
-## Status: PROPOSED, for Jordan's approval. Nothing here is built. It answers `ED-FA-0153` and `0156`. Sources, costs and the trial are in `01_FOR_THE_BUILDER.md`.
+## Status: APPROVED by Jordan, 2027-01-01 (`ED-FA-0173`), all three questions at the end answered yes. Being built in parts; what stands is in the ledger. It answers `ED-FA-0153` and `0156`. Sources, costs and the trial are in `01_FOR_THE_BUILDER.md`.
 
 Einhir heritage, Altonian influence, the Church and caste stand in every world because people meet them in ordinary life. None has a score or a clock, and nothing ends one. *What is marked ° is invented, for you to correct.*
 

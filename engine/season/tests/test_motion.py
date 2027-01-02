@@ -396,3 +396,19 @@ def test_who_named_a_day_sets_out_on_no_road_that_cannot_bring_them_back():
     d, _ = _bring_motion(w)
     shut = {r for r in towns if move(r).shut}
     assert shut and shut != set(towns), (len(towns), len(shut))
+
+
+def test_a_motion_that_empties_a_post_tells_nobody_the_presiders_seat_is_empty(monkeypatch):
+    """ED-FA-0144. The Lord Treasurer is voted out, and barred besides from the seat of whoever presides, so everybody heard that seat was empty: the throne, where the King presides, and nobody weighed what they felt for him. CONTROL: they hear that the Treasurer's post is."""
+    from engine.season.queries.person_q import vacant_named
+    w, king, _confessor, _members = _reign()
+    post = "off_lord_treasurer"
+    lord = next(p for p in sorted(w.persons) if any(t.object == post for t in w.seat_holds(p)))
+    _wronged(w, king, lord)
+    monkeypatch.setattr(Q, "motion_side", lambda w, x, did, moved=0.0: "for")
+    d, _ = _fold(w, Act("m1", king, "motion", payload={"subject": lord}, via=CROWN, day=1, form="wrote", sent_to=lord))
+    _to_the_count(d, w)
+    assert post not in {t.object for t in w.seat_holds(lord)}, "setup"
+    (seat,) = [t.object for t in w.tenures if t.kind == "ban" and t.subject == lord and t.live]
+    assert any(vacant_named(p.ledger, post) for p in w.persons.values())
+    assert [p.id for p in w.persons.values() if vacant_named(p.ledger, seat)] == []

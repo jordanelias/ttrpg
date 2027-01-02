@@ -127,8 +127,7 @@ def test_d2_a_two_seat_lord_writes_to_a_seated_man_through_the_seat_that_command
     assert through["off_king"] & seated == set(), through["off_king"]
     assert seated <= through["off_duke_valorsmark"], through["off_duke_valorsmark"]
     assert all(world_q.commands(w, king.id, via, to) for via, to in pairs if to in seated), sorted(pairs)
-    # ED-FA-0144: a paper of land or trade names a place, so over an aim of state the writ left is a commission, and that goes to officers: these are sworn to him and hold posts
-    assert {"p_npc_008", "p_npc_009"} <= through["off_king"], through["off_king"]
+    assert {"p_npc_050", "p_npc_052", "p_npc_070"} <= through["off_king"], through["off_king"]
 
 
 def _forget_commands(w, pid, strangers=False):
@@ -137,18 +136,18 @@ def _forget_commands(w, pid, strangers=False):
     (`known_persons`), for an order may go to anyone he knows of whom his seat commands (`world_q.men_to_order`)."""
     p = w.persons[pid]
     met = set(known_persons(p.ledger, pid)) if strangers else set()
-    p.ledger[:] = [c for c in p.ledger if c.predicate not in ("duty.taken", "hold") and c.subject not in met and getattr(c.value, "who", None) not in met and not met & set(c.chain)]
+    p.ledger[:] = [c for c in p.ledger if c.predicate not in ("duty.taken", "hold", "held_by") and c.subject not in met and getattr(c.value, "who", None) not in met and not met & set(c.chain)]
     return w
 
 
 def test_d2_no_writ_or_order_to_a_person_the_seat_does_not_command(monkeypatch):
     """G D2: a writ or an order is formed only on a man the sender reads as commanded, and the ones read here are commanded.
-    The King reads p_npc_008 as sworn (`duty.taken`; the realm seeds the oath to `off_king`) and is offered a writ to no one
-    else he knows; the Katepano reads p_npc_011, who holds no post, and is offered no commission for him. Control: with nothing read neither forms a thing (the
+    The King reads p_npc_050 as sworn (`duty.taken`; the realm seeds the oath to `off_king`) and is offered a writ to no one
+    else he knows; the Katepano reads p_npc_011 and is offered the order. Control: with nothing read neither forms a thing (the
     realm's strangers, whom every unnarrowed writ addressed); and nobody orders himself. The King's built command claims are
     stripped first (`_forget_commands`), so what he reads is what this test plants."""
     w = _forget_commands(build_realm(1), "p_npc_020")
-    assert "p_npc_008" in world_q.establishment_of(w, "off_king")
+    assert "p_npc_050" in world_q.establishment_of(w, "off_king")
     assert _orders(_forget_commands(build_realm(1), "p_npc_020", strangers=True), "p_npc_020") == [], \
         "a writ formed on a man the King reads nothing of"
     # CONTROL: it is the knowing that was stripped. With a neighbour to fear, a reason to have his commanders drill, the King as built may order those he knows
@@ -158,16 +157,16 @@ def test_d2_no_writ_or_order_to_a_person_the_seat_does_not_command(monkeypatch):
         may = {x for x, *_ in world_q.drills_due(built, built.persons["p_npc_020"])}
         assert may and may <= {a for v, a in _orders(built, "p_npc_020") if v == "dispatch"} and all(_commanded_by_a_seat(built, "p_npc_020", x) for x in may)
         assert _orders(_forget_commands(build_realm(1), "p_npc_020", strangers=True), "p_npc_020") == []
-    king = _orders(w, "p_npc_020", [("p_npc_008", "duty.taken")])
+    king = _orders(w, "p_npc_020", [("p_npc_050", "duty.taken")])
     assert [a for v, a in king if v == "issue"], "no writ formed to the man the King reads as sworn: the assertions below observe nothing"
-    assert {a for v, a in king if v == "issue"} == {"p_npc_008"}      # an order may also go to those he only knows of, and every one is commanded (below)
+    assert {a for v, a in king if v == "issue"} == {"p_npc_050"}      # an order may also go to those he only knows of, and every one is commanded (below)
     assert all(_commanded_by_a_seat(w, "p_npc_020", a) for _, a in king)
 
     w2 = build_realm(1)
     w2.fixtures = w2.fixtures.sweep("own_wants", ())     # v19 WANTS: the man he commands heads his season again, not whom he wants something of
     kat = _orders(w2, "p_npc_089", [("p_npc_011", "duty.taken")])
-    # v19 ORDERS: a bare journey orders nobody, and the Katepano's man stands in the only place of his purview, so no order (`dispatch`) has a cause; nor a commission, for he holds no post
-    assert ("issue", "p_npc_011") not in kat, "a commission to a man with no post"      # ED-FA-0144; that a writ does form is read of the King, above
+    # v19 ORDERS: a bare journey orders nobody, and the Katepano's man stands in the only place of his purview, so no order (`dispatch`) has a cause; the writ to him is what shows the narrowing
+    assert ("issue", "p_npc_011") in kat, "the writ to the man the Katepano commands did not form"
     assert all(_commanded_by_a_seat(w2, "p_npc_089", a) for _, a in kat)
 
     own = _orders(build_realm(1), "p_npc_050", [("p_npc_050", "duty.taken")])
@@ -188,9 +187,8 @@ def test_d2_the_built_realm_tells_a_lord_who_is_sworn_to_him():
     assert held == sworn, (held, sworn)
     orders = _orders(w, "p_npc_020")
     to = {a for _, a in orders}
-    officers = sworn & set(world_q.members(w, "fac_valorsmark"))     # ED-FA-0144: a commission goes to an officer of his own house, and the heads of other houses sworn to him are written none
-    assert officers and {a for v, a in orders if v == "issue"} >= officers, "an officer sworn to the King is offered no writ"
-    assert to == commanded_read(king) - (sworn - officers), (to, commanded_read(king))
+    assert {a for v, a in orders if v == "issue"} >= sworn, "a man sworn to the King is offered no writ"
+    assert to == commanded_read(king), (to, commanded_read(king))
     assert all(_commanded_by_a_seat(w, "p_npc_020", a) for a in to), [a for a in to if not _commanded_by_a_seat(w, "p_npc_020", a)]
 
     seatless = next(pid for pid in sorted(w.persons) if pid.startswith("p_npc_") and not w.seat_holds(pid)

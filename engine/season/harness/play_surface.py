@@ -1024,20 +1024,23 @@ class Pages:
 
     def question(self, c: Any) -> str:
         """A question they may put (`choose.FollowUp`), as a phrase."""
-        return self.t.page["press" if c.press else "ask.above" if c.above else "ask"].format(who=self.words.name(c.who), whom=self._about(c))
+        return self.t.page["press.hint" if c.press and c.hints else "press" if c.press else "ask.above" if c.above else "ask"].format(who=self.words.name(c.who), whom=self._about(c))
 
     def _about(self, c: Any) -> str:
         """What a question is about: another's own doings, or whoever or whatever it names."""
         return "them" if c.on == self.pid else self.words.name(c.on) + ("'s own doings" if c.on == c.who else "")
 
     def answered(self, p: Any, asked: Any, heard: Any, options: Sequence, everything: bool = False) -> list:
-        """What came of the question they put, as they heard it, and what they may ask next. That an answer was false, or left something out, is nothing they could know, and nothing here says so."""
+        """What came of the question they put, as they heard it, and what they may ask next. That an answer was false, or left something out, is nothing they could know, and nothing here says so; what they noticed of
+        it (`HINT_KEY`, ED-FI-0061) is said, in the words their own memory keeps it in, and that they noticed nothing is not."""
         self.words, lines = self.words_for(p), []
+        about = None if asked is None else asked.payload.get(TOPIC_OPERAND) or subject_of(asked)
         if asked is not None and not everything:
             who = self.words.name(subject_of(asked))
             said = self.words.fact(heard, self.words.name(p.id), who, "") if isinstance(heard, str) else f"{who} says that {self.words.said(heard)}"
-            lines = ["", _sentence(as_they(said, self.words.name(p.id)))]
-        return lines + self._some([self.question(c) for c in options], everything)
+            hints = [self.t.stems[hint].format(value=who, whom="themself" if about == subject_of(asked) else "them" if about == p.id else self.words.name(about)) for hint in asked.payload.get(HINT_KEY, ())]
+            lines = ["", _sentence(as_they(said, self.words.name(p.id))), *map(_sentence, hints)]
+        return lines + self._some([self.question(c) for c in options], everything, lead=frozenset(i for i, c in enumerate(options) if asked is not None and c.press and (c.who, c.on) == (subject_of(asked), about)))      # to press on what they have just heard comes first
 
     def asked_about(self, p: Any, act: Any, options: Sequence, everything: bool = False) -> list:
         """Who asks them what, and what they may answer."""
@@ -1047,9 +1050,12 @@ class Pages:
         head = [] if everything else ["", _sentence(self.t.page["asked"].format(who=self.words.name(act.actor), whom="their own doings" if about == p.id else self.words.name(about)))]
         return head + self._some(rows, everything)
 
-    def _some(self, rows: Sequence, everything: bool) -> list:
-        """Numbered phrases, each once, the page's few unless `everything`."""
-        first = list({text: f"   [{i}] {text}" for i, text in reversed(list(enumerate(rows)))}.values())[::-1]
+    def _some(self, rows: Sequence, everything: bool, lead: frozenset = frozenset()) -> list:
+        """Numbered phrases, each once, the page's few unless `everything`; those numbered in `lead` first, under their own numbers."""
+        at: dict = {}
+        for i, text in enumerate(rows):
+            at.setdefault(text, i)
+        first = [f"   [{i}] {text}" for text, i in sorted(at.items(), key=lambda x: (x[1] not in lead, x[1]))]
         few = first if everything else first[:CHOICES_SHOWN]
         return ["They may:", *few[:-1], few[-1] + (f"  ({len(first) - len(few)} more under more)" if len(first) > len(few) else "")]
 
