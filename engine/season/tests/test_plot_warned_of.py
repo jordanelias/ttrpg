@@ -12,8 +12,8 @@ from ..decision.choose import Candidate, _toward_arm
 from ..decision.options import _warning_first, opening_set
 from ..decision.questions import assemble
 from ..epistemic import Seen
-from ..queries import world_q
-from ..queries.person_q import WARNING_GIVEN, Said, dispute_grounds, regard, to_warn
+from ..queries import person_q, world_q
+from ..queries.person_q import WARNING_GIVEN, Said, dispute_grounds, regard, to_warn, warns
 from ..state.carriers import Act, Claim, Question, Tenure, interior_of
 from ..data.matrix import WriteClass
 from ..loop.driver import SeasonDriver, mint_token
@@ -23,7 +23,7 @@ from .test_travel import FAR, HOME, NEAR, STAYS, WHO
 
 OTHER = "p_mid"
 
-(LAID,) = WARNING_KINDS
+(LAID,) = WARNING_KINDS - {WARNING_GIVEN}
 WARNING = Said(STAYS, LAID, True, 100, (), None, WHO)
 
 
@@ -114,9 +114,9 @@ def test_one_who_hears_of_a_warrant_for_them_may_go_where_their_own_are():
 def test_whoever_is_known_to_have_warned_somebody_is_held_to_it_by_whoever_laid_the_plot(band, kind):
     """Believed or not, a warning is the teller's deed, told to whoever hears of it, and the plotter who does thinks the worse of them for it; the one warned does not.
     CONTROLS: ordinary news of the plotter, and word of the plot to somebody it is not against and who could not stop it, are no such deed."""
-    def after(said, to):
+    def after(said, to, circle="own"):
         w = _world(news=False, **{STAYS: HOME, WHO: HOME, OTHER: HOME})
-        w.persons[DUKE].ledger.append(Claim("c_plot", DUKE, STAYS, LAID, True, 0, "firsthand", 100, "own", 1, touched=WHO))
+        w.persons[DUKE].ledger.append(Claim("c_plot", DUKE, STAYS, LAID, True, 0, "firsthand", 100, circle, 1, touched=WHO))
         d = SeasonDriver(w)
         act = Act("a_say", DUKE, "tell", payload={"subject": STAYS, "to": to, "said": said})
         out = _fold_at(w, d, band, act)
@@ -136,3 +136,28 @@ def test_whoever_is_known_to_have_warned_somebody_is_held_to_it_by_whoever_laid_
     assert not {c.id for c in told} & set(dispute_grounds(warned, DUKE)) and align_kind(WARNING_GIVEN, "grandiose_humble") == 0      # the one warned, and whoever it is nothing to, hold nothing against them
     for said, to in ((news, WHO), (WARNING, OTHER)):
         assert WARNING_GIVEN not in after(said, to)[1], (said, to)
+    confided = after(WARNING, WHO, (STAYS, DUKE))[1]      # told them in confidence by the plotter: the breach of it is the wrong, and the warning is not a second where it was heard
+    assert ("confidence.broken" in confided) is (band == "Success") is (WARNING_GIVEN not in confided), confided
+
+
+def test_a_friend_of_whoever_was_crossed_may_tell_them_who_gave_them_away():
+    """Word that somebody warned another against one they think better of than of the warner is a reason to tell that one, and saying it is a warning. CONTROL: thinking better of the warner, there is none."""
+    w = _world(news=False, **{STAYS: HOME, WHO: HOME, OTHER: HOME})
+    me = w.persons[DUKE]
+    me.ledger.append(Claim("c_gave", DUKE, OTHER, WARNING_GIVEN, True, 0, "firsthand", 100, "own", 3, doer=OTHER, touched=STAYS))
+    card = lambda: world_q._card_given_away(w, me, {"ties": world_q._ties(w, me), "writs": (), "asking": (), "owed": ()})
+    me.stance = [(STAYS, 2.0, 1.0)]
+    ((_tie, ids, _classed, _since, hearers),) = card()
+    assert (ids, hearers) == ((OTHER,), (STAYS,)) and warns(me, Said(OTHER, WARNING_GIVEN, True, 100, (), None, STAYS), STAYS) == (STAYS, OTHER)
+    for likes in ([(OTHER, 2.0, 1.0)], [(OTHER, -3.0, 1.0), (STAYS, -2.0, 1.0)]):
+        me.stance = likes
+        assert card() == [], "nor of two they think ill of"
+    # weighed as any warning is, by what they feel for the two and by nothing else: nobody is a spy by nature
+    told = Said(OTHER, WARNING_GIVEN, True, 100, (), None, STAYS)
+    def worth(by, whom, said, **likes):
+        me.stance = [(x, float(v), 1.0) for x, v in likes.items()]
+        return _toward_arm(me, Candidate("tell", by, {"subject": by, "to": whom, "said": said}), w.fixtures, {})
+    gave = [worth(OTHER, STAYS, told, **likes) for likes in ({}, {STAYS: 2}, {OTHER: 2})]
+    assert gave == [worth(OTHER, STAYS, Said(OTHER, LAID, True, 100, (), None, STAYS), **likes) for likes in ({}, {STAYS: 2}, {OTHER: 2})] and gave[1] > gave[0] > gave[2]
+    # and it is a warning to the one crossed alone
+    assert warns(me, told, WHO) is None and not person_q.warnings_for(me, OTHER, WHO, w.tick, w.fixtures) and person_q.warnings_for(me, OTHER, STAYS, w.tick, w.fixtures)

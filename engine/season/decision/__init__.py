@@ -57,7 +57,7 @@ identical, which is the fabricated null `CLAUDE.md` §0.1 pt 4 calls the worse d
 # by name for its importers, and so not in `__all__`, which lists only what a member of this package defines.
 # ---------------------------------------------------------------------------
 from .budget import Allowance, body_band_penalty, budget, days_taken, first_reply
-from .choose import Request, answer_request, make_chooser, pack_scenes, settle_requests
+from .choose import Request, answer_request, make_chooser, pack_scenes, refused_for_birth, settle_requests
 from .options import (
     agreement, containing_rung_of, operand_bags, operands_for, opening_set, project,
     person_side_eligible, standing_of, store_kind_of,

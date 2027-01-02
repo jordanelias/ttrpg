@@ -31,7 +31,7 @@ from ..state.carriers import Act, Claim
 from ._gov_fixtures import sees_whom_they_know
 
 KING = "p_npc_020"
-SEAT = "off_archbishops_rep"        # the King may fill it (`may_fill` through `off_king`)
+SEAT = "off_clerk_of_accounts"        # the King may fill it (`may_fill` through `off_king`)
 
 
 def hears_of(person, obj, holder, kind="tenure.opened", when=0, lap=0) -> None:
@@ -164,7 +164,7 @@ def test_a_witnessed_change_does_move_the_candidates():
     assert _released_through_the_fold(heard, SEAT) == {"tenure.closed"}
     k = heard.persons[KING]
     assert vacant_named(k.ledger, SEAT) and not vacant_named(base.persons[KING].ledger, SEAT)
-    ORDER_EMPTY = ("off_investigator", "off_knight_of_the_peace", "off_lord_terr_T11", "off_riskbreaker_commander")   # SEA-3: built vacant, so the King hears of them at build; ED-SE-0119: and Halvardshelm's lord
+    ORDER_EMPTY = ("off_investigator", "off_knight_of_the_peace", "off_riskbreaker_commander")   # SEA-3: built vacant, so the King hears of them at build; Halvardshelm's lord is the Duchess's to name (ED-SC-0107)
     assert world_q.vacancies(base, base.persons[KING]) == ORDER_EMPTY
     assert world_q.vacancies(heard, k) == tuple(sorted((*ORDER_EMPTY, SEAT)))
     assert _candidates(heard, KING) != _candidates(base, KING)

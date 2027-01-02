@@ -31,7 +31,7 @@ from ..state.world import World
 from ..queries import cache, world_q
 from ..queries.states_q import season_reading
 from ..queries.person_q import ABOUT_KEYS, COMPLIANCE_GIVEN, addressees_of
-from ..state.ids import H
+from ..state.ids import H, draw_factory
 from ..queries.world_q import held_in_place, questions_for, restrained
 # `EFFECTS` and `REQUIRES_PREDICATES` are read below; importing these two modules is also what
 # registers the `@effect_for` bodies and the `@requires_predicate` entries.
@@ -43,7 +43,7 @@ from ..loop.predicates import REQUIRES_PREDICATES
 from .. import seam  # noqa: F401  -- registers the providers: importing `seam.wrappers` is what does it
 from ..seam.wrappers import sigma
 from .. import decision
-from ..decision.choose import answer_request
+from ..decision.choose import answer_request, refused_for_birth
 from ..trace_log import TRACE
 
 
@@ -190,6 +190,8 @@ class SeasonDriver:
         self._minds: dict = {}
         self._follow: Optional[Callable] = None   # FIELDWORK: a played person's own hand for what they ask next, by person id, this season's
         self._answer: Optional[Callable] = None   # the chooser's second entry, this season's
+        self._born = lambda person, a: refused_for_birth(person, a, self.w.fixtures, draw_factory(self.w.world_seed, lambda: self.w.tick))
+        self._for_birth: Optional[Callable] = self._born      # and its third, whether a no was for the asker's birth (ED-FA-0176); `None` where the chooser answers and gives no reason
         self.w = w
         # THE `data/` LOADERS BEHIND ONE ENTRY (`04:131`, *"the ONE loader"*). Every run constructs
         # a driver, so a loader's refusal (a `SystemExit` naming its row, or `Unspecified` for a lazy
@@ -537,6 +539,7 @@ class SeasonDriver:
         DELIBERATE's per-person map, which must not depend on the order it visits persons
         (`loop/deliberate.py::deliberation_order`)."""
         self._answer = getattr(choose, "answer", None)
+        self._for_birth = self._born if self._answer is None else getattr(choose, "for_birth", None)
         self._reply = getattr(choose, "reply", None)
         self._follow = getattr(choose, "follow", None)
         self._host = host
